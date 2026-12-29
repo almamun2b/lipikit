@@ -1,7 +1,8 @@
 const MAC_KEYS: Record<string, string> = { Mod: '⌘', Shift: '⇧', Alt: '⌥' };
 
+/** Read from the platform, as the editor's own keymap does, so both always agree on "Mod". */
 export const isMac = () =>
-  typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.userAgent);
+  typeof navigator !== 'undefined' && /Mac|iP(hone|[oa]d)/.test(navigator.platform);
 
 /** "Mod+Shift+L" the way this computer's keyboard names it. */
 export const keysLabel = (keys: string, mac = isMac()) =>

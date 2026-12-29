@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { isMac } from './shortcuts';
 import {
   createKit,
   createKolomEditor,
@@ -134,5 +135,16 @@ describe('tools', () => {
     expect(kit.toolbar.flat(2)).not.toContain('table');
     const editor = make('<table><tr><td>a</td></tr></table>', kit);
     expect(editor.getHTML()).toBe('<p>a</p>');
+  });
+});
+
+describe('keys', () => {
+  it('reads "Mod" from the platform, whatever the browser calls itself', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh)');
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Linux x86_64');
+    expect(isMac()).toBe(false);
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
+    expect(isMac()).toBe(true);
+    vi.restoreAllMocks();
   });
 });
