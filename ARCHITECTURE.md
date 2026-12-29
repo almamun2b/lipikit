@@ -28,9 +28,10 @@ this file first (with an ADR when the decision is significant).
 | `@lipikit/server`  | core (DOM-free only) | HTML sanitizer, plain text, reading time, published-page helpers                    |
 | `lipikit`          | the above            | `npm i lipikit`: `.`, `/element`, `/server`, `/core`, `/styles.css`                 |
 
-Heavy or optional features ship as their own packages when they arrive
-(`plugin-comments`, `plugin-collaboration`, `plugin-ai`, `plugin-track-changes`,
-`plugin-docx`, `plugin-math`). An empty placeholder package is never published.
+Heavy or optional features ship as their own packages: `plugin-markdown` and `plugin-math` now,
+`plugin-comments`, `plugin-collaboration`, `plugin-ai`, `plugin-track-changes` and `plugin-docx`
+when they arrive. A plugin package depends on core only, never on React. An empty placeholder
+package is never published.
 
 ### Dependency rule
 

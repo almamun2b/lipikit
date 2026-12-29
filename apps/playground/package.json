@@ -12,8 +12,11 @@
   "dependencies": {
     "@fontsource/noto-sans": "^6.0.1",
     "@fontsource/noto-sans-bengali": "^6.0.0",
+    "@lipikit/plugin-markdown": "workspace:*",
+    "@lipikit/plugin-math": "workspace:*",
     "@lipikit/react": "workspace:*",
     "@lipikit/themes": "workspace:*",
+    "katex": "^0.18.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

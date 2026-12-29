@@ -1,13 +1,17 @@
+import { markdown } from '@lipikit/plugin-markdown';
+import { math } from '@lipikit/plugin-math';
 import { LipikitEditor, type LipikitEditorProps } from '@lipikit/react';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import { useState } from 'react';
 
 import '@lipikit/themes/styles.css';
+import 'katex/dist/katex.min.css';
 
 import { SAMPLE } from '../components/sample';
 
 const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;
+const ADDED = [math(), markdown()];
 
 export default function Playground() {
   const [preset, setPreset] = useState<(typeof PRESETS)[number]>('full');
@@ -15,6 +19,7 @@ export default function Playground() {
   const [accent, setAccent] = useState('');
   const [toolbar, setToolbar] = useState('');
   const [editable, setEditable] = useState(true);
+  const [added, setAdded] = useState(true);
   const [html, setHtml] = useState(SAMPLE);
 
   const theme: LipikitEditorProps['theme'] = accent
@@ -29,6 +34,7 @@ export default function Playground() {
       ? [`  theme={{ tokens: { 'color-accent': '${accent}', 'color-accent-text': '${accent}' } }}`]
       : []),
     ...(editable ? [] : ['  editable={false}']),
+    ...(added ? ['  plugins={[math(), markdown()]}'] : []),
     '/>',
   ].join('\n');
 
@@ -76,6 +82,14 @@ export default function Playground() {
             />
           </label>
           <label>
+            Math and Markdown
+            <input
+              type="checkbox"
+              checked={added}
+              onChange={(event) => setAdded(event.target.checked)}
+            />
+          </label>
+          <label>
             Editable
             <input
               type="checkbox"
@@ -86,6 +100,7 @@ export default function Playground() {
         </div>
         <LipikitEditor
           preset={preset}
+          plugins={added ? ADDED : []}
           {...(toolbar ? { toolbar } : {})}
           locale={locale}
           theme={theme}

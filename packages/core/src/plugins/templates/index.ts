@@ -26,6 +26,7 @@ export const templates = (items: readonly Template[]) =>
         group: 'insert',
         section: 'insert',
         listOnly: true,
+        inMenu: true,
         isAvailable: () => items.length > 0,
         options: ({ editor, t }) =>
           items.map(({ id, label, html }) => ({

@@ -1,9 +1,10 @@
-import type { MediaKind } from '@lipikit/core';
+import type { FormRequest, MediaKind } from '@lipikit/core';
 import type { ReactNode } from 'react';
 
 import { useLipikit } from '../editor/context';
 
 import { CheckDialog } from './CheckDialog';
+import { FormDialog } from './FormDialog';
 import { ImageEditDialog } from './ImageEditDialog';
 import { LinkDialog } from './LinkDialog';
 import { NoteDialog } from './NoteDialog';
@@ -17,6 +18,7 @@ import { UrlMediaDialog } from './UrlMediaDialog';
 export type DialogRenderer = (props: { data: unknown; onClose: () => void }) => ReactNode;
 
 const builtinDialogs: Readonly<Record<string, DialogRenderer>> = {
+  form: ({ data, onClose }) => <FormDialog request={data as FormRequest} onClose={onClose} />,
   link: ({ onClose }) => <LinkDialog onClose={onClose} />,
   footnote: ({ onClose }) => <NoteDialog kind="footnote" onClose={onClose} />,
   anchor: ({ onClose }) => <NoteDialog kind="anchor" onClose={onClose} />,

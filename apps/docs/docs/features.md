@@ -34,6 +34,11 @@ the test behind each one.
 - Find and replace, source view, preview, full screen and spell check.
 - [Autosave and drafts, character limit, mentions, emoji and date](./writing-tools.md).
 
+## Plugin packages
+
+- [Markdown](./markdown.md): paste, open, copy and download.
+- [Math formulas](./math.md) in LaTeX.
+
 ## Long documents
 
 [Table of contents, footnotes, anchors, collapsible sections and templates](./long-documents.md).
@@ -53,6 +58,6 @@ the test behind each one.
 
 ## Planned
 
-Markdown, math, `.docx` import and export, print and PDF,
+`.docx` import and export, print and PDF,
 page view, comments, real-time collaboration, an AI assistant and track changes. None of these
 exist yet.

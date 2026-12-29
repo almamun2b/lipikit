@@ -86,6 +86,9 @@ import {
   Table,
   Table2,
   TableOfContents,
+  Sigma,
+  SquareSigma,
+  FileCode2,
   TableCellsMerge,
   TableCellsSplit,
   TextQuote,
@@ -106,6 +109,9 @@ import { useLipikit } from './editor/context';
 /** Every icon by the name core uses. Replace any of them with the `icons` prop. */
 export const defaultIcons: Readonly<Record<string, LucideIcon>> = {
   accessibility: Accessibility,
+  math: Sigma,
+  mathBlock: SquareSigma,
+  markdown: FileCode2,
   'check-mark': Check,
   'align-center': AlignCenter,
   'align-justify': AlignJustify,

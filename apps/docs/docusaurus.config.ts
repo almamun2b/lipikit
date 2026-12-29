@@ -83,7 +83,7 @@ const config: Config = {
     [
       'docusaurus-plugin-typedoc',
       {
-        entryPoints: ['core', 'react', 'element', 'server'].map(
+        entryPoints: ['core', 'react', 'element', 'server', 'plugin-math', 'plugin-markdown'].map(
           (name) => `../../packages/${name}/src/index.ts`,
         ),
         tsconfig: './typedoc.tsconfig.json',

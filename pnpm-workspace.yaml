@@ -11,3 +11,6 @@ allowBuilds:
   sharp: false
   # Its binary comes as an optional dependency; the script only double-checks it.
   esbuild: false
+
+minimumReleaseAgeExclude:
+  - marked@18.4.5

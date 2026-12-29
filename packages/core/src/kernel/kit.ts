@@ -194,8 +194,12 @@ export function createKit(options: LipikitOptions = {}): Kit {
 
   const placed = new Set(toolIds(toolbar));
   const usual = options.toolbar === undefined ? preset.moreMenu : '';
-  // Templates you have given have a place in the `+` menu without being named.
-  const listed = options.moreMenu ?? (usual && tools.has('template') ? `${usual} template` : usual);
+  // Tools that ask for it, such as those of added plugins, join the preset's `+` menu.
+  const named = new Set(usual.split(/\s+/));
+  const joining = usual
+    ? [...tools.values()].filter(({ id, inMenu }) => inMenu && !named.has(id))
+    : [];
+  const listed = options.moreMenu ?? (usual && [usual, ...joining.map(({ id }) => id)].join(' '));
   const moreMenu =
     listed === false
       ? null

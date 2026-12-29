@@ -927,6 +927,30 @@ export function formatColor(hex: string, format: ColorFormat): string;
 export function formatHtml(html: string): string;
 
 // @public (undocumented)
+export interface FormField {
+    hint?: string;
+    label: string;
+    // (undocumented)
+    multiline?: boolean;
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    value?: string;
+}
+
+// @public
+export interface FormRequest {
+    // (undocumented)
+    fields: readonly FormField[];
+    onSubmit: (values: Readonly<Record<string, string>>) => void;
+    // (undocumented)
+    submitLabel: string;
+    // (undocumented)
+    title: string;
+    validate?: (values: Readonly<Record<string, string>>) => string | null;
+}
+
+// @public (undocumented)
 export interface Found {
     current: number;
     // (undocumented)
@@ -1319,7 +1343,7 @@ export function moveIndent(content: ContentConfig, editor: Editor, by: 1 | -1): 
 export const NO_EDIT: ImageEdit;
 
 // @public
-export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile", "details", "detailsSummary", "detailsContent", "anchor", "toc", "footnote", "footnotes", "mention"];
+export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile", "details", "detailsSummary", "detailsContent", "anchor", "toc", "footnote", "footnotes", "mention", "inlineMath", "blockMath"];
 
 // @public (undocumented)
 export interface NoteItem {
@@ -1708,6 +1732,7 @@ export interface Tool {
     group?: string;
     icon: FromContext<string>;
     id: string;
+    inMenu?: boolean;
     // (undocumented)
     isActive?: (context: ToolContext) => boolean;
     isAvailable?: (context: ToolContext) => boolean;

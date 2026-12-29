@@ -1,5 +1,8 @@
+import { markdown } from '@lipikit/plugin-markdown';
+import { math } from '@lipikit/plugin-math';
 import { LipikitEditor } from '@lipikit/react';
 import '@lipikit/themes/styles.css';
+import 'katex/dist/katex.min.css';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -34,6 +37,7 @@ const PEOPLE = [
   { id: 'u3', label: 'রবীন্দ্রনাথ ঠাকুর' },
 ];
 const draftKey = query.get('autosave');
+const plugins = query.has('plugins') ? [math(), markdown()] : [];
 const limit = Number(query.get('limit')) || null;
 
 function App() {
@@ -43,6 +47,7 @@ function App() {
       <LipikitEditor
         label="Body"
         preset={preset}
+        plugins={plugins}
         locale={locale}
         theme={{ mode: theme }}
         value={html}

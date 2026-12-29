@@ -28,17 +28,19 @@ A text editor for a comment box, a blog, or a whole document, from one package:
 
 ## Packages
 
-| Package            | Use it for                                          |
-| ------------------ | --------------------------------------------------- |
-| `lipikit`          | everything, through one install                     |
-| `@lipikit/react`   | the React component                                 |
-| `@lipikit/element` | `<lipikit-editor>` for plain HTML and other stacks  |
-| `@lipikit/server`  | cleaning and preparing HTML on your server          |
-| `@lipikit/themes`  | the stylesheets and design tokens                   |
-| `@lipikit/core`    | the headless core: schema, tools, commands, plugins |
+| Package                    | Use it for                                          |
+| -------------------------- | --------------------------------------------------- |
+| `lipikit`                  | everything, through one install                     |
+| `@lipikit/react`           | the React component                                 |
+| `@lipikit/element`         | `<lipikit-editor>` for plain HTML and other stacks  |
+| `@lipikit/server`          | cleaning and preparing HTML on your server          |
+| `@lipikit/themes`          | the stylesheets and design tokens                   |
+| `@lipikit/core`            | the headless core: schema, tools, commands, plugins |
+| `@lipikit/plugin-markdown` | Markdown in and out                                 |
+| `@lipikit/plugin-math`     | formulas with KaTeX                                 |
 
 ## Planned
 
-Markdown, math, Word (`.docx`) import and export, page view and
+Word (`.docx`) import and export, page view and
 print, comments, real-time collaboration, an AI assistant and track changes. None of these exist
 yet.

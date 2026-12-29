@@ -71,6 +71,11 @@ export default tseslint.config(
     'core is headless and depends on no other Lipikit package (ARCHITECTURE.md).',
   ),
   forbid(
+    ['packages/plugin-*/src/**'],
+    ['react', 'react-dom', 'react/*', '@tiptap/react', '@tiptap/react/*', '@lipikit/react'],
+    'plugins are headless, so every UI can use them (ARCHITECTURE.md).',
+  ),
+  forbid(
     ['packages/core/src/content/**'],
     ['@tiptap/*', 'react', 'react-dom', '../kernel/*', '../plugins/*'],
     'content/ is pure data shared with the server: no editor, no DOM.',

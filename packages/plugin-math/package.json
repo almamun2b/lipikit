@@ -1,0 +1,80 @@
+{
+  "name": "@lipikit/plugin-math",
+  "version": "0.0.0",
+  "description": "Math formulas (LaTeX, KaTeX) for the Lipikit rich text editor.",
+  "license": "MIT",
+  "author": "Md Abdul Mamun (https://github.com/almamun2b)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
+    "directory": "packages/plugin-math"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@lipikit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./render": {
+      "@lipikit/source": "./src/render.ts",
+      "types": "./dist/render.d.ts",
+      "default": "./dist/render.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./render": {
+        "types": "./dist/render.d.ts",
+        "default": "./dist/render.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "check:package": "publint && attw --pack . --profile esm-only"
+  },
+  "dependencies": {
+    "@lipikit/core": "workspace:*",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-mathematics": "3.35.3",
+    "@tiptap/pm": "3.35.3"
+  },
+  "devDependencies": {
+    "@lipikit/server": "workspace:*",
+    "katex": "^0.18.2"
+  },
+  "peerDependencies": {
+    "katex": "^0.18.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
+    "wysiwyg",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "math",
+    "latex",
+    "katex",
+    "formula"
+  ],
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues"
+}

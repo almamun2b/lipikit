@@ -4,7 +4,9 @@
     "../../packages/core/src",
     "../../packages/react/src",
     "../../packages/element/src",
-    "../../packages/server/src"
+    "../../packages/server/src",
+    "../../packages/plugin-math/src",
+    "../../packages/plugin-markdown/src"
   ],
   "exclude": ["../../packages/*/src/**/*.test.ts", "../../packages/*/src/**/*.test.tsx"]
 }

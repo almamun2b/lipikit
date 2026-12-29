@@ -56,6 +56,9 @@ export const NODE_TYPES = [
   'footnote',
   'footnotes',
   'mention',
+  // Written by `@lipikit/plugin-math`.
+  'inlineMath',
+  'blockMath',
 ] as const;
 
 export const MARK_TYPES = [

@@ -19,6 +19,12 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Plugin packages',
+      collapsed: false,
+      items: ['markdown', 'math'],
+    },
+    {
+      type: 'category',
       label: 'Your app',
       collapsed: false,
       items: [

@@ -30,5 +30,23 @@
     "name": "element, the CDN bundle",
     "path": "packages/element/dist/cdn/lipikit-editor.js",
     "limit": "380 kB"
+  },
+  {
+    "name": "plugin-math, its own code",
+    "path": "packages/plugin-math/dist/index.js",
+    "ignore": [
+      "@lipikit/core",
+      "@tiptap/core",
+      "@tiptap/pm",
+      "@tiptap/extension-mathematics",
+      "katex"
+    ],
+    "limit": "3 kB"
+  },
+  {
+    "name": "plugin-markdown with marked and turndown",
+    "path": "packages/plugin-markdown/dist/index.js",
+    "ignore": ["@lipikit/core", "@tiptap/core", "@tiptap/pm"],
+    "limit": "30 kB"
   }
 ]

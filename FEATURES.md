@@ -97,7 +97,8 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | Collapsible sections                              | ✅     | `outline.test`; e2e `a section is made…`             |
 | Templates of your own                             | ✅     | `outline.test`                                       |
 | Paste from Word and Google Docs                   | ✅     | `office.test`; e2e `a list from Word…`               |
-| Math · Markdown                                   | ⬜     |                                                      |
+| Math formulas (`@lipikit/plugin-math`)            | ✅     | `math.test`; e2e `plugins.spec`                      |
+| Markdown in and out (`@lipikit/plugin-markdown`)  | ✅     | `markdown.test`; e2e `plugins.spec`                  |
 
 ## 0.3 — documents
 

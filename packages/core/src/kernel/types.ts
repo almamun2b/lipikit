@@ -72,6 +72,27 @@ export interface UiBridge {
   notify: (message: string, kind: 'error' | 'info') => void;
 }
 
+export interface FormField {
+  name: string;
+  /** A message key, or the text itself. */
+  label: string;
+  multiline?: boolean;
+  value?: string;
+  /** A line under the field; a message key, or the text itself. */
+  hint?: string;
+}
+
+/** A small window of fields, asked for with `ui.openDialog('form', request)`. */
+export interface FormRequest {
+  title: string;
+  submitLabel: string;
+  fields: readonly FormField[];
+  /** What is wrong with the values, as a message key or text; nothing when they are fine. */
+  validate?: (values: Readonly<Record<string, string>>) => string | null;
+  /** Called once the window has closed and the text has the focus again. */
+  onSubmit: (values: Readonly<Record<string, string>>) => void;
+}
+
 /** What a tool remembers between presses, per editor. */
 export interface ToolMemory {
   get: <T>(key: string, fallback: T) => T;
@@ -139,6 +160,8 @@ export interface Tool {
   pinned?: boolean;
   /** Gets a place in the bar only when the others have theirs. */
   late?: boolean;
+  /** Listed in the `+` menu of a preset that has one, without being named. */
+  inMenu?: boolean;
   /** Stands at the right end of the bar. */
   end?: boolean;
   run?: (context: ToolContext) => void;

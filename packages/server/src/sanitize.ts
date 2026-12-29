@@ -63,7 +63,8 @@ function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
   if ('data-level' in attribs && !/^[1-6]$/.test(attribs['data-level']!))
     delete attribs['data-level'];
   // A refused value would otherwise leave the bare attribute behind.
-  if (tag === 'span' && attribs['data-type'] !== 'mention') delete attribs['data-type'];
+  if (tag === 'span' && !/^(?:mention|inline-math)$/.test(attribs['data-type'] ?? ''))
+    delete attribs['data-type'];
   if ('data-indent' in attribs && !indentOf(content, attribs['data-indent']))
     delete attribs['data-indent'];
 
@@ -154,7 +155,9 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
         'id',
         'class',
         'style',
-        { name: 'data-type', values: ['mention'] },
+        { name: 'data-type', values: ['mention', 'inline-math'] },
+        // A formula as its source, drawn by `renderMath` of the math plugin.
+        'data-latex',
         'data-id',
         'data-label',
         'data-char',
@@ -168,7 +171,12 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       section: ['class', 'aria-label'],
       sup: ['class', 'data-id', 'data-note'],
       blockquote: ['dir'],
-      div: ['class', 'data-icon', { name: 'data-type', values: ['detailsContent'] }],
+      div: [
+        'class',
+        'data-icon',
+        'data-latex',
+        { name: 'data-type', values: ['detailsContent', 'block-math'] },
+      ],
       ul: ['data-type', 'style', 'dir'],
       ol: ['start', 'style', 'dir'],
       li: ['data-type', 'data-checked', 'data-level', 'id'],
