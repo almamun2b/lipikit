@@ -9,7 +9,7 @@ if (typeof document !== 'undefined') {
 }
 
 // jsdom has no layout, so it has nothing to scroll.
-Element.prototype.scrollIntoView = () => undefined;
+if (typeof Element !== 'undefined') Element.prototype.scrollIntoView = () => undefined;
 
 // Node's own can't read the files of jsdom.
 let blobs = 0;

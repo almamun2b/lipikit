@@ -9,7 +9,7 @@ export * from './kernel/toolbar';
 export * from './kernel/types';
 export * from './plugins/behaviour';
 export * from './plugins/blocks';
-export { lowlight } from './plugins/blocks/highlighter';
+export { lowlight } from './highlight';
 export * from './plugins/document';
 export * from './plugins/link';
 export * from './plugins/lists';

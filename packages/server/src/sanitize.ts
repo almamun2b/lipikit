@@ -1,0 +1,181 @@
+import {
+  dirOf,
+  indentOf,
+  mediaSizeAttrs,
+  resolveContent,
+  type ContentConfig,
+  type DeepPartial,
+} from '@kolom-editor/core/content';
+import sanitizeHtml from 'sanitize-html';
+
+import { styleOf, type Attribs } from './style';
+
+export interface SanitizerOptions {
+  /** The content rules of your editor. Give both the same. */
+  content?: DeepPartial<ContentConfig>;
+  /** Last word on the sanitize-html options, for the markup of your own plugins. */
+  extend?: (options: sanitizeHtml.IOptions) => sanitizeHtml.IOptions;
+}
+
+const TAGS = [
+  ...['p', 'br', 'hr', 'strong', 'b', 'em', 'u', 's', 'mark', 'sub', 'sup', 'code', 'pre'],
+  ...['blockquote', 'ul', 'ol', 'li', 'a', 'img', 'span', 'div', 'input', 'label'],
+  ...['table', 'thead', 'tbody', 'tr', 'th', 'td'],
+  ...['figure', 'figcaption', 'iframe', 'video', 'audio'],
+];
+
+/** Tags whose `style` is rebuilt from the content rules. */
+const STYLED = /^(?:p|h[1-6]|ul|ol|span|mark|img|video|iframe|audio)$/;
+const PLAYERS = ['iframe', 'video', 'audio'];
+
+const SIZED = ['src', 'controls', 'preload', 'width', 'height', 'style'];
+const BLOCK = ['style', 'dir', 'data-indent'];
+
+const trimmed = (value: string | undefined, fallback: string) => value?.trim() || fallback;
+
+/** Rebuilds the attributes that are not taken as they come. */
+function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
+  const attribs: Attribs = { ...given };
+  if (STYLED.test(tag)) {
+    const style = styleOf(content, tag, attribs);
+    if (style) attribs.style = style;
+    else delete attribs.style;
+  } else delete attribs.style;
+  if ('dir' in attribs && !dirOf(attribs.dir)) delete attribs.dir;
+  if ('data-indent' in attribs && !indentOf(content, attribs['data-indent']))
+    delete attribs['data-indent'];
+
+  const size = mediaSizeAttrs(attribs.width, attribs.height);
+  const src = attribs.src ?? '';
+  switch (tag) {
+    case 'img': {
+      const { width: _width, height: _height, style: _style, ...rest } = attribs;
+      return { ...rest, ...size };
+    }
+    case 'iframe':
+      return {
+        src,
+        title: trimmed(attribs.title, 'Video'),
+        allowfullscreen: '',
+        loading: 'lazy',
+        referrerpolicy: 'strict-origin-when-cross-origin',
+        allow: 'encrypted-media; picture-in-picture; fullscreen',
+        sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups',
+        ...size,
+      };
+    case 'video':
+      return { src, controls: '', preload: 'metadata', ...size };
+    case 'audio':
+      return {
+        src,
+        controls: '',
+        preload: 'metadata',
+        'aria-label': trimmed(attribs['aria-label'], 'Audio'),
+        ...(attribs.style ? { style: attribs.style } : {}),
+      };
+    // A code block can scroll sideways, so a keyboard user must be able to focus it.
+    case 'pre':
+      return { tabindex: '0' };
+    // A checklist box is read-only on the site, and the label around it holds no name for it.
+    case 'input':
+      return {
+        type: 'checkbox',
+        disabled: '',
+        ...('checked' in attribs ? { checked: '' } : {}),
+        'aria-label': 'checked' in attribs ? 'Done' : 'Not done',
+      };
+    // The author chooses whether a link opens in a new window.
+    case 'a': {
+      const { target, title, rel: _rel, ...rest } = attribs;
+      return {
+        ...rest,
+        ...(title?.trim() ? { title: title.trim() } : {}),
+        ...(target === '_blank' ? { target } : {}),
+        rel: /^https?:/i.test(attribs.href ?? '') ? 'noopener noreferrer' : 'noopener',
+      };
+    }
+    default:
+      return attribs;
+  }
+}
+
+function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
+  const headings = content.headingLevels.map((level) => `h${level}`);
+  return {
+    allowedTags: [...headings, ...TAGS],
+    allowedAttributes: {
+      a: ['href', 'title', 'target', 'rel'],
+      img: ['src', 'alt', 'width', 'height', 'style', 'loading', 'decoding'],
+      // The editor finds its media blocks again by these.
+      figure: [
+        {
+          name: 'data-kind',
+          values: ['mediaImage', 'mediaVideo', 'videoEmbed', 'audioFile'],
+        },
+        { name: 'data-align', values: ['left', 'right'] },
+      ],
+      iframe: [
+        ...SIZED,
+        'title',
+        'allowfullscreen',
+        'loading',
+        'referrerpolicy',
+        'allow',
+        'sandbox',
+      ],
+      video: SIZED,
+      audio: ['src', 'controls', 'preload', 'aria-label', 'style'],
+      pre: ['tabindex'],
+      code: ['class'],
+      span: ['class', 'style'],
+      mark: ['style'],
+      p: ['class', ...BLOCK],
+      ...Object.fromEntries(headings.map((tag) => [tag, BLOCK])),
+      blockquote: ['dir'],
+      div: ['class', 'data-icon'],
+      ul: ['data-type', 'style', 'dir'],
+      ol: ['start', 'style', 'dir'],
+      li: ['data-type', 'data-checked'],
+      input: ['type', 'disabled', 'checked', 'aria-label'],
+      th: ['colspan', 'rowspan'],
+      td: ['colspan', 'rowspan'],
+    },
+    allowedClasses: {
+      code: [/^language-[\w-]+$/],
+      span: [/^hljs-[\w-]+$/],
+      p: ['lede'],
+      div: ['callout'],
+    },
+    // `style` is written by `rebuild` and nowhere else.
+    parseStyleAttributes: false,
+    allowedSchemes: [...content.link.protocols],
+    allowedSchemesByTag: {
+      img: ['https'],
+      iframe: ['https'],
+      video: ['https'],
+      audio: ['https'],
+    },
+    // Players come only from the configured providers.
+    allowedIframeHostnames: content.embeds.flatMap((provider) => [...provider.hosts]),
+    allowIframeRelativeUrls: false,
+    allowProtocolRelative: false,
+    // A player or video whose address was refused is left with no `src`: remove the shell.
+    exclusiveFilter: (frame) => PLAYERS.includes(frame.tag) && !frame.attribs.src,
+    transformTags: {
+      '*': (tagName, attribs) => ({ tagName, attribs: rebuild(content, tagName, attribs) }),
+    },
+  };
+}
+
+/**
+ * Makes the function that cleans HTML before it is stored or shown. Nothing a browser sends is
+ * trusted: what the editor can't have written is removed.
+ */
+export function createSanitizer({ content, extend }: SanitizerOptions = {}) {
+  const base = optionsFor(resolveContent(content));
+  const options = extend ? extend(base) : base;
+  return (html: string): string => sanitizeHtml(html, options).trim();
+}
+
+/** `createSanitizer()` with the default content rules. */
+export const sanitize = createSanitizer();

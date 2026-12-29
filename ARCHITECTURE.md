@@ -19,14 +19,14 @@ this file first (with an ADR when the decision is significant).
 
 ## Packages
 
-| Package                 | Depends on             | Owns                                                                                |
-| ----------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
-| `@kolom-editor/core`    | TipTap, ProseMirror    | kernel, plugin API, content rules, extensions, commands, tools, i18n. **No React.** |
-| `@kolom-editor/themes`  | nothing                | design tokens, editor CSS, published-content CSS                                    |
-| `@kolom-editor/react`   | core, React (peer)     | `<KolomEditor/>`, compound components, hooks, UI primitives                         |
-| `@kolom-editor/element` | react (bundled)        | `<kolom-editor>` custom element and the CDN bundle                                  |
-| `@kolom-editor/server`  | core (`/content` only) | HTML sanitizer, plain text, reading time                                            |
-| `kolom`                 | the above              | the batteries-included entry point                                                  |
+| Package                 | Depends on           | Owns                                                                                |
+| ----------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `@kolom-editor/core`    | TipTap, ProseMirror  | kernel, plugin API, content rules, extensions, commands, tools, i18n. **No React.** |
+| `@kolom-editor/themes`  | nothing              | design tokens, editor CSS, published-content CSS                                    |
+| `@kolom-editor/react`   | core, React (peer)   | `<KolomEditor/>`, compound components, hooks, UI primitives                         |
+| `@kolom-editor/element` | react (bundled)      | `<kolom-editor>` custom element and the CDN bundle                                  |
+| `@kolom-editor/server`  | core (DOM-free only) | HTML sanitizer, plain text, reading time, published-page helpers                    |
+| `kolom`                 | the above            | the batteries-included entry point                                                  |
 
 Heavy or optional features ship as their own packages when they arrive
 (`plugin-comments`, `plugin-collaboration`, `plugin-ai`, `plugin-track-changes`,
@@ -42,8 +42,9 @@ kolom ─► element ─► react ─► core ◄─ server
 ```
 
 Arrows point only downwards/inwards. `core` imports no UI library; `server`
-imports only the DOM-free `@kolom-editor/core/content` entry. ESLint
-(`no-restricted-imports`) enforces this.
+imports only the DOM-free entries `@kolom-editor/core/content` and
+`@kolom-editor/core/highlight` (the code grammars, shared so published code is
+coloured as in the editor). ESLint (`no-restricted-imports`) enforces this.
 
 ## Layers inside `core`
 
@@ -51,6 +52,7 @@ imports only the DOM-free `@kolom-editor/core/content` entry. ESLint
 core/src/
   content/     pure data + pure functions: colours, fonts, sizes, list styles, embeds,
                URL rules, document schema. No DOM, no TipTap. Shared with the server.
+  highlight/   the code grammars. No DOM, no TipTap. Shared with the server.
   kernel/      plugin registry, editor factory, config resolution, event bus
   i18n/        message catalogue and translate()
   plugins/     one folder per feature (feature-first):

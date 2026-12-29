@@ -9,7 +9,7 @@ import { currentSide, selectedMedia, setAlign, type TextSide } from './align';
 import { MediaAlign } from './align';
 import { BackspaceToText } from './backspace';
 import { blockFormat, BlockFormat, moveIndent, setDirection, setLineHeight } from './block-format';
-import { lowlight } from './highlighter';
+import { lowlight } from '../../highlight';
 import { moveBlock } from './move-block';
 import { Callout, Lede } from './nodes';
 

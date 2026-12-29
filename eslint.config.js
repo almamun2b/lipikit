@@ -60,10 +60,23 @@ export default tseslint.config(
     ['@tiptap/*', 'react', 'react-dom', '../kernel/*', '../plugins/*'],
     'content/ is pure data shared with the server: no editor, no DOM.',
   ),
-  forbid(
-    ['packages/server/src/**'],
-    ['@kolom-editor/core', '@kolom-editor/react', '@tiptap/*', 'react'],
-    'server imports only @kolom-editor/core/content.',
-  ),
+  {
+    files: ['packages/server/src/**'],
+    // Its tests hold the server against the real editor.
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(@kolom-editor/(?!core/(content|highlight)$)|@tiptap/|react)',
+              message: 'server imports only the DOM-free entries of core.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );
