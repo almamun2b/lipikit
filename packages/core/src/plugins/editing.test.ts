@@ -7,7 +7,7 @@ import {
   checkA11y,
   clearFormat,
   createKit,
-  createKolomEditor,
+  createLipikitEditor,
   currentList,
   dropForeignStyles,
   findMatches,
@@ -33,7 +33,7 @@ import {
 const kit = createKit();
 let editors: Editor[] = [];
 const make = (content = '') => {
-  const editor = createKolomEditor({ kit, content, element: document.createElement('div') });
+  const editor = createLipikitEditor({ kit, content, element: document.createElement('div') });
   editors.push(editor);
   return editor;
 };
@@ -52,7 +52,7 @@ const STORED = [
   '<p style="line-height: 1.5;" data-indent="2">Spaced and moved in</p>',
   '<p dir="rtl">مرحبا</p>',
   '<p><strong>b</strong><em>i</em><u>u</u><s>s</s><code>c</code><sub>sub</sub><sup>sup</sup></p>',
-  '<p><span style="color: var(--kolom-ink-red);">ink</span> <mark style="background-color: var(--kolom-mark-blue);">mark</mark></p>',
+  '<p><span style="color: var(--lipikit-ink-red);">ink</span> <mark style="background-color: var(--lipikit-mark-blue);">mark</mark></p>',
   `<p><span style="font-size: 18px; font-family: 'Arial', sans-serif;">type</span></p>`,
   '<ul style="list-style-type: square;"><li><p>one</p></li></ul>',
   '<ol style="list-style-type: bengali;" start="3"><li><p>three</p></li></ol>',
@@ -206,12 +206,12 @@ describe('blocks', () => {
 
 describe('find and replace', () => {
   it('finds across marks, whole words in any script', () => {
-    const editor = make('<p>ca<strong>t</strong> category কলম কলমে</p>');
+    const editor = make('<p>ca<strong>t</strong> category লিপি লিপিতে</p>');
     const query = { text: 'cat', matchCase: false, wholeWord: false };
     expect(findMatches(editor.state.doc, query)).toHaveLength(2);
     expect(findMatches(editor.state.doc, { ...query, wholeWord: true })).toHaveLength(1);
     expect(
-      findMatches(editor.state.doc, { text: 'কলম', matchCase: false, wholeWord: true }),
+      findMatches(editor.state.doc, { text: 'লিপি', matchCase: false, wholeWord: true }),
     ).toHaveLength(1);
   });
 

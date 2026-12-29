@@ -8,7 +8,7 @@ collapsible sections and ready-made templates. In the `full` and `document` pres
 them on a toolbar of your own, name them:
 
 ```tsx
-<KolomEditor toolbar="bold italic | details toc footnote anchor" />
+<LipikitEditor toolbar="bold italic | details toc footnote anchor" />
 ```
 
 ## Table of contents
@@ -48,8 +48,8 @@ Give your own ready-made texts to the `templates` plugin. The tool appears in th
 there is something to offer.
 
 ```tsx
-import { templates } from '@kolom-editor/core';
-import { KolomEditor } from '@kolom-editor/react';
+import { templates } from '@lipikit/core';
+import { LipikitEditor } from '@lipikit/react';
 
 const plugins = [
   templates([
@@ -57,7 +57,7 @@ const plugins = [
   ]),
 ];
 
-<KolomEditor plugins={plugins} />;
+<LipikitEditor plugins={plugins} />;
 ```
 
 The HTML of a template follows the same [content rules](./content-rules.md) as everything else in
@@ -71,4 +71,4 @@ and anchors, and `exclude={['details']}` removes collapsible sections.
 ## Showing the result
 
 The [server sanitizer](./saving-and-showing.md) keeps all of these, and the stylesheet from
-`@kolom-editor/themes` styles them on your page.
+`@lipikit/themes` styles them on your page.

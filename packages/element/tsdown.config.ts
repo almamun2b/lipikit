@@ -14,7 +14,7 @@ export default defineConfig([
   // For a <script type="module"> from a CDN: everything inside, with the stylesheet beside it.
   {
     ...shared,
-    entry: { 'kolom-editor': 'src/auto.ts' },
+    entry: { 'lipikit-editor': 'src/auto.ts' },
     outDir: 'dist/cdn',
     platform: 'browser',
     dts: false,
@@ -23,6 +23,6 @@ export default defineConfig([
     minify: true,
     deps: { alwaysBundle: [/.*/], onlyBundle: false },
     define: { 'process.env.NODE_ENV': '"production"' },
-    copy: [{ from: '../themes/dist/styles.css', rename: 'kolom-editor.css' }],
+    copy: [{ from: '../themes/dist/styles.css', rename: 'lipikit-editor.css' }],
   },
 ]);

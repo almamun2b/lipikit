@@ -1,9 +1,9 @@
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { defineKolomEditor, type KolomEditorElement } from './element';
+import { defineLipikitEditor, type LipikitEditorElement } from './element';
 
-defineKolomEditor();
+defineLipikitEditor();
 
 afterEach(() => {
   act(() => {
@@ -12,13 +12,13 @@ afterEach(() => {
 });
 
 /** Puts the markup on the page and waits for the editor inside it. */
-async function place(markup: string, before?: (element: KolomEditorElement) => void) {
+async function place(markup: string, before?: (element: LipikitEditorElement) => void) {
   const holder = document.createElement('div');
   holder.innerHTML = markup;
-  const element = holder.querySelector('kolom-editor')!;
+  const element = holder.querySelector('lipikit-editor')!;
   before?.(element);
   const ready = vi.fn();
-  element.addEventListener('kolom-ready', ready);
+  element.addEventListener('lipikit-ready', ready);
   act(() => {
     document.body.append(holder);
   });
@@ -28,10 +28,10 @@ async function place(markup: string, before?: (element: KolomEditorElement) => v
 
 const textOf = (element: Element) => element.querySelector('.ProseMirror')?.textContent;
 
-describe('<kolom-editor>', () => {
+describe('<lipikit-editor>', () => {
   it('starts with its own content and follows its attributes', async () => {
     const { element } = await place(
-      '<kolom-editor label="Body" toolbar="bold italic"><p>Hello</p></kolom-editor>',
+      '<lipikit-editor label="Body" toolbar="bold italic"><p>Hello</p></lipikit-editor>',
     );
     expect(element.value).toBe('<p>Hello</p>');
     expect(element.querySelector('[role="textbox"]')?.getAttribute('aria-label')).toBe('Body');
@@ -50,7 +50,7 @@ describe('<kolom-editor>', () => {
   });
 
   it('has a value to read and write, and says input for changes by hand only', async () => {
-    const { element, holder } = await place('<kolom-editor></kolom-editor>');
+    const { element, holder } = await place('<lipikit-editor></lipikit-editor>');
     const input = vi.fn();
     holder.addEventListener('input', input);
     expect(element.value).toBe('');
@@ -67,12 +67,12 @@ describe('<kolom-editor>', () => {
   });
 
   it('keeps the events of its own fields to itself', async () => {
-    const { element, holder } = await place('<kolom-editor></kolom-editor>');
+    const { element, holder } = await place('<lipikit-editor></lipikit-editor>');
     const heard = vi.fn();
     holder.addEventListener('input', heard);
     holder.addEventListener('change', heard);
     const field = document.createElement('input');
-    element.querySelector('.kolom-root')!.append(field);
+    element.querySelector('.lipikit-root')!.append(field);
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.dispatchEvent(new Event('change', { bubbles: true }));
     expect(heard).not.toHaveBeenCalled();
@@ -80,7 +80,7 @@ describe('<kolom-editor>', () => {
 
   it('takes options set before it was on the page', async () => {
     const onChange = vi.fn();
-    const { element } = await place('<kolom-editor></kolom-editor>', (it) => {
+    const { element } = await place('<lipikit-editor></lipikit-editor>', (it) => {
       it.options = { placeholder: 'Say it', onChange };
       it.value = '<p>Early</p>';
     });
@@ -92,7 +92,7 @@ describe('<kolom-editor>', () => {
   });
 
   it('keeps its text when it is moved, and reads it after it is gone', async () => {
-    const { element } = await place('<kolom-editor><p>Stay</p></kolom-editor>');
+    const { element } = await place('<lipikit-editor><p>Stay</p></lipikit-editor>');
     const other = document.body.appendChild(document.createElement('section'));
     const editor = element.editor;
     await act(async () => {
@@ -108,7 +108,7 @@ describe('<kolom-editor>', () => {
   });
 
   it('ignores being given the value it has, as two-way bindings do', async () => {
-    const { element, holder } = await place('<kolom-editor><p>One</p></kolom-editor>');
+    const { element, holder } = await place('<lipikit-editor><p>One</p></lipikit-editor>');
     const change = vi.fn();
     holder.addEventListener('change', change);
     // What `:value="text"` with `@input="text = $event.target.value"` does.

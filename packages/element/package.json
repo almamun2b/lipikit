@@ -1,12 +1,12 @@
 {
-  "name": "@kolom-editor/element",
+  "name": "@lipikit/element",
   "version": "0.0.0",
-  "description": "The Kolom rich text editor as a custom element, for any framework or plain HTML.",
+  "description": "The Lipikit rich text editor as a custom element, for any framework or plain HTML.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/almamun2b/kolom.git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
     "directory": "packages/element"
   },
   "type": "module",
@@ -17,12 +17,12 @@
   ],
   "exports": {
     ".": {
-      "@kolom-editor/source": "./src/index.ts",
+      "@lipikit/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./auto": {
-      "@kolom-editor/source": "./src/auto.ts",
+      "@lipikit/source": "./src/auto.ts",
       "types": "./dist/auto.d.ts",
       "default": "./dist/auto.js"
     },
@@ -51,9 +51,9 @@
     "check:package": "publint && attw --pack . --profile esm-only"
   },
   "dependencies": {
-    "@kolom-editor/core": "workspace:*",
-    "@kolom-editor/react": "workspace:*",
-    "@kolom-editor/themes": "workspace:*",
+    "@lipikit/core": "workspace:*",
+    "@lipikit/react": "workspace:*",
+    "@lipikit/themes": "workspace:*",
     "react": "^18.3.0 || ^19.0.0",
     "react-dom": "^18.3.0 || ^19.0.0"
   },

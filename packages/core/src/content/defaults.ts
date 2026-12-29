@@ -13,7 +13,7 @@ export const COLOR_NAMES = [
 ] as const;
 
 /** The swatches of one use as CSS variables: `ink` colours text, `mark` the space behind it. */
-export const themeSwatches = (use: 'ink' | 'mark', prefix = '--kolom-'): ColorSwatch[] =>
+export const themeSwatches = (use: 'ink' | 'mark', prefix = '--lipikit-'): ColorSwatch[] =>
   COLOR_NAMES.map((name) => ({ name: `color.${name}`, value: `var(${prefix}${use}-${name})` }));
 
 const OFFICE_FONTS = [

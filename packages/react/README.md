@@ -1,19 +1,19 @@
-# @kolom-editor/react
+# @lipikit/react
 
-The React editor of [Kolom](https://github.com/almamun2b/kolom). React 18.3 or 19.
+The React editor of [Lipikit](https://github.com/almamun2b/lipikit). React 18.3 or 19.
 
 > **In development:** not published to npm yet. See the
-> [feature status](https://github.com/almamun2b/kolom/blob/main/FEATURES.md).
+> [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
 
 ```bash
-npm install @kolom-editor/react @kolom-editor/themes
+npm install @lipikit/react @lipikit/themes
 ```
 
 ```tsx
-import { KolomEditor } from '@kolom-editor/react';
-import '@kolom-editor/themes/styles.css';
+import { LipikitEditor } from '@lipikit/react';
+import '@lipikit/themes/styles.css';
 
-<KolomEditor
+<LipikitEditor
   preset="blog"
   toolbar="undo redo | block | bold italic | link image"
   defaultValue="<p>Hello</p>"
@@ -23,8 +23,8 @@ import '@kolom-editor/themes/styles.css';
 />;
 ```
 
-Build your own layout from `KolomRoot`, `KolomToolbar`, `KolomContent`, `KolomFindPanel`,
-`KolomBubbleMenus`, `KolomDialogs` and `KolomStatusBar`.
+Build your own layout from `LipikitRoot`, `LipikitToolbar`, `LipikitContent`, `LipikitFindPanel`,
+`LipikitBubbleMenus`, `LipikitDialogs` and `LipikitStatusBar`.
 
 ## License
 

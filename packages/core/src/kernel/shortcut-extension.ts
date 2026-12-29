@@ -15,7 +15,7 @@ export interface ShortcutOptions {
  */
 export const shortcutOverrides = ({ overrides, tools, context }: ShortcutOptions) =>
   Extension.create({
-    name: 'kolomShortcuts',
+    name: 'lipikitShortcuts',
     // Before the extensions whose keys are being taken over.
     priority: 1500,
     addKeyboardShortcuts() {

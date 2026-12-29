@@ -13,6 +13,6 @@ The goal is WCAG 2.2 AA.
 
 Automated checks (axe, in light and dark) run in the browser tests. They do not replace testing
 with a screen reader, which has not been done yet. Please
-[report](https://github.com/almamun2b/kolom/issues) what does not work for you.
+[report](https://github.com/almamun2b/lipikit/issues) what does not work for you.
 
 Give each editor a `label`, so a screen reader can tell them apart.

@@ -1,7 +1,7 @@
-import { SECTIONS, type ToolState } from '@kolom-editor/core';
+import { SECTIONS, type ToolState } from '@lipikit/core';
 import { useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { MenuHeading } from '../ui/menu';
 
@@ -19,13 +19,13 @@ export function MoreMenu({
   tools: readonly ToolState[];
   panels: Readonly<Record<string, PanelRenderer>>;
 }) {
-  const { t } = useKolom();
+  const { t } = useLipikit();
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
   return (
     <ToolMenu
       label={t('menu.more')}
       placement="bottom-end"
-      className="kolom-menu-more"
+      className="lipikit-menu-more"
       panels={panels}
       anchor={button}
       trigger={<Button ref={setButton} icon="more" label={t('menu.more')} />}

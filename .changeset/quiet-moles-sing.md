@@ -1,6 +1,6 @@
 ---
-'@kolom-editor/element': minor
+'@lipikit/element': minor
 ---
 
-`<kolom-editor>`: the editor as a form field for plain HTML and any framework, with a bundle
+`<lipikit-editor>`: the editor as a form field for plain HTML and any framework, with a bundle
 that a page can load from a CDN.

@@ -1,6 +1,6 @@
 ---
 name: release-gate
-description: Pre-release checks for Kolom. Never publishes.
+description: Pre-release checks for Lipikit. Never publishes.
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -8,7 +8,7 @@ The line under the text is named like the toolbar: items separated by spaces, an
 what follows to the right. `false` hides it.
 
 ```tsx
-<KolomEditor statusBar="path | words characters readingTime autosave" />
+<LipikitEditor statusBar="path | words characters readingTime autosave" />
 ```
 
 | Item          | Shows                                                                   |
@@ -22,25 +22,25 @@ what follows to the right. `false` hides it.
 Your own items go in `statusItems`, under the name you use:
 
 ```tsx
-<KolomEditor statusBar="words | version" statusItems={{ version: () => 'Draft 3' }} />
+<LipikitEditor statusBar="words | version" statusItems={{ version: () => 'Draft 3' }} />
 ```
 
 ## Character limit
 
 ```tsx
-<KolomEditor content={{ limits: { characters: 280 } }} />
+<LipikitEditor content={{ limits: { characters: 280 } }} />
 ```
 
 The editor takes no more than that, and the status line shows how near the author is. A limit
 in the browser is a convenience: check the length again on your server, for example with
-`htmlToText(html).length` from `@kolom-editor/server`.
+`htmlToText(html).length` from `@lipikit/server`.
 
 ## Autosave
 
 ```tsx
-const editor = useRef<KolomHandle>(null);
+const editor = useRef<LipikitHandle>(null);
 
-<KolomEditor
+<LipikitEditor
   ref={editor}
   autosave={{
     key: 'post-42',
@@ -66,7 +66,7 @@ and per user, and don't use drafts for text that must not stay on the device.
 Give a source of people and `@` lists them:
 
 ```tsx
-<KolomEditor
+<LipikitEditor
   adapters={{
     mentions: {
       search: async (query, { signal }) =>
@@ -94,9 +94,9 @@ The `date` tool writes today's date or the time in the editor's language. Give y
 choices as `Intl.DateTimeFormat` options:
 
 ```tsx
-import { dateTime } from '@kolom-editor/react';
+import { dateTime } from '@lipikit/react';
 
-<KolomEditor plugins={[dateTime({ formats: [{ dateStyle: 'long' }, { year: 'numeric' }] })]} />;
+<LipikitEditor plugins={[dateTime({ formats: [{ dateStyle: 'long' }, { year: 'numeric' }] })]} />;
 ```
 
 ## Hidden characters

@@ -119,19 +119,19 @@ importers:
       '@easyops-cn/docusaurus-search-local':
         specifier: ^0.55.3
         version: 0.55.3(3b0cdd5747b9284e28824ba740577271)
-      '@kolom-editor/core':
+      '@lipikit/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@kolom-editor/element':
+      '@lipikit/element':
         specifier: workspace:*
         version: link:../../packages/element
-      '@kolom-editor/react':
+      '@lipikit/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@kolom-editor/server':
+      '@lipikit/server':
         specifier: workspace:*
         version: link:../../packages/server
-      '@kolom-editor/themes':
+      '@lipikit/themes':
         specifier: workspace:*
         version: link:../../packages/themes
       '@mdx-js/react':
@@ -180,10 +180,10 @@ importers:
       '@fontsource/noto-sans-bengali':
         specifier: ^6.0.0
         version: 6.0.0
-      '@kolom-editor/react':
+      '@lipikit/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@kolom-editor/themes':
+      '@lipikit/themes':
         specifier: workspace:*
         version: link:../../packages/themes
       react:
@@ -208,10 +208,10 @@ importers:
 
   apps/storybook:
     dependencies:
-      '@kolom-editor/react':
+      '@lipikit/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@kolom-editor/themes':
+      '@lipikit/themes':
         specifier: workspace:*
         version: link:../../packages/themes
       react:
@@ -245,9 +245,9 @@ importers:
 
   examples/next:
     dependencies:
-      kolom:
+      lipikit:
         specifier: workspace:*
-        version: link:../../packages/kolom
+        version: link:../../packages/lipikit
       next:
         specifier: ^16.5.3
         version: 16.5.3(@babel/core@7.29.21(supports-color@7.2.0))(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -273,9 +273,9 @@ importers:
 
   examples/vite-react:
     dependencies:
-      kolom:
+      lipikit:
         specifier: workspace:*
-        version: link:../../packages/kolom
+        version: link:../../packages/lipikit
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -301,10 +301,10 @@ importers:
 
   examples/vue:
     dependencies:
-      '@kolom-editor/element':
+      '@lipikit/element':
         specifier: workspace:*
         version: link:../../packages/element
-      '@kolom-editor/themes':
+      '@lipikit/themes':
         specifier: workspace:*
         version: link:../../packages/themes
       vue:
@@ -380,13 +380,13 @@ importers:
 
   packages/element:
     dependencies:
-      '@kolom-editor/core':
+      '@lipikit/core':
         specifier: workspace:*
         version: link:../core
-      '@kolom-editor/react':
+      '@lipikit/react':
         specifier: workspace:*
         version: link:../react
-      '@kolom-editor/themes':
+      '@lipikit/themes':
         specifier: workspace:*
         version: link:../themes
       react:
@@ -403,21 +403,21 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.4)
 
-  packages/kolom:
+  packages/lipikit:
     dependencies:
-      '@kolom-editor/core':
+      '@lipikit/core':
         specifier: workspace:*
         version: link:../core
-      '@kolom-editor/element':
+      '@lipikit/element':
         specifier: workspace:*
         version: link:../element
-      '@kolom-editor/react':
+      '@lipikit/react':
         specifier: workspace:*
         version: link:../react
-      '@kolom-editor/server':
+      '@lipikit/server':
         specifier: workspace:*
         version: link:../server
-      '@kolom-editor/themes':
+      '@lipikit/themes':
         specifier: workspace:*
         version: link:../themes
     devDependencies:
@@ -439,7 +439,7 @@ importers:
       '@floating-ui/react':
         specifier: ^0.27.20
         version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@kolom-editor/core':
+      '@lipikit/core':
         specifier: workspace:*
         version: link:../core
       '@tiptap/core':
@@ -473,7 +473,7 @@ importers:
 
   packages/server:
     dependencies:
-      '@kolom-editor/core':
+      '@lipikit/core':
         specifier: workspace:*
         version: link:../core
       '@types/sanitize-html':

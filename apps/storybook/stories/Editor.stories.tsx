@@ -3,9 +3,9 @@ import {
   definePlugin,
   defineTool,
   Dialog,
-  KolomEditor,
-  useKolom,
-} from '@kolom-editor/react';
+  LipikitEditor,
+  useLipikit,
+} from '@lipikit/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const SAMPLE =
@@ -13,7 +13,7 @@ const SAMPLE =
 
 const meta = {
   title: 'Editor',
-  component: KolomEditor,
+  component: LipikitEditor,
   args: { label: 'Body', defaultValue: SAMPLE },
   argTypes: {
     preset: { control: 'select', options: ['full', 'document', 'blog', 'basic', 'minimal'] },
@@ -22,7 +22,7 @@ const meta = {
     statusBar: { control: 'boolean' },
     bubbleMenus: { control: 'boolean' },
   },
-} satisfies Meta<typeof KolomEditor>;
+} satisfies Meta<typeof LipikitEditor>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -48,7 +48,7 @@ export const OwnColours: Story = {
 };
 
 function Greeting({ onClose }: { onClose: () => void }) {
-  const { editor } = useKolom();
+  const { editor } = useLipikit();
   return (
     <Dialog title="Greeting" onClose={onClose}>
       <Button

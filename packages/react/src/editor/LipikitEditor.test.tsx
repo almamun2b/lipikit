@@ -1,11 +1,11 @@
-import { definePlugin, type Editor } from '@kolom-editor/core';
+import { definePlugin, type Editor } from '@lipikit/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { KolomEditor, type KolomEditorProps } from './KolomEditor';
-import type { KolomHandle } from './types';
+import { LipikitEditor, type LipikitEditorProps } from './LipikitEditor';
+import type { LipikitHandle } from './types';
 
 afterEach(cleanup);
 
@@ -14,9 +14,9 @@ const ready = (container: HTMLElement) =>
   waitFor(() => expect(container.querySelector('[data-part="content"]')).not.toBeNull());
 const textbox = () => screen.getByRole('textbox', { name: 'Text editor' });
 
-async function setup(props: KolomEditorProps = {}) {
-  const ref = createRef<KolomHandle>();
-  const view = render(<KolomEditor ref={ref} {...props} />);
+async function setup(props: LipikitEditorProps = {}) {
+  const ref = createRef<LipikitHandle>();
+  const view = render(<LipikitEditor ref={ref} {...props} />);
   await ready(view.container);
   const editor = () => ref.current!.editor as Editor;
   const toolbar = () => screen.getByRole('toolbar');
@@ -31,7 +31,7 @@ async function setup(props: KolomEditorProps = {}) {
 const button = (root: HTMLElement, name: string | RegExp) =>
   within(root).getByRole('button', { name });
 
-describe('<KolomEditor>', () => {
+describe('<LipikitEditor>', () => {
   it('shows the text, a labelled field, the toolbar and the word count', async () => {
     const { toolbar, container } = await setup({
       defaultValue: '<p>Hello there</p>',
@@ -56,7 +56,7 @@ describe('<KolomEditor>', () => {
   it('shows a new value from outside without calling onChange', async () => {
     const onChange = vi.fn();
     const { rerender, ref, editor } = await setup({ value: '<p>one</p>', onChange });
-    rerender(<KolomEditor ref={ref} value="<p>two</p>" onChange={onChange} />);
+    rerender(<LipikitEditor ref={ref} value="<p>two</p>" onChange={onChange} />);
     await waitFor(() => expect(editor().getText()).toBe('two'));
     expect(onChange).not.toHaveBeenCalled();
     expect(ref.current!.getHTML()).toBe('<p>two</p>');
@@ -64,16 +64,16 @@ describe('<KolomEditor>', () => {
 
   it('keeps the cursor when its own change comes back as value', async () => {
     let value = '<p>ab</p>';
-    const ref = createRef<KolomHandle>();
+    const ref = createRef<LipikitHandle>();
     const onChange = (next: string) => {
       value = next;
     };
-    const view = render(<KolomEditor ref={ref} value={value} onChange={onChange} />);
+    const view = render(<LipikitEditor ref={ref} value={value} onChange={onChange} />);
     await ready(view.container);
     act(() => {
       ref.current!.editor!.chain().setTextSelection(2).insertContent('X').run();
     });
-    view.rerender(<KolomEditor ref={ref} value={value} onChange={onChange} />);
+    view.rerender(<LipikitEditor ref={ref} value={value} onChange={onChange} />);
     expect(ref.current!.editor!.state.selection.from).toBe(3);
   });
 
@@ -100,9 +100,9 @@ describe('<KolomEditor>', () => {
     expect(toolbar().className).toContain('mine');
     expect(button(toolbar(), 'Bold').className).toContain('btn');
     expect(screen.getByTestId('my-bold')).toBeDefined();
-    const root = container.querySelector<HTMLElement>('[data-kolom]')!;
+    const root = container.querySelector<HTMLElement>('[data-lipikit]')!;
     expect(root.dataset.theme).toBe('dark');
-    expect(root.style.getPropertyValue('--kolom-color-accent')).toBe('#e11d48');
+    expect(root.style.getPropertyValue('--lipikit-color-accent')).toBe('#e11d48');
   });
 
   it('adds no class of its own when unstyled', async () => {
@@ -111,7 +111,7 @@ describe('<KolomEditor>', () => {
       classNames: { toolbar: 'mine' },
     });
     expect(toolbar().className).toBe('mine');
-    expect(container.querySelector('[data-kolom]')!.className).toBe('');
+    expect(container.querySelector('[data-lipikit]')!.className).toBe('');
     expect(toolbar().querySelector('[data-part="button"]')).not.toBeNull();
   });
 

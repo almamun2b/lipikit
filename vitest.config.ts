@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  resolve: { conditions: ['@kolom-editor/source'] },
+  resolve: { conditions: ['@lipikit/source'] },
   test: {
     environment: 'jsdom',
     include: ['packages/*/src/**/*.test.{ts,tsx}'],

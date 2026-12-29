@@ -1,5 +1,5 @@
 {
-  "name": "@kolom-editor/playground",
+  "name": "@lipikit/playground",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
   "dependencies": {
     "@fontsource/noto-sans": "^6.0.1",
     "@fontsource/noto-sans-bengali": "^6.0.0",
-    "@kolom-editor/react": "workspace:*",
-    "@kolom-editor/themes": "workspace:*",
+    "@lipikit/react": "workspace:*",
+    "@lipikit/themes": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

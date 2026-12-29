@@ -1,7 +1,7 @@
-import type { ToolState } from '@kolom-editor/core';
+import type { ToolState } from '@lipikit/core';
 import { useState, type ReactNode } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Menu, MenuItem, type MenuProps } from '../ui/menu';
 import { Popover } from '../ui/popover';
 
@@ -67,7 +67,7 @@ export function ToolMenu({
   anchor: HTMLElement | null;
   children: (row: (tool: ToolState) => ReactNode) => ReactNode;
 }) {
-  const { cx } = useKolom();
+  const { cx } = useLipikit();
   const [panel, setPanel] = useState<ToolState | null>(null);
   const render = panel?.panel ? panels[panel.panel] : undefined;
   return (
@@ -89,7 +89,7 @@ export function ToolMenu({
           if (!open) setPanel(null);
         }}
         placement={menu.placement ?? 'bottom-start'}
-        className={cx('kolom-popover-pad')}
+        className={cx('lipikit-popover-pad')}
         anchor={anchor}
         trigger={<span hidden />}
       >

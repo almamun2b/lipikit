@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { defaultContent, deviceFont, themeSwatches } from '@kolom-editor/core/content';
+import { defaultContent, deviceFont, themeSwatches } from '@lipikit/core/content';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -122,9 +122,9 @@ describe('sanitize', () => {
     '<p dir="rtl">a</p>',
     '<ol style="list-style-type:lower-greek" start="4"><li>a</li></ol>',
     '<ul style="list-style-type:square"><li>a</li></ul>',
-    '<p><span style="color:var(--kolom-ink-red)">a</span></p>',
+    '<p><span style="color:var(--lipikit-ink-red)">a</span></p>',
     '<p><span style="color:#12ab9f">a</span></p>',
-    '<p><mark style="background-color:var(--kolom-mark-yellow)">a</mark></p>',
+    '<p><mark style="background-color:var(--lipikit-mark-yellow)">a</mark></p>',
     '<p><mark style="background-color:#ffff00;color:#000000">a</mark></p>',
   ])('keeps %s', (html) => {
     expect(sanitize(html)).toBe(html);
@@ -224,7 +224,7 @@ describe('helpers', () => {
       '<p>a &lt;table&gt;</p><img src="https://a.test/x.png" alt="<table>"><table><tbody><tr><td>1</td></tr></tbody></table>',
     );
     const out = wrapTables(html, 'A "table"');
-    expect(out.match(/class="kolom-table-scroll"/g)).toHaveLength(1);
+    expect(out.match(/class="lipikit-table-scroll"/g)).toHaveLength(1);
     expect(out).toContain('aria-label="A &quot;table&quot;" tabindex="0"><table><tbody>');
     expect(out).toContain('</table></div>');
   });
@@ -233,13 +233,13 @@ describe('helpers', () => {
 describe('tables', () => {
   it('keeps widths, cell colours and looks, and nothing else', () => {
     const clean = sanitize(
-      '<table data-style="plain" data-x="1"><colgroup><col style="width: 120px; color: red"></colgroup><tbody><tr><td colwidth="120" data-valign="middle" style="background-color: var(--kolom-mark-green); position: fixed"><p>a</p></td><td colwidth="x" data-valign="up" style="background-color: url(x)"><p>b</p></td></tr></tbody></table>',
+      '<table data-style="plain" data-x="1"><colgroup><col style="width: 120px; color: red"></colgroup><tbody><tr><td colwidth="120" data-valign="middle" style="background-color: var(--lipikit-mark-green); position: fixed"><p>a</p></td><td colwidth="x" data-valign="up" style="background-color: url(x)"><p>b</p></td></tr></tbody></table>',
     );
     expect(clean).toContain('data-style="plain"');
     expect(clean).toContain('<col style="width:120px"');
     expect(clean).toContain('colwidth="120"');
     expect(clean).toContain('data-valign="middle"');
-    expect(clean).toContain('background-color:var(--kolom-mark-green)');
+    expect(clean).toContain('background-color:var(--lipikit-mark-green)');
     expect(clean).not.toMatch(/position|url\(|data-x|colwidth="x"|data-valign="up"|color: ?red/);
   });
 });

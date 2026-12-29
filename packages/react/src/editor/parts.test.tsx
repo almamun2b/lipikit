@@ -1,4 +1,4 @@
-import type { Editor } from '@kolom-editor/core';
+import type { Editor } from '@lipikit/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NodeSelection } from '@tiptap/pm/state';
@@ -9,11 +9,11 @@ import { CodeLanguage } from '../bubble/CodeLanguage';
 import { MediaPanel } from '../bubble/MediaPanel';
 import { TableButtons } from '../bubble/TableButtons';
 
-import { useKolom } from './context';
-import { KolomContent } from './KolomContent';
-import { KolomEditor, type KolomEditorProps } from './KolomEditor';
-import { KolomRoot } from './KolomRoot';
-import type { KolomHandle, KolomRootProps } from './types';
+import { useLipikit } from './context';
+import { LipikitContent } from './LipikitContent';
+import { LipikitEditor, type LipikitEditorProps } from './LipikitEditor';
+import { LipikitRoot } from './LipikitRoot';
+import type { LipikitHandle, LipikitRootProps } from './types';
 import { useEditorVersion } from './use-editor-version';
 
 afterEach(() => {
@@ -25,36 +25,36 @@ const ready = (container: HTMLElement) =>
   waitFor(() => expect(container.querySelector('[data-part="content"]')).not.toBeNull());
 
 const handle = () => {
-  const ref = createRef<KolomHandle>();
+  const ref = createRef<LipikitHandle>();
   const editor = () => ref.current!.editor as Editor;
   const html = () => ref.current!.getHTML();
   return { ref, editor, html, user: userEvent.setup() };
 };
 
-async function full(props: KolomEditorProps) {
+async function full(props: LipikitEditorProps) {
   const it = handle();
-  const view = render(<KolomEditor ref={it.ref} {...props} />);
+  const view = render(<LipikitEditor ref={it.ref} {...props} />);
   await ready(view.container);
   return { ...view, ...it };
 }
 
 /** Draws again after every change of the text, as the menus do. */
 function Live({ children }: { children: () => ReactNode }) {
-  const { editor } = useKolom();
+  const { editor } = useLipikit();
   useEditorVersion(editor);
   return children();
 }
 
 /** One part of the editor, without the menu that would hold it. */
-async function part(draw: () => ReactNode, props: Omit<KolomRootProps, 'children'>) {
+async function part(draw: () => ReactNode, props: Omit<LipikitRootProps, 'children'>) {
   const it = handle();
   const view = render(
-    <KolomRoot ref={it.ref} {...props}>
-      <KolomContent />
+    <LipikitRoot ref={it.ref} {...props}>
+      <LipikitContent />
       <div data-testid="part">
         <Live>{draw}</Live>
       </div>
-    </KolomRoot>,
+    </LipikitRoot>,
   );
   await ready(view.container);
   const inPart = () => within(screen.getByTestId('part'));

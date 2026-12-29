@@ -1,7 +1,7 @@
-import { ariaKeys, keysLabel } from '@kolom-editor/core';
+import { ariaKeys, keysLabel } from '@lipikit/core';
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -31,12 +31,12 @@ export function DefaultButton({
   title,
   ...props
 }: ButtonProps) {
-  const { part, cx } = useKolom();
+  const { part, cx } = useLipikit();
   const hint = label && shortcut ? `${label} (${keysLabel(shortcut)})` : label;
   return (
     <button
       type="button"
-      {...part('button', variant !== 'plain' && `kolom-button-${variant}`, className)}
+      {...part('button', variant !== 'plain' && `lipikit-button-${variant}`, className)}
       {...(label ? { 'aria-label': label } : {})}
       {...((title ?? hint) ? { title: title ?? hint } : {})}
       {...(shortcut ? { 'aria-keyshortcuts': ariaKeys(shortcut) } : {})}
@@ -47,7 +47,7 @@ export function DefaultButton({
       {color ? (
         <span
           aria-hidden="true"
-          className={cx('kolom-button-color')}
+          className={cx('lipikit-button-color')}
           style={{ background: color }}
         />
       ) : null}
@@ -58,7 +58,7 @@ export function DefaultButton({
 
 /** The button of the editor, or the one given in `components`. */
 export function Button(props: ButtonProps) {
-  const { components } = useKolom();
+  const { components } = useLipikit();
   const Component = components.Button ?? DefaultButton;
   return <Component {...props} />;
 }

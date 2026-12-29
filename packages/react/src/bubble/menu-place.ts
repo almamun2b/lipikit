@@ -59,7 +59,7 @@ export function menuPlace(
         elements.floating.style.maxHeight = `${Math.max(LEAST_HEIGHT, Math.floor(availableHeight))}px`;
         // Never wider than the text's window, which can be narrower than the screen.
         elements.floating.style.setProperty(
-          '--kolom-menu-room',
+          '--lipikit-menu-room',
           `${scroller.clientWidth - 2 * EDGE}px`,
         );
       },

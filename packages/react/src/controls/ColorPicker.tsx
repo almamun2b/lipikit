@@ -6,7 +6,7 @@ import {
   parseColor,
   type ColorFormat,
   type Hsv,
-} from '@kolom-editor/core';
+} from '@lipikit/core';
 import {
   useState,
   useSyncExternalStore,
@@ -15,7 +15,7 @@ import {
   type PointerEvent,
 } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
@@ -24,7 +24,7 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 /** Saturation left to right, brightness bottom to top. Arrows move by 1%, by 10% with Shift. */
 function Area({ color, onChange }: { color: Hsv; onChange: (color: Hsv) => void }) {
-  const { t, cx } = useKolom();
+  const { t, cx } = useLipikit();
   const at = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     onChange({
@@ -57,8 +57,8 @@ function Area({ color, onChange }: { color: Hsv; onChange: (color: Hsv) => void 
       aria-valuemax={100}
       aria-valuenow={s}
       aria-valuetext={t('color.areaValue', { s, v })}
-      className={cx('kolom-color-area')}
-      style={{ '--kolom-hue': String(Math.round(color.h)) } as CSSProperties}
+      className={cx('lipikit-color-area')}
+      style={{ '--lipikit-hue': String(Math.round(color.h)) } as CSSProperties}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
         at(event);
@@ -70,7 +70,7 @@ function Area({ color, onChange }: { color: Hsv; onChange: (color: Hsv) => void 
     >
       <span
         aria-hidden="true"
-        className={cx('kolom-color-thumb')}
+        className={cx('lipikit-color-thumb')}
         style={{ left: `${s}%`, bottom: `${v}%` }}
       />
     </div>
@@ -83,7 +83,7 @@ const never = () => () => undefined;
 
 /** Takes a colour from anywhere on the screen, in the browsers that can. */
 function EyeDropper({ onPick }: { onPick: (color: string) => void }) {
-  const { t } = useKolom();
+  const { t } = useLipikit();
   const supported = useSyncExternalStore(
     never,
     () => eyeDropper() !== undefined,
@@ -125,7 +125,7 @@ export function ColorPicker({
   onChange: (value: string | null) => void;
   onSubmit: () => void;
 }) {
-  const { t, cx } = useKolom();
+  const { t, cx } = useLipikit();
   // Grey and black have no hue of their own, so it is kept here.
   const [color, setColor] = useState(() => hexToHsv(value));
   const [format, setFormat] = useState<ColorFormat>('hex');
@@ -141,14 +141,14 @@ export function ColorPicker({
   return (
     <>
       <Area color={color} onChange={choose} />
-      <div className={cx('kolom-row')}>
+      <div className={cx('lipikit-row')}>
         <input
           type="range"
           min={0}
           max={359}
           value={Math.round(color.h) % 360}
           aria-label={t('color.hue')}
-          className={cx('kolom-hue')}
+          className={cx('lipikit-hue')}
           onChange={(event) => {
             choose({ ...color, h: Number(event.target.value) });
           }}
@@ -159,9 +159,9 @@ export function ColorPicker({
           }}
         />
       </div>
-      <div className={cx('kolom-row')}>
+      <div className={cx('lipikit-row')}>
         <select
-          className={cx('kolom-native-select')}
+          className={cx('lipikit-native-select')}
           aria-label={t('color.format')}
           value={format}
           onChange={(event) => {

@@ -1,7 +1,7 @@
-import { insertUrlMedia, type MediaKind } from '@kolom-editor/core';
+import { insertUrlMedia, type MediaKind } from '@lipikit/core';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
@@ -14,7 +14,7 @@ const PLACEHOLDER: Record<MediaKind, string> = {
 
 /** A picture, video or sound that is already on the web. */
 export function UrlMediaDialog({ kind, onClose }: { kind: MediaKind; onClose: () => void }) {
-  const { editor, kit, t, cx } = useKolom();
+  const { editor, kit, t, cx } = useLipikit();
   const address = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState({ url: '', text: '', caption: '' });
   const [error, setError] = useState<string>();
@@ -45,7 +45,7 @@ export function UrlMediaDialog({ kind, onClose }: { kind: MediaKind; onClose: ()
       size="sm"
       onClose={onClose}
     >
-      <div className={cx('kolom-form')} onKeyDown={onKeyDown} role="presentation">
+      <div className={cx('lipikit-form')} onKeyDown={onKeyDown} role="presentation">
         <Field
           ref={address}
           label={t(`url.address.${kind}`)}
@@ -67,8 +67,8 @@ export function UrlMediaDialog({ kind, onClose }: { kind: MediaKind; onClose: ()
           onChange={set('text')}
         />
         <Field label={t('url.captionOptional')} value={values.caption} onChange={set('caption')} />
-        <div className={cx('kolom-actions')}>
-          <span className={cx('kolom-spacer')} />
+        <div className={cx('lipikit-actions')}>
+          <span className={cx('lipikit-spacer')} />
           <Button variant="outline" onClick={onClose}>
             {t('dialog.cancel')}
           </Button>

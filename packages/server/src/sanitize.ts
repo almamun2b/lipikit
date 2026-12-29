@@ -6,7 +6,7 @@ import {
   resolveContent,
   type ContentConfig,
   type DeepPartial,
-} from '@kolom-editor/core/content';
+} from '@lipikit/core/content';
 import sanitizeHtml from 'sanitize-html';
 
 import { styleOf, type Attribs } from './style';

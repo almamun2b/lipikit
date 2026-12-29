@@ -2,16 +2,16 @@ import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 import { themes } from 'prism-react-renderer';
 
-const REPO = 'https://github.com/almamun2b/kolom';
+const REPO = 'https://github.com/almamun2b/lipikit';
 
 const config: Config = {
-  title: 'Kolom',
+  title: 'Lipikit',
   tagline: 'A fully customisable rich text editor for React and any website',
   favicon: 'img/logo.svg',
   url: process.env.DOCS_URL ?? 'https://almamun2b.github.io',
-  baseUrl: process.env.DOCS_BASE_URL ?? '/kolom/',
+  baseUrl: process.env.DOCS_BASE_URL ?? '/lipikit/',
   organizationName: 'almamun2b',
-  projectName: 'kolom',
+  projectName: 'lipikit',
   trailingSlash: false,
   // Puts the site's own CSS in a cascade layer, so its global rules don't restyle the editor.
   future: { v4: { useCssCascadeLayers: true } },
@@ -57,7 +57,7 @@ const config: Config = {
   themeConfig: {
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
-      title: 'Kolom',
+      title: 'Lipikit',
       logo: { alt: '', src: 'img/logo.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'docs', label: 'Docs', position: 'left' },

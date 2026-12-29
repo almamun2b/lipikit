@@ -1,5 +1,5 @@
 {
-  "name": "@kolom-editor/docs",
+  "name": "@lipikit/docs",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -12,11 +12,11 @@
     "@docusaurus/core": "^3.10.2",
     "@docusaurus/preset-classic": "^3.10.2",
     "@easyops-cn/docusaurus-search-local": "^0.55.3",
-    "@kolom-editor/core": "workspace:*",
-    "@kolom-editor/react": "workspace:*",
-    "@kolom-editor/server": "workspace:*",
-    "@kolom-editor/element": "workspace:*",
-    "@kolom-editor/themes": "workspace:*",
+    "@lipikit/core": "workspace:*",
+    "@lipikit/react": "workspace:*",
+    "@lipikit/server": "workspace:*",
+    "@lipikit/element": "workspace:*",
+    "@lipikit/themes": "workspace:*",
     "@mdx-js/react": "^3.1.1",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",

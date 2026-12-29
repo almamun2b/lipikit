@@ -1,5 +1,5 @@
 {
-  "name": "@kolom-editor/storybook",
+  "name": "@lipikit/storybook",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@kolom-editor/react": "workspace:*",
-    "@kolom-editor/themes": "workspace:*",
+    "@lipikit/react": "workspace:*",
+    "@lipikit/themes": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

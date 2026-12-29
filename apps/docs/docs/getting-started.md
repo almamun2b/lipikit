@@ -5,7 +5,7 @@ title: Getting started
 ## Install
 
 ```bash
-npm install kolom
+npm install lipikit
 ```
 
 React 18.3 or 19 is needed. All packages are ES modules.
@@ -13,12 +13,12 @@ React 18.3 or 19 is needed. All packages are ES modules.
 ## Show the editor
 
 ```tsx
-import { KolomEditor } from 'kolom';
-import 'kolom/styles.css';
+import { LipikitEditor } from 'lipikit';
+import 'lipikit/styles.css';
 
 export function Write() {
   return (
-    <KolomEditor
+    <LipikitEditor
       label="Post body"
       preset="blog"
       defaultValue="<p>Hello</p>"

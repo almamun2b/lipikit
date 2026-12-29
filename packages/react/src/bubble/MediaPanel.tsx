@@ -1,7 +1,7 @@
-import { canEditImage, isBusy, selectedMedia } from '@kolom-editor/core';
+import { canEditImage, isBusy, selectedMedia } from '@lipikit/core';
 import { NodeSelection } from '@tiptap/pm/state';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
 
@@ -12,7 +12,7 @@ type Attr = 'alt' | 'title' | 'caption' | 'failed';
 
 /** The selected picture or player: its address, description, caption and size. */
 export function MediaPanel() {
-  const { editor, kit, t, cx, openDialog } = useKolom();
+  const { editor, kit, t, cx, openDialog } = useLipikit();
   const node = selectedMedia(editor);
   if (!node) return null;
   const pos = editor.state.selection.from;
@@ -37,10 +37,10 @@ export function MediaPanel() {
     />
   );
   return (
-    <div className={cx('kolom-media-panel')}>
+    <div className={cx('lipikit-media-panel')}>
       {attr('failed') ? (
-        <div className={cx('kolom-row', 'kolom-row-between')}>
-          <span className={cx('kolom-error')}>{attr('failed')}</span>
+        <div className={cx('lipikit-row', 'lipikit-row-between')}>
+          <span className={cx('lipikit-error')}>{attr('failed')}</span>
           <Button
             variant="outline"
             onClick={() => {

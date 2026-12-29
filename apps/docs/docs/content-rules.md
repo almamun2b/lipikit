@@ -7,7 +7,7 @@ title: Content rules
 object.
 
 ```ts title="content.ts"
-import { themeSwatches, type ContentConfig, type DeepPartial } from 'kolom/core';
+import { themeSwatches, type ContentConfig, type DeepPartial } from 'lipikit/core';
 
 export const content: DeepPartial<ContentConfig> = {
   headingLevels: [2, 3],
@@ -24,7 +24,7 @@ export const content: DeepPartial<ContentConfig> = {
 ```
 
 ```tsx
-<KolomEditor content={content} />
+<LipikitEditor content={content} />
 ```
 
 Objects are merged with the defaults key by key; lists replace the default whole.
@@ -47,7 +47,7 @@ Objects are merged with the defaults key by key; lists replace the default whole
 | `limits.documentBytes`             | 2,000,000                                                    |
 | `wordsPerMinute`                   | 220                                                          |
 
-Theme colours are stored by name (`var(--kolom-ink-red)`), so published text follows the
+Theme colours are stored by name (`var(--lipikit-ink-red)`), so published text follows the
 reader's theme. A custom colour is stored as `#rrggbb`, and the editor warns when it is hard to
 read on a light or dark page.
 
@@ -57,7 +57,7 @@ YouTube and Vimeo are on by default. Add the others you want, on the page **and*
 since the sanitizer reads the same list:
 
 ```ts
-import { codepen, dailymotion, loom, soundcloud, spotify, vimeo, youtube } from 'kolom/core';
+import { codepen, dailymotion, loom, soundcloud, spotify, vimeo, youtube } from 'lipikit/core';
 
 export const content = { embeds: [youtube, vimeo, loom, spotify] };
 ```
@@ -70,8 +70,8 @@ An embed provider turns a page address into a player address. Its hosts are the 
 player may be loaded from.
 
 ```ts
-import type { EmbedProvider } from 'kolom/core';
-import { vimeo, youtube } from 'kolom/core';
+import type { EmbedProvider } from 'lipikit/core';
+import { vimeo, youtube } from 'lipikit/core';
 
 const peertube: EmbedProvider = {
   name: 'PeerTube',

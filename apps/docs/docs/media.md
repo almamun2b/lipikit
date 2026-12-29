@@ -3,10 +3,10 @@ title: Images, video and audio
 ---
 
 Without adapters, authors add media by web address. Uploads and a media library appear when you
-say how to do them. Kolom has no storage of its own and holds no keys.
+say how to do them. Lipikit has no storage of its own and holds no keys.
 
 ```tsx
-<KolomEditor
+<LipikitEditor
   adapters={{
     media: {
       upload: async (file, { kind, onProgress, signal }) => {
@@ -37,7 +37,7 @@ By default a file is sent as soon as it is added. With `uploadOn: 'save'` it wai
 browser, so an abandoned draft leaves nothing in your storage.
 
 ```tsx
-const ref = useRef<KolomHandle>(null);
+const ref = useRef<LipikitHandle>(null);
 
 async function save() {
   const result = await ref.current!.uploadPending();
@@ -45,7 +45,7 @@ async function save() {
   await store(result.html);
 }
 
-<KolomEditor ref={ref} adapters={{ media: { upload, uploadOn: 'save' } }} />;
+<LipikitEditor ref={ref} adapters={{ media: { upload, uploadOn: 'save' } }} />;
 ```
 
 A file that is not uploaded yet is never part of the HTML from `onChange`.
@@ -66,5 +66,5 @@ The `preview` tool appears when you give a `preview` adapter, which turns the ed
 what your site shows:
 
 ```tsx
-<KolomEditor adapters={{ preview: async (html) => await cleanOnServer(html) }} />
+<LipikitEditor adapters={{ preview: async (html) => await cleanOnServer(html) }} />
 ```

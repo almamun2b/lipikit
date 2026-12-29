@@ -17,7 +17,7 @@ export const outlinePlugin = definePlugin({
     Footnote,
     Footnotes(t('footnotes.label'), t('footnotes.back')),
     Extension.create({
-      name: 'kolomOutline',
+      name: 'lipikitOutline',
       addProseMirrorPlugins() {
         const { editor } = this;
         return [

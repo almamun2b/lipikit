@@ -1,10 +1,10 @@
 import { Button } from '../ui/button';
 
-import { useKolom } from './context';
+import { useLipikit } from './context';
 
 /** Offers the unsaved text of last time. Nothing is replaced until the author says so. */
-export function KolomDraftBanner() {
-  const { autosave, kit, t, part, cx } = useKolom();
+export function LipikitDraftBanner() {
+  const { autosave, kit, t, part, cx } = useLipikit();
   const { draft, restore, discard } = autosave;
   if (!draft) return null;
   const time = new Intl.DateTimeFormat(kit.locale, {
@@ -14,7 +14,7 @@ export function KolomDraftBanner() {
   return (
     <div role="status" {...part('draft-banner')}>
       <span>{t('draft.found', { time })}</span>
-      <span className={cx('kolom-spacer')} />
+      <span className={cx('lipikit-spacer')} />
       <Button variant="outline" onClick={discard}>
         {t('draft.discard')}
       </Button>

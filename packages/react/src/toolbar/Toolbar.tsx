@@ -1,7 +1,7 @@
-import type { ToolState } from '@kolom-editor/core';
+import type { ToolState } from '@lipikit/core';
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { useEditorVersion } from '../editor/use-editor-version';
 
 import {
@@ -53,7 +53,7 @@ function ToolbarRow({
   /** Only the last row has the `+` button. */
   last: boolean;
 } & Required<ToolbarProps>) {
-  const { part, cx, kit } = useKolom();
+  const { part, cx, kit } = useLipikit();
   const ref = useRef<HTMLDivElement>(null);
   const cache = useRef(new Map<string, number>());
   const [measured, setMeasured] = useState<Measured>({
@@ -133,19 +133,19 @@ function ToolbarRow({
   let previous: number | null = null;
 
   return (
-    <div ref={ref} className={cx('kolom-toolbar-row')} data-compact={compact || undefined}>
+    <div ref={ref} className={cx('lipikit-toolbar-row')} data-compact={compact || undefined}>
       {ordered.map(({ state, group }) => {
         const isShown = shown.has(state.id);
         const divided = isShown && previous !== null && previous !== group;
         if (isShown) previous = group;
         return (
           <Fragment key={state.id}>
-            {state.id === firstEnd ? <span className={cx('kolom-spacer')} /> : null}
+            {state.id === firstEnd ? <span className={cx('lipikit-spacer')} /> : null}
             <span
               aria-hidden="true"
               data-divider=""
               hidden={!divided}
-              className={cx('kolom-divider')}
+              className={cx('lipikit-divider')}
             />
             <span {...part('toolbar-group')} data-tool={state.id} hidden={!isShown}>
               <BarTool tool={state} panels={panels} controls={controls} />
@@ -153,7 +153,7 @@ function ToolbarRow({
           </Fragment>
         );
       })}
-      {firstEnd ? null : <span className={cx('kolom-spacer')} />}
+      {firstEnd ? null : <span className={cx('lipikit-spacer')} />}
       {hasMenu && (hidden.length > 0 || extra.length > 0) ? (
         <span data-more="">
           <MoreMenu tools={[...hidden, ...extra]} panels={panels} />
@@ -164,8 +164,8 @@ function ToolbarRow({
 }
 
 /** The tools named by the `toolbar` option, one row per entry. */
-export function KolomToolbar({ panels, controls }: ToolbarProps) {
-  const { editor, kit, t, part, label, tool } = useKolom();
+export function LipikitToolbar({ panels, controls }: ToolbarProps) {
+  const { editor, kit, t, part, label, tool } = useLipikit();
   useEditorVersion(editor);
   const ref = useRef<HTMLDivElement>(null);
   const onKeyDown = useToolbarKeys(ref);

@@ -1,6 +1,6 @@
 ---
 name: add-plugin
-description: Recipe for adding a feature, tool or block to Kolom. Use when adding or changing anything that appears in the editor.
+description: Recipe for adding a feature, tool or block to Lipikit. Use when adding or changing anything that appears in the editor.
 ---
 
 1. Read ARCHITECTURE.md ("Plugin model") and DESIGN.md ("Behaviour").

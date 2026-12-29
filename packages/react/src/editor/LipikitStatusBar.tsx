@@ -1,7 +1,7 @@
-import { elementPath, isPainting } from '@kolom-editor/core';
+import { elementPath, isPainting } from '@lipikit/core';
 import { Fragment, type ReactNode } from 'react';
 
-import { useKolom } from './context';
+import { useLipikit } from './context';
 import { useEditorVersion } from './use-editor-version';
 
 /** Your own items of the status line, by the name the `statusBar` option uses. */
@@ -13,20 +13,20 @@ const NEAR = 0.9;
 
 /** The blocks around the cursor; each selects its block. */
 function ElementPath() {
-  const { editor, t, cx } = useKolom();
+  const { editor, t, cx } = useLipikit();
   return (
     <span
       role="group"
       aria-label={t('status.path')}
       data-status="path"
-      className={cx('kolom-status-path')}
+      className={cx('lipikit-status-path')}
     >
       {elementPath(editor).map((step, i) => (
         <Fragment key={`${step.pos}-${step.type}`}>
           {i ? <span aria-hidden="true">›</span> : null}
           <button
             type="button"
-            className={cx('kolom-status-step')}
+            className={cx('lipikit-status-step')}
             onClick={() => editor.chain().focus().setNodeSelection(step.pos).run()}
           >
             {t(step.label)}
@@ -38,8 +38,8 @@ function ElementPath() {
 }
 
 /** The line under the text: where the cursor is, the counts, and whether it is saved. */
-export function KolomStatusBar({ items = {} }: { items?: StatusItems }) {
-  const { editor, kit, autosave, t, part, cx } = useKolom();
+export function LipikitStatusBar({ items = {} }: { items?: StatusItems }) {
+  const { editor, kit, autosave, t, part, cx } = useLipikit();
   useEditorVersion(editor);
   const names = kit.statusBar.split(/\s+/).filter(Boolean);
   if (!names.length) return null;
@@ -71,7 +71,7 @@ export function KolomStatusBar({ items = {} }: { items?: StatusItems }) {
     if (!shown.length) return;
     drawn.push(
       // Its own direction: in a right-to-left page "11 words" must not read "words 11".
-      <span key={`counts-${drawn.length}`} dir="auto" className={cx('kolom-status-count')}>
+      <span key={`counts-${drawn.length}`} dir="auto" className={cx('lipikit-status-count')}>
         {shown.map((entry, i) => (
           <Fragment key={entry.name}>
             {i ? ' · ' : null}
@@ -94,7 +94,7 @@ export function KolomStatusBar({ items = {} }: { items?: StatusItems }) {
           {own()}
         </span>,
       );
-    else if (name === '|') drawn.push(<span key="spacer" className={cx('kolom-spacer')} />);
+    else if (name === '|') drawn.push(<span key="spacer" className={cx('lipikit-spacer')} />);
     else if (name === 'path') drawn.push(<ElementPath key="path" />);
     else if (name === 'autosave' && autosave.state && autosave.state !== 'idle')
       drawn.push(
@@ -112,10 +112,10 @@ export function KolomStatusBar({ items = {} }: { items?: StatusItems }) {
 
   return (
     <div {...part('status-bar')}>
-      <span role="status" className={cx('kolom-status-hint')}>
+      <span role="status" className={cx('lipikit-status-hint')}>
         {isPainting(editor) ? t('status.painting') : ''}
       </span>
-      {names.includes('|') ? null : <span className={cx('kolom-spacer')} />}
+      {names.includes('|') ? null : <span className={cx('lipikit-spacer')} />}
       {drawn}
     </div>
   );

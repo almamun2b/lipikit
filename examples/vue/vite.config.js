@@ -4,6 +4,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   plugins: [
-    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'kolom-editor' } } }),
+    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'lipikit-editor' } } }),
   ],
 });

@@ -1,5 +1,5 @@
 {
-  "name": "@kolom-editor/example-next",
+  "name": "@lipikit/example-next",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "kolom": "workspace:*",
+    "lipikit": "workspace:*",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

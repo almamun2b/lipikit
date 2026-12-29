@@ -26,7 +26,7 @@ import {
   type Ref,
 } from 'react';
 
-import { useKolom, type Part } from '../editor/context';
+import { useLipikit, type Part } from '../editor/context';
 
 type TriggerProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
 
@@ -84,7 +84,7 @@ export function Popover({
   onOpenChange,
   anchor,
 }: PopoverProps) {
-  const { part, rootElement } = useKolom();
+  const { part, rootElement } = useLipikit();
   const [own, setOwn] = useState(false);
   const open = controlled ?? own;
   const change = (next: boolean) => {

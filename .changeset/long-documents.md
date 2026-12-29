@@ -1,8 +1,8 @@
 ---
-'@kolom-editor/core': minor
-'@kolom-editor/react': minor
-'@kolom-editor/server': minor
-'@kolom-editor/themes': minor
+'@lipikit/core': minor
+'@lipikit/react': minor
+'@lipikit/server': minor
+'@lipikit/themes': minor
 ---
 
 Table of contents, footnotes, anchors, collapsible sections, and templates of your own. The menu

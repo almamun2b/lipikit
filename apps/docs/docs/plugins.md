@@ -7,7 +7,7 @@ Every built-in feature is a plugin, written with the same API as yours.
 ## A tool
 
 ```tsx
-import { definePlugin, defineTool, KolomEditor } from 'kolom';
+import { definePlugin, defineTool, LipikitEditor } from 'lipikit';
 
 const stamp = definePlugin({
   name: 'stamp',
@@ -25,7 +25,7 @@ const stamp = definePlugin({
   ],
 });
 
-<KolomEditor
+<LipikitEditor
   plugins={[stamp]}
   toolbar="bold italic | stamp"
   icons={{ stamp: <span aria-hidden="true">📅</span> }}
@@ -42,7 +42,7 @@ A plugin can bring TipTap extensions, tools, blocks for the `/` menu and message
 
 ```ts
 import { Node } from '@tiptap/core';
-import { definePlugin } from 'kolom';
+import { definePlugin } from 'lipikit';
 
 export const signature = definePlugin({
   name: 'signature',
@@ -68,10 +68,10 @@ sanitizer's `extend` option, or they are removed when you clean the HTML.
 `ui.openDialog(name, data)` opens a window you give in `dialogs`:
 
 ```tsx
-import { Button, Dialog, KolomEditor, useKolom } from 'kolom';
+import { Button, Dialog, LipikitEditor, useLipikit } from 'lipikit';
 
 function Greeting({ onClose }: { onClose: () => void }) {
-  const { editor } = useKolom();
+  const { editor } = useLipikit();
   return (
     <Dialog title="Greeting" onClose={onClose}>
       <Button
@@ -88,7 +88,7 @@ function Greeting({ onClose }: { onClose: () => void }) {
 }
 
 // In a tool: run: ({ ui }) => ui.openDialog('greeting')
-<KolomEditor dialogs={{ greeting: ({ onClose }) => <Greeting onClose={onClose} /> }} />;
+<LipikitEditor dialogs={{ greeting: ({ onClose }) => <Greeting onClose={onClose} /> }} />;
 ```
 
 ## Panels and controls
@@ -97,13 +97,13 @@ A tool with `panel: 'name'` opens `panels.name` behind its ▾; a tool with `con
 drawn by `controls.name` instead of a button.
 
 ```tsx
-<KolomEditor panels={{ swatches: (close) => <Swatches onPick={close} /> }} />
+<LipikitEditor panels={{ swatches: (close) => <Swatches onPick={close} /> }} />
 ```
 
 ## Leave something out
 
 ```tsx
-<KolomEditor exclude={['media', 'table']} />
+<LipikitEditor exclude={['media', 'table']} />
 ```
 
 The names are `base`, `text`, `blocks`, `lists`, `table`, `link`, `media`, `document`,

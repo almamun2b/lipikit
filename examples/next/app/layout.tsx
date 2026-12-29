@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
-import 'kolom/styles.css';
+import 'lipikit/styles.css';
 
-export const metadata = { title: 'Kolom with Next.js', icons: { icon: 'data:,' } };
+export const metadata = { title: 'Lipikit with Next.js', icons: { icon: 'data:,' } };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

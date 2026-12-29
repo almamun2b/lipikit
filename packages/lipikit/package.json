@@ -1,7 +1,7 @@
 {
-  "name": "kolom",
+  "name": "lipikit",
   "version": "0.0.0",
-  "description": "Kolom: a fully customisable rich text editor for React and any website.",
+  "description": "Lipikit: a fully customisable rich text editor for React and any website.",
   "keywords": [
     "editor",
     "rich-text",
@@ -16,8 +16,8 @@
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/almamun2b/kolom.git",
-    "directory": "packages/kolom"
+    "url": "git+https://github.com/almamun2b/lipikit.git",
+    "directory": "packages/lipikit"
   },
   "type": "module",
   "sideEffects": [
@@ -27,22 +27,22 @@
   ],
   "exports": {
     ".": {
-      "@kolom-editor/source": "./src/index.ts",
+      "@lipikit/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./element": {
-      "@kolom-editor/source": "./src/element.ts",
+      "@lipikit/source": "./src/element.ts",
       "types": "./dist/element.d.ts",
       "default": "./dist/element.js"
     },
     "./server": {
-      "@kolom-editor/source": "./src/server.ts",
+      "@lipikit/source": "./src/server.ts",
       "types": "./dist/server.d.ts",
       "default": "./dist/server.js"
     },
     "./core": {
-      "@kolom-editor/source": "./src/core.ts",
+      "@lipikit/source": "./src/core.ts",
       "types": "./dist/core.d.ts",
       "default": "./dist/core.js"
     },
@@ -87,11 +87,11 @@
     "check:package": "publint && attw --pack . --profile esm-only --exclude-entrypoints styles.css content.css behaviour.css tokens.css"
   },
   "dependencies": {
-    "@kolom-editor/core": "workspace:*",
-    "@kolom-editor/element": "workspace:*",
-    "@kolom-editor/react": "workspace:*",
-    "@kolom-editor/server": "workspace:*",
-    "@kolom-editor/themes": "workspace:*"
+    "@lipikit/core": "workspace:*",
+    "@lipikit/element": "workspace:*",
+    "@lipikit/react": "workspace:*",
+    "@lipikit/server": "workspace:*",
+    "@lipikit/themes": "workspace:*"
   },
   "devDependencies": {
     "react": "^19.3.1",

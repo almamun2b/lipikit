@@ -1,172 +1,172 @@
 /*
- * How a text looks: in the editor and on the published page. Put `kolom-content` on the element
+ * How a text looks: in the editor and on the published page. Put `lipikit-content` on the element
  * that holds sanitized HTML. Every rule is in a layer, so your own CSS always wins.
  */
-@layer kolom.base {
-  :where(.kolom-content) {
-    color: var(--kolom-color-text);
-    font-family: var(--kolom-font-content);
-    font-size: var(--kolom-content-size, 1rem);
-    line-height: var(--kolom-content-leading, 1.75);
+@layer lipikit.base {
+  :where(.lipikit-content) {
+    color: var(--lipikit-color-text);
+    font-family: var(--lipikit-font-content);
+    font-size: var(--lipikit-content-size, 1rem);
+    line-height: var(--lipikit-content-leading, 1.75);
     overflow-wrap: anywhere;
   }
-  :where(.kolom-content) :where(p, ul, ol, blockquote, pre, table, figure, hr, .callout) {
+  :where(.lipikit-content) :where(p, ul, ol, blockquote, pre, table, figure, hr, .callout) {
     margin: 0;
   }
-  :where(.kolom-content) > * + *,
-  :where(.kolom-content) :where(blockquote, .callout > div, td, th, li) > * + * {
+  :where(.lipikit-content) > * + *,
+  :where(.lipikit-content) :where(blockquote, .callout > div, td, th, li) > * + * {
     margin-block-start: 0.9em;
   }
-  :where(.kolom-content) :where(h1, h2, h3, h4, h5, h6) {
+  :where(.lipikit-content) :where(h1, h2, h3, h4, h5, h6) {
     margin-block: 1.6em 0;
-    font-family: var(--kolom-font-heading, inherit);
+    font-family: var(--lipikit-font-heading, inherit);
     font-weight: 700;
     line-height: 1.25;
     letter-spacing: -0.01em;
   }
-  :where(.kolom-content) > :first-child {
+  :where(.lipikit-content) > :first-child {
     margin-block-start: 0;
   }
-  :where(.kolom-content) h1 {
+  :where(.lipikit-content) h1 {
     font-size: 2em;
   }
-  :where(.kolom-content) h2 {
+  :where(.lipikit-content) h2 {
     font-size: 1.5em;
   }
-  :where(.kolom-content) h3 {
+  :where(.lipikit-content) h3 {
     font-size: 1.25em;
   }
-  :where(.kolom-content) h4 {
+  :where(.lipikit-content) h4 {
     font-size: 1.125em;
   }
-  :where(.kolom-content) :where(h5, h6) {
+  :where(.lipikit-content) :where(h5, h6) {
     font-size: 1em;
   }
-  :where(.kolom-content) p.lede {
-    color: var(--kolom-color-text-muted);
+  :where(.lipikit-content) p.lede {
+    color: var(--lipikit-color-text-muted);
     font-size: 1.125em;
     line-height: 1.65;
   }
-  :where(.kolom-content) a {
-    color: var(--kolom-color-accent-text);
+  :where(.lipikit-content) a {
+    color: var(--lipikit-color-accent-text);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  :where(.kolom-content) :where(ul, ol) {
+  :where(.lipikit-content) :where(ul, ol) {
     padding-inline-start: 1.5em;
   }
-  :where(.kolom-content) ul {
+  :where(.lipikit-content) ul {
     list-style: disc;
   }
-  :where(.kolom-content) :where(ul, ol) ul {
+  :where(.lipikit-content) :where(ul, ol) ul {
     list-style: circle;
   }
-  :where(.kolom-content) :where(ul, ol) :where(ul, ol) ul {
+  :where(.lipikit-content) :where(ul, ol) :where(ul, ol) ul {
     list-style: square;
   }
-  :where(.kolom-content) ol {
+  :where(.lipikit-content) ol {
     list-style: decimal;
   }
-  :where(.kolom-content) li + li {
+  :where(.lipikit-content) li + li {
     margin-block-start: 0.3em;
   }
-  :where(.kolom-content) li > :where(ul, ol) {
+  :where(.lipikit-content) li > :where(ul, ol) {
     margin-block-start: 0.3em;
   }
-  :where(.kolom-content) li > p {
+  :where(.lipikit-content) li > p {
     margin: 0;
   }
   /* Paragraphs moved in by the author, in smaller steps on a phone. */
-  :where(.kolom-content) [data-indent] {
-    margin-inline-start: calc(var(--kolom-steps) * clamp(1rem, 4vw, 2.5rem));
+  :where(.lipikit-content) [data-indent] {
+    margin-inline-start: calc(var(--lipikit-steps) * clamp(1rem, 4vw, 2.5rem));
   }
-  :where(.kolom-content) [data-indent='1'] {
-    --kolom-steps: 1;
+  :where(.lipikit-content) [data-indent='1'] {
+    --lipikit-steps: 1;
   }
-  :where(.kolom-content) [data-indent='2'] {
-    --kolom-steps: 2;
+  :where(.lipikit-content) [data-indent='2'] {
+    --lipikit-steps: 2;
   }
-  :where(.kolom-content) [data-indent='3'] {
-    --kolom-steps: 3;
+  :where(.lipikit-content) [data-indent='3'] {
+    --lipikit-steps: 3;
   }
-  :where(.kolom-content) [data-indent='4'] {
-    --kolom-steps: 4;
+  :where(.lipikit-content) [data-indent='4'] {
+    --lipikit-steps: 4;
   }
-  :where(.kolom-content) [data-indent='5'] {
-    --kolom-steps: 5;
+  :where(.lipikit-content) [data-indent='5'] {
+    --lipikit-steps: 5;
   }
-  :where(.kolom-content) [data-indent='6'] {
-    --kolom-steps: 6;
+  :where(.lipikit-content) [data-indent='6'] {
+    --lipikit-steps: 6;
   }
-  :where(.kolom-content) blockquote {
-    border-inline-start: 3px solid var(--kolom-color-accent);
-    color: var(--kolom-color-text-muted);
+  :where(.lipikit-content) blockquote {
+    border-inline-start: 3px solid var(--lipikit-color-accent);
+    color: var(--lipikit-color-text-muted);
     padding-inline-start: 1em;
   }
-  :where(.kolom-content) code {
-    border: 1px solid var(--kolom-color-border);
-    border-radius: var(--kolom-radius-sm);
-    background: var(--kolom-color-surface-sunken);
-    font-family: var(--kolom-font-mono);
+  :where(.lipikit-content) code {
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-sm);
+    background: var(--lipikit-color-surface-sunken);
+    font-family: var(--lipikit-font-mono);
     font-size: 0.9em;
     padding: 0.1em 0.35em;
   }
-  :where(.kolom-content) pre {
+  :where(.lipikit-content) pre {
     overflow: auto;
-    border: 1px solid var(--kolom-color-border);
-    border-radius: var(--kolom-radius-lg);
-    background: var(--kolom-color-surface-sunken);
-    color: var(--kolom-color-text);
-    font-family: var(--kolom-font-mono);
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-lg);
+    background: var(--lipikit-color-surface-sunken);
+    color: var(--lipikit-color-text);
+    font-family: var(--lipikit-font-mono);
     font-size: 0.875em;
     line-height: 1.65;
     padding: 1.1em 1.35em;
     overflow-wrap: normal;
   }
-  :where(.kolom-content) pre code {
+  :where(.lipikit-content) pre code {
     border: 0;
     border-radius: 0;
     background: none;
     font: inherit;
     padding: 0;
   }
-  :where(.kolom-content) :where(.hljs-comment, .hljs-quote) {
-    color: var(--kolom-color-text-muted);
+  :where(.lipikit-content) :where(.hljs-comment, .hljs-quote) {
+    color: var(--lipikit-color-text-muted);
     font-style: italic;
   }
-  :where(.kolom-content) :where(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type) {
-    color: var(--kolom-color-accent-text);
+  :where(.lipikit-content) :where(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type) {
+    color: var(--lipikit-color-accent-text);
   }
-  :where(.kolom-content) :where(.hljs-string, .hljs-attr, .hljs-title, .hljs-section) {
-    color: var(--kolom-ink-green);
+  :where(.lipikit-content) :where(.hljs-string, .hljs-attr, .hljs-title, .hljs-section) {
+    color: var(--lipikit-ink-green);
   }
-  :where(.kolom-content) :where(.hljs-number, .hljs-literal, .hljs-symbol) {
-    color: var(--kolom-ink-orange);
+  :where(.lipikit-content) :where(.hljs-number, .hljs-literal, .hljs-symbol) {
+    color: var(--lipikit-ink-orange);
   }
-  :where(.kolom-content) :where(.hljs-variable, .hljs-template-variable, .hljs-name) {
-    color: var(--kolom-ink-blue);
+  :where(.lipikit-content) :where(.hljs-variable, .hljs-template-variable, .hljs-name) {
+    color: var(--lipikit-ink-blue);
   }
-  :where(.kolom-content) hr {
+  :where(.lipikit-content) hr {
     border: 0;
-    border-block-start: 1px solid var(--kolom-color-border-strong);
+    border-block-start: 1px solid var(--lipikit-color-border-strong);
     margin-block: 1.8em;
   }
-  :where(.kolom-content) mark {
+  :where(.lipikit-content) mark {
     border-radius: 0.25rem;
-    background: color-mix(in srgb, var(--kolom-color-accent) 24%, transparent);
+    background: color-mix(in srgb, var(--lipikit-color-accent) 24%, transparent);
     color: inherit;
     padding: 0.05em 0.2em;
   }
-  :where(.kolom-content) .callout {
+  :where(.lipikit-content) .callout {
     display: flex;
     align-items: flex-start;
-    gap: var(--kolom-space-3);
-    border: 1px solid var(--kolom-color-border);
-    border-radius: var(--kolom-radius-lg);
-    background: var(--kolom-color-hover);
-    padding: var(--kolom-content-padding, var(--kolom-space-4) var(--kolom-space-5));
+    gap: var(--lipikit-space-3);
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-lg);
+    background: var(--lipikit-color-hover);
+    padding: var(--lipikit-content-padding, var(--lipikit-space-4) var(--lipikit-space-5));
   }
-  :where(.kolom-content) .callout::before {
+  :where(.lipikit-content) .callout::before {
     content: 'i';
     flex: none;
     display: grid;
@@ -174,55 +174,55 @@
     width: 20px;
     height: 20px;
     margin-block-start: 0.2em;
-    border: 1.5px solid var(--kolom-color-accent);
+    border: 1.5px solid var(--lipikit-color-accent);
     border-radius: 50%;
-    color: var(--kolom-color-accent-text);
-    font: 600 12px/1 var(--kolom-font-ui);
+    color: var(--lipikit-color-accent-text);
+    font: 600 12px/1 var(--lipikit-font-ui);
   }
-  :where(.kolom-content) .callout > div {
+  :where(.lipikit-content) .callout > div {
     min-width: 0;
     flex: 1;
   }
-  :where(.kolom-content) .mention {
-    border-radius: var(--kolom-radius-sm);
-    background: var(--kolom-color-hover);
-    color: var(--kolom-color-accent-text);
+  :where(.lipikit-content) .mention {
+    border-radius: var(--lipikit-radius-sm);
+    background: var(--lipikit-color-hover);
+    color: var(--lipikit-color-accent-text);
     padding-inline: 2px;
     font-weight: 500;
     white-space: nowrap;
   }
-  :where(.kolom-content) ul[data-type='taskList'] {
+  :where(.lipikit-content) ul[data-type='taskList'] {
     list-style: none;
     padding-inline-start: 0;
   }
-  :where(.kolom-content) ul[data-type='taskList'] li {
+  :where(.lipikit-content) ul[data-type='taskList'] li {
     display: flex;
     align-items: flex-start;
-    gap: var(--kolom-space-2);
+    gap: var(--lipikit-space-2);
   }
-  :where(.kolom-content) ul[data-type='taskList'] li > div {
+  :where(.lipikit-content) ul[data-type='taskList'] li > div {
     min-width: 0;
     flex: 1;
     margin: 0;
   }
-  :where(.kolom-content) ul[data-type='taskList'] input[type='checkbox'] {
-    accent-color: var(--kolom-color-accent);
+  :where(.lipikit-content) ul[data-type='taskList'] input[type='checkbox'] {
+    accent-color: var(--lipikit-color-accent);
     margin-block-start: 0.45em;
   }
 
   /* Tables: separate borders allow the rounded frame. */
-  :where(.kolom-content) table {
+  :where(.lipikit-content) table {
     width: 100%;
     margin-block: 1.4em;
-    border: 1px solid var(--kolom-color-border-strong);
-    border-radius: var(--kolom-radius-lg);
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-lg);
     border-collapse: separate;
     border-spacing: 0;
     font-size: 0.9375em;
     line-height: 1.6;
   }
-  :where(.kolom-content) :where(th, td) {
-    border: 0 solid var(--kolom-color-border-strong);
+  :where(.lipikit-content) :where(th, td) {
+    border: 0 solid var(--lipikit-color-border-strong);
     border-width: 0 1px 1px 0;
     padding: 0.65em 0.9em;
     text-align: start;
@@ -230,172 +230,172 @@
     /* Whole words, even in a narrow column; the box around the table scrolls instead. */
     overflow-wrap: break-word;
   }
-  :where(.kolom-content) tr > :last-child {
+  :where(.lipikit-content) tr > :last-child {
     border-inline-end-width: 0;
   }
-  :where(.kolom-content) table > :last-child > tr:last-child > * {
+  :where(.lipikit-content) table > :last-child > tr:last-child > * {
     border-block-end-width: 0;
   }
   /* Cells in the corners follow the frame's curve. */
-  :where(.kolom-content) table > :nth-child(1 of thead, tbody) > tr:first-child > :first-child {
-    border-start-start-radius: calc(var(--kolom-radius-lg) - 1px);
+  :where(.lipikit-content) table > :nth-child(1 of thead, tbody) > tr:first-child > :first-child {
+    border-start-start-radius: calc(var(--lipikit-radius-lg) - 1px);
   }
-  :where(.kolom-content) table > :nth-child(1 of thead, tbody) > tr:first-child > :last-child {
-    border-start-end-radius: calc(var(--kolom-radius-lg) - 1px);
+  :where(.lipikit-content) table > :nth-child(1 of thead, tbody) > tr:first-child > :last-child {
+    border-start-end-radius: calc(var(--lipikit-radius-lg) - 1px);
   }
-  :where(.kolom-content) table > :last-child > tr:last-child > :first-child {
-    border-end-start-radius: calc(var(--kolom-radius-lg) - 1px);
+  :where(.lipikit-content) table > :last-child > tr:last-child > :first-child {
+    border-end-start-radius: calc(var(--lipikit-radius-lg) - 1px);
   }
-  :where(.kolom-content) table > :last-child > tr:last-child > :last-child {
-    border-end-end-radius: calc(var(--kolom-radius-lg) - 1px);
+  :where(.lipikit-content) table > :last-child > tr:last-child > :last-child {
+    border-end-end-radius: calc(var(--lipikit-radius-lg) - 1px);
   }
-  :where(.kolom-content) table[data-style='plain'] tr:nth-child(odd) > td {
+  :where(.lipikit-content) table[data-style='plain'] tr:nth-child(odd) > td {
     background-color: transparent;
   }
-  :where(.kolom-content) table[data-style='borderless'],
-  :where(.kolom-content) table[data-style='borderless'] :where(th, td) {
+  :where(.lipikit-content) table[data-style='borderless'],
+  :where(.lipikit-content) table[data-style='borderless'] :where(th, td) {
     border-width: 0;
     background-color: transparent;
   }
-  :where(.kolom-content) :where(td, th)[data-valign='middle'] {
+  :where(.lipikit-content) :where(td, th)[data-valign='middle'] {
     vertical-align: middle;
   }
-  :where(.kolom-content) :where(td, th)[data-valign='bottom'] {
+  :where(.lipikit-content) :where(td, th)[data-valign='bottom'] {
     vertical-align: bottom;
   }
-  :where(.kolom-content) th {
-    background: color-mix(in srgb, var(--kolom-color-accent) 14%, transparent);
+  :where(.lipikit-content) th {
+    background: color-mix(in srgb, var(--lipikit-color-accent) 14%, transparent);
     font-weight: 600;
   }
-  :where(.kolom-content) tr:nth-child(odd) > td {
-    background: var(--kolom-color-surface-sunken);
+  :where(.lipikit-content) tr:nth-child(odd) > td {
+    background: var(--lipikit-color-surface-sunken);
   }
-  :where(.kolom-content) :where(td, th) > p {
+  :where(.lipikit-content) :where(td, th) > p {
     margin: 0;
   }
-  :where(.kolom-content) .kolom-table-scroll {
+  :where(.lipikit-content) .lipikit-table-scroll {
     overflow-x: auto;
     margin-block: 1.4em;
-    border-radius: var(--kolom-radius-lg);
+    border-radius: var(--lipikit-radius-lg);
   }
-  :where(.kolom-content) .kolom-table-scroll:focus-visible {
-    outline: 2px solid var(--kolom-color-focus);
+  :where(.lipikit-content) .lipikit-table-scroll:focus-visible {
+    outline: 2px solid var(--lipikit-color-focus);
     outline-offset: 2px;
   }
-  :where(.kolom-content) .kolom-table-scroll table {
+  :where(.lipikit-content) .lipikit-table-scroll table {
     margin: 0;
   }
 
   /* A section the reader opens and closes. The second selector is its shape in the editor. */
-  :where(.kolom-content) details,
-  :where(.kolom-content) div[data-type='details'] {
-    padding: var(--kolom-space-2) var(--kolom-space-3);
-    border: 1px solid var(--kolom-color-border);
-    border-radius: var(--kolom-radius-md);
+  :where(.lipikit-content) details,
+  :where(.lipikit-content) div[data-type='details'] {
+    padding: var(--lipikit-space-2) var(--lipikit-space-3);
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-md);
   }
-  :where(.kolom-content) summary {
+  :where(.lipikit-content) summary {
     font-weight: 600;
   }
-  :where(.kolom-content) details > summary {
+  :where(.lipikit-content) details > summary {
     cursor: pointer;
   }
-  :where(.kolom-content) details[open] > summary,
-  :where(.kolom-content) div[data-type='details'].is-open summary {
-    margin-block-end: var(--kolom-space-2);
+  :where(.lipikit-content) details[open] > summary,
+  :where(.lipikit-content) div[data-type='details'].is-open summary {
+    margin-block-end: var(--lipikit-space-2);
   }
 
   /* The list of headings, and the notes at the end. */
-  :where(.kolom-content) nav.toc {
-    padding: var(--kolom-space-3) var(--kolom-space-4);
-    border-inline-start: 3px solid var(--kolom-color-accent);
-    background: var(--kolom-color-surface-sunken);
+  :where(.lipikit-content) nav.toc {
+    padding: var(--lipikit-space-3) var(--lipikit-space-4);
+    border-inline-start: 3px solid var(--lipikit-color-accent);
+    background: var(--lipikit-color-surface-sunken);
   }
-  :where(.kolom-content) nav.toc ol {
+  :where(.lipikit-content) nav.toc ol {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  :where(.kolom-content) nav.toc li {
+  :where(.lipikit-content) nav.toc li {
     margin: 2px 0;
   }
-  :where(.kolom-content) nav.toc li[data-level='3'] {
+  :where(.lipikit-content) nav.toc li[data-level='3'] {
     padding-inline-start: 1.25em;
   }
-  :where(.kolom-content) nav.toc li[data-level='4'] {
+  :where(.lipikit-content) nav.toc li[data-level='4'] {
     padding-inline-start: 2.5em;
   }
-  :where(.kolom-content) nav.toc :where(li[data-level='5'], li[data-level='6']) {
+  :where(.lipikit-content) nav.toc :where(li[data-level='5'], li[data-level='6']) {
     padding-inline-start: 3.75em;
   }
-  :where(.kolom-content) section.footnotes {
-    padding-block-start: var(--kolom-space-3);
-    border-block-start: 1px solid var(--kolom-color-border);
-    color: var(--kolom-color-text-muted);
+  :where(.lipikit-content) section.footnotes {
+    padding-block-start: var(--lipikit-space-3);
+    border-block-start: 1px solid var(--lipikit-color-border);
+    color: var(--lipikit-color-text-muted);
     font-size: 0.875em;
   }
-  :where(.kolom-content) section.footnotes p {
+  :where(.lipikit-content) section.footnotes p {
     margin: 0;
   }
-  :where(.kolom-content) sup.footnote a::before {
+  :where(.lipikit-content) sup.footnote a::before {
     content: '[';
   }
-  :where(.kolom-content) sup.footnote a::after {
+  :where(.lipikit-content) sup.footnote a::after {
     content: ']';
   }
 
   /* Pictures, videos and players, with their captions. */
-  :where(.kolom-content) figure {
+  :where(.lipikit-content) figure {
     margin: 1.6em 0;
   }
-  :where(.kolom-content) img {
+  :where(.lipikit-content) img {
     max-width: 100%;
     height: auto;
-    border-radius: var(--kolom-radius-lg);
+    border-radius: var(--lipikit-radius-lg);
   }
-  :where(.kolom-content) figure img {
+  :where(.lipikit-content) figure img {
     display: block;
     margin-inline: auto;
     /* With a size that isn't the picture's own shape, it is cropped, never squashed. */
     object-fit: cover;
   }
-  :where(.kolom-content) figure :where(video, iframe) {
+  :where(.lipikit-content) figure :where(video, iframe) {
     display: block;
     width: 100%;
     max-width: 100%;
     margin-inline: auto;
-    border: 1px solid var(--kolom-color-border);
-    border-radius: var(--kolom-radius-lg);
-    background: var(--kolom-color-surface-sunken);
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-lg);
+    background: var(--lipikit-color-surface-sunken);
     object-fit: cover;
   }
-  :where(.kolom-content) figure video {
+  :where(.lipikit-content) figure video {
     height: auto;
   }
-  :where(.kolom-content) figure iframe {
+  :where(.lipikit-content) figure iframe {
     aspect-ratio: 16 / 9;
     height: auto;
   }
-  :where(.kolom-content) figure audio {
+  :where(.lipikit-content) figure audio {
     display: block;
     width: 100%;
     max-width: 100%;
     margin-inline: auto;
   }
-  :where(.kolom-content) figure[data-align='left'] :where(img, video, iframe, audio) {
+  :where(.lipikit-content) figure[data-align='left'] :where(img, video, iframe, audio) {
     margin-inline: 0 auto;
   }
-  :where(.kolom-content) figure[data-align='right'] :where(img, video, iframe, audio) {
+  :where(.lipikit-content) figure[data-align='right'] :where(img, video, iframe, audio) {
     margin-inline: auto 0;
   }
-  :where(.kolom-content) figure[data-align='left'] figcaption {
+  :where(.lipikit-content) figure[data-align='left'] figcaption {
     text-align: left;
   }
-  :where(.kolom-content) figure[data-align='right'] figcaption {
+  :where(.lipikit-content) figure[data-align='right'] figcaption {
     text-align: right;
   }
-  :where(.kolom-content) figcaption {
+  :where(.lipikit-content) figcaption {
     margin-block-start: 0.55rem;
-    color: var(--kolom-color-text-muted);
+    color: var(--lipikit-color-text-muted);
     font-size: 0.875em;
     line-height: 1.5;
     text-align: center;

@@ -1,4 +1,4 @@
-import type { SuggestionMenuProps, SuggestionMenuRenderer } from '@kolom-editor/core';
+import type { SuggestionMenuProps, SuggestionMenuRenderer } from '@lipikit/core';
 
 export interface SuggestionState {
   props: SuggestionMenuProps;
@@ -30,9 +30,9 @@ export function createSuggestionStore() {
     return {
       onStart: (props) => {
         const element = document.createElement('div');
-        element.dataset.kolomSuggest = '';
+        element.dataset.lipikitSuggest = '';
         // Inside the editor, which can lie over the whole page (full screen).
-        const root = props.editor.view.dom.closest('[data-kolom]');
+        const root = props.editor.view.dom.closest('[data-lipikit]');
         (root ?? document.body).append(element);
         release = props.mount(element);
         set({ props, element, active: 0 });

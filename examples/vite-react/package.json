@@ -1,5 +1,5 @@
 {
-  "name": "@kolom-editor/example-vite-react",
+  "name": "@lipikit/example-vite-react",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "kolom": "workspace:*",
+    "lipikit": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

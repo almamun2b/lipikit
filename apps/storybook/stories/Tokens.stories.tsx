@@ -1,4 +1,4 @@
-import { defaultIcons, Icon, KolomRoot } from '@kolom-editor/react';
+import { defaultIcons, Icon, LipikitRoot } from '@lipikit/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { COLOR_NAMES } from './tokens';
@@ -17,12 +17,12 @@ function Swatches({ names }: { names: readonly string[] }) {
             style={{
               display: 'block',
               height: '3rem',
-              border: '1px solid var(--kolom-color-border)',
-              borderRadius: 'var(--kolom-radius-md)',
-              background: `var(--kolom-${name})`,
+              border: '1px solid var(--lipikit-color-border)',
+              borderRadius: 'var(--lipikit-radius-md)',
+              background: `var(--lipikit-${name})`,
             }}
           />
-          <code>--kolom-{name}</code>
+          <code>--lipikit-{name}</code>
         </li>
       ))}
     </ul>
@@ -31,7 +31,7 @@ function Swatches({ names }: { names: readonly string[] }) {
 
 export const Colours: Story = {
   render: () => (
-    <div data-kolom="" data-theme="inherit">
+    <div data-lipikit="" data-theme="inherit">
       <h2>Interface</h2>
       <Swatches
         names={[
@@ -59,7 +59,7 @@ export const Colours: Story = {
 
 export const Icons: Story = {
   render: () => (
-    <KolomRoot label="Icons">
+    <LipikitRoot label="Icons">
       <ul style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', listStyle: 'none' }}>
         {Object.keys(defaultIcons).map((name) => (
           <li key={name} style={{ width: '8rem', textAlign: 'center' }}>
@@ -70,6 +70,6 @@ export const Icons: Story = {
           </li>
         ))}
       </ul>
-    </KolomRoot>
+    </LipikitRoot>
   ),
 };

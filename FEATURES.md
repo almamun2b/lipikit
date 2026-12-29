@@ -46,32 +46,32 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 | Feature                                                   | Status | Test                                              |
 | --------------------------------------------------------- | ------ | ------------------------------------------------- |
-| Toolbar with overflow `+` menu and split buttons          | ✅     | `KolomEditor.test`, `split.test`; e2e             |
+| Toolbar with overflow `+` menu and split buttons          | ✅     | `LipikitEditor.test`, `split.test`; e2e           |
 | Keyboard toolbar: one tab stop, arrows follow LTR and RTL | ✅     | e2e `the toolbar is one tab stop…`                |
 | `/` block menu                                            | ✅     | e2e `the / menu adds…`                            |
 | Bubble menus: text, table, code, media                    | ✅     | e2e `selected words…`; `parts.test`               |
 | Special characters and emoji pickers                      | ✅     | `parts.test`; e2e                                 |
 | Find and replace                                          | ✅     | `editing.test`; e2e                               |
-| Source code view                                          | ✅     | `KolomEditor.test`; e2e                           |
-| Preview                                                   | ✅     | `KolomEditor.test`; e2e                           |
+| Source code view                                          | ✅     | `LipikitEditor.test`; e2e                         |
+| Preview                                                   | ✅     | `LipikitEditor.test`; e2e                         |
 | Accessibility check                                       | ✅     | `parts.test`; e2e                                 |
-| Full screen                                               | ✅     | `KolomEditor.test`; e2e                           |
+| Full screen                                               | ✅     | `LipikitEditor.test`; e2e                         |
 | Spell check toggle                                        | ✅     | e2e `spell check…`                                |
-| Undo, redo, word count and reading time                   | ✅     | e2e `undo and redo…`; `KolomEditor.test`          |
+| Undo, redo, word count and reading time                   | ✅     | e2e `undo and redo…`; `LipikitEditor.test`        |
 | Clean paste from other pages; long paste keeps its place  | ✅     | e2e `colours of another page…`, `a long article…` |
 
 ### Platform
 
-| Feature                                                  | Status | Test                                       |
-| -------------------------------------------------------- | ------ | ------------------------------------------ |
-| Plugin, tool and block API                               | ✅     | `kit.test`, `KolomEditor.test`             |
-| Configurable toolbar, presets, shortcuts                 | ✅     | `kit.test`                                 |
-| Design tokens, light/dark/auto, `classNames`, `unstyled` | ✅     | `KolomEditor.test`; e2e axe, `visual.spec` |
-| Replaceable icons, components and messages (`en`, `bn`)  | ✅     | `KolomEditor.test`, `kit.test`             |
-| Server sanitizer sharing the editor's content rules      | ✅     | `server.test`                              |
-| `<kolom-editor>` custom element and CDN bundle           | ✅     | `element.test`; e2e `element.spec`         |
-| One-install `kolom` package                              | ✅     | `pnpm smoke`                               |
-| Examples: Vite, Next.js, Vue, plain HTML                 | 🟨     | built in CI; e2e `vue.spec`                |
+| Feature                                                  | Status | Test                                         |
+| -------------------------------------------------------- | ------ | -------------------------------------------- |
+| Plugin, tool and block API                               | ✅     | `kit.test`, `LipikitEditor.test`             |
+| Configurable toolbar, presets, shortcuts                 | ✅     | `kit.test`                                   |
+| Design tokens, light/dark/auto, `classNames`, `unstyled` | ✅     | `LipikitEditor.test`; e2e axe, `visual.spec` |
+| Replaceable icons, components and messages (`en`, `bn`)  | ✅     | `LipikitEditor.test`, `kit.test`             |
+| Server sanitizer sharing the editor's content rules      | ✅     | `server.test`                                |
+| `<lipikit-editor>` custom element and CDN bundle         | ✅     | `element.test`; e2e `element.spec`           |
+| One-install `lipikit` package                            | ✅     | `pnpm smoke`                                 |
+| Examples: Vite, Next.js, Vue, plain HTML                 | 🟨     | built in CI; e2e `vue.spec`                  |
 
 ## 0.2 — editor suite
 

@@ -63,7 +63,7 @@ const send = (editor: Editor, change: Partial<Found>) => {
 };
 
 const showCurrent = (editor: Editor) => {
-  editor.view.dom.querySelector('.kolom-found-current')?.scrollIntoView({ block: 'nearest' });
+  editor.view.dom.querySelector('.lipikit-found-current')?.scrollIntoView({ block: 'nearest' });
 };
 
 /** Looks for the words and starts at the first match after the cursor. */
@@ -137,7 +137,7 @@ export const FindReplace = Extension.create({
             state.doc,
             matches.map(({ from, to }, i) =>
               Decoration.inline(from, to, {
-                class: i === current ? 'kolom-found kolom-found-current' : 'kolom-found',
+                class: i === current ? 'lipikit-found lipikit-found-current' : 'lipikit-found',
               }),
             ),
           );

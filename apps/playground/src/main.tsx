@@ -1,5 +1,5 @@
-import { KolomEditor } from '@kolom-editor/react';
-import '@kolom-editor/themes/styles.css';
+import { LipikitEditor } from '@lipikit/react';
+import '@lipikit/themes/styles.css';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -40,7 +40,7 @@ function App() {
   const [html, setHtml] = useState(sample);
   return (
     <main>
-      <KolomEditor
+      <LipikitEditor
         label="Body"
         preset={preset}
         locale={locale}

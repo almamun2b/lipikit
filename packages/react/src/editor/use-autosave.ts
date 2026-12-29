@@ -9,7 +9,7 @@ import {
   type Draft,
   type Editor,
   type SaveState,
-} from '@kolom-editor/core';
+} from '@lipikit/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export interface Autosave {

@@ -1,8 +1,8 @@
-import type { ContextMenuLayout, ToolState } from '@kolom-editor/core';
+import type { ContextMenuLayout, ToolState } from '@lipikit/core';
 import type { Editor } from '@tiptap/core';
 import { Fragment, useEffect, useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { useEditorVersion } from '../editor/use-editor-version';
 import { MenuSeparator } from '../ui/menu';
 import { afterClose } from '../ui/popover';
@@ -39,8 +39,12 @@ function groupsAt(
  * The editor's own right-click menu, from the `contextMenu` option. Where it has nothing to
  * offer, with Shift held, and on a touch screen, the browser's menu is shown as usual.
  */
-export function KolomContextMenu({ panels }: { panels?: Readonly<Record<string, PanelRenderer>> }) {
-  const { editor, kit, t, tool, rootElement } = useKolom();
+export function LipikitContextMenu({
+  panels,
+}: {
+  panels?: Readonly<Record<string, PanelRenderer>>;
+}) {
+  const { editor, kit, t, tool, rootElement } = useLipikit();
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   useEditorVersion(editor);
 

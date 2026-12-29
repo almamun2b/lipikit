@@ -16,7 +16,7 @@ permissions: {}
 jobs:
   release:
     # Off until the npm side is set up: set the repository variable RELEASE_ENABLED to "true".
-    if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/kolom'
+    if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/lipikit'
     runs-on: ubuntu-latest
     permissions:
       contents: write

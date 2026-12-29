@@ -1,26 +1,19 @@
-import {
-  closeFind,
-  find,
-  foundIn,
-  replaceMatches,
-  stepMatch,
-  type FindQuery,
-} from '@kolom-editor/core';
+import { closeFind, find, foundIn, replaceMatches, stepMatch, type FindQuery } from '@lipikit/core';
 import { useEffect, useRef, useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { useEditorVersion } from '../editor/use-editor-version';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
 
 /** The search line under the toolbar. The matches are coloured in the text as you type. */
-export function KolomFindPanel() {
-  const { finding } = useKolom();
+export function LipikitFindPanel() {
+  const { finding } = useLipikit();
   return finding ? <Panel /> : null;
 }
 
 function Panel() {
-  const { editor, t, part, cx, toggleFind } = useKolom();
+  const { editor, t, part, cx, toggleFind } = useLipikit();
   useEditorVersion(editor);
   const ref = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState<FindQuery>(() => {
@@ -89,7 +82,7 @@ function Panel() {
         else replace(false);
       }}
     >
-      <div className={cx('kolom-find-row')}>
+      <div className={cx('lipikit-find-row')}>
         <Field
           ref={ref}
           label={t('find.find')}
@@ -101,7 +94,7 @@ function Panel() {
             change({ text: event.target.value });
           }}
         />
-        <span role="status" className={cx('kolom-find-status')}>
+        <span role="status" className={cx('lipikit-find-status')}>
           {status}
         </span>
         <Button
@@ -137,7 +130,7 @@ function Panel() {
           }}
         />
       </div>
-      <div className={cx('kolom-find-row')}>
+      <div className={cx('lipikit-find-row')}>
         <Field
           label={t('find.replaceWith')}
           hideLabel

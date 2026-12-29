@@ -41,7 +41,7 @@ function startDrag(view: EditorView, block: Block, event: DragEvent) {
 
 function createHandle(title: string) {
   const handle = document.createElement('div');
-  handle.className = 'kolom-drag-handle';
+  handle.className = 'lipikit-drag-handle';
   handle.dataset.part = 'drag-handle';
   handle.draggable = true;
   handle.hidden = true;

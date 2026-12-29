@@ -4,7 +4,7 @@ import type { Adapters } from '../../../kernel/types';
 import type { SymbolKind } from './index';
 
 const KEEP = 24;
-const keyOf = (kind: SymbolKind) => `kolom:recent-${kind}`;
+const keyOf = (kind: SymbolKind) => `lipikit:recent-${kind}`;
 
 /** The characters or emoji used lately, newest first. */
 export function recentSymbols(storage: Adapters['storage'], kind: SymbolKind): string[] {

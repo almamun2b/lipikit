@@ -12,7 +12,7 @@ import {
   type CropBox,
   type EditableImage,
   type ImageEdit,
-} from '@kolom-editor/core';
+} from '@lipikit/core';
 import {
   useEffect,
   useRef,
@@ -21,7 +21,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 
@@ -89,7 +89,7 @@ function dragged(
 
 /** Turn, flip and crop the picture at `pos`; the result is uploaded as a new file. */
 export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => void }) {
-  const { editor, t, cx, notify } = useKolom();
+  const { editor, t, cx, notify } = useLipikit();
   const [source, setSource] = useState<EditableImage | null | 'loading'>('loading');
   const [edit, setEdit] = useState<ImageEdit>(NO_EDIT);
   const [shape, setShape] = useState<Shape>('free');
@@ -190,7 +190,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
     const size = editedSize(source.image.width, source.image.height, edit);
     const file = await editedFile(source, edit, src.startsWith('blob:') ? '' : name);
     const problem = file
-      ? editor.storage.kolomMedia.replaceFile(pos, file, size)
+      ? editor.storage.lipikitMedia.replaceFile(pos, file, size)
       : t('image.editFailed');
     if (problem) {
       notify(problem, 'error');
@@ -208,12 +208,12 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
   return (
     <Dialog title={t('image.editTitle')} size="lg" onClose={onClose}>
       {source === null ? (
-        <p className={cx('kolom-error')} role="alert">
+        <p className={cx('lipikit-error')} role="alert">
           {t('image.editBlocked')}
         </p>
       ) : (
-        <div className={cx('kolom-form')}>
-          <div className={cx('kolom-row', 'kolom-crop-tools')}>
+        <div className={cx('lipikit-form')}>
+          <div className={cx('lipikit-row', 'lipikit-crop-tools')}>
             <Button
               icon="rotate-left"
               label={t('image.rotateLeft')}
@@ -242,7 +242,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
               disabled={!image}
             />
             <select
-              className={cx('kolom-native-select')}
+              className={cx('lipikit-native-select')}
               aria-label={t('image.shape')}
               value={shape}
               disabled={!image}
@@ -269,27 +269,27 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
               {t('image.reset')}
             </Button>
           </div>
-          <div className={cx('kolom-crop')}>
+          <div className={cx('lipikit-crop')}>
             <div
               ref={stage}
-              className={cx('kolom-crop-stage')}
+              className={cx('lipikit-crop-stage')}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
               role="presentation"
             >
-              <canvas ref={canvas} className={cx('kolom-crop-picture')} />
+              <canvas ref={canvas} className={cx('lipikit-crop-picture')} />
               {image ? (
                 // A box to move and size, by pointer or by the arrow keys.
                 <div
-                  className={cx('kolom-crop-box')}
+                  className={cx('lipikit-crop-box')}
                   data-crop="move"
                   role="application"
                   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                   tabIndex={0}
                   aria-label={t('image.cropArea')}
-                  aria-describedby="kolom-crop-help"
+                  aria-describedby="lipikit-crop-help"
                   onKeyDown={onKeyDown}
                   style={{
                     left: percent(edit.crop.x),
@@ -303,23 +303,23 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
                       key={corner}
                       aria-hidden="true"
                       data-crop={corner}
-                      className={cx('kolom-crop-handle', `kolom-crop-${corner}`)}
+                      className={cx('lipikit-crop-handle', `lipikit-crop-${corner}`)}
                     />
                   ))}
                 </div>
               ) : null}
             </div>
           </div>
-          <p id="kolom-crop-help" className={cx('kolom-hint')}>
+          <p id="lipikit-crop-help" className={cx('lipikit-hint')}>
             {t('image.cropHelp')}
           </p>
-          <p className={cx('kolom-hint')} aria-live="polite">
+          <p className={cx('lipikit-hint')} aria-live="polite">
             {size ? t('image.size', size) : null}
           </p>
         </div>
       )}
-      <div className={cx('kolom-actions')}>
-        <span className={cx('kolom-spacer')} />
+      <div className={cx('lipikit-actions')}>
+        <span className={cx('lipikit-spacer')} />
         <Button variant="outline" onClick={onClose}>
           {t('dialog.cancel')}
         </Button>

@@ -1,11 +1,11 @@
-import type { Editor } from '@kolom-editor/core';
+import type { Editor } from '@lipikit/core';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { KolomEditor, type KolomEditorProps } from './KolomEditor';
-import type { KolomHandle } from './types';
+import { LipikitEditor, type LipikitEditorProps } from './LipikitEditor';
+import type { LipikitHandle } from './types';
 
 afterEach(cleanup);
 
@@ -20,9 +20,9 @@ const memory = () => {
   };
 };
 
-async function setup(props: KolomEditorProps = {}) {
-  const ref = createRef<KolomHandle>();
-  const view = render(<KolomEditor ref={ref} {...props} />);
+async function setup(props: LipikitEditorProps = {}) {
+  const ref = createRef<LipikitHandle>();
+  const view = render(<LipikitEditor ref={ref} {...props} />);
   await waitFor(() => expect(view.container.querySelector('[data-part="content"]')).not.toBeNull());
   const editor = () => ref.current!.editor as Editor;
   const status = () => view.container.querySelector<HTMLElement>('[data-part="status-bar"]')!;
@@ -88,7 +88,7 @@ describe('autosave', () => {
   it('offers the unsaved text of last time and restores it', async () => {
     const storage = memory();
     storage.set(
-      'kolom-draft:post',
+      'lipikit-draft:post',
       JSON.stringify({
         html: '<p>lost words</p>',
         json: {
@@ -122,11 +122,11 @@ describe('autosave', () => {
       editor().commands.insertContent('words');
     });
     await waitFor(() => expect(status().textContent).toContain('Saved'));
-    expect(storage.values.get('kolom-draft:post')).toContain('<p>words</p>');
+    expect(storage.values.get('lipikit-draft:post')).toContain('<p>words</p>');
     act(() => {
       ref.current!.clearDraft();
     });
-    expect(storage.values.get('kolom-draft:post')).toBe('');
+    expect(storage.values.get('lipikit-draft:post')).toBe('');
   });
 });
 

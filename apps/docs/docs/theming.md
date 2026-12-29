@@ -7,30 +7,30 @@ title: Theming
 By default the editor follows a `.dark` class or `data-theme` attribute around it.
 
 ```tsx
-<KolomEditor theme={{ mode: 'dark' }} /> // 'light' | 'dark' | 'auto' | 'inherit'
+<LipikitEditor theme={{ mode: 'dark' }} /> // 'light' | 'dark' | 'auto' | 'inherit'
 ```
 
 `auto` follows the reader's system setting.
 
 ## Tokens
 
-Every colour, radius, space and font is a CSS custom property starting with `--kolom-`. Set them
+Every colour, radius, space and font is a CSS custom property starting with `--lipikit-`. Set them
 in your CSS:
 
 ```css
-.kolom-root,
-.kolom-content {
-  --kolom-color-accent: #e11d48;
-  --kolom-color-accent-text: #be123c;
-  --kolom-radius-lg: 4px;
-  --kolom-font-ui: 'Inter', sans-serif;
+.lipikit-root,
+.lipikit-content {
+  --lipikit-color-accent: #e11d48;
+  --lipikit-color-accent-text: #be123c;
+  --lipikit-radius-lg: 4px;
+  --lipikit-font-ui: 'Inter', sans-serif;
 }
 ```
 
 or on one editor, without the prefix:
 
 ```tsx
-<KolomEditor theme={{ tokens: { 'color-accent': '#e11d48' } }} />
+<LipikitEditor theme={{ tokens: { 'color-accent': '#e11d48' } }} />
 ```
 
 The stylesheet lives in CSS cascade layers, so any CSS of yours wins without `!important`. The
@@ -61,11 +61,11 @@ editor's buttons. If that gets in the way, put your global or framework CSS in a
 
 ## Classes per part
 
-Each part has a `data-part` attribute and a `kolom-<part>` class. Add your own classes with
+Each part has a `data-part` attribute and a `lipikit-<part>` class. Add your own classes with
 `classNames`:
 
 ```tsx
-<KolomEditor classNames={{ root: 'shadow-lg', content: 'prose' }} />
+<LipikitEditor classNames={{ root: 'shadow-lg', content: 'prose' }} />
 ```
 
 Parts: `root`, `toolbar`, `toolbar-group`, `button`, `split-button`, `popover`, `menu`,
@@ -74,13 +74,13 @@ Parts: `root`, `toolbar`, `toolbar-group`, `button`, `split-button`, `popover`, 
 
 ## No styles at all
 
-`unstyled` renders the same markup without Kolom's classes. Style the `data-part` attributes, and
-keep `kolom/behaviour.css` for the few rules the editor needs to work.
+`unstyled` renders the same markup without Lipikit's classes. Style the `data-part` attributes, and
+keep `lipikit/behaviour.css` for the few rules the editor needs to work.
 
 ## Icons and components
 
 ```tsx
-<KolomEditor icons={{ bold: <MyBoldIcon /> }} components={{ Button: MyButton }} />
+<LipikitEditor icons={{ bold: <MyBoldIcon /> }} components={{ Button: MyButton }} />
 ```
 
 `Button` gets `ButtonProps` and `Dialog` gets `DialogProps`; spread the other props on your

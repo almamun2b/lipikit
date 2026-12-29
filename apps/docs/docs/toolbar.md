@@ -7,14 +7,14 @@ title: Toolbar, menus and shortcuts
 A toolbar is a string: tool names separated by spaces, groups by `|`.
 
 ```tsx
-<KolomEditor toolbar="undo redo | block | bold italic underline | link image" />
+<LipikitEditor toolbar="undo redo | block | bold italic underline | link image" />
 ```
 
 Several rows are an array. `false` removes the toolbar.
 
 ```tsx
-<KolomEditor toolbar={['undo redo | bold italic', 'align | table']} />
-<KolomEditor toolbar={false} />
+<LipikitEditor toolbar={['undo redo | bold italic', 'align | table']} />
+<LipikitEditor toolbar={false} />
 ```
 
 What does not fit the width moves into the `+` menu. `moreMenu` names tools that are always
@@ -41,14 +41,14 @@ there; `moreMenu={false}` removes the menu.
 A row of named menus, as in a word processor. It is on in the `document` preset.
 
 ```tsx
-<KolomEditor menubar />
-<KolomEditor menubar={false} preset="document" />
-<KolomEditor menubar={[{ id: 'mine', label: 'Mine', items: 'bold italic | link' }]} />
+<LipikitEditor menubar />
+<LipikitEditor menubar={false} preset="document" />
+<LipikitEditor menubar={[{ id: 'mine', label: 'Mine', items: 'bold italic | link' }]} />
 ```
 
 `items` are tool names, `|` draws a line, and `label` is a [message key](./languages.md) or the
 text itself. The arrow keys walk the menus. Fields of the bar (block type, font, size) have no
-menu row. The `<kolom-editor>` element takes a `menubar` attribute.
+menu row. The `<lipikit-editor>` element takes a `menubar` attribute.
 
 ## Right-click menu
 
@@ -57,8 +57,8 @@ editor's own menu; so do the menu key and `Shift+F10`. Everywhere else, with `Sh
 a touch screen, the browser's menu is shown, so spelling suggestions stay.
 
 ```tsx
-<KolomEditor contextMenu={false} />
-<KolomEditor
+<LipikitEditor contextMenu={false} />
+<LipikitEditor
   contextMenu={[
     { in: 'selection', items: 'bold italic | link' },
     { in: 'table', items: 'tableRowAfter tableColumnAfter | tableDelete' },
@@ -109,5 +109,5 @@ turns widths off.
 Change them by tool name; `false` removes one:
 
 ```tsx
-<KolomEditor shortcuts={{ link: 'Mod+Shift+K', strike: false }} />
+<LipikitEditor shortcuts={{ link: 'Mod+Shift+K', strike: false }} />
 ```

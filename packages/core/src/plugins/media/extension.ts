@@ -32,7 +32,7 @@ export interface MediaStorage {
 
 declare module '@tiptap/core' {
   interface Storage {
-    kolomMedia: MediaStorage;
+    lipikitMedia: MediaStorage;
   }
 }
 
@@ -43,7 +43,7 @@ export const mediaFiles = ({ content, t, adapters, context }: PluginContext) => 
   const upload = adapters.media?.upload;
   const eager = (adapters.media?.uploadOn ?? 'insert') === 'insert';
   return Extension.create<object, MediaStorage>({
-    name: 'kolomMedia',
+    name: 'lipikitMedia',
     addStorage: () => ({
       pickFiles: () => undefined,
       uploadPending: () => Promise.resolve({ ok: true, html: '' }),

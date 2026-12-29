@@ -30,14 +30,14 @@ import {
   type ContextMenuSpec,
 } from '../presets';
 
-import { KolomCore } from './context';
+import { LipikitCore } from './context';
 import { resolveTool } from './resolve';
 import { matchesShortcut, toKeymap, type KeyPress } from './shortcuts';
 import { parseToolbar, toolIds, type ToolbarInput, type ToolbarLayout } from './toolbar';
 import type {
   Adapters,
   Block,
-  KolomPlugin,
+  LipikitPlugin,
   PluginContext,
   Tool,
   ToolContext,
@@ -47,7 +47,7 @@ import type {
 import { shortcutOverrides } from './shortcut-extension';
 
 /** The plugins that make up the editor, in the order they are set up. */
-export const builtinPlugins: readonly KolomPlugin[] = [
+export const builtinPlugins: readonly LipikitPlugin[] = [
   basePlugin,
   textPlugin,
   blocksPlugin,
@@ -67,11 +67,11 @@ export const builtinPlugins: readonly KolomPlugin[] = [
   mentionPlugin,
 ];
 
-export interface KolomOptions {
+export interface LipikitOptions {
   /** Which tools are shown, and where. Every preset reads and writes the same documents. */
   preset?: PresetName;
   /** Your plugins. One with the name of a built-in one replaces it. */
-  plugins?: readonly KolomPlugin[];
+  plugins?: readonly LipikitPlugin[];
   /** Names of built-in plugins to leave out. What they write is then not kept. */
   exclude?: readonly string[];
   /** Extra TipTap extensions. */
@@ -150,7 +150,7 @@ const byKey = <T>(items: readonly T[], key: (item: T) => string) => [
   ...new Map(items.map((item) => [key(item), item])).values(),
 ];
 
-export function createKit(options: KolomOptions = {}): Kit {
+export function createKit(options: LipikitOptions = {}): Kit {
   const preset: Preset = presets[options.preset ?? 'full'];
   const content = resolveContent(options.content);
   const adapters = options.adapters ?? {};
@@ -179,7 +179,7 @@ export function createKit(options: KolomOptions = {}): Kit {
 
   const known = (id: string) => {
     if (tools.has(id)) return true;
-    console.warn(`Kolom: there is no tool "${id}".`);
+    console.warn(`Lipikit: there is no tool "${id}".`);
     return false;
   };
   const requested = options.toolbar ?? preset.toolbar;
@@ -244,10 +244,10 @@ export function createKit(options: KolomOptions = {}): Kit {
     adapters,
     blocks,
     get ui() {
-      return editor.storage.kolom.bridge;
+      return editor.storage.lipikit.bridge;
     },
     get memory() {
-      return editor.storage.kolom.memory;
+      return editor.storage.lipikit.memory;
     },
   });
 
@@ -263,7 +263,7 @@ export function createKit(options: KolomOptions = {}): Kit {
     };
     return byKey(
       [
-        KolomCore,
+        LipikitCore,
         ...plugins.flatMap((plugin) => plugin.extensions?.(pluginContext) ?? []),
         ...(options.extensions ?? []),
         shortcutOverrides({ overrides, tools, context }),
@@ -305,7 +305,7 @@ export interface CreateEditorOptions extends Partial<Omit<EditorOptions, 'extens
 }
 
 /** A headless editor, for tests, scripts and UIs of your own. */
-export function createKolomEditor({ kit = createKit(), ...options }: CreateEditorOptions = {}) {
+export function createLipikitEditor({ kit = createKit(), ...options }: CreateEditorOptions = {}) {
   return new Editor({ ...options, extensions: kit.createExtensions() });
 }
 

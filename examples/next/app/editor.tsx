@@ -1,7 +1,9 @@
 'use client';
 
-import { KolomEditor } from 'kolom';
+import { LipikitEditor } from 'lipikit';
 
 export function Editor({ initial }: { initial: string }) {
-  return <KolomEditor name="body" label="Body" defaultValue={initial} fallback={<p>Loading…</p>} />;
+  return (
+    <LipikitEditor name="body" label="Body" defaultValue={initial} fallback={<p>Loading…</p>} />
+  );
 }

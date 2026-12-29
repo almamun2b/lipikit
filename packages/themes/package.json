@@ -1,12 +1,12 @@
 {
-  "name": "@kolom-editor/themes",
+  "name": "@lipikit/themes",
   "version": "0.0.0",
-  "description": "Design tokens and stylesheets of the Kolom editor and of the content it writes.",
+  "description": "Design tokens and stylesheets of the Lipikit editor and of the content it writes.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/almamun2b/kolom.git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
     "directory": "packages/themes"
   },
   "type": "module",

@@ -6,13 +6,13 @@ import {
   storedJSON,
   type Adapters,
   type Editor,
-  type KolomOptions,
+  type LipikitOptions,
   type RichDoc,
   type UiBridge,
   type UiFlag,
   readPreference,
   writePreference,
-} from '@kolom-editor/core';
+} from '@lipikit/core';
 import { useEditor } from '@tiptap/react';
 import {
   useCallback,
@@ -31,15 +31,15 @@ import { SuggestionMenu } from '../suggest/SuggestionMenu';
 
 import {
   DEFAULT_BACKGROUNDS,
-  KolomContext,
+  LipikitContext,
   type DialogRequest,
-  type KolomContextValue,
+  type LipikitContextValue,
 } from './context';
-import type { KolomRootProps } from './types';
+import type { LipikitRootProps } from './types';
 import { useAutosave } from './use-autosave';
 import { useFullscreen } from './use-fullscreen';
 
-const SPELLING = 'kolom:spellcheck';
+const SPELLING = 'lipikit:spellcheck';
 const TOAST_MS = 6000;
 const NOTHING = {};
 
@@ -53,7 +53,7 @@ function useLatest<T>(value: T): RefObject<T> {
  * The options are read once per editor; only a change of what is listed here makes a new one.
  * Adapters are wrapped, so new functions on every render don't.
  */
-function useKit(options: KolomOptions) {
+function useKit(options: LipikitOptions) {
   const latest = useLatest(options.adapters);
   const has = options.adapters;
   const sources = has?.mentions ? [has.mentions].flat() : [];
@@ -110,7 +110,7 @@ function useKit(options: KolomOptions) {
 }
 
 /** Holds one editor and everything its parts share. Put the parts you want inside. */
-export function KolomRoot(props: KolomRootProps) {
+export function LipikitRoot(props: LipikitRootProps) {
   const {
     value,
     defaultValue,
@@ -121,10 +121,10 @@ export function KolomRoot(props: KolomRootProps) {
     dir,
     lang,
     invalid = false,
-    theme = NOTHING as NonNullable<KolomRootProps['theme']>,
-    classNames = NOTHING as NonNullable<KolomRootProps['classNames']>,
-    icons = NOTHING as NonNullable<KolomRootProps['icons']>,
-    components = NOTHING as NonNullable<KolomRootProps['components']>,
+    theme = NOTHING as NonNullable<LipikitRootProps['theme']>,
+    classNames = NOTHING as NonNullable<LipikitRootProps['classNames']>,
+    icons = NOTHING as NonNullable<LipikitRootProps['icons']>,
+    components = NOTHING as NonNullable<LipikitRootProps['components']>,
     unstyled = false,
     className,
     style,
@@ -184,8 +184,8 @@ export function KolomRoot(props: KolomRootProps) {
     role: 'textbox',
     'aria-multiline': 'true',
     'aria-label': label,
-    ...(unstyled ? {} : { class: 'kolom-content' }),
-    ...(classNames.content ? { class: `kolom-content ${classNames.content}` } : {}),
+    ...(unstyled ? {} : { class: 'lipikit-content' }),
+    ...(classNames.content ? { class: `lipikit-content ${classNames.content}` } : {}),
     'data-part': 'content',
     ...(id ? { id } : {}),
     ...(dir ? { dir } : {}),
@@ -225,7 +225,7 @@ export function KolomRoot(props: KolomRootProps) {
 
   if (editor && !editor.isDestroyed) {
     previous.current = editor;
-    if (editor.storage.kolom.bridge !== bridge) connectUi(editor, bridge);
+    if (editor.storage.lipikit.bridge !== bridge) connectUi(editor, bridge);
   }
 
   useEffect(() => {
@@ -297,7 +297,7 @@ export function KolomRoot(props: KolomRootProps) {
       },
       uploadPending: async () => {
         if (!editor) return { ok: false, error: t('file.closed') };
-        const result = await editor.storage.kolomMedia.uploadPending();
+        const result = await editor.storage.lipikitMedia.uploadPending();
         return result.ok ? { ok: true, html: storedHTML(content, editor) } : result;
       },
     }),
@@ -342,29 +342,31 @@ export function KolomRoot(props: KolomRootProps) {
     else if (!state.disabled) state.run();
   };
 
-  const cx: KolomContextValue['cx'] = (...names) =>
+  const cx: LipikitContextValue['cx'] = (...names) =>
     unstyled ? '' : names.filter(Boolean).join(' ');
-  const part: KolomContextValue['part'] = (partName, ...extra) => ({
-    className: [cx(`kolom-${partName}`, ...extra), classNames[partName]].filter(Boolean).join(' '),
+  const part: LipikitContextValue['part'] = (partName, ...extra) => ({
+    className: [cx(`lipikit-${partName}`, ...extra), classNames[partName]]
+      .filter(Boolean)
+      .join(' '),
     'data-part': partName,
   });
 
   const tokens = Object.fromEntries(
     Object.entries(theme.tokens ?? {}).map(([token, tokenValue]) => [
-      `--kolom-${token}`,
+      `--lipikit-${token}`,
       tokenValue,
     ]),
   );
   // The labels drawn by CSS over a file that is on its way.
   const [before = '', after = ''] = t('media.uploading', { percent: '|' }).split('|');
   const labels = {
-    '--kolom-label-adding': JSON.stringify(t('media.adding')),
-    '--kolom-label-uploading-before': JSON.stringify(before),
-    '--kolom-label-uploading-after': JSON.stringify(after),
-    '--kolom-label-failed': JSON.stringify(t('media.couldNotAdd', { reason: '' })),
+    '--lipikit-label-adding': JSON.stringify(t('media.adding')),
+    '--lipikit-label-uploading-before': JSON.stringify(before),
+    '--lipikit-label-uploading-after': JSON.stringify(after),
+    '--lipikit-label-failed': JSON.stringify(t('media.couldNotAdd', { reason: '' })),
   };
 
-  const context: KolomContextValue | null = editor
+  const context: LipikitContextValue | null = editor
     ? {
         editor,
         kit,
@@ -402,7 +404,7 @@ export function KolomRoot(props: KolomRootProps) {
     <div
       ref={setRoot}
       {...part('root', className)}
-      data-kolom=""
+      data-lipikit=""
       data-theme={theme.mode ?? 'inherit'}
       data-fullscreen={flags.fullscreen || undefined}
       data-invalid={invalid || undefined}
@@ -416,7 +418,7 @@ export function KolomRoot(props: KolomRootProps) {
       onKeyDown={onKeyDown}
     >
       {context ? (
-        <KolomContext.Provider value={context}>
+        <LipikitContext.Provider value={context}>
           {children}
           <SuggestionMenu store={suggestions} />
           {toast ? (
@@ -429,9 +431,9 @@ export function KolomRoot(props: KolomRootProps) {
               {toast.message}
             </div>
           ) : null}
-        </KolomContext.Provider>
+        </LipikitContext.Provider>
       ) : (
-        (fallback ?? <div className={cx('kolom-fallback')} />)
+        (fallback ?? <div className={cx('lipikit-fallback')} />)
       )}
       {name ? <input type="hidden" name={name} value={html} /> : null}
     </div>

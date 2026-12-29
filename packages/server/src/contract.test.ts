@@ -2,14 +2,18 @@
  * The stored HTML contract: what the editor writes passes the sanitizer, and what the sanitizer
  * gives back opens in the editor as the same document.
  */
-import { createKit, createKolomEditor } from '@kolom-editor/core';
+import { createKit, createLipikitEditor } from '@lipikit/core';
 import { describe, expect, it } from 'vitest';
 
 import { sanitize } from './index';
 
 const kit = createKit();
 const written = (html: string) => {
-  const editor = createKolomEditor({ kit, content: html, element: document.createElement('div') });
+  const editor = createLipikitEditor({
+    kit,
+    content: html,
+    element: document.createElement('div'),
+  });
   const out = { html: editor.getHTML(), doc: editor.getJSON() };
   editor.destroy();
   return out;
@@ -19,8 +23,8 @@ const DOCUMENT = [
   '<h1>Title</h1><p class="lede">Intro</p><h2 style="text-align: center">Heading</h2><h3>Sub</h3><h4>Small</h4>',
   '<p style="line-height: 1.5" data-indent="2">Spaced</p><p dir="rtl">مرحبا</p>',
   '<p><strong>b</strong><em>i</em><u>u</u><s>s</s><code>c</code><sub>2</sub><sup>3</sup><br>after</p>',
-  '<p><span style="color: var(--kolom-ink-red)">ink</span><span style="color: #12ab9f">own</span>',
-  '<mark style="background-color: var(--kolom-mark-blue)">mark</mark><mark style="background-color: #222222; color: #ffffff">dark</mark><mark>plain</mark></p>',
+  '<p><span style="color: var(--lipikit-ink-red)">ink</span><span style="color: #12ab9f">own</span>',
+  '<mark style="background-color: var(--lipikit-mark-blue)">mark</mark><mark style="background-color: #222222; color: #ffffff">dark</mark><mark>plain</mark></p>',
   `<p><span style="font-size: 18px; font-family: 'Trebuchet MS', sans-serif">type</span></p>`,
   '<ul style="list-style-type: square"><li><p>one</p></li></ul>',
   '<ol style="list-style-type: bengali" start="3"><li><p>three</p></li></ol>',

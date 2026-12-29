@@ -5,12 +5,12 @@ const body = ref('<p>Hello</p>');
 </script>
 
 <template>
-  <h1>Kolom with Vue</h1>
-  <kolom-editor
+  <h1>Lipikit with Vue</h1>
+  <lipikit-editor
     label="Body"
     preset="blog"
     :value.prop="body"
     @input="body = $event.target.value"
-  ></kolom-editor>
+  ></lipikit-editor>
   <pre data-testid="body">{{ body }}</pre>
 </template>

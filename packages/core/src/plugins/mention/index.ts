@@ -55,7 +55,7 @@ export const mentionPlugin = definePlugin({
             return (await source.search(query, { signal })).slice(0, SHOWN);
           } catch (error) {
             // Typing on aborts the older search; anything else is the source's to report.
-            if (!signal.aborted) console.warn('Kolom: the mention search failed.', error);
+            if (!signal.aborted) console.warn('Lipikit: the mention search failed.', error);
             return [];
           }
         },

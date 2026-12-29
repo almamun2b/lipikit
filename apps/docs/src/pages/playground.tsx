@@ -1,9 +1,9 @@
-import { KolomEditor, type KolomEditorProps } from '@kolom-editor/react';
+import { LipikitEditor, type LipikitEditorProps } from '@lipikit/react';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import { useState } from 'react';
 
-import '@kolom-editor/themes/styles.css';
+import '@lipikit/themes/styles.css';
 
 import { SAMPLE } from '../components/sample';
 
@@ -17,11 +17,11 @@ export default function Playground() {
   const [editable, setEditable] = useState(true);
   const [html, setHtml] = useState(SAMPLE);
 
-  const theme: KolomEditorProps['theme'] = accent
+  const theme: LipikitEditorProps['theme'] = accent
     ? { tokens: { 'color-accent': accent, 'color-accent-text': accent } }
     : {};
   const code = [
-    '<KolomEditor',
+    '<LipikitEditor',
     `  preset="${preset}"`,
     ...(toolbar ? [`  toolbar="${toolbar}"`] : []),
     ...(locale === 'en' ? [] : [`  locale="${locale}"`]),
@@ -33,7 +33,7 @@ export default function Playground() {
   ].join('\n');
 
   return (
-    <Layout title="Playground" description="Try the options of the Kolom editor.">
+    <Layout title="Playground" description="Try the options of the Lipikit editor.">
       <main className="container margin-vert--lg">
         <h1>Playground</h1>
         <div className="playground-controls">
@@ -81,7 +81,7 @@ export default function Playground() {
             />
           </label>
         </div>
-        <KolomEditor
+        <LipikitEditor
           preset={preset}
           {...(toolbar ? { toolbar } : {})}
           locale={locale}

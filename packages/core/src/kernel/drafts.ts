@@ -41,7 +41,7 @@ export function createDraftStore(
   now: () => number = Date.now,
 ): DraftStore {
   const { get, set } = storage ?? fallback;
-  const name = `kolom-draft:${key}`;
+  const name = `lipikit-draft:${key}`;
   return {
     read: () => {
       try {

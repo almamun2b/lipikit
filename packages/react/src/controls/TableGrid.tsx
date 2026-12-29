@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { horizontalKeys } from '../ui/direction';
 import { afterClose } from '../ui/popover';
 
@@ -10,7 +10,7 @@ const at = (row: number, col: number) => `${row}-${col}`;
 
 /** Point at a square (or use the arrow keys) to choose the size of a new table. */
 export function TableGrid({ close }: { close: () => void }) {
-  const { editor, t, cx } = useKolom();
+  const { editor, t, cx } = useLipikit();
   const [size, setSize] = useState({ rows: 1, cols: 1 });
   const insert = (rows: number, cols: number) => {
     close();
@@ -38,11 +38,11 @@ export function TableGrid({ close }: { close: () => void }) {
     event.currentTarget.querySelector<HTMLElement>(`[data-cell="${at(rows, cols)}"]`)?.focus();
   };
   return (
-    <div className={cx('kolom-table-picker')}>
+    <div className={cx('lipikit-table-picker')}>
       <div
         role="group"
         aria-label={t('table.grid')}
-        className={cx('kolom-table-grid')}
+        className={cx('lipikit-table-grid')}
         onKeyDown={onKeyDown}
       >
         {Array.from({ length: ROWS * COLS }, (_, i) => {
@@ -52,7 +52,7 @@ export function TableGrid({ close }: { close: () => void }) {
             <button
               key={i}
               type="button"
-              className={cx('kolom-table-cell')}
+              className={cx('lipikit-table-cell')}
               tabIndex={row === size.rows && col === size.cols ? 0 : -1}
               data-cell={at(row, col)}
               data-autofocus={i === 0 ? '' : undefined}
@@ -68,7 +68,7 @@ export function TableGrid({ close }: { close: () => void }) {
           );
         })}
       </div>
-      <p aria-hidden="true" className={cx('kolom-hint', 'kolom-center')}>
+      <p aria-hidden="true" className={cx('lipikit-hint', 'lipikit-center')}>
         {t('table.summary', size)}
       </p>
     </div>

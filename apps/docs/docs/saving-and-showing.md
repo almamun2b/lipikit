@@ -10,7 +10,7 @@ the editor would have written.
 ## Clean it
 
 ```ts
-import { createSanitizer } from 'kolom/server';
+import { createSanitizer } from 'lipikit/server';
 
 import { content } from './content';
 
@@ -19,7 +19,7 @@ const sanitize = createSanitizer({ content }); // the same rules as the editor
 const html = sanitize(request.body.html);
 ```
 
-`sanitize` from `kolom/server` uses the default rules. To keep the markup of your own plugins:
+`sanitize` from `lipikit/server` uses the default rules. To keep the markup of your own plugins:
 
 ```ts
 const sanitize = createSanitizer({
@@ -34,13 +34,13 @@ const sanitize = createSanitizer({
 ## Show it
 
 ```tsx
-import { highlightCode, withHeadingIds, wrapTables } from 'kolom/server';
-import 'kolom/content.css';
+import { highlightCode, withHeadingIds, wrapTables } from 'lipikit/server';
+import 'lipikit/content.css';
 
 const { html, headings } = withHeadingIds(post.body, { levels: [2, 3] });
 const body = wrapTables(highlightCode(html));
 
-<article className="kolom-content" dangerouslySetInnerHTML={{ __html: body }} />;
+<article className="lipikit-content" dangerouslySetInnerHTML={{ __html: body }} />;
 ```
 
 | Helper                          | What it does                                              |

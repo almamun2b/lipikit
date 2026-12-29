@@ -53,7 +53,7 @@ A change is not done until `pnpm verify` passes.
 ## Hard rules
 
 1. Respect the dependency rule. `core` imports no UI library; `server` imports
-   only `@kolom-editor/core/content` and `@kolom-editor/core/highlight`.
+   only `@lipikit/core/content` and `@lipikit/core/highlight`.
 2. No hardcoded colour, size, text or URL in a component. Use a token, a message
    key or config.
 3. Every user-facing string exists in `en` and `bn`.

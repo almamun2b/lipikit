@@ -1,7 +1,7 @@
-import { fontOf, setFont, type TextFont } from '@kolom-editor/core';
+import { fontOf, setFont, type TextFont } from '@lipikit/core';
 import { useId, useState, type KeyboardEvent } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 import { Button } from '../ui/button';
 import { afterClose, Popover } from '../ui/popover';
@@ -10,21 +10,21 @@ import { useDeviceFonts } from './use-fonts';
 
 /** The font at the cursor, and a searchable list of the fonts there are. */
 export function FontFamilyControl() {
-  const { kit, editor, t, cx } = useKolom();
+  const { kit, editor, t, cx } = useLipikit();
   const current = fontOf(kit.content, editor.getAttributes('textStyle').fontFamily);
   return (
     <Popover
       label={t('tool.fontFamily')}
-      className="kolom-popover-fonts"
+      className="lipikit-popover-fonts"
       trigger={
         <button
           type="button"
-          className={cx('kolom-select', 'kolom-select-font')}
+          className={cx('lipikit-select', 'lipikit-select-font')}
           aria-label={t('font.label', { name: current?.name ?? t('font.default') })}
           title={t('tool.fontFamily')}
         >
           <span
-            className={cx('kolom-select-text')}
+            className={cx('lipikit-select-text')}
             data-empty={!current}
             style={current ? { fontFamily: current.stack } : undefined}
           >
@@ -44,7 +44,7 @@ interface Row extends TextFont {
 }
 
 function FontList({ value, close }: { value: string; close: () => void }) {
-  const { kit, editor, t, cx } = useKolom();
+  const { kit, editor, t, cx } = useLipikit();
   const id = useId();
   const device = useDeviceFonts(kit.content);
   const [query, setQuery] = useState('');
@@ -78,12 +78,12 @@ function FontList({ value, close }: { value: string; close: () => void }) {
 
   return (
     <>
-      <div className={cx('kolom-search')}>
+      <div className={cx('lipikit-search')}>
         <Icon name="find" />
         <input
           type="text"
           role="combobox"
-          className={cx('kolom-search-input')}
+          className={cx('lipikit-search-input')}
           data-autofocus=""
           autoComplete="off"
           spellCheck={false}
@@ -105,7 +105,7 @@ function FontList({ value, close }: { value: string; close: () => void }) {
         id={`${id}-list`}
         role="listbox"
         aria-label={t('font.list')}
-        className={cx('kolom-list')}
+        className={cx('lipikit-list')}
       >
         {rows.map((row, i) => (
           // The search field keeps the focus and handles the keys.
@@ -117,7 +117,7 @@ function FontList({ value, close }: { value: string; close: () => void }) {
             tabIndex={-1}
             aria-selected={row.stack === value}
             data-highlighted={i === index || undefined}
-            className={cx('kolom-option')}
+            className={cx('lipikit-option')}
             ref={(node) => {
               if (i === index) node?.scrollIntoView({ block: 'nearest' });
             }}
@@ -129,7 +129,7 @@ function FontList({ value, close }: { value: string; close: () => void }) {
             }}
           >
             {row.group && rows[i - 1]?.group !== row.group ? (
-              <span aria-hidden="true" className={cx('kolom-option-group')}>
+              <span aria-hidden="true" className={cx('lipikit-option-group')}>
                 {row.group}
               </span>
             ) : null}
@@ -137,8 +137,10 @@ function FontList({ value, close }: { value: string; close: () => void }) {
           </div>
         ))}
       </div>
-      {rows.length ? null : <p className={cx('kolom-hint', 'kolom-pad')}>{t('font.noMatch')}</p>}
-      <div className={cx('kolom-popover-foot')}>
+      {rows.length ? null : (
+        <p className={cx('lipikit-hint', 'lipikit-pad')}>{t('font.noMatch')}</p>
+      )}
+      <div className={cx('lipikit-popover-foot')}>
         {kit.content.deviceFonts && (device.all === 'ask' || device.all === 'loading') ? (
           <Button
             variant="outline"
@@ -148,7 +150,7 @@ function FontList({ value, close }: { value: string; close: () => void }) {
             {t('font.showAll')}
           </Button>
         ) : null}
-        <p role="status" className={cx('kolom-hint')}>
+        <p role="status" className={cx('lipikit-hint')}>
           {t(
             device.all === 'denied'
               ? 'font.denied'

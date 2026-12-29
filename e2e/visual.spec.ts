@@ -9,7 +9,7 @@ const ARTICLE =
   '<h2>A heading</h2><p>Some <strong>bold</strong>, <em>italic</em> and ' +
   '<a href="https://example.com">linked</a> text.</p><blockquote><p>A quote.</p></blockquote>' +
   '<ul><li><p>One</p></li><li><p>Two</p></li></ul>' +
-  '<table><tbody><tr><th><p>Name</p></th><th><p>Use</p></th></tr><tr><td><p>Kolom</p></td>' +
+  '<table><tbody><tr><th><p>Name</p></th><th><p>Use</p></th></tr><tr><td><p>Lipikit</p></td>' +
   '<td><p>Writing</p></td></tr></tbody></table><p>বাংলায় লিখুন।</p>';
 
 const editor = (page: Page) => page.locator('[data-part="root"]');

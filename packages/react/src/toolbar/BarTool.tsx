@@ -1,7 +1,7 @@
-import type { ToolState } from '@kolom-editor/core';
+import type { ToolState } from '@lipikit/core';
 import type { ReactNode } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { BlockSelect } from '../controls/BlockSelect';
 import { ColorPanel } from '../controls/ColorPanel';
 import { FontFamilyControl } from '../controls/FontFamily';
@@ -39,7 +39,7 @@ export interface Extras {
 
 /** One tool of the bar: a button, and behind its ▾ the other ways to use it. */
 export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras) {
-  const { part, cx } = useKolom();
+  const { part, cx } = useLipikit();
   const control = controls[tool.control];
   if (control) return control(tool);
   const why = tool.disabled && tool.reason ? `${tool.label}: ${tool.reason}` : undefined;
@@ -64,7 +64,7 @@ export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras
           <Button
             icon={tool.icon}
             label={tool.label}
-            className="kolom-button-list"
+            className="lipikit-button-list"
             data-active={tool.active || undefined}
           >
             <Icon name="chevron-down" />
@@ -77,7 +77,7 @@ export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras
   if (!tool.options && !panel) return button;
   const more = tool.optionsLabel ?? tool.label;
   const arrow = (
-    <button type="button" aria-label={more} title={more} className={cx('kolom-arrow')}>
+    <button type="button" aria-label={more} title={more} className={cx('lipikit-arrow')}>
       <Icon name="chevron-down" />
     </button>
   );
@@ -85,7 +85,7 @@ export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras
     <span {...part('split-button')}>
       {button}
       {panel ? (
-        <Popover label={more} trigger={arrow} className="kolom-popover-pad">
+        <Popover label={more} trigger={arrow} className="lipikit-popover-pad">
           {panel}
         </Popover>
       ) : (

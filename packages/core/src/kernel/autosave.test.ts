@@ -30,7 +30,7 @@ describe('drafts', () => {
     const storage = memory();
     const store = createDraftStore(storage, 'x');
     for (const bad of ['{', '"text"', '{"html":1}', '{"html":"a","at":1,"json":{"type":"p"}}']) {
-      storage.set('kolom-draft:x', bad);
+      storage.set('lipikit-draft:x', bad);
       expect(store.read()).toBeNull();
     }
   });

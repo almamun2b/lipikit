@@ -23,7 +23,7 @@ export interface RichDoc extends RichNode {
   content: RichNode[];
 }
 
-/** The nodes and marks Kolom's built-in plugins write. */
+/** The nodes and marks Lipikit's built-in plugins write. */
 export const NODE_TYPES = [
   'doc',
   'paragraph',

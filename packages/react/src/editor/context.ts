@@ -1,4 +1,4 @@
-import type { Editor, Kit, MessageKey, ThemeBackgrounds, ToolState } from '@kolom-editor/core';
+import type { Editor, Kit, MessageKey, ThemeBackgrounds, ToolState } from '@lipikit/core';
 import { createContext, useContext, type ComponentType, type ReactNode } from 'react';
 
 import type { ButtonProps } from '../ui/button';
@@ -50,7 +50,7 @@ export interface DialogRequest {
   data?: unknown;
 }
 
-export interface KolomContextValue {
+export interface LipikitContextValue {
   editor: Editor;
   kit: Kit;
   /** The label of the whole editor, used to name its parts. */
@@ -88,11 +88,11 @@ export interface KolomContextValue {
   tool: (id: string) => ToolState | null;
 }
 
-export const KolomContext = createContext<KolomContextValue | null>(null);
+export const LipikitContext = createContext<LipikitContextValue | null>(null);
 
-/** The editor around your component: use it inside `KolomRoot` or `KolomEditor`. */
-export function useKolom(): KolomContextValue {
-  const value = useContext(KolomContext);
-  if (!value) throw new Error('useKolom must be used inside <KolomRoot> or <KolomEditor>.');
+/** The editor around your component: use it inside `LipikitRoot` or `LipikitEditor`. */
+export function useLipikit(): LipikitContextValue {
+  const value = useContext(LipikitContext);
+  if (!value) throw new Error('useLipikit must be used inside <LipikitRoot> or <LipikitEditor>.');
   return value;
 }

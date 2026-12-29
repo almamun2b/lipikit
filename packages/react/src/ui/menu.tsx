@@ -9,7 +9,7 @@ import {
   useRole,
   type Placement,
 } from '@floating-ui/react';
-import { keysLabel } from '@kolom-editor/core';
+import { keysLabel } from '@lipikit/core';
 import {
   cloneElement,
   createContext,
@@ -26,7 +26,7 @@ import {
   type Ref,
 } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 
 import { horizontalKeys } from './direction';
@@ -71,7 +71,7 @@ export function Menu({
   onSideArrow,
   at,
 }: MenuProps) {
-  const { part, rootElement } = useKolom();
+  const { part, rootElement } = useLipikit();
   const [own, setOwn] = useState(false);
   const open = controlled ?? own;
   const setOpen = useCallback(
@@ -216,7 +216,7 @@ export function MenuItem({
   inset,
   onSelect,
 }: MenuItemProps) {
-  const { part, cx } = useKolom();
+  const { part, cx } = useLipikit();
   const { close } = useContext(MenuContext);
   const unfolds = expanded !== undefined;
   return (
@@ -224,7 +224,7 @@ export function MenuItem({
       type="button"
       role="menuitem"
       tabIndex={-1}
-      {...part('menu-item', inset && 'kolom-menu-item-inset')}
+      {...part('menu-item', inset && 'lipikit-menu-item-inset')}
       disabled={disabled}
       title={title}
       aria-current={active ? 'true' : undefined}
@@ -243,39 +243,39 @@ export function MenuItem({
       {color ? (
         <span
           aria-hidden="true"
-          className={cx('kolom-menu-swatch')}
+          className={cx('lipikit-menu-swatch')}
           style={{ background: color }}
         />
       ) : null}
       {sample ? (
         <span
           aria-hidden="true"
-          className={cx('kolom-menu-sample', wideSample && 'kolom-menu-sample-wide')}
+          className={cx('lipikit-menu-sample', wideSample && 'lipikit-menu-sample-wide')}
         >
           {sample}
         </span>
       ) : null}
-      <span className={cx('kolom-menu-text')}>{children}</span>
+      <span className={cx('lipikit-menu-text')}>{children}</span>
       {shortcut ? (
-        <kbd aria-hidden="true" className={cx('kolom-kbd')}>
+        <kbd aria-hidden="true" className={cx('lipikit-kbd')}>
           {keysLabel(shortcut)}
         </kbd>
       ) : null}
-      {active && !unfolds ? <Icon name="check-mark" className="kolom-menu-check" /> : null}
-      {unfolds ? <Icon name="chevron-down" className="kolom-menu-chevron" /> : null}
+      {active && !unfolds ? <Icon name="check-mark" className="lipikit-menu-check" /> : null}
+      {unfolds ? <Icon name="chevron-down" className="lipikit-menu-chevron" /> : null}
     </button>
   );
 }
 
 export function MenuSeparator() {
-  const { cx } = useKolom();
-  return <div role="separator" className={cx('kolom-menu-separator')} />;
+  const { cx } = useLipikit();
+  return <div role="separator" className={cx('lipikit-menu-separator')} />;
 }
 
 export function MenuHeading({ children }: { children: ReactNode }) {
-  const { cx } = useKolom();
+  const { cx } = useLipikit();
   return (
-    <div role="presentation" className={cx('kolom-menu-heading')}>
+    <div role="presentation" className={cx('lipikit-menu-heading')}>
       {children}
     </div>
   );

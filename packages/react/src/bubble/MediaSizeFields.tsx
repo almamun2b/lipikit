@@ -5,10 +5,10 @@ import {
   mediaPixels,
   resizeMedia,
   sideFor,
-} from '@kolom-editor/core';
+} from '@lipikit/core';
 import { useEffect, useRef, useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
 
@@ -17,7 +17,7 @@ type Size = Record<Side, number>;
 
 /** The size on screen: what a block without a size of its own has. */
 function useShownSize(pos: number, saved: string) {
-  const { editor } = useKolom();
+  const { editor } = useLipikit();
   const [shown, setShown] = useState<Size | null>(null);
   useEffect(() => {
     const element = mediaElement(editor.view, pos);
@@ -47,7 +47,7 @@ export function MediaSizeFields({
   height: number | null;
   audio: boolean;
 }) {
-  const { editor, t, cx } = useKolom();
+  const { editor, t, cx } = useLipikit();
   const shown = useShownSize(pos, `${width}x${height}`);
   // Kept with the editor, because dragging a side follows it too.
   const locked = editor.storage.mediaResize.locked;
@@ -110,7 +110,7 @@ export function MediaSizeFields({
   );
 
   return (
-    <div className={cx('kolom-row')}>
+    <div className={cx('lipikit-row')}>
       {field('width')}
       {audio ? null : (
         <>

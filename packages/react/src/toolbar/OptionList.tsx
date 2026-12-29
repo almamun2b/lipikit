@@ -1,4 +1,4 @@
-import type { ToolOption } from '@kolom-editor/core';
+import type { ToolOption } from '@lipikit/core';
 
 import { MenuItem } from '../ui/menu';
 

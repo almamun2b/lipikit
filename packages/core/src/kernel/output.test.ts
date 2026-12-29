@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { createKit, createKolomEditor } from './kit';
+import { createKit, createLipikitEditor } from './kit';
 import { storedHTML, storedJSON } from './output';
 
 describe('stored output', () => {
   const kit = createKit();
-  const editors: ReturnType<typeof createKolomEditor>[] = [];
+  const editors: ReturnType<typeof createLipikitEditor>[] = [];
   const editorWith = (content: string) => {
-    const editor = createKolomEditor({ kit, content, element: document.createElement('div') });
+    const editor = createLipikitEditor({ kit, content, element: document.createElement('div') });
     editors.push(editor);
     return editor;
   };

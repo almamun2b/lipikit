@@ -169,7 +169,7 @@ const colorTools: Tool[] = [
     group: 'color',
     panel: 'mark',
     optionsLabel: 'color.mark',
-    color: (context) => lastMark(context) ?? 'var(--kolom-color-accent)',
+    color: (context) => lastMark(context) ?? 'var(--lipikit-color-accent)',
     run: (context) => {
       const color = lastMark(context);
       context.editor

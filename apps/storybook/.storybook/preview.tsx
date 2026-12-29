@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react-vite';
 
-import '@kolom-editor/themes/styles.css';
+import '@lipikit/themes/styles.css';
 
 const preview: Preview = {
   globalTypes: {

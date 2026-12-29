@@ -1,15 +1,18 @@
-import type { Editor, Translate } from '@kolom-editor/core';
+import type { Editor, Translate } from '@lipikit/core';
 import {
-  KolomEditor,
-  useKolom,
-  type KolomEditorProps,
-  type KolomHandle,
-} from '@kolom-editor/react';
+  LipikitEditor,
+  useLipikit,
+  type LipikitEditorProps,
+  type LipikitHandle,
+} from '@lipikit/react';
 import { createElement, createRef, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
-/** Everything `<KolomEditor>` takes, for what an attribute can't say (adapters, plugins…). */
-export type KolomElementOptions = Omit<KolomEditorProps, 'ref' | 'value' | 'defaultValue' | 'name'>;
+/** Everything `<LipikitEditor>` takes, for what an attribute can't say (adapters, plugins…). */
+export type LipikitElementOptions = Omit<
+  LipikitEditorProps,
+  'ref' | 'value' | 'defaultValue' | 'name'
+>;
 
 const ATTRIBUTES = [
   'preset',
@@ -32,7 +35,7 @@ const ATTRIBUTES = [
 
 /** Hands the translator of the editor to the element, which lives outside React. */
 function Words({ take }: { take: (t: Translate) => void }) {
-  const { t } = useKolom();
+  const { t } = useLipikit();
   useEffect(() => {
     take(t);
   }, [t, take]);
@@ -45,19 +48,19 @@ const Base = (typeof HTMLElement === 'undefined'
   : HTMLElement) as unknown as typeof HTMLElement;
 
 /**
- * `<kolom-editor>`: a form field like `<textarea>`. It has a `value`, fires `input` and
+ * `<lipikit-editor>`: a form field like `<textarea>`. It has a `value`, fires `input` and
  * `change`, takes part in forms, reset and `required`, and reads its first text from its
  * `value` attribute or its own content.
  */
-export class KolomEditorElement extends Base {
+export class LipikitEditorElement extends Base {
   static formAssociated = true;
   static observedAttributes = [...ATTRIBUTES];
 
   #internals: ElementInternals | undefined;
   #root: Root | null = null;
   #box: HTMLDivElement | null = null;
-  #handle = createRef<KolomHandle>();
-  #options: KolomElementOptions = {};
+  #handle = createRef<LipikitHandle>();
+  #options: LipikitElementOptions = {};
   /** The text before the editor exists, and after it is gone. */
   #value: string | null = null;
   #defaultValue = '';
@@ -126,7 +129,7 @@ export class KolomEditorElement extends Base {
   get options() {
     return this.#options;
   }
-  set options(options: KolomElementOptions) {
+  set options(options: LipikitElementOptions) {
     this.#options = options;
     this.#draw();
   }
@@ -199,18 +202,18 @@ export class KolomEditorElement extends Base {
     return value === null ? fallback : value !== 'false';
   }
 
-  #props(): KolomEditorProps {
+  #props(): LipikitEditorProps {
     const options = this.#options;
     const text = (name: string) => this.getAttribute(name) ?? undefined;
     const toolbar = text('toolbar');
     const mode = text('theme') as 'light' | 'dark' | 'auto' | undefined;
     const attributes = {
-      preset: text('preset') as KolomEditorProps['preset'],
+      preset: text('preset') as LipikitEditorProps['preset'],
       toolbar: toolbar === 'false' ? false : toolbar,
       locale: text('locale'),
       label: text('label') ?? this.#internals?.labels[0]?.textContent?.trim(),
       placeholder: text('placeholder'),
-      dir: text('dir') as KolomEditorProps['dir'],
+      dir: text('dir') as LipikitEditorProps['dir'],
       lang: text('lang'),
       theme: mode ? { ...options.theme, mode } : undefined,
       unstyled: this.hasAttribute('unstyled') ? this.#flag('unstyled', false) : undefined,
@@ -226,7 +229,7 @@ export class KolomEditorElement extends Base {
     };
     const set = Object.fromEntries(
       Object.entries(attributes).filter(([, value]) => value !== undefined),
-    ) as KolomEditorProps;
+    ) as LipikitEditorProps;
     return {
       ...options,
       ...set,
@@ -247,7 +250,7 @@ export class KolomEditorElement extends Base {
     const props = this.#props();
     this.#root.render(
       createElement(
-        KolomEditor,
+        LipikitEditor,
         {
           ...props,
           ref: this.#handle,
@@ -259,7 +262,7 @@ export class KolomEditorElement extends Base {
             this.#committed = this.value;
             this.#report();
             props.onReady?.(editor);
-            this.dispatchEvent(new CustomEvent('kolom-ready', { detail: { editor } }));
+            this.dispatchEvent(new CustomEvent('lipikit-ready', { detail: { editor } }));
           },
           onChange: (html, editor) => {
             this.#value = html;
@@ -304,15 +307,15 @@ export class KolomEditorElement extends Base {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'kolom-editor': KolomEditorElement;
+    'lipikit-editor': LipikitEditorElement;
   }
 }
 
 /** Registers the element, once; does nothing where there is no DOM. */
-export function defineKolomEditor(tag = 'kolom-editor') {
+export function defineLipikitEditor(tag = 'lipikit-editor') {
   if (typeof customElements === 'undefined' || customElements.get(tag)) return;
   customElements.define(
     tag,
-    tag === 'kolom-editor' ? KolomEditorElement : class extends KolomEditorElement {},
+    tag === 'lipikit-editor' ? LipikitEditorElement : class extends LipikitEditorElement {},
   );
 }

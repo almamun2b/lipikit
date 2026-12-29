@@ -2,27 +2,27 @@
 title: Plain HTML (CDN)
 ---
 
-No build step is needed. The script below registers `<kolom-editor>`.
+No build step is needed. The script below registers `<lipikit-editor>`.
 
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@kolom-editor/element/dist/cdn/kolom-editor.css"
+  href="https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/lipikit-editor.css"
 />
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/@kolom-editor/element/dist/cdn/kolom-editor.js"
+  src="https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/lipikit-editor.js"
 ></script>
 
 <form method="post" action="/posts">
-  <kolom-editor name="body" preset="blog" label="Body" required>
+  <lipikit-editor name="body" preset="blog" label="Body" required>
     <p>Hello</p>
-  </kolom-editor>
+  </lipikit-editor>
   <button>Publish</button>
 </form>
 ```
 
-In production, pin a version: `@kolom-editor/element@<version>/dist/cdn/…`.
+In production, pin a version: `@lipikit/element@<version>/dist/cdn/…`.
 
 It behaves like a `<textarea>`: the form sends it, `required` is checked and reset brings back the
 first text.
@@ -38,7 +38,7 @@ first text.
 | `statusbar`                             | `"false"` hides it, or names its items             |
 | `bubble-menus`                          | `"false"` hides them                               |
 | `autosave`                              | a key: keeps a draft in the browser                |
-| `unstyled`                              | no Kolom classes                                   |
+| `unstyled`                              | no Lipikit classes                                 |
 
 The first text comes from the `value` attribute, a `<template>` child, or the HTML inside the
 element. Use `<template>` when the text must not flash on screen before the editor appears.
@@ -47,10 +47,10 @@ element. Use `<template>` when the text must not flash on screen before the edit
 
 ```html
 <script type="module">
-  const editor = document.querySelector('kolom-editor');
+  const editor = document.querySelector('lipikit-editor');
 
   editor.addEventListener('input', () => console.log(editor.value));
-  editor.addEventListener('kolom-ready', () => editor.focus());
+  editor.addEventListener('lipikit-ready', () => editor.focus());
 
   // Everything the React component takes, for what an attribute cannot say.
   editor.options = {
@@ -69,10 +69,10 @@ element. Use `<template>` when the text must not flash on screen before the edit
 </script>
 ```
 
-| Member                           |                                               |
-| -------------------------------- | --------------------------------------------- |
-| `value`                          | the HTML; setting it does not fire `input`    |
-| `options`                        | everything else the React component takes     |
-| `editor`                         | the TipTap editor, once ready                 |
-| `focus()`, `uploadPending()`     |                                               |
-| `input`, `change`, `kolom-ready` | events; `change` fires when the field is left |
+| Member                             |                                               |
+| ---------------------------------- | --------------------------------------------- |
+| `value`                            | the HTML; setting it does not fire `input`    |
+| `options`                          | everything else the React component takes     |
+| `editor`                           | the TipTap editor, once ready                 |
+| `focus()`, `uploadPending()`       |                                               |
+| `input`, `change`, `lipikit-ready` | events; `change` fires when the field is left |

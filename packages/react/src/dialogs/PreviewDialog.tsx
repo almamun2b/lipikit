@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 
@@ -11,7 +11,7 @@ type Result = { ok: true; html: string } | { ok: false; error: string };
  * inserted as HTML, so it must be sanitized HTML, as your pages show it.
  */
 export function PreviewDialog({ onClose }: { onClose: () => void }) {
-  const { editor, kit, t, cx } = useKolom();
+  const { editor, kit, t, cx } = useLipikit();
   const [size, setSize] = useState<'desktop' | 'phone'>('desktop');
   const [result, setResult] = useState<Result | null>(null);
   const [tries, setTries] = useState(0);
@@ -40,14 +40,14 @@ export function PreviewDialog({ onClose }: { onClose: () => void }) {
       size="xl"
       onClose={onClose}
     >
-      <div className={cx('kolom-form')}>
-        <fieldset className={cx('kolom-choices')}>
-          <legend className="kolom-sr-only">{t('preview.screen')}</legend>
+      <div className={cx('lipikit-form')}>
+        <fieldset className={cx('lipikit-choices')}>
+          <legend className="lipikit-sr-only">{t('preview.screen')}</legend>
           {(['desktop', 'phone'] as const).map((value) => (
-            <label key={value} className={cx('kolom-choice')}>
+            <label key={value} className={cx('lipikit-choice')}>
               <input
                 type="radio"
-                name="kolom-preview-screen"
+                name="lipikit-preview-screen"
                 checked={size === value}
                 onChange={() => {
                   setSize(value);
@@ -64,20 +64,20 @@ export function PreviewDialog({ onClose }: { onClose: () => void }) {
           role="region"
           aria-label={t('preview.region')}
           aria-busy={!result}
-          className={cx('kolom-preview', `kolom-preview-${size}`)}
+          className={cx('lipikit-preview', `lipikit-preview-${size}`)}
         >
           {result === null ? (
-            <p role="status" className={cx('kolom-hint', 'kolom-center')}>
+            <p role="status" className={cx('lipikit-hint', 'lipikit-center')}>
               {t('preview.loading')}
             </p>
           ) : result.ok ? (
             <div
-              className={cx('kolom-content')}
+              className={cx('lipikit-content')}
               dangerouslySetInnerHTML={{ __html: result.html }}
             />
           ) : (
-            <div className={cx('kolom-form', 'kolom-center')}>
-              <p role="alert" className={cx('kolom-error')}>
+            <div className={cx('lipikit-form', 'lipikit-center')}>
+              <p role="alert" className={cx('lipikit-error')}>
                 {result.error}
               </p>
               <Button

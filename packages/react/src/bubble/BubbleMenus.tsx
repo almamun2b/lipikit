@@ -1,10 +1,10 @@
-import { selectedMedia } from '@kolom-editor/core';
+import { selectedMedia } from '@lipikit/core';
 import type { Editor } from '@tiptap/core';
 import { CellSelection } from '@tiptap/pm/tables';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { useEditorVersion } from '../editor/use-editor-version';
 import { Button } from '../ui/button';
 
@@ -42,7 +42,7 @@ const tableAt = (editor: Editor) => {
 };
 
 /** Over selected text: the common marks. Over a table, code or a picture: its own controls. */
-export function KolomBubbleMenus({
+export function LipikitBubbleMenus({
   textTools = TEXT_TOOLS,
   tableTools,
 }: {
@@ -51,7 +51,7 @@ export function KolomBubbleMenus({
   /** The tools over a table, by name. */
   tableTools?: readonly string[];
 }) {
-  const { editor, scroller, part, tool, t } = useKolom();
+  const { editor, scroller, part, tool, t } = useLipikit();
   useEditorVersion(editor);
   // A text that starts with a picture opens with it selected; its menu waits until the author
   // has been in the text.
@@ -149,7 +149,7 @@ export function KolomBubbleMenus({
     <>
       <BubbleMenu {...menus.text}>
         {menu(
-          'kolom-bubble-text',
+          'lipikit-bubble-text',
           textTools.map((id) => {
             const state = tool(id);
             return state ? (
@@ -168,18 +168,18 @@ export function KolomBubbleMenus({
       </BubbleMenu>
       <BubbleMenu {...menus.table}>
         {menu(
-          'kolom-bubble-table',
+          'lipikit-bubble-table',
           editor.isActive('table') ? (
             <TableButtons {...(tableTools ? { tools: tableTools } : {})} />
           ) : null,
         )}
       </BubbleMenu>
       <BubbleMenu {...menus.code}>
-        {menu('kolom-bubble-code', editor.isActive('codeBlock') ? <CodeLanguage /> : null)}
+        {menu('lipikit-bubble-code', editor.isActive('codeBlock') ? <CodeLanguage /> : null)}
       </BubbleMenu>
       <BubbleMenu {...menus.media}>
         <div
-          {...part('bubble-menu', 'kolom-bubble-media')}
+          {...part('bubble-menu', 'lipikit-bubble-media')}
           role="group"
           aria-label={t('section.insert')}
         >

@@ -1,4 +1,4 @@
-import { createKit, createKolomEditor } from '@kolom-editor/core';
+import { createKit, createLipikitEditor } from '@lipikit/core';
 import { describe, expect, it } from 'vitest';
 
 import { defaultIcons } from './icons';
@@ -11,7 +11,7 @@ describe('icons', () => {
         preview: async (html) => html,
       },
     });
-    const editor = createKolomEditor({ kit, element: document.createElement('div') });
+    const editor = createLipikitEditor({ kit, element: document.createElement('div') });
     const names = [
       ...kit.blocks.map((block) => block.icon),
       ...[...kit.tools.keys()].flatMap((id) => {

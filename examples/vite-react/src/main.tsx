@@ -1,15 +1,15 @@
-import { KolomEditor } from 'kolom';
+import { LipikitEditor } from 'lipikit';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import 'kolom/styles.css';
+import 'lipikit/styles.css';
 
 function App() {
   const [body, setBody] = useState('<p>Hello</p>');
   return (
     <>
-      <h1>Kolom with Vite and React</h1>
-      <KolomEditor label="Body" preset="blog" value={body} onChange={setBody} />
+      <h1>Lipikit with Vite and React</h1>
+      <LipikitEditor label="Body" preset="blog" value={body} onChange={setBody} />
       <pre>{body}</pre>
     </>
   );

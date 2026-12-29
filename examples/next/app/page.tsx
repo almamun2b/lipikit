@@ -1,5 +1,5 @@
 import { revalidatePath } from 'next/cache';
-import { highlightCode, sanitize, wrapTables } from 'kolom/server';
+import { highlightCode, sanitize, wrapTables } from 'lipikit/server';
 
 import { Editor } from './editor';
 
@@ -18,14 +18,14 @@ export default function Page() {
 
   return (
     <main>
-      <h1>Kolom with Next.js</h1>
+      <h1>Lipikit with Next.js</h1>
       <form action={publish}>
         <Editor initial={saved} />
         <button type="submit">Publish</button>
       </form>
       <h2>Published</h2>
       <article
-        className="kolom-content"
+        className="lipikit-content"
         dangerouslySetInnerHTML={{ __html: wrapTables(highlightCode(saved)) }}
       />
     </main>

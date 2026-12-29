@@ -6,7 +6,7 @@ Status: accepted
 sanitizer strips, or the sanitizer allows something nobody can make.
 
 **Decision.** Colours, fonts, sizes, list styles, line heights, embeds and URL
-rules live in `@kolom-editor/core/content`, a DOM-free module. The editor and
+rules live in `@lipikit/core/content`, a DOM-free module. The editor and
 `createSanitizer()` both take the same `content` config.
 
 **Consequences.** Applications should define their content config once and pass

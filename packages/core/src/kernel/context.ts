@@ -13,12 +13,12 @@ export function headlessBridge(): UiBridge {
     },
     isOn: (flag) => on.has(flag),
     notify: (message) => {
-      console.warn(`Kolom: ${message}`);
+      console.warn(`Lipikit: ${message}`);
     },
   };
 }
 
-export interface KolomStorage {
+export interface LipikitStorage {
   bridge: UiBridge;
   memory: ToolMemory;
   context: (() => ToolContext) | null;
@@ -26,7 +26,7 @@ export interface KolomStorage {
 
 declare module '@tiptap/core' {
   interface Storage {
-    kolom: KolomStorage;
+    lipikit: LipikitStorage;
   }
 }
 
@@ -41,13 +41,13 @@ function createMemory(): ToolMemory {
 }
 
 /** Holds what belongs to one editor and is not part of its document. */
-export const KolomCore = Extension.create<object, KolomStorage>({
-  name: 'kolom',
+export const LipikitCore = Extension.create<object, LipikitStorage>({
+  name: 'lipikit',
   priority: 2000,
   addStorage: () => ({ bridge: headlessBridge(), memory: createMemory(), context: null }),
 });
 
 /** Connects whatever draws the editor. */
 export function connectUi(editor: Editor, bridge: UiBridge) {
-  editor.storage.kolom.bridge = bridge;
+  editor.storage.lipikit.bridge = bridge;
 }

@@ -1,7 +1,7 @@
 ---
-'@kolom-editor/core': minor
-'@kolom-editor/react': minor
-'@kolom-editor/themes': minor
+'@lipikit/core': minor
+'@lipikit/react': minor
+'@lipikit/themes': minor
 ---
 
 Crop, rotate and mirror a picture, stored through the upload adapter. Dailymotion, Loom, Spotify,

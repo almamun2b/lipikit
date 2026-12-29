@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** `KOLOM_ALL_BROWSERS=1` adds Firefox and WebKit, as CI does. */
-const all = Boolean(process.env.KOLOM_ALL_BROWSERS);
+/** `LIPIKIT_ALL_BROWSERS=1` adds Firefox and WebKit, as CI does. */
+const all = Boolean(process.env.LIPIKIT_ALL_BROWSERS);
 /** A Chromium that is already on the machine, instead of the one Playwright downloads. */
-const executablePath = process.env.KOLOM_CHROMIUM;
+const executablePath = process.env.LIPIKIT_CHROMIUM;
 // Without font hinting, letters sit at the same pixels on every machine.
 const chromium = {
   launchOptions: {
@@ -34,7 +34,7 @@ export default defineConfig({
   ],
   webServer: {
     // The built app, against the built stylesheets.
-    command: 'pnpm build && pnpm --filter @kolom-editor/playground preview',
+    command: 'pnpm build && pnpm --filter @lipikit/playground preview',
     url: 'http://localhost:5173',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

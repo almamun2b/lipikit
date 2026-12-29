@@ -1,7 +1,7 @@
-import { ANCHOR_NAME, selectedNode, setAnchor, setFootnote } from '@kolom-editor/core';
+import { ANCHOR_NAME, selectedNode, setAnchor, setFootnote } from '@lipikit/core';
 import { useState, type KeyboardEvent } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
@@ -15,7 +15,7 @@ export function NoteDialog({
   kind: 'footnote' | 'anchor';
   onClose: () => void;
 }) {
-  const { editor, t, cx } = useKolom();
+  const { editor, t, cx } = useLipikit();
   const attr = kind === 'footnote' ? 'note' : 'name';
   const [old] = useState(() => selectedNode(editor, kind));
   const [value, setValue] = useState(() => String(old?.attrs[attr] ?? ''));
@@ -42,7 +42,7 @@ export function NoteDialog({
 
   return (
     <Dialog title={title} size="sm" onClose={onClose}>
-      <div className={cx('kolom-form')} onKeyDown={onKeyDown} role="presentation">
+      <div className={cx('lipikit-form')} onKeyDown={onKeyDown} role="presentation">
         <Field
           label={t(kind === 'footnote' ? 'footnote.text' : 'anchor.name')}
           {...(kind === 'anchor' ? { hint: t('anchor.hint') } : {})}
@@ -55,8 +55,8 @@ export function NoteDialog({
             setError(undefined);
           }}
         />
-        <div className={cx('kolom-actions')}>
-          <span className={cx('kolom-spacer')} />
+        <div className={cx('lipikit-actions')}>
+          <span className={cx('lipikit-spacer')} />
           <Button variant="outline" onClick={onClose}>
             {t('dialog.cancel')}
           </Button>

@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      KOLOM_ALL_BROWSERS: '1'
+      LIPIKIT_ALL_BROWSERS: '1'
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

@@ -7,10 +7,10 @@ import {
   type SymbolGroup,
   type SymbolItem,
   type SymbolKind,
-} from '@kolom-editor/core';
+} from '@lipikit/core';
 import { useEffect, useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { moveWithArrows } from '../ui/arrow-keys';
 import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
@@ -18,7 +18,7 @@ import { afterClose } from '../ui/popover';
 
 /** Special characters or emoji, by group or by search; the chosen one goes at the cursor. */
 export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () => void }) {
-  const { kit, editor, t, cx } = useKolom();
+  const { kit, editor, t, cx } = useLipikit();
   const { storage } = kit.adapters;
   const [groups, setGroups] = useState<SymbolGroup[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -67,7 +67,7 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
 
   return (
     <Dialog title={title} size="md" onClose={onClose}>
-      <div className={cx('kolom-form')}>
+      <div className={cx('lipikit-form')}>
         <Field
           label={t(`symbols.search.${kind}`)}
           hideLabel
@@ -86,12 +86,12 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
           }}
         />
         {groups ? (
-          <div role="group" aria-label={t('symbols.kinds')} className={cx('kolom-chips')}>
+          <div role="group" aria-label={t('symbols.kinds')} className={cx('lipikit-chips')}>
             {lists.map(({ name }) => (
               <button
                 key={name}
                 type="button"
-                className={cx('kolom-chip')}
+                className={cx('lipikit-chip')}
                 aria-pressed={!searching && name === open?.name}
                 onClick={() => {
                   setQuery('');
@@ -103,7 +103,7 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
             ))}
           </div>
         ) : null}
-        <p role="status" className={searching ? cx('kolom-hint') : 'kolom-sr-only'}>
+        <p role="status" className={searching ? cx('lipikit-hint') : 'lipikit-sr-only'}>
           {!groups
             ? ''
             : searching
@@ -113,18 +113,18 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
               : ''}
         </p>
         {failed ? (
-          <p role="alert" className={cx('kolom-hint', 'kolom-warning')}>
+          <p role="alert" className={cx('lipikit-hint', 'lipikit-warning')}>
             {t('symbols.failed')}
           </p>
         ) : !groups ? (
-          <p className={cx('kolom-symbols', 'kolom-hint')}>{t('symbols.loading')}</p>
+          <p className={cx('lipikit-symbols', 'lipikit-hint')}>{t('symbols.loading')}</p>
         ) : (
           <div
             // From the top again for each list.
             key={searching ? 'search' : open?.name}
             role="group"
             aria-label={searching ? title : (open?.name ?? title)}
-            className={cx('kolom-symbols')}
+            className={cx('lipikit-symbols')}
             onKeyDown={moveWithArrows}
           >
             {items.map((item) => (
@@ -132,7 +132,7 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
                 key={item.char}
                 type="button"
                 tabIndex={item.char === current ? 0 : -1}
-                className={cx('kolom-symbol')}
+                className={cx('lipikit-symbol')}
                 data-text={item.show === item.char ? undefined : ''}
                 aria-label={item.label}
                 title={item.label}
@@ -152,7 +152,7 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
             ))}
           </div>
         )}
-        <p aria-hidden="true" className={cx('kolom-hint')}>
+        <p aria-hidden="true" className={cx('lipikit-hint')}>
           {shown ? `${shown.label} · ${codeOf(shown.char)}` : t('symbols.hint')}
         </p>
       </div>

@@ -1,29 +1,29 @@
 {
-  "name": "@kolom-editor/core",
+  "name": "@lipikit/core",
   "version": "0.0.0",
-  "description": "Headless core of the Kolom rich text editor: plugins, commands, content rules.",
+  "description": "Headless core of the Lipikit rich text editor: plugins, commands, content rules.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/almamun2b/kolom.git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
     "directory": "packages/core"
   },
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": {
-      "@kolom-editor/source": "./src/index.ts",
+      "@lipikit/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./content": {
-      "@kolom-editor/source": "./src/content/index.ts",
+      "@lipikit/source": "./src/content/index.ts",
       "types": "./dist/content.d.ts",
       "default": "./dist/content.js"
     },
     "./highlight": {
-      "@kolom-editor/source": "./src/highlight/index.ts",
+      "@lipikit/source": "./src/highlight/index.ts",
       "types": "./dist/highlight.d.ts",
       "default": "./dist/highlight.js"
     },

@@ -1,4 +1,4 @@
-import { mediaPixels, mediaSizeAttrs, sideFor } from '@kolom-editor/core/content';
+import { mediaPixels, mediaSizeAttrs, sideFor } from '@lipikit/core/content';
 
 /**
  * Gives a picture or video the proportions of the file it shows now, after that file was

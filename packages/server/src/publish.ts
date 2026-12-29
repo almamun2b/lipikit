@@ -3,8 +3,8 @@
  * them too and nothing extra is stored. All expect sanitized HTML: there every "<" that starts
  * a tag really is one, because text and attribute values are escaped.
  */
-import { slugOf, uniqueId } from '@kolom-editor/core/content';
-import { lowlight } from '@kolom-editor/core/highlight';
+import { slugOf, uniqueId } from '@lipikit/core/content';
+import { lowlight } from '@lipikit/core/highlight';
 
 import { decodeEntities } from './text';
 
@@ -85,7 +85,7 @@ export function wrapTables(html: string, label = 'Table'): string {
   return html
     .replace(
       /<table(?=[\s>])/g,
-      `<div class="kolom-table-scroll" role="region" aria-label="${name}" tabindex="0"><table`,
+      `<div class="lipikit-table-scroll" role="region" aria-label="${name}" tabindex="0"><table`,
     )
     .replace(/<\/table>/g, '</table></div>');
 }

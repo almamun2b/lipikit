@@ -3,7 +3,6 @@ import { expect, type Page } from '@playwright/test';
 import {
   bar,
   begin,
-  caret,
   expectNoSeriousA11yIssues,
   settled,
   stored,
@@ -76,8 +75,11 @@ test('a section is made of a line, and opens and closes', async ({ page }) => {
 
 test('an anchor gets a name, and a wrong one is refused', async ({ page }) => {
   await begin(page, '<p>Here</p>');
-  await text(page).locator('p').click();
-  await caret(page, 'Home');
+  // Just before the first letter.
+  await text(page)
+    .locator('p')
+    .click({ position: { x: 1, y: 8 } });
+  await settled(page);
   await insert(page, 'Anchor');
   const dialog = page.getByRole('dialog', { name: 'Add anchor' });
   await dialog.getByLabel('Name').fill('no spaces here');

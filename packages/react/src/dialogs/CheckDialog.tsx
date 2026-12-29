@@ -1,9 +1,9 @@
-import { checkA11y } from '@kolom-editor/core';
+import { checkA11y } from '@lipikit/core';
 import type { Editor } from '@tiptap/core';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { afterClose } from '../ui/popover';
@@ -24,7 +24,7 @@ function goTo(editor: Editor, pos: number) {
 
 /** What would keep someone from reading the text, each with the way to it. */
 export function CheckDialog({ onClose }: { onClose: () => void }) {
-  const { editor, t, cx, backgrounds } = useKolom();
+  const { editor, t, cx, backgrounds } = useLipikit();
   const [issues] = useState(() => checkA11y(editor.state.doc, { backgrounds }));
   return (
     <Dialog
@@ -34,7 +34,7 @@ export function CheckDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
     >
       {issues.length ? (
-        <ul className={cx('kolom-issues')}>
+        <ul className={cx('lipikit-issues')}>
           {issues.map((issue) => {
             const params = issue.params?.themes
               ? {
@@ -46,11 +46,11 @@ export function CheckDialog({ onClose }: { onClose: () => void }) {
               : issue.params;
             const title = t(`a11y.${issue.rule}.title`);
             return (
-              <li key={`${issue.pos}-${issue.rule}`} className={cx('kolom-issue')}>
-                <div className={cx('kolom-issue-text')}>
-                  <p className={cx('kolom-issue-title')}>{title}</p>
-                  {issue.about ? <p className={cx('kolom-hint')}>“{issue.about}”</p> : null}
-                  <p className={cx('kolom-hint')}>{t(`a11y.${issue.rule}.help`, params)}</p>
+              <li key={`${issue.pos}-${issue.rule}`} className={cx('lipikit-issue')}>
+                <div className={cx('lipikit-issue-text')}>
+                  <p className={cx('lipikit-issue-title')}>{title}</p>
+                  {issue.about ? <p className={cx('lipikit-hint')}>“{issue.about}”</p> : null}
+                  <p className={cx('lipikit-hint')}>{t(`a11y.${issue.rule}.help`, params)}</p>
                 </div>
                 <Button
                   variant="outline"
@@ -69,7 +69,7 @@ export function CheckDialog({ onClose }: { onClose: () => void }) {
           })}
         </ul>
       ) : (
-        <p className={cx('kolom-success')}>{t('check.nothing')}</p>
+        <p className={cx('lipikit-success')}>{t('check.nothing')}</p>
       )}
     </Dialog>
   );

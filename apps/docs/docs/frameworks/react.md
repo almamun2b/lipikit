@@ -6,11 +6,11 @@ title: React
 
 ```tsx
 // The editor keeps it.
-<KolomEditor defaultValue="<p>Hello</p>" onChange={save} />;
+<LipikitEditor defaultValue="<p>Hello</p>" onChange={save} />;
 
 // You keep it.
 const [body, setBody] = useState('<p>Hello</p>');
-<KolomEditor value={body} onChange={setBody} />;
+<LipikitEditor value={body} onChange={setBody} />;
 ```
 
 `value` and `defaultValue` take HTML or a JSON document. `onChangeJSON` gives the JSON.
@@ -21,7 +21,7 @@ With a `name`, the HTML is sent with the form around the editor:
 
 ```tsx
 <form action="/posts" method="post">
-  <KolomEditor name="body" label="Body" />
+  <LipikitEditor name="body" label="Body" />
   <button>Publish</button>
 </form>
 ```
@@ -30,11 +30,11 @@ With a `name`, the HTML is sent with the form around the editor:
 
 ```tsx
 import { useRef } from 'react';
-import { KolomEditor, type KolomHandle } from 'kolom';
+import { LipikitEditor, type LipikitHandle } from 'lipikit';
 
-const ref = useRef<KolomHandle>(null);
+const ref = useRef<LipikitHandle>(null);
 
-<KolomEditor ref={ref} />;
+<LipikitEditor ref={ref} />;
 ref.current?.focus();
 ref.current?.getHTML();
 ref.current?.getJSON();
@@ -71,32 +71,32 @@ adapter functions on each render change nothing.
 
 ## Arrange the parts yourself
 
-`KolomEditor` is these parts put together. Use them to leave one out or add your own:
+`LipikitEditor` is these parts put together. Use them to leave one out or add your own:
 
 ```tsx
 import {
-  KolomBubbleMenus,
-  KolomContent,
-  KolomDialogs,
-  KolomFindPanel,
-  KolomRoot,
-  KolomStatusBar,
-  KolomToolbar,
-  useKolom,
-} from 'kolom';
+  LipikitBubbleMenus,
+  LipikitContent,
+  LipikitDialogs,
+  LipikitFindPanel,
+  LipikitRoot,
+  LipikitStatusBar,
+  LipikitToolbar,
+  useLipikit,
+} from 'lipikit';
 
 function Clear() {
-  const { editor } = useKolom();
+  const { editor } = useLipikit();
   return <button onClick={() => editor.commands.clearContent(true)}>Start again</button>;
 }
 
-<KolomRoot preset="blog">
-  <KolomContent />
-  <KolomToolbar />
-  <KolomFindPanel />
-  <KolomBubbleMenus />
-  <KolomStatusBar />
-  <KolomDialogs />
+<LipikitRoot preset="blog">
+  <LipikitContent />
+  <LipikitToolbar />
+  <LipikitFindPanel />
+  <LipikitBubbleMenus />
+  <LipikitStatusBar />
+  <LipikitDialogs />
   <Clear />
-</KolomRoot>;
+</LipikitRoot>;
 ```

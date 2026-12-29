@@ -6,7 +6,7 @@ Status: accepted
 without React, servers want only the sanitizer.
 
 **Decision.** A pnpm + Turborepo monorepo: `core` (headless), `themes`, `react`,
-`element`, `server`, the `kolom` entry package, and one package per heavy
+`element`, `server`, the `lipikit` entry package, and one package per heavy
 optional feature. One shared version through Changesets `fixed`.
 
 **Consequences.** Boundaries are enforced by package dependencies and lint. More

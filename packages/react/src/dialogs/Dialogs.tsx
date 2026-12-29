@@ -1,7 +1,7 @@
-import type { MediaKind } from '@kolom-editor/core';
+import type { MediaKind } from '@lipikit/core';
 import type { ReactNode } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 
 import { CheckDialog } from './CheckDialog';
 import { ImageEditDialog } from './ImageEditDialog';
@@ -34,8 +34,12 @@ const builtinDialogs: Readonly<Record<string, DialogRenderer>> = {
   shortcuts: ({ onClose }) => <ShortcutsDialog onClose={onClose} />,
 };
 
-export function KolomDialogs({ dialogs }: { dialogs?: Readonly<Record<string, DialogRenderer>> }) {
-  const { dialog, closeDialog } = useKolom();
+export function LipikitDialogs({
+  dialogs,
+}: {
+  dialogs?: Readonly<Record<string, DialogRenderer>>;
+}) {
+  const { dialog, closeDialog } = useLipikit();
   if (!dialog) return null;
   const render = { ...builtinDialogs, ...dialogs }[dialog.name];
   return render?.({ data: dialog.data, onClose: closeDialog }) ?? null;

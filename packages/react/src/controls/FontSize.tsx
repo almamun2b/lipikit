@@ -1,7 +1,7 @@
-import { fontSizeAtCursor, fontSizeOf, setFontSize } from '@kolom-editor/core';
+import { fontSizeAtCursor, fontSizeOf, setFontSize } from '@lipikit/core';
 import { useState, type KeyboardEvent } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 import { Menu, MenuItem } from '../ui/menu';
 
@@ -10,7 +10,7 @@ import { Menu, MenuItem } from '../ui/menu';
  * size at the cursor; "Default" takes the set size off again.
  */
 export function FontSizeControl() {
-  const { kit, editor, t, cx } = useKolom();
+  const { kit, editor, t, cx } = useLipikit();
   const { content } = kit;
   const shown = fontSizeAtCursor(content, editor);
   const set = fontSizeOf(content, editor.getAttributes('textStyle').fontSize);
@@ -42,9 +42,9 @@ export function FontSizeControl() {
   };
 
   return (
-    <div role="group" aria-label={t('tool.fontSize')} className={cx('kolom-size')}>
+    <div role="group" aria-label={t('tool.fontSize')} className={cx('lipikit-size')}>
       <input
-        className={cx('kolom-size-input')}
+        className={cx('lipikit-size-input')}
         inputMode="decimal"
         aria-label={t('size.input')}
         title={t('size.input')}
@@ -60,11 +60,11 @@ export function FontSizeControl() {
       />
       <Menu
         label={t('tool.fontSize')}
-        className="kolom-menu-sizes"
+        className="lipikit-menu-sizes"
         trigger={
           <button
             type="button"
-            className={cx('kolom-size-arrow')}
+            className={cx('lipikit-size-arrow')}
             aria-label={t('size.choose')}
             title={t('size.choose')}
           >

@@ -1,13 +1,13 @@
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 
 /** Which language the code block under the cursor is coloured as. */
 export function CodeLanguage() {
-  const { editor, kit, t, cx } = useKolom();
+  const { editor, kit, t, cx } = useLipikit();
   const value = String(editor.getAttributes('codeBlock').language ?? '');
   const known = kit.content.codeLanguages.some((language) => language.value === value);
   return (
     <select
-      className={cx('kolom-native-select')}
+      className={cx('lipikit-native-select')}
       aria-label={t('code.language')}
       value={value}
       onChange={(event) => {

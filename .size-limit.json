@@ -15,7 +15,7 @@
     "ignore": [
       "react",
       "react-dom",
-      "@kolom-editor/core",
+      "@lipikit/core",
       "@tiptap/core",
       "@tiptap/pm",
       "@tiptap/react",
@@ -28,7 +28,7 @@
   },
   {
     "name": "element, the CDN bundle",
-    "path": "packages/element/dist/cdn/kolom-editor.js",
+    "path": "packages/element/dist/cdn/lipikit-editor.js",
     "limit": "380 kB"
   }
 ]

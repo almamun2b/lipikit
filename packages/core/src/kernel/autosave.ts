@@ -67,7 +67,7 @@ export function createAutosaver({
       })
       .catch((error: unknown) => {
         // The draft stays, and the next change tries again.
-        console.warn('Kolom: saving failed.', error);
+        console.warn('Lipikit: saving failed.', error);
         onState?.('failed');
       })
       .finally(() => {

@@ -1,6 +1,6 @@
 # Architecture
 
-Kolom is a framework-independent rich text editor platform built on
+Lipikit is a framework-independent rich text editor platform built on
 [TipTap](https://tiptap.dev) / [ProseMirror](https://prosemirror.net). This file
 is the blueprint: code follows it, and a change that does not fit it changes
 this file first (with an ADR when the decision is significant).
@@ -19,14 +19,14 @@ this file first (with an ADR when the decision is significant).
 
 ## Packages
 
-| Package                 | Depends on           | Owns                                                                                |
-| ----------------------- | -------------------- | ----------------------------------------------------------------------------------- |
-| `@kolom-editor/core`    | TipTap, ProseMirror  | kernel, plugin API, content rules, extensions, commands, tools, i18n. **No React.** |
-| `@kolom-editor/themes`  | nothing              | design tokens, editor CSS, published-content CSS                                    |
-| `@kolom-editor/react`   | core, React (peer)   | `<KolomEditor/>`, compound components, hooks, UI primitives                         |
-| `@kolom-editor/element` | react (bundled)      | `<kolom-editor>` custom element and the CDN bundle                                  |
-| `@kolom-editor/server`  | core (DOM-free only) | HTML sanitizer, plain text, reading time, published-page helpers                    |
-| `kolom`                 | the above            | `npm i kolom`: `.`, `/element`, `/server`, `/core`, `/styles.css`                   |
+| Package            | Depends on           | Owns                                                                                |
+| ------------------ | -------------------- | ----------------------------------------------------------------------------------- |
+| `@lipikit/core`    | TipTap, ProseMirror  | kernel, plugin API, content rules, extensions, commands, tools, i18n. **No React.** |
+| `@lipikit/themes`  | nothing              | design tokens, editor CSS, published-content CSS                                    |
+| `@lipikit/react`   | core, React (peer)   | `<LipikitEditor/>`, compound components, hooks, UI primitives                       |
+| `@lipikit/element` | react (bundled)      | `<lipikit-editor>` custom element and the CDN bundle                                |
+| `@lipikit/server`  | core (DOM-free only) | HTML sanitizer, plain text, reading time, published-page helpers                    |
+| `lipikit`          | the above            | `npm i lipikit`: `.`, `/element`, `/server`, `/core`, `/styles.css`                 |
 
 Heavy or optional features ship as their own packages when they arrive
 (`plugin-comments`, `plugin-collaboration`, `plugin-ai`, `plugin-track-changes`,
@@ -35,15 +35,15 @@ Heavy or optional features ship as their own packages when they arrive
 ### Dependency rule
 
 ```
-kolom ─► element ─► react ─► core ◄─ server
+lipikit ─► element ─► react ─► core ◄─ server
                       │        ▲
                       ▼        │
                     themes   plugin-*
 ```
 
 Arrows point only downwards/inwards. `core` imports no UI library; `server`
-imports only the DOM-free entries `@kolom-editor/core/content` and
-`@kolom-editor/core/highlight` (the code grammars, shared so published code is
+imports only the DOM-free entries `@lipikit/core/content` and
+`@lipikit/core/highlight` (the code grammars, shared so published code is
 coloured as in the editor). ESLint (`no-restricted-imports`) enforces this.
 
 ## Layers inside `core`

@@ -10,16 +10,16 @@ In the App Router, pass functions such as adapters and `onChange` from a client 
 ```tsx title="app/write/editor.tsx"
 'use client';
 
-import { KolomEditor } from 'kolom';
+import { LipikitEditor } from 'lipikit';
 
 export function Editor({ initial }: { initial: string }) {
-  return <KolomEditor name="body" defaultValue={initial} fallback={<p>Loading…</p>} />;
+  return <LipikitEditor name="body" defaultValue={initial} fallback={<p>Loading…</p>} />;
 }
 ```
 
 ```tsx title="app/write/page.tsx"
-import { sanitize } from 'kolom/server';
-import 'kolom/styles.css';
+import { sanitize } from 'lipikit/server';
+import 'lipikit/styles.css';
 
 import { Editor } from './editor';
 
@@ -39,4 +39,4 @@ export default function Page() {
 }
 ```
 
-For pages that only show text, import the small `kolom/content.css` instead of the editor styles.
+For pages that only show text, import the small `lipikit/content.css` instead of the editor styles.

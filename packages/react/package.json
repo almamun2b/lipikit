@@ -1,19 +1,19 @@
 {
-  "name": "@kolom-editor/react",
+  "name": "@lipikit/react",
   "version": "0.0.0",
-  "description": "React UI of the Kolom rich text editor: a complete, themable editor component.",
+  "description": "React UI of the Lipikit rich text editor: a complete, themable editor component.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/almamun2b/kolom.git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
     "directory": "packages/react"
   },
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": {
-      "@kolom-editor/source": "./src/index.ts",
+      "@lipikit/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
@@ -40,7 +40,7 @@
   "dependencies": {
     "@floating-ui/dom": "^1.8.1",
     "@floating-ui/react": "^0.27.20",
-    "@kolom-editor/core": "workspace:*",
+    "@lipikit/core": "workspace:*",
     "@tiptap/core": "3.35.3",
     "@tiptap/extension-bubble-menu": "3.35.3",
     "@tiptap/pm": "3.35.3",

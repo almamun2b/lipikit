@@ -1,10 +1,10 @@
-export { defineKolomEditor, KolomEditorElement, type KolomElementOptions } from './element';
-export { createKit, definePlugin, defineTool } from '@kolom-editor/react';
+export { defineLipikitEditor, LipikitEditorElement, type LipikitElementOptions } from './element';
+export { createKit, definePlugin, defineTool } from '@lipikit/react';
 export type {
   Adapters,
   Editor,
-  KolomPlugin,
+  LipikitPlugin,
   MediaAdapter,
   MediaItem,
   Tool,
-} from '@kolom-editor/react';
+} from '@lipikit/react';

@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { createKit, createKolomEditor, type Editor, type MediaAdapter } from '../../index';
+import { createKit, createLipikitEditor, type Editor, type MediaAdapter } from '../../index';
 
 import { insertFiles } from './files';
 import { WaitingFiles } from './waiting-files';
@@ -8,7 +8,7 @@ import { WaitingFiles } from './waiting-files';
 let editors: Editor[] = [];
 const make = (media: MediaAdapter) => {
   const kit = createKit({ adapters: { media } });
-  const editor = createKolomEditor({ kit, element: document.createElement('div') });
+  const editor = createLipikitEditor({ kit, element: document.createElement('div') });
   editors.push(editor);
   return { kit, editor };
 };
@@ -66,7 +66,7 @@ describe('uploading a file', () => {
     paste(editor, png());
     await settle();
     expect(upload).not.toHaveBeenCalled();
-    const result = await editor.storage.kolomMedia.uploadPending();
+    const result = await editor.storage.lipikitMedia.uploadPending();
     expect(result).toEqual({ ok: true, html: editor.getHTML() });
     expect(result.ok && result.html).toContain('cdn.test');
   });
@@ -77,20 +77,20 @@ describe('uploading a file', () => {
     paste(editor, png());
     await settle();
     expect(editor.getHTML()).toContain('data-failed="Storage is full"');
-    const result = await editor.storage.kolomMedia.uploadPending();
+    const result = await editor.storage.lipikitMedia.uploadPending();
     expect(result).toMatchObject({ ok: false });
   });
 
   it('refuses a file that is not accepted and says so', () => {
     const { editor, kit } = make({ upload: () => Promise.resolve({ src: '' }) });
     const notify = vi.fn();
-    editor.storage.kolom.bridge = { ...editor.storage.kolom.bridge, notify };
+    editor.storage.lipikit.bridge = { ...editor.storage.lipikit.bridge, notify };
     const file = new File(['x'], 'a.svg', { type: 'image/svg+xml' });
     insertFiles(editor.view, [file], 0, {
       content: kit.content,
       t: kit.t,
       files: new WaitingFiles(),
-      notify: (message) => editor.storage.kolom.bridge.notify(message, 'error'),
+      notify: (message) => editor.storage.lipikit.bridge.notify(message, 'error'),
     });
     expect(notify).toHaveBeenCalledWith("a.svg: This type of file can't be added.", 'error');
     expect(editor.getHTML()).not.toContain('figure');

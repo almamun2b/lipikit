@@ -1,20 +1,20 @@
 import type { NodeSelection } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { createKit, createKolomEditor, type KolomOptions } from '../kernel/kit';
+import { createKit, createLipikitEditor, type LipikitOptions } from '../kernel/kit';
 import { storedHTML } from '../kernel/output';
 
 import { dateTime } from './date-time';
 import { elementPath } from './document';
 
-const editors: ReturnType<typeof createKolomEditor>[] = [];
+const editors: ReturnType<typeof createLipikitEditor>[] = [];
 afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy();
 });
 
-function setup(content: string, options: KolomOptions = {}) {
+function setup(content: string, options: LipikitOptions = {}) {
   const kit = createKit(options);
-  const editor = createKolomEditor({ kit, content, element: document.createElement('div') });
+  const editor = createLipikitEditor({ kit, content, element: document.createElement('div') });
   editors.push(editor);
   return { kit, editor };
 }

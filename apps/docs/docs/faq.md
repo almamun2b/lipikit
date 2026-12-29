@@ -12,13 +12,13 @@ Yes, MIT licensed. It uses only TipTap's MIT extensions.
 
 ### Can I use it without React?
 
-Yes: [`<kolom-editor>`](./frameworks/html.md). React is inside that bundle; your page does not
+Yes: [`<lipikit-editor>`](./frameworks/html.md). React is inside that bundle; your page does not
 need it.
 
 ### My styles leak into the editor
 
-Kolom's styles are in cascade layers, so unlayered global rules of your site win. Put those rules
-in a layer, or narrow them so they skip `.kolom-root`.
+Lipikit's styles are in cascade layers, so unlayered global rules of your site win. Put those rules
+in a layer, or narrow them so they skip `.lipikit-root`.
 
 ### Something I allow is removed on the server
 
@@ -27,5 +27,5 @@ needs the sanitizer's `extend` option.
 
 ### Where do I report a bug or a security problem?
 
-Bugs: [GitHub issues](https://github.com/almamun2b/kolom/issues). Security problems: see
-[SECURITY.md](https://github.com/almamun2b/kolom/blob/main/SECURITY.md).
+Bugs: [GitHub issues](https://github.com/almamun2b/lipikit/issues). Security problems: see
+[SECURITY.md](https://github.com/almamun2b/lipikit/blob/main/SECURITY.md).

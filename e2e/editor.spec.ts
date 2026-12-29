@@ -138,14 +138,14 @@ test('text and highlight take a theme colour or one of your own', async ({ page 
   )
     .getByRole('button', { name: 'Blue' })
     .click();
-  await stored(page, 'color: var(--kolom-ink-blue)');
+  await stored(page, 'color: var(--lipikit-ink-blue)');
 
   await (
     await panel(page, 'Highlight', 'Highlight colours')
   )
     .getByRole('button', { name: 'Yellow' })
     .click();
-  await stored(page, 'background-color: var(--kolom-mark-yellow)');
+  await stored(page, 'background-color: var(--lipikit-mark-yellow)');
 
   const own = await panel(page, 'Text colour', 'Text colours');
   await own.getByRole('button', { name: 'More colours' }).click();

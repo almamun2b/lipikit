@@ -1,11 +1,11 @@
-import { TABLE_TOOL_IDS } from '@kolom-editor/core';
+import { TABLE_TOOL_IDS } from '@lipikit/core';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { BarTool, builtinControls, builtinPanels } from '../toolbar/BarTool';
 
 /** Shown only while the cursor is in a table. */
 export function TableButtons({ tools = TABLE_TOOL_IDS }: { tools?: readonly string[] }) {
-  const { tool } = useKolom();
+  const { tool } = useLipikit();
   return tools.map((id) => {
     const state = tool(id);
     return state ? (

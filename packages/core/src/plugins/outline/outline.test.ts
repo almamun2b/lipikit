@@ -2,7 +2,7 @@ import type { NodeSelection } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { MARK_TYPES, NODE_TYPES } from '../../content/document';
-import { createKit, createKolomEditor, type KolomOptions } from '../../kernel/kit';
+import { createKit, createLipikitEditor, type LipikitOptions } from '../../kernel/kit';
 import { storedHTML } from '../../kernel/output';
 import { wrapInDetails } from '../details';
 import { templates } from '../templates';
@@ -10,14 +10,14 @@ import { templates } from '../templates';
 import { setAnchor, setFootnote } from './commands';
 
 const known = { nodes: new Set<string>(NODE_TYPES), marks: new Set<string>(MARK_TYPES) };
-const editors: ReturnType<typeof createKolomEditor>[] = [];
+const editors: ReturnType<typeof createLipikitEditor>[] = [];
 afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy();
 });
 
-function setup(content = '<p></p>', options: KolomOptions = {}) {
+function setup(content = '<p></p>', options: LipikitOptions = {}) {
   const kit = createKit(options);
-  const editor = createKolomEditor({ kit, content, element: document.createElement('div') });
+  const editor = createLipikitEditor({ kit, content, element: document.createElement('div') });
   editors.push(editor);
   return { kit, editor, html: () => storedHTML(kit.content, editor) };
 }
@@ -25,11 +25,11 @@ function setup(content = '<p></p>', options: KolomOptions = {}) {
 describe('table of contents', () => {
   it('lists the headings and follows them, with ids that can be linked to', () => {
     const { editor, html } = setup(
-      '<h2>Ink &amp; paper</h2><p>x</p><h3>কলম</h3><h2>Ink paper</h2>',
+      '<h2>Ink &amp; paper</h2><p>x</p><h3>লিপি</h3><h2>Ink paper</h2>',
     );
     editor.commands.insertContentAt(0, { type: 'toc' });
     expect(html()).toContain('<h2 id="ink-paper">Ink &amp; paper</h2>');
-    expect(html()).toContain('<h3 id="কলম">কলম</h3>');
+    expect(html()).toContain('<h3 id="লিপি">লিপি</h3>');
     expect(html()).toContain('<h2 id="ink-paper-2">Ink paper</h2>');
     expect(html()).toContain(
       '<nav class="toc" aria-label="Contents"><ol><li data-level="2"><a href="#ink-paper">Ink &amp; paper</a></li>',

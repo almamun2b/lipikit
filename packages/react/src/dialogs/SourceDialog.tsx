@@ -1,14 +1,14 @@
-import { formatHtml } from '@kolom-editor/core';
+import { formatHtml } from '@lipikit/core';
 import { useState } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { afterClose } from '../ui/popover';
 
 /** The text as HTML, to read, copy or change. */
 export function SourceDialog({ onClose }: { onClose: () => void }) {
-  const { editor, t, cx } = useKolom();
+  const { editor, t, cx } = useLipikit();
   const [start] = useState(() => formatHtml(editor.getHTML()));
   const [html, setHtml] = useState(start);
   return (
@@ -18,9 +18,9 @@ export function SourceDialog({ onClose }: { onClose: () => void }) {
       size="lg"
       onClose={onClose}
     >
-      <div className={cx('kolom-form')}>
+      <div className={cx('lipikit-form')}>
         <textarea
-          className={cx('kolom-source')}
+          className={cx('lipikit-source')}
           aria-label="HTML"
           data-autofocus=""
           spellCheck={false}
@@ -29,8 +29,8 @@ export function SourceDialog({ onClose }: { onClose: () => void }) {
             setHtml(event.target.value);
           }}
         />
-        <div className={cx('kolom-actions')}>
-          <span className={cx('kolom-spacer')} />
+        <div className={cx('lipikit-actions')}>
+          <span className={cx('lipikit-spacer')} />
           <Button variant="outline" onClick={onClose}>
             {t('dialog.cancel')}
           </Button>

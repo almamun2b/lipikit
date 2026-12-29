@@ -12,13 +12,13 @@ few token changes. Read this before any styling or component work.
 
 ## Tokens
 
-Three tiers, all CSS custom properties prefixed `--kolom-`:
+Three tiers, all CSS custom properties prefixed `--lipikit-`:
 
-| Tier      | Example                                         | Who changes it           |
-| --------- | ----------------------------------------------- | ------------------------ |
-| primitive | `--kolom-violet-600`                            | rarely: the raw palette  |
-| semantic  | `--kolom-color-accent`, `--kolom-color-surface` | **integrators**, theming |
-| component | `--kolom-toolbar-bg`, `--kolom-button-radius`   | fine-tuning one part     |
+| Tier      | Example                                             | Who changes it           |
+| --------- | --------------------------------------------------- | ------------------------ |
+| primitive | `--lipikit-violet-600`                              | rarely: the raw palette  |
+| semantic  | `--lipikit-color-accent`, `--lipikit-color-surface` | **integrators**, theming |
+| component | `--lipikit-toolbar-bg`, `--lipikit-button-radius`   | fine-tuning one part     |
 
 A part reads its component token, which falls back to a semantic one; semantic
 colours are built from the primitives.
@@ -33,13 +33,13 @@ selection,focus}`, `radius-{sm,md,lg}`, `space-{1..6}`, `font-{ui,content,mono}`
 `text-{xs,sm,md}`, `shadow-popover`, `z-{toolbar,popover,dialog,toast}`,
 `duration-fast`.
 
-Content colours (`--kolom-ink-*`, `--kolom-mark-*`) are stored by name in the
+Content colours (`--lipikit-ink-*`, `--lipikit-mark-*`) are stored by name in the
 document, so published text follows the reader's theme. Each has a light and a
 dark value that pass WCAG AA on its surface.
 
 ## Cascade
 
-All CSS is inside layers `kolom.tokens`, `kolom.base`, `kolom.components`.
+All CSS is inside layers `lipikit.tokens`, `lipikit.base`, `lipikit.components`.
 Unlayered CSS of the host page always wins; no `!important`, no ids.
 
 ## Theming
@@ -48,12 +48,12 @@ Unlayered CSS of the host page always wins; no `!important`, no ids.
   `prefers-color-scheme`), or `inherit` (follows the nearest `.dark` / `[data-theme]`).
 - High contrast follows `forced-colors`.
 - `theme={{ tokens: { 'color-accent': '#e11d48' } }}` sets tokens inline.
-- `unstyled` renders the same markup without Kolom's classes, so none of its
+- `unstyled` renders the same markup without Lipikit's classes, so none of its
   styles apply.
 
 ## Anatomy and styling hooks
 
-Every part has a class `kolom-<part>` and `data-part="<part>"`; state is
+Every part has a class `lipikit-<part>` and `data-part="<part>"`; state is
 `data-state`, `data-active`, `data-disabled`. `classNames={{ part: '…' }}` adds
 classes. Parts: `root`, `toolbar`, `toolbar-group`, `button`,
 `split-button`, `popover`, `menu`, `menu-item`, `dialog`, `find-panel`,

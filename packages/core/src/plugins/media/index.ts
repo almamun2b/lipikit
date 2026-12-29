@@ -27,7 +27,7 @@ export function addMedia(context: ToolContext, kind: MediaKind, source: Source, 
   // Removes the typed "/…", if there is one, before anything opens.
   const chain = editor.chain().focus();
   (range ? chain.deleteRange(range) : chain).run();
-  if (source === 'device') editor.storage.kolomMedia.pickFiles(kind);
+  if (source === 'device') editor.storage.lipikitMedia.pickFiles(kind);
   else if (source === 'url') ui.openDialog('mediaUrl', { kind });
   else
     void adapters.media

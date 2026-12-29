@@ -1,5 +1,5 @@
 ---
-'@kolom-editor/core': minor
+'@lipikit/core': minor
 ---
 
 First release of the headless core: the plugin, tool and block API, presets and configurable

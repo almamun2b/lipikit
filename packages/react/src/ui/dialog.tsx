@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 
 import { Button } from './button';
 
@@ -14,7 +14,7 @@ export interface DialogProps {
 
 /** A modal window on the browser's own `<dialog>`: it keeps the focus and closes on Escape. */
 export function DefaultDialog({ title, description, size = 'md', onClose, children }: DialogProps) {
-  const { part, cx, t } = useKolom();
+  const { part, cx, t } = useLipikit();
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -33,7 +33,7 @@ export function DefaultDialog({ title, description, size = 'md', onClose, childr
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={ref}
-      {...part('dialog', `kolom-dialog-${size}`)}
+      {...part('dialog', `lipikit-dialog-${size}`)}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
       onCancel={(event) => {
@@ -52,15 +52,15 @@ export function DefaultDialog({ title, description, size = 'md', onClose, childr
         if (event.target === ref.current) onClose();
       }}
     >
-      <div className={cx('kolom-dialog-panel')}>
-        <div className={cx('kolom-dialog-header')}>
-          <h2 id={`${id}-title`} className={cx('kolom-dialog-title')}>
+      <div className={cx('lipikit-dialog-panel')}>
+        <div className={cx('lipikit-dialog-header')}>
+          <h2 id={`${id}-title`} className={cx('lipikit-dialog-title')}>
             {title}
           </h2>
           <Button icon="close" label={t('dialog.close')} onClick={onClose} />
         </div>
         {description ? (
-          <p id={`${id}-description`} className={cx('kolom-hint')}>
+          <p id={`${id}-description`} className={cx('lipikit-hint')}>
             {description}
           </p>
         ) : null}
@@ -71,7 +71,7 @@ export function DefaultDialog({ title, description, size = 'md', onClose, childr
 }
 
 export function Dialog(props: DialogProps) {
-  const { components } = useKolom();
+  const { components } = useLipikit();
   const Component = components.Dialog ?? DefaultDialog;
   return <Component {...props} />;
 }

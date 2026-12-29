@@ -1,5 +1,5 @@
-import { defineKolomEditor } from './element';
+import { defineLipikitEditor } from './element';
 
-defineKolomEditor();
+defineLipikitEditor();
 
 export * from './index';

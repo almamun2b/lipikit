@@ -1,7 +1,7 @@
-import { applyLink, linkAtCursor, removeLink, toHref } from '@kolom-editor/core';
+import { applyLink, linkAtCursor, removeLink, toHref } from '@lipikit/core';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
@@ -9,7 +9,7 @@ import { afterClose } from '../ui/popover';
 
 /** Address, words, title and window of the link at the cursor, or of a new one. */
 export function LinkDialog({ onClose }: { onClose: () => void }) {
-  const { editor, kit, t, cx } = useKolom();
+  const { editor, kit, t, cx } = useLipikit();
   const address = useRef<HTMLInputElement>(null);
   const [start] = useState(() => linkAtCursor(editor));
   const [values, setValues] = useState(start);
@@ -44,7 +44,7 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog title={t(isNew ? 'link.add' : 'link.change')} size="sm" onClose={onClose}>
-      <div className={cx('kolom-form')} onKeyDown={onKeyDown} role="presentation">
+      <div className={cx('lipikit-form')} onKeyDown={onKeyDown} role="presentation">
         <Field
           ref={address}
           label={t('link.address')}
@@ -71,13 +71,13 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
           value={values.title}
           onChange={set('title')}
         />
-        <fieldset className={cx('kolom-choices')}>
-          <legend className={cx('kolom-label')}>{t('link.openIn')}</legend>
+        <fieldset className={cx('lipikit-choices')}>
+          <legend className={cx('lipikit-label')}>{t('link.openIn')}</legend>
           {[false, true].map((newWindow) => (
-            <label key={String(newWindow)} className={cx('kolom-choice')}>
+            <label key={String(newWindow)} className={cx('lipikit-choice')}>
               <input
                 type="radio"
-                name="kolom-link-window"
+                name="lipikit-link-window"
                 checked={values.newWindow === newWindow}
                 onChange={() => {
                   setValues((now) => ({ ...now, newWindow }));
@@ -87,7 +87,7 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
             </label>
           ))}
         </fieldset>
-        <div className={cx('kolom-actions')}>
+        <div className={cx('lipikit-actions')}>
           {isNew ? null : (
             <>
               <Button
@@ -102,7 +102,7 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
               </Button>
               {safe ? (
                 <a
-                  className={cx('kolom-link')}
+                  className={cx('lipikit-link')}
                   href={safe}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -112,7 +112,7 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
               ) : null}
             </>
           )}
-          <span className={cx('kolom-spacer')} />
+          <span className={cx('lipikit-spacer')} />
           <Button variant="outline" onClick={onClose}>
             {t('dialog.cancel')}
           </Button>

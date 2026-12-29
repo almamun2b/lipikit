@@ -86,7 +86,7 @@ export function derive(state: EditorState, levels: readonly number[]): Transacti
 
 export const derivePlugin = (levels: readonly number[]) =>
   new Plugin({
-    key: new PluginKey('kolomDerived'),
+    key: new PluginKey('lipikitDerived'),
     appendTransaction: (transactions, _before, state) =>
       transactions.some((tr) => tr.docChanged) ? derive(state, levels) : null,
   });

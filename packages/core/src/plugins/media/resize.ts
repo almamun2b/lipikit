@@ -22,7 +22,7 @@ declare module '@tiptap/core' {
 /** A frame around the media with a grip on each corner and side. */
 function createFrame(title: string) {
   const frame = document.createElement('div');
-  frame.className = 'kolom-resize';
+  frame.className = 'lipikit-resize';
   frame.dataset.part = 'resize';
   frame.hidden = true;
   // The width and height fields in the block's menu do the same by keyboard.

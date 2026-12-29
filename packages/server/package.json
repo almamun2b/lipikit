@@ -1,19 +1,19 @@
 {
-  "name": "@kolom-editor/server",
+  "name": "@lipikit/server",
   "version": "0.0.0",
-  "description": "Server side of the Kolom editor: sanitize the HTML it writes, and prepare it for published pages.",
+  "description": "Server side of the Lipikit editor: sanitize the HTML it writes, and prepare it for published pages.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/almamun2b/kolom.git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
     "directory": "packages/server"
   },
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": {
-      "@kolom-editor/source": "./src/index.ts",
+      "@lipikit/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
@@ -38,7 +38,7 @@
     "check:package": "publint && attw --pack . --profile esm-only"
   },
   "dependencies": {
-    "@kolom-editor/core": "workspace:*",
+    "@lipikit/core": "workspace:*",
     "@types/sanitize-html": "^2.16.2",
     "sanitize-html": "^2.19.0"
   },

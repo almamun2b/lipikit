@@ -10,7 +10,7 @@ import {
   mediaSizeAttrs,
   textOn,
   type ContentConfig,
-} from '@kolom-editor/core/content';
+} from '@lipikit/core/content';
 
 export type Attribs = Record<string, string>;
 

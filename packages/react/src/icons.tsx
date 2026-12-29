@@ -101,7 +101,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { useKolom } from './editor/context';
+import { useLipikit } from './editor/context';
 
 /** Every icon by the name core uses. Replace any of them with the `icons` prop. */
 export const defaultIcons: Readonly<Record<string, LucideIcon>> = {
@@ -220,14 +220,14 @@ export const defaultIcons: Readonly<Record<string, LucideIcon>> = {
 };
 
 export function Icon({ name, className }: { name: string; className?: string }): ReactNode {
-  const { icons, cx } = useKolom();
+  const { icons, cx } = useLipikit();
   const own = icons[name];
   if (own !== undefined)
     return (
-      <span aria-hidden="true" className={cx('kolom-icon', className)}>
+      <span aria-hidden="true" className={cx('lipikit-icon', className)}>
         {own}
       </span>
     );
   const Glyph = defaultIcons[name] ?? Info;
-  return <Glyph aria-hidden="true" className={cx('kolom-icon', className)} />;
+  return <Glyph aria-hidden="true" className={cx('lipikit-icon', className)} />;
 }

@@ -1,27 +1,27 @@
-# @kolom-editor/element
+# @lipikit/element
 
-The [Kolom](https://github.com/almamun2b/kolom) editor as `<kolom-editor>`, for plain HTML and
+The [Lipikit](https://github.com/almamun2b/lipikit) editor as `<lipikit-editor>`, for plain HTML and
 any framework.
 
 > **In development:** not published to npm yet. See the
-> [feature status](https://github.com/almamun2b/kolom/blob/main/FEATURES.md).
+> [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
 
 ## Plain HTML
 
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@kolom-editor/element/dist/cdn/kolom-editor.css"
+  href="https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/lipikit-editor.css"
 />
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/@kolom-editor/element/dist/cdn/kolom-editor.js"
+  src="https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/lipikit-editor.js"
 ></script>
 
 <form>
-  <kolom-editor name="body" preset="blog" label="Body" required>
+  <lipikit-editor name="body" preset="blog" label="Body" required>
     <p>Hello</p>
-  </kolom-editor>
+  </lipikit-editor>
   <button>Save</button>
 </form>
 ```
@@ -29,10 +29,10 @@ any framework.
 ## With a bundler
 
 ```ts
-import '@kolom-editor/element/auto';
-import '@kolom-editor/themes/styles.css';
+import '@lipikit/element/auto';
+import '@lipikit/themes/styles.css';
 
-const editor = document.querySelector('kolom-editor')!;
+const editor = document.querySelector('lipikit-editor')!;
 editor.options = { adapters: { media: { upload: async (file) => ({ src: await store(file) }) } } };
 editor.addEventListener('input', () => console.log(editor.value));
 ```
@@ -46,10 +46,10 @@ editor.addEventListener('input', () => console.log(editor.value));
 | `label`, `placeholder`, `dir`, `lang`   | the text field                                     |
 | `name`, `value`, `required`, `readonly` | as on a `<textarea>`                               |
 | `statusbar`, `bubble-menus`             | `"false"` hides them                               |
-| `unstyled`                              | no Kolom classes                                   |
+| `unstyled`                              | no Lipikit classes                                 |
 
-Properties: `value`, `options` (everything `<KolomEditor>` takes), `editor`. Methods: `focus()`,
-`uploadPending()`. Events: `input`, `change`, `kolom-ready`.
+Properties: `value`, `options` (everything `<LipikitEditor>` takes), `editor`. Methods: `focus()`,
+`uploadPending()`. Events: `input`, `change`, `lipikit-ready`.
 
 ## License
 

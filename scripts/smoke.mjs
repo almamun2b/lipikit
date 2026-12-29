@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const work = mkdtempSync(join(tmpdir(), 'kolom-smoke-'));
+const work = mkdtempSync(join(tmpdir(), 'lipikit-smoke-'));
 const tarballs = join(work, 'tarballs');
 const app = join(work, 'app');
 mkdirSync(tarballs);
@@ -26,14 +26,14 @@ for (const folder of readdirSync(join(root, 'packages'))) {
   packed[name] = `file:${join(tarballs, file)}`;
 }
 
-const { kolom, ...scoped } = packed;
+const { lipikit, ...scoped } = packed;
 write(
   'package.json',
   JSON.stringify({
-    name: 'kolom-smoke',
+    name: 'lipikit-smoke',
     private: true,
     type: 'module',
-    dependencies: { ...scoped, kolom, react: '18.3.1', 'react-dom': '18.3.1' },
+    dependencies: { ...scoped, lipikit, react: '18.3.1', 'react-dom': '18.3.1' },
     devDependencies: {
       '@types/react': '^18.3.0',
       '@types/react-dom': '^18.3.0',
@@ -65,12 +65,12 @@ write('index.html', '<div id="root"></div><script type="module" src="/src/main.t
 write('src/css.d.ts', "declare module '*.css';\n");
 write(
   'src/main.tsx',
-  `import { KolomEditor } from 'kolom';
-import 'kolom/element';
-import 'kolom/styles.css';
+  `import { LipikitEditor } from 'lipikit';
+import 'lipikit/element';
+import 'lipikit/styles.css';
 import { createRoot } from 'react-dom/client';
 
-createRoot(document.getElementById('root')!).render(<KolomEditor preset="full" />);
+createRoot(document.getElementById('root')!).render(<LipikitEditor preset="full" />);
 `,
 );
 write(
@@ -78,12 +78,12 @@ write(
   `import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { KolomEditor } from 'kolom';
-import { sanitize } from 'kolom/server';
-import 'kolom/element';
+import { LipikitEditor } from 'lipikit';
+import { sanitize } from 'lipikit/server';
+import 'lipikit/element';
 
 // A server renders the placeholder and never touches the DOM.
-assert.match(renderToString(createElement(KolomEditor)), /aria-busy="true"/);
+assert.match(renderToString(createElement(LipikitEditor)), /aria-busy="true"/);
 assert.equal(sanitize('<p onclick="x()">ok</p><script>x()</script>'), '<p>ok</p>');
 `,
 );

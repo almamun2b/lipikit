@@ -1,5 +1,5 @@
 {
-  "name": "@kolom-editor/example-vue",
+  "name": "@lipikit/example-vue",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@kolom-editor/element": "workspace:*",
-    "@kolom-editor/themes": "workspace:*",
+    "@lipikit/element": "workspace:*",
+    "@lipikit/themes": "workspace:*",
     "vue": "^3.5.48"
   },
   "devDependencies": {

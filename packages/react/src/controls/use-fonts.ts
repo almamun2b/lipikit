@@ -1,4 +1,4 @@
-import { deviceFont, type ContentConfig, type TextFont } from '@kolom-editor/core';
+import { deviceFont, type ContentConfig, type TextFont } from '@lipikit/core';
 import { useState } from 'react';
 
 /** Fonts that come with Windows, macOS, Linux and phones. Only those found on this device are offered. */

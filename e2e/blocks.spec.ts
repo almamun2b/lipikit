@@ -95,7 +95,7 @@ test('the / menu adds a block where it is typed', async ({ page }) => {
 
 test('selected words get a menu of their own', async ({ page }) => {
   await line(page);
-  const menu = page.locator('[data-part="bubble-menu"].kolom-bubble-text');
+  const menu = page.locator('[data-part="bubble-menu"].lipikit-bubble-text');
   await expect(menu).toBeVisible();
   await menu.getByRole('button', { name: 'Bold' }).click();
   await stored(page, '<strong>Hello world</strong>');
@@ -144,13 +144,13 @@ const TABLE =
 test('a cell gets a colour and a place, and the table a look', async ({ page }) => {
   await begin(page, TABLE);
   await text(page).getByText('c', { exact: true }).click();
-  const menu = page.locator('[data-part="bubble-menu"].kolom-bubble-table');
+  const menu = page.locator('[data-part="bubble-menu"].lipikit-bubble-table');
   const choose = async (tool: string, option: string) => {
     await menu.getByRole('button', { name: tool }).click();
     await page.getByRole('menuitem', { name: option, exact: true }).click();
   };
   await choose('Cell colour', 'Green');
-  await stored(page, /<td[^>]*background-color: var\(--kolom-mark-green\)[^>]*><p>c<\/p>/);
+  await stored(page, /<td[^>]*background-color: var\(--lipikit-mark-green\)[^>]*><p>c<\/p>/);
   await choose('Cell alignment', 'Middle');
   await stored(page, 'data-valign="middle"');
   await choose('Table style', 'No borders');

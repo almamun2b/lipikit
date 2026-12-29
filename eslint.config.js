@@ -67,8 +67,8 @@ export default tseslint.config(
   },
   forbid(
     ['packages/core/src/**'],
-    ['react', 'react-dom', 'react/*', '@tiptap/react', '@tiptap/react/*', '@kolom-editor/*'],
-    'core is headless and depends on no other Kolom package (ARCHITECTURE.md).',
+    ['react', 'react-dom', 'react/*', '@tiptap/react', '@tiptap/react/*', '@lipikit/*'],
+    'core is headless and depends on no other Lipikit package (ARCHITECTURE.md).',
   ),
   forbid(
     ['packages/core/src/content/**'],
@@ -85,7 +85,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              regex: '^(@kolom-editor/(?!core/(content|highlight)$)|@tiptap/|react)',
+              regex: '^(@lipikit/(?!core/(content|highlight)$)|@tiptap/|react)',
               message: 'server imports only the DOM-free entries of core.',
             },
           ],

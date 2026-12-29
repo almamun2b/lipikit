@@ -245,7 +245,7 @@ export interface SuggestionMenuRenderer {
   onExit: () => void;
 }
 
-export interface KolomPlugin {
+export interface LipikitPlugin {
   /** A plugin with the name of a built-in one replaces it. */
   name: string;
   extensions?: (context: PluginContext) => Extensions;

@@ -93,8 +93,8 @@ describe('web addresses of media', () => {
 
 describe('colours', () => {
   it('keeps swatches and custom colours, and nothing else', () => {
-    expect(colorOf(content, 'ink', 'var(--kolom-ink-red)')).toBe('var(--kolom-ink-red)');
-    expect(colorOf(content, 'ink', 'var(--kolom-mark-red)')).toBeNull();
+    expect(colorOf(content, 'ink', 'var(--lipikit-ink-red)')).toBe('var(--lipikit-ink-red)');
+    expect(colorOf(content, 'ink', 'var(--lipikit-mark-red)')).toBeNull();
     expect(colorOf(content, 'ink', '#A1b2C3')).toBe('#A1b2C3');
     expect(colorOf(content, 'mark', 'rgb(16, 16, 16)')).toBe('#101010');
     expect(colorOf(content, 'ink', 'url(x)')).toBeNull();

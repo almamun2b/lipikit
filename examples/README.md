@@ -1,6 +1,6 @@
 # Examples
 
-Small apps that use Kolom the way your app would. They use the packages of this repository
+Small apps that use Lipikit the way your app would. They use the packages of this repository
 (`workspace:*`); in your own project use the published versions instead.
 
 ```bash

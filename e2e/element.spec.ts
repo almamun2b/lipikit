@@ -16,15 +16,15 @@ const PAGE = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>A form</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/cdn/kolom-editor.css" />
-    <script type="module" src="/cdn/kolom-editor.js"></script>
+    <link rel="stylesheet" href="/cdn/lipikit-editor.css" />
+    <script type="module" src="/cdn/lipikit-editor.js"></script>
   </head>
   <body>
     <main>
       <h1>A form</h1>
       <form>
         <label for="body">Body</label>
-        <kolom-editor id="body" name="body" preset="basic" required></kolom-editor>
+        <lipikit-editor id="body" name="body" preset="basic" required></lipikit-editor>
         <button>Save</button>
         <button type="reset">Reset</button>
       </form>
@@ -78,7 +78,7 @@ test('loads the emoji only when they are asked for', async ({ page }) => {
   page.on('request', (request) => asked.push(new URL(request.url()).pathname));
   await open(page);
   expect(asked.filter((path) => path.includes('emoji'))).toEqual([]);
-  await page.locator('kolom-editor').evaluate((element) => {
+  await page.locator('lipikit-editor').evaluate((element) => {
     element.setAttribute('preset', 'blog');
   });
   await page.getByRole('button', { name: 'Insert and more tools' }).click();

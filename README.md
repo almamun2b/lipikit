@@ -1,4 +1,4 @@
-# Kolom (কলম)
+# Lipikit (লিপিকিট)
 
 A fully customisable rich text editor for the web, built on
 [TipTap](https://tiptap.dev). Use it from React, or from any other stack as a
@@ -7,7 +7,7 @@ custom element.
 > **Status: in development.** Nothing is published to npm yet. See
 > [FEATURES.md](FEATURES.md) for what works today.
 
-## Why Kolom
+## Why Lipikit
 
 - **Everything is replaceable:** toolbar, tools, icons, text, colours, layout,
   content rules.
@@ -19,7 +19,7 @@ custom element.
 ## Documentation
 
 Guides, API reference and a playground are in [`apps/docs`](apps/docs/docs/introduction.md),
-published at <https://almamun2b.github.io/kolom/> once GitHub Pages is switched on.
+published at <https://almamun2b.github.io/lipikit/> once GitHub Pages is switched on.
 
 |                                    |                           |
 | ---------------------------------- | ------------------------- |

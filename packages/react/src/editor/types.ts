@@ -1,10 +1,10 @@
-import type { AutosaveOptions, Editor, KolomOptions, RichDoc } from '@kolom-editor/core';
+import type { AutosaveOptions, Editor, LipikitOptions, RichDoc } from '@lipikit/core';
 import type { CSSProperties, ReactNode, Ref } from 'react';
 
 import type { Components, Part, Theme } from './context';
 
 /** What a `ref` on the editor gives. */
-export interface KolomHandle {
+export interface LipikitHandle {
   editor: Editor | null;
   focus: () => void;
   /** The text as it should be stored; `""` when empty. */
@@ -18,8 +18,8 @@ export interface KolomHandle {
   clearDraft: () => void;
 }
 
-export interface KolomRootProps extends KolomOptions {
-  ref?: Ref<KolomHandle>;
+export interface LipikitRootProps extends LipikitOptions {
+  ref?: Ref<LipikitHandle>;
   /** The text, when you keep it: HTML or a JSON document. */
   value?: string | RichDoc;
   /** The starting text, when the editor keeps it. */
@@ -51,7 +51,7 @@ export interface KolomRootProps extends KolomOptions {
   /** Your icons, by the name a tool uses. */
   icons?: Readonly<Record<string, ReactNode>>;
   components?: Components;
-  /** No Kolom classes: style the `data-part` attributes (or your classNames) yourself. */
+  /** No Lipikit classes: style the `data-part` attributes (or your classNames) yourself. */
   unstyled?: boolean;
   className?: string;
   style?: CSSProperties;

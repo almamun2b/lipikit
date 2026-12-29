@@ -1,5 +1,5 @@
 ---
-'@kolom-editor/server': minor
+'@lipikit/server': minor
 ---
 
 HTML sanitizer built from the editor's content rules, plain text and reading time, and helpers

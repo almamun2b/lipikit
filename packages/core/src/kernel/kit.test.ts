@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isMac } from './shortcuts';
 import {
   createKit,
-  createKolomEditor,
+  createLipikitEditor,
   definePlugin,
   parseToolbar,
   presets,
@@ -13,7 +13,7 @@ import {
 
 let editors: Editor[] = [];
 const make = (content = '<p>Hello world</p>', kit: Kit = createKit()) => {
-  const editor = createKolomEditor({ kit, content, element: document.createElement('div') });
+  const editor = createLipikitEditor({ kit, content, element: document.createElement('div') });
   editors.push(editor);
   return editor;
 };
@@ -36,7 +36,7 @@ describe('toolbar strings', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const kit = createKit({ toolbar: 'bold nothing | italic' });
     expect(kit.toolbar).toEqual([[['bold'], ['italic']]]);
-    expect(warn).toHaveBeenCalledWith('Kolom: there is no tool "nothing".');
+    expect(warn).toHaveBeenCalledWith('Lipikit: there is no tool "nothing".');
     expect(kit.moreMenu).toEqual([]);
   });
 });

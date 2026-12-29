@@ -1,7 +1,7 @@
-import type { MenuLayout, ToolState } from '@kolom-editor/core';
+import type { MenuLayout, ToolState } from '@lipikit/core';
 import { Fragment, useRef, useState, type KeyboardEvent } from 'react';
 
-import { useKolom } from '../editor/context';
+import { useLipikit } from '../editor/context';
 import { useEditorVersion } from '../editor/use-editor-version';
 import { horizontalKeys } from '../ui/direction';
 import { MenuSeparator } from '../ui/menu';
@@ -32,7 +32,7 @@ function BarMenu({
   onFocus: () => void;
   register: (element: HTMLButtonElement | null) => void;
 }) {
-  const { t, cx } = useKolom();
+  const { t, cx } = useLipikit();
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
   const label = t(menu.label);
   return (
@@ -52,7 +52,7 @@ function BarMenu({
           type="button"
           role="menuitem"
           tabIndex={tabbable ? 0 : -1}
-          className={cx('kolom-menubar-item')}
+          className={cx('lipikit-menubar-item')}
           data-active={open || undefined}
           onMouseEnter={onHover}
           onFocus={onFocus}
@@ -74,8 +74,8 @@ function BarMenu({
 }
 
 /** The row of named menus, as in a word processor. Its menus come from the `menubar` option. */
-export function KolomMenubar({ panels }: { panels?: Readonly<Record<string, PanelRenderer>> }) {
-  const { editor, kit, t, part, label, tool } = useKolom();
+export function LipikitMenubar({ panels }: { panels?: Readonly<Record<string, PanelRenderer>> }) {
+  const { editor, kit, t, part, label, tool } = useLipikit();
   useEditorVersion(editor);
   const [open, setOpen] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
