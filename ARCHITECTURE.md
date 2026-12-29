@@ -28,10 +28,12 @@ this file first (with an ADR when the decision is significant).
 | `@lipikit/server`  | core (DOM-free only) | HTML sanitizer, plain text, reading time, published-page helpers                    |
 | `lipikit`          | the above            | `npm i lipikit`: `.`, `/element`, `/server`, `/core`, `/styles.css`                 |
 
-Heavy or optional features ship as their own packages: `plugin-markdown`, `plugin-math`, `plugin-pages` and `plugin-docx` now,
-`plugin-comments`, `plugin-collaboration`, `plugin-ai` and `plugin-track-changes` when they arrive.
-A plugin package depends on core, never on React. An empty placeholder
-package is never published.
+Heavy or optional features ship as their own packages: `plugin-markdown`, `plugin-math`,
+`plugin-pages`, `plugin-docx`, `plugin-comments`, `plugin-collaboration` and `plugin-ai` now,
+`plugin-track-changes` when it arrives. A plugin package depends on core, never on React. A plugin
+that lets others change the text while it is edited says `shared: true`: history is then its own,
+content is never set from outside, and uploads started elsewhere are left alone. An empty
+placeholder package is never published.
 
 ### Dependency rule
 

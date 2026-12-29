@@ -6,7 +6,7 @@ import type { Translate } from '../../i18n/translate';
 import type { MediaAdapter, MediaItem } from '../../kernel/types';
 
 import { FILE_NODES } from './element';
-import { fromAddress, type WaitingFiles } from './waiting-files';
+import { fromAddress, isOwnId, type WaitingFiles } from './waiting-files';
 
 const AT_ONCE = 3;
 /** Longest wait for a picture before it is shown all the same, in ms. */
@@ -44,10 +44,13 @@ export interface UploaderOptions {
   t: Translate;
   files: WaitingFiles;
   upload: NonNullable<MediaAdapter['upload']>;
+  /** Others edit the text too: their waiting blocks are theirs to send. */
+  shared?: boolean;
 }
 
 /** Keeps the blocks whose file is not stored yet in step with their files, and sends them. */
-export function createUploader({ editor, content, t, files, upload }: UploaderOptions) {
+export function createUploader(options: UploaderOptions) {
+  const { editor, content, t, files, upload, shared = false } = options;
   const loading = new Map<string, Promise<void>>();
   const sending = new Map<string, Promise<void>>();
   const abort = new AbortController();
@@ -58,7 +61,7 @@ export function createUploader({ editor, content, t, files, upload }: UploaderOp
     const { tr } = editor.state;
     editor.state.doc.descendants((node, pos) => {
       const id = FILE_NODES.includes(node.type.name) ? text(node, 'pending') : '';
-      if (!id) return;
+      if (!id || (shared && !isOwnId(id))) return;
       for (const [name, value] of Object.entries(change(id, node) ?? {}))
         if (name in node.attrs && node.attrs[name] !== value) tr.setNodeAttribute(pos, name, value);
     });

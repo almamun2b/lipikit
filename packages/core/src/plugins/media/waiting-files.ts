@@ -7,7 +7,14 @@ interface WaitingFile {
 }
 
 let counter = 0;
-export const newId = () => `up-${Date.now().toString(36)}-${counter++}`;
+/** The ids made in this tab: the others belong to someone else who edits the same text. */
+const made = new Set<string>();
+export const newId = () => {
+  const id = `up-${Date.now().toString(36)}-${counter++}${Math.random().toString(36).slice(2, 6)}`;
+  made.add(id);
+  return id;
+};
+export const isOwnId = (id: string) => made.has(id);
 
 /** Of the editors on the page: a picture can be copied from one to another. */
 const onPage = new Set<WaitingFiles>();

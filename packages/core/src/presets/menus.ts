@@ -21,7 +21,7 @@ export const DEFAULT_MENUS: readonly MenuSpec[] = [
     id: 'insert',
     label: 'menubar.insert',
     items:
-      'link image video audio | characters emoji date | quote callout codeBlock divider details | toc footnote anchor | math mathBlock pageBreak | template',
+      'link image video audio | characters emoji date | quote callout codeBlock divider details | toc footnote anchor | math mathBlock pageBreak | comment | template',
   },
   {
     id: 'format',

@@ -233,6 +233,43 @@ export interface ColorSwatch {
 export type ColorUse = 'ink' | 'mark';
 
 // @public
+export interface CommentEntry {
+    // (undocumented)
+    author: string;
+    createdAt: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    text: string;
+}
+
+// @public
+export interface CommentStore {
+    // (undocumented)
+    create: (thread: CommentThread) => void | Promise<void>;
+    // (undocumented)
+    list: () => CommentThread[] | Promise<CommentThread[]>;
+    // (undocumented)
+    remove: (threadId: string) => void | Promise<void>;
+    // (undocumented)
+    reply: (threadId: string, comment: CommentEntry) => void | Promise<void>;
+    // (undocumented)
+    setResolved: (threadId: string, resolved: boolean) => void | Promise<void>;
+    subscribe?: (onChange: () => void) => () => void;
+}
+
+// @public
+export interface CommentThread {
+    // (undocumented)
+    comments: CommentEntry[];
+    // (undocumented)
+    id: string;
+    quote: string;
+    // (undocumented)
+    resolved: boolean;
+}
+
+// @public
 export function connectUi(editor: Editor, bridge: UiBridge): void;
 
 // @public (undocumented)
@@ -1045,6 +1082,7 @@ export interface Kit {
     locale: string;
     menubar: readonly MenuLayout[];
     moreMenu: readonly string[] | null;
+    shared: boolean;
     shortcutOf: (id: string) => string | undefined;
     statusBar: string;
     // (undocumented)
@@ -1126,9 +1164,11 @@ export interface LipikitPlugin {
     blocks?: readonly Block[];
     // (undocumented)
     extensions?: (context: PluginContext) => Extensions;
+    key?: string;
     // (undocumented)
     messages?: MessageCatalog;
     name: string;
+    shared?: boolean;
     // (undocumented)
     tools?: readonly Tool[];
 }
@@ -1193,7 +1233,7 @@ export const lowlight: {
 };
 
 // @public (undocumented)
-export const MARK_TYPES: readonly ["bold", "italic", "underline", "strike", "code", "subscript", "superscript", "textStyle", "highlight", "link"];
+export const MARK_TYPES: readonly ["bold", "italic", "underline", "strike", "code", "subscript", "superscript", "textStyle", "highlight", "link", "comment"];
 
 // @public
 export const markStyle: (color: string) => string;
@@ -1404,6 +1444,7 @@ export interface PluginContext {
     locale: string;
     // (undocumented)
     placeholder: string;
+    shared: boolean;
     // (undocumented)
     t: Translate;
     ui: UiExtensions;

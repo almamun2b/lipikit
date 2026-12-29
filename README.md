@@ -44,18 +44,21 @@ import 'lipikit/styles.css';
 
 ## Packages
 
-| Package                                                | Use it for                                |
-| ------------------------------------------------------ | ----------------------------------------- |
-| [`lipikit`](packages/lipikit)                          | everything, through one install           |
-| [`@lipikit/react`](packages/react)                     | the React component                       |
-| [`@lipikit/element`](packages/element)                 | the `<lipikit-editor>` web component      |
-| [`@lipikit/server`](packages/server)                   | cleaning and preparing HTML on a server   |
-| [`@lipikit/themes`](packages/themes)                   | stylesheets and design tokens             |
-| [`@lipikit/core`](packages/core)                       | the headless core: tools, commands, rules |
-| [`@lipikit/plugin-markdown`](packages/plugin-markdown) | Markdown in and out                       |
-| [`@lipikit/plugin-math`](packages/plugin-math)         | formulas with KaTeX                       |
-| [`@lipikit/plugin-pages`](packages/plugin-pages)       | page view, printing and PDF               |
-| [`@lipikit/plugin-docx`](packages/plugin-docx)         | Word files in and out                     |
+| Package                                                          | Use it for                                |
+| ---------------------------------------------------------------- | ----------------------------------------- |
+| [`lipikit`](packages/lipikit)                                    | everything, through one install           |
+| [`@lipikit/react`](packages/react)                               | the React component                       |
+| [`@lipikit/element`](packages/element)                           | the `<lipikit-editor>` web component      |
+| [`@lipikit/server`](packages/server)                             | cleaning and preparing HTML on a server   |
+| [`@lipikit/themes`](packages/themes)                             | stylesheets and design tokens             |
+| [`@lipikit/core`](packages/core)                                 | the headless core: tools, commands, rules |
+| [`@lipikit/plugin-markdown`](packages/plugin-markdown)           | Markdown in and out                       |
+| [`@lipikit/plugin-math`](packages/plugin-math)                   | formulas with KaTeX                       |
+| [`@lipikit/plugin-pages`](packages/plugin-pages)                 | page view, printing and PDF               |
+| [`@lipikit/plugin-docx`](packages/plugin-docx)                   | Word files in and out                     |
+| [`@lipikit/plugin-comments`](packages/plugin-comments)           | comments and review                       |
+| [`@lipikit/plugin-collaboration`](packages/plugin-collaboration) | writing together with Yjs                 |
+| [`@lipikit/plugin-ai`](packages/plugin-ai)                       | AI writing assistant                      |
 
 ## Project documents
 

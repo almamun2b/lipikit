@@ -1,3 +1,5 @@
+import { ai } from '@lipikit/plugin-ai';
+import { comments } from '@lipikit/plugin-comments';
 import { word } from '@lipikit/plugin-docx';
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
@@ -13,7 +15,17 @@ import 'katex/dist/katex.min.css';
 import { SAMPLE } from '../components/sample';
 
 const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;
-const ADDED = [math(), markdown(), pages({ footer: '{page} / {pages}' }), word()];
+// This page has no model behind it, and says so.
+const demoAnswer = ({ text }: { text: string }) =>
+  Promise.resolve(`[Demo: your model's answer goes here] ${text}`);
+const ADDED = [
+  math(),
+  markdown(),
+  pages({ footer: '{page} / {pages}' }),
+  word(),
+  comments({ user: { name: 'You' } }),
+  ai({ complete: demoAnswer }),
+];
 
 export default function Playground() {
   const [preset, setPreset] = useState<(typeof PRESETS)[number]>('full');
@@ -36,7 +48,9 @@ export default function Playground() {
       ? [`  theme={{ tokens: { 'color-accent': '${accent}', 'color-accent-text': '${accent}' } }}`]
       : []),
     ...(editable ? [] : ['  editable={false}']),
-    ...(added ? ['  plugins={[math(), markdown(), pages(), word()]}'] : []),
+    ...(added
+      ? ['  plugins={[math(), markdown(), pages(), word(), comments({ user }), ai({ complete })]}']
+      : []),
     '/>',
   ].join('\n');
 

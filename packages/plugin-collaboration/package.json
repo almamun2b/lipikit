@@ -1,0 +1,84 @@
+{
+  "name": "@lipikit/plugin-collaboration",
+  "version": "0.0.0",
+  "description": "Real-time collaboration with Yjs for the Lipikit rich text editor.",
+  "license": "MIT",
+  "author": "Md Abdul Mamun (https://github.com/almamun2b)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
+    "directory": "packages/plugin-collaboration"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@lipikit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tabs": {
+      "@lipikit/source": "./src/tabs.ts",
+      "types": "./dist/tabs.d.ts",
+      "default": "./dist/tabs.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./tabs": {
+        "types": "./dist/tabs.d.ts",
+        "default": "./dist/tabs.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "check:package": "publint && attw --pack . --profile esm-only"
+  },
+  "dependencies": {
+    "@lipikit/core": "workspace:*",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-collaboration": "3.35.3",
+    "@tiptap/extension-collaboration-caret": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/y-tiptap": "^3.3.3"
+  },
+  "devDependencies": {
+    "yjs": "^13.6.33",
+    "y-protocols": "^1.0.7"
+  },
+  "peerDependencies": {
+    "yjs": "^13.6.13",
+    "y-protocols": "^1.0.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
+    "wysiwyg",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "collaboration",
+    "real-time",
+    "yjs",
+    "crdt",
+    "collaborative-editor"
+  ],
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues"
+}

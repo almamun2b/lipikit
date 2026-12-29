@@ -8,7 +8,10 @@
     "../../packages/plugin-math/src",
     "../../packages/plugin-markdown/src",
     "../../packages/plugin-pages/src",
-    "../../packages/plugin-docx/src"
+    "../../packages/plugin-docx/src",
+    "../../packages/plugin-comments/src",
+    "../../packages/plugin-collaboration/src",
+    "../../packages/plugin-ai/src"
   ],
   "exclude": ["../../packages/*/src/**/*.test.ts", "../../packages/*/src/**/*.test.tsx"]
 }

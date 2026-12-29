@@ -72,6 +72,35 @@ export interface UiBridge {
   notify: (message: string, kind: 'error' | 'info') => void;
 }
 
+/** One remark in a thread. */
+export interface CommentEntry {
+  id: string;
+  author: string;
+  text: string;
+  /** ISO 8601. */
+  createdAt: string;
+}
+
+/** A conversation about a piece of the text, which carries the thread's id. */
+export interface CommentThread {
+  id: string;
+  /** The words that were commented on. */
+  quote: string;
+  resolved: boolean;
+  comments: CommentEntry[];
+}
+
+/** Where the threads are kept: your API, or a shared document. */
+export interface CommentStore {
+  list: () => CommentThread[] | Promise<CommentThread[]>;
+  create: (thread: CommentThread) => void | Promise<void>;
+  reply: (threadId: string, comment: CommentEntry) => void | Promise<void>;
+  setResolved: (threadId: string, resolved: boolean) => void | Promise<void>;
+  remove: (threadId: string) => void | Promise<void>;
+  /** Calls back when others change the threads; returns how to stop. */
+  subscribe?: (onChange: () => void) => () => void;
+}
+
 export interface FormField {
   name: string;
   /** A message key, or the text itself. */
@@ -220,6 +249,8 @@ export interface Block {
 }
 
 export interface PluginContext {
+  /** Whether a plugin shares the text with others while it is edited. */
+  shared: boolean;
   content: ContentConfig;
   t: Translate;
   locale: string;
@@ -271,6 +302,13 @@ export interface SuggestionMenuRenderer {
 export interface LipikitPlugin {
   /** A plugin with the name of a built-in one replaces it. */
   name: string;
+  /** Differs when the plugin was made with other options that need a new editor. */
+  key?: string;
+  /**
+   * The text is edited by several people at once: the plugin brings its own undo history, the
+   * text is not set from outside, and files being added elsewhere are left to who added them.
+   */
+  shared?: boolean;
   extensions?: (context: PluginContext) => Extensions;
   tools?: readonly Tool[];
   blocks?: readonly Block[];

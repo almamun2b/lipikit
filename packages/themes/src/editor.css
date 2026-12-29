@@ -907,6 +907,143 @@
     outline: none;
   }
 
+  /* Comments (the comments plugin): the words, and the list beside the text. */
+  .lipikit-content .comment-open {
+    background: color-mix(in srgb, var(--lipikit-mark-yellow) 55%, transparent);
+    border-block-end: 2px solid var(--lipikit-ink-yellow);
+  }
+  .lipikit-content .comment-active {
+    background: var(--lipikit-mark-yellow);
+  }
+  .lipikit-frame:has(> .lipikit-comments) > :not(.lipikit-comments) {
+    margin-inline-end: var(--lipikit-comments-width, 18rem);
+  }
+  .lipikit-comments {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: var(--lipikit-z-popover);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lipikit-space-2);
+    width: var(--lipikit-comments-width, 18rem);
+    max-width: 100%;
+    overflow-y: auto;
+    padding: var(--lipikit-space-3);
+    border-inline-start: 1px solid var(--lipikit-color-border);
+    background: var(--lipikit-color-surface-sunken);
+    color: var(--lipikit-color-text);
+    font-size: var(--lipikit-text-sm);
+  }
+  .lipikit-comments-header,
+  .lipikit-comments-head,
+  .lipikit-comments-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+    margin: 0;
+  }
+  .lipikit-comments-header {
+    justify-content: space-between;
+  }
+  .lipikit-comments-title {
+    margin: 0;
+    font-size: var(--lipikit-text-sm);
+  }
+  .lipikit-comments-list {
+    display: grid;
+    gap: var(--lipikit-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lipikit-comments-thread {
+    display: grid;
+    gap: var(--lipikit-space-2);
+    padding: var(--lipikit-space-2);
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-md, 8px);
+    background: var(--lipikit-color-surface);
+  }
+  .lipikit-comments-thread[aria-current] {
+    border-color: var(--lipikit-color-primary);
+  }
+  .lipikit-comments-quote {
+    overflow: hidden;
+    padding: 0 0 0 var(--lipikit-space-2);
+    border: 0;
+    border-inline-start: 3px solid var(--lipikit-ink-yellow);
+    background: none;
+    color: var(--lipikit-color-text-muted);
+    font: inherit;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .lipikit-comments-when,
+  .lipikit-comments-lost,
+  .lipikit-comments-none {
+    color: var(--lipikit-color-text-muted);
+    font-size: var(--lipikit-text-xs);
+  }
+  .lipikit-comments-lost,
+  .lipikit-comments-none,
+  .lipikit-comments-text {
+    margin: 0;
+  }
+  .lipikit-comments-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .lipikit-comments-actions {
+    flex-wrap: wrap;
+  }
+  .lipikit-comments-field {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--lipikit-space-1) var(--lipikit-space-2);
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-sm, 6px);
+    background: var(--lipikit-color-surface);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+  }
+  .lipikit-comments-button {
+    min-height: 1.75rem;
+    padding: 0 var(--lipikit-space-2);
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-sm, 6px);
+    background: var(--lipikit-color-surface);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* Other people's cursors (the collaboration plugin); each has a colour of its own. */
+  .lipikit-content .collaboration-carets__caret {
+    position: relative;
+    margin-inline: -1px;
+    border-inline: 1px solid;
+    pointer-events: none;
+    word-break: normal;
+  }
+  .lipikit-content .collaboration-carets__label {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: -1px;
+    padding: 0 var(--lipikit-space-1);
+    border-radius: 3px 3px 3px 0;
+    color: #fff;
+    font-size: var(--lipikit-text-xs);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    user-select: none;
+  }
+
   /* Page view (the pages plugin): the text on a sheet of paper, with a line where pages end. */
   .lipikit-scroller:has(.lipikit-content[data-page-view]) {
     background: var(--lipikit-color-surface-sunken);

@@ -28,19 +28,22 @@ A text editor for a comment box, a blog, or a whole document, from one package:
 
 ## Packages
 
-| Package                    | Use it for                                          |
-| -------------------------- | --------------------------------------------------- |
-| `lipikit`                  | everything, through one install                     |
-| `@lipikit/react`           | the React component                                 |
-| `@lipikit/element`         | `<lipikit-editor>` for plain HTML and other stacks  |
-| `@lipikit/server`          | cleaning and preparing HTML on your server          |
-| `@lipikit/themes`          | the stylesheets and design tokens                   |
-| `@lipikit/core`            | the headless core: schema, tools, commands, plugins |
-| `@lipikit/plugin-markdown` | Markdown in and out                                 |
-| `@lipikit/plugin-math`     | formulas with KaTeX                                 |
-| `@lipikit/plugin-pages`    | page view, printing and PDF                         |
-| `@lipikit/plugin-docx`     | Word files in and out                               |
+| Package                         | Use it for                                          |
+| ------------------------------- | --------------------------------------------------- |
+| `lipikit`                       | everything, through one install                     |
+| `@lipikit/react`                | the React component                                 |
+| `@lipikit/element`              | `<lipikit-editor>` for plain HTML and other stacks  |
+| `@lipikit/server`               | cleaning and preparing HTML on your server          |
+| `@lipikit/themes`               | the stylesheets and design tokens                   |
+| `@lipikit/core`                 | the headless core: schema, tools, commands, plugins |
+| `@lipikit/plugin-markdown`      | Markdown in and out                                 |
+| `@lipikit/plugin-math`          | formulas with KaTeX                                 |
+| `@lipikit/plugin-pages`         | page view, printing and PDF                         |
+| `@lipikit/plugin-docx`          | Word files in and out                               |
+| `@lipikit/plugin-comments`      | comments and review                                 |
+| `@lipikit/plugin-collaboration` | writing together with Yjs                           |
+| `@lipikit/plugin-ai`            | AI writing assistant                                |
 
 ## Planned
 
-Comments, real-time collaboration, an AI assistant and track changes. None of these exist yet.
+Track changes. It does not exist yet.

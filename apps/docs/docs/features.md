@@ -40,6 +40,9 @@ the test behind each one.
 - [Math formulas](./math.md) in LaTeX.
 - [Pages](./pages.md): page breaks, page view, printing and PDF.
 - [Word documents](./word.md): open and download `.docx`.
+- [Comments](./comments.md) and review threads.
+- [Real-time collaboration](./collaboration.md) with Yjs.
+- [AI writing assistant](./ai.md) with your own model.
 
 ## Long documents
 
@@ -60,4 +63,4 @@ the test behind each one.
 
 ## Planned
 
-Comments, real-time collaboration, an AI assistant and track changes. None of these exist yet.
+Track changes. It does not exist yet.

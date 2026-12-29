@@ -64,5 +64,32 @@
     ],
     "ignore": ["@lipikit/core", "@lipikit/plugin-pages", "@tiptap/core", "docx", "mammoth"],
     "limit": "8 kB"
+  },
+  {
+    "name": "plugin-comments, its own code",
+    "path": "packages/plugin-comments/dist/index.js",
+    "ignore": ["@lipikit/core", "@tiptap/core", "@tiptap/pm"],
+    "limit": "6 kB"
+  },
+  {
+    "name": "plugin-collaboration, its own code",
+    "path": "packages/plugin-collaboration/dist/index.js",
+    "ignore": [
+      "@lipikit/core",
+      "@tiptap/core",
+      "@tiptap/pm",
+      "@tiptap/extension-collaboration",
+      "@tiptap/extension-collaboration-caret",
+      "@tiptap/y-tiptap",
+      "yjs",
+      "y-protocols"
+    ],
+    "limit": "3 kB"
+  },
+  {
+    "name": "plugin-ai, its own code",
+    "path": "packages/plugin-ai/dist/index.js",
+    "ignore": ["@lipikit/core", "@tiptap/core", "@tiptap/pm"],
+    "limit": "3 kB"
   }
 ]

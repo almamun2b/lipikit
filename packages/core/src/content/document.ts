@@ -74,6 +74,8 @@ export const MARK_TYPES = [
   'textStyle',
   'highlight',
   'link',
+  // Written by `@lipikit/plugin-comments`.
+  'comment',
 ] as const;
 
 export interface ValidateOptions {

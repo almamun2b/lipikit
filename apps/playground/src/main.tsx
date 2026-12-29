@@ -1,3 +1,7 @@
+import { ai } from '@lipikit/plugin-ai';
+import { collaboration, sharedCommentStore } from '@lipikit/plugin-collaboration';
+import { tabsProvider } from '@lipikit/plugin-collaboration/tabs';
+import { comments } from '@lipikit/plugin-comments';
 import { word } from '@lipikit/plugin-docx';
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
@@ -7,6 +11,7 @@ import '@lipikit/themes/styles.css';
 import 'katex/dist/katex.min.css';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import * as Y from 'yjs';
 
 import './page.css';
 import './visual-fonts.css';
@@ -39,9 +44,35 @@ const PEOPLE = [
   { id: 'u3', label: 'রবীন্দ্রনাথ ঠাকুর' },
 ];
 const draftKey = query.get('autosave');
+/** Stands in for your server and its model. */
+const complete = ({ text }: { text: string }) => Promise.resolve(`Better: ${text}`);
+
+// `?collab=room` shares the text between the tabs open on that room.
+const room = query.get('collab');
+const shared = room ? new Y.Doc() : null;
+const user = { name: query.get('user') ?? 'Guest' };
+const together =
+  room && shared
+    ? [
+        collaboration({
+          document: shared,
+          provider: tabsProvider(shared, room),
+          user,
+          initialContent: '<p>Written together</p>',
+        }),
+        comments({ store: sharedCommentStore(shared), user }),
+      ]
+    : [];
 const plugins = query.has('plugins')
-  ? [math(), markdown(), pages({ footer: '{page} / {pages}' }), word()]
-  : [];
+  ? [
+      math(),
+      markdown(),
+      pages({ footer: '{page} / {pages}' }),
+      word(),
+      ai({ complete }),
+      ...(shared ? together : [comments({ user })]),
+    ]
+  : together;
 const limit = Number(query.get('limit')) || null;
 
 function App() {

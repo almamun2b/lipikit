@@ -65,6 +65,8 @@ function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
   // A refused value would otherwise leave the bare attribute behind.
   if (tag === 'span' && !/^(?:mention|inline-math)$/.test(attribs['data-type'] ?? ''))
     delete attribs['data-type'];
+  if ('data-comment' in attribs && !/^[\w-]{1,64}$/.test(attribs['data-comment']!))
+    delete attribs['data-comment'];
   if ('data-indent' in attribs && !indentOf(content, attribs['data-indent']))
     delete attribs['data-indent'];
 
@@ -161,6 +163,8 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
         'data-id',
         'data-label',
         'data-char',
+        // Where a comment thread of the comments plugin hangs.
+        'data-comment',
       ],
       mark: ['style'],
       p: ['class', ...BLOCK],
@@ -189,7 +193,7 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
     },
     allowedClasses: {
       code: [/^language-[\w-]+$/],
-      span: [/^hljs-[\w-]+$/, 'mention', 'anchor'],
+      span: [/^hljs-[\w-]+$/, 'mention', 'anchor', 'comment'],
       a: ['footnote-back'],
       nav: ['toc'],
       section: ['footnotes'],

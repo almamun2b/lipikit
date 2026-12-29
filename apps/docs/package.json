@@ -14,6 +14,9 @@
     "@easyops-cn/docusaurus-search-local": "^0.55.3",
     "@lipikit/core": "workspace:*",
     "@lipikit/element": "workspace:*",
+    "@lipikit/plugin-ai": "workspace:*",
+    "@lipikit/plugin-collaboration": "workspace:*",
+    "@lipikit/plugin-comments": "workspace:*",
     "@lipikit/plugin-docx": "workspace:*",
     "@lipikit/plugin-markdown": "workspace:*",
     "@lipikit/plugin-math": "workspace:*",
@@ -26,7 +29,9 @@
     "lucide-react": "^1.96.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.10.2",

@@ -1,0 +1,124 @@
+import {
+  connectUi,
+  createKit,
+  createLipikitEditor,
+  headlessBridge,
+  storedHTML,
+  validateDocument,
+  type CommentStore,
+  type FormRequest,
+} from '@lipikit/core';
+import { sanitize } from '@lipikit/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { comments, memoryCommentStore } from './index';
+
+const editors: ReturnType<typeof createLipikitEditor>[] = [];
+afterEach(() => {
+  for (const editor of editors.splice(0)) editor.destroy();
+  document.body.innerHTML = '';
+});
+
+const settled = () => new Promise((done) => setTimeout(done, 20));
+
+async function setup(store: CommentStore = memoryCommentStore(), content = '<p>Some words</p>') {
+  const openDialog = vi.fn();
+  const notify = vi.fn();
+  const kit = createKit({ plugins: [comments({ store, user: { name: 'Ana' } })] });
+  const frame = document.body.appendChild(document.createElement('div'));
+  const element = frame.appendChild(document.createElement('div'));
+  const editor = createLipikitEditor({ kit, content, element });
+  connectUi(editor, { ...headlessBridge(), openDialog, notify });
+  editors.push(editor);
+  await settled();
+  const run = (id: string) => kit.toolState(id, editor)!.run();
+  const panel = () => document.querySelector('.lipikit-comments');
+  const press = (label: string) => {
+    [...panel()!.querySelectorAll('button')].find((b) => b.textContent === label)!.click();
+  };
+  return {
+    kit,
+    editor,
+    store,
+    run,
+    panel,
+    press,
+    openDialog,
+    notify,
+    html: () => storedHTML(kit.content, editor),
+  };
+}
+
+async function comment(setupResult: Awaited<ReturnType<typeof setup>>, text: string) {
+  const { editor, run, openDialog } = setupResult;
+  editor.commands.setTextSelection({ from: 6, to: 11 });
+  run('comment');
+  const [, request] = openDialog.mock.calls.at(-1) as [string, FormRequest];
+  // Words written before the comment is saved move it along.
+  editor.commands.insertContentAt(1, 'And ');
+  request.onSubmit({ text });
+  await settled();
+}
+
+describe('comments', () => {
+  it('marks the words, keeps the thread and stores the mark', async () => {
+    const all = await setup();
+    const { store, html, panel, kit, editor } = all;
+    await comment(all, 'Why <b>these</b>?');
+    const [thread] = await store.list();
+    expect(thread).toMatchObject({
+      quote: 'words',
+      resolved: false,
+      comments: [{ author: 'Ana', text: 'Why <b>these</b>?' }],
+    });
+    const stored = `<p>And Some <span class="comment" data-comment="${thread!.id}">words</span></p>`;
+    expect(html()).toBe(stored);
+    expect(sanitize(stored)).toBe(stored);
+    expect(validateDocument(kit.content, editor.getJSON())).toEqual([]);
+    // Shown as text, not as HTML.
+    expect(panel()!.querySelector('.lipikit-comments-text')!.textContent).toBe('Why <b>these</b>?');
+    expect(panel()!.querySelector('b')).toBeNull();
+    expect(editor.view.dom.querySelector('.comment-open')).not.toBeNull();
+  });
+
+  it('takes replies, resolves, reopens and deletes', async () => {
+    const all = await setup();
+    const { store, html, panel, press, run, editor } = all;
+    await comment(all, 'First');
+
+    const field = panel()!.querySelector('textarea')!;
+    field.value = 'Second';
+    press('Send');
+    await settled();
+    expect((await store.list())[0]!.comments.map(({ text }) => text)).toEqual(['First', 'Second']);
+
+    press('Resolve');
+    await settled();
+    expect(panel()!.textContent).toContain('No comments yet');
+    expect(editor.view.dom.querySelector('.comment-open')).toBeNull();
+    run('resolvedComments');
+    press('Reopen');
+    await settled();
+    expect(editor.view.dom.querySelector('.comment-open')).not.toBeNull();
+
+    press('Delete');
+    await settled();
+    expect(await store.list()).toEqual([]);
+    expect(html()).toBe('<p>And Some words</p>');
+    run('comments');
+    expect(panel()).toBeNull();
+  });
+
+  it('says when the words of a thread are gone, or the store fails', async () => {
+    const all = await setup();
+    const { editor, panel, notify, press, store } = all;
+    await comment(all, 'About these');
+    editor.commands.setContent('<p>New</p>');
+    expect(panel()!.textContent).toContain('were removed');
+
+    store.setResolved = () => Promise.reject(new Error('offline'));
+    press('Resolve');
+    await settled();
+    expect(notify).toHaveBeenCalledWith('The comment could not be saved.', 'error');
+  });
+});

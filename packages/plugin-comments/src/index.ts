@@ -1,0 +1,313 @@
+import {
+  definePlugin,
+  type CommentStore,
+  type CommentThread,
+  type LipikitPlugin,
+  type ToolContext,
+  type Translate,
+} from '@lipikit/core';
+import { Extension, type Editor } from '@tiptap/core';
+
+import { CommentMark, highlightKey, highlightPlugin, rangesOf } from './mark';
+import { createPanel } from './panel';
+import { memoryCommentStore } from './store';
+
+export type { CommentEntry, CommentStore, CommentThread } from '@lipikit/core';
+export { memoryCommentStore } from './store';
+
+export interface CommentsOptions {
+  /** Where the threads are kept. Without one they last as long as the page. */
+  store?: CommentStore;
+  /** Who is writing. */
+  user?: { name: string };
+}
+
+const MESSAGES = {
+  en: {
+    'comments.add': 'Comment',
+    'comments.title': 'Comments',
+    'comments.text': 'Your comment',
+    'comments.save': 'Add comment',
+    'comments.empty': 'Write the comment first.',
+    'comments.reply': 'Reply',
+    'comments.send': 'Send',
+    'comments.resolve': 'Resolve',
+    'comments.reopen': 'Reopen',
+    'comments.delete': 'Delete',
+    'comments.close': 'Close comments',
+    'comments.none': 'No comments yet. Select some words and add one.',
+    'comments.lost': 'The words this was about were removed.',
+    'comments.showResolved': 'Show resolved comments',
+    'comments.anonymous': 'Someone',
+    'comments.failed': 'The comment could not be saved.',
+  },
+  bn: {
+    'comments.add': 'মন্তব্য করুন',
+    'comments.title': 'মন্তব্য',
+    'comments.text': 'আপনার মন্তব্য',
+    'comments.save': 'মন্তব্য যোগ করুন',
+    'comments.empty': 'আগে মন্তব্যটি লিখুন।',
+    'comments.reply': 'উত্তর',
+    'comments.send': 'পাঠান',
+    'comments.resolve': 'মীমাংসা করুন',
+    'comments.reopen': 'আবার খুলুন',
+    'comments.delete': 'মুছুন',
+    'comments.close': 'মন্তব্য বন্ধ করুন',
+    'comments.none': 'এখনো কোনো মন্তব্য নেই। কিছু লেখা সিলেক্ট করে যোগ করুন।',
+    'comments.lost': 'যে লেখা নিয়ে এই মন্তব্য, সেটি মুছে ফেলা হয়েছে।',
+    'comments.showResolved': 'মীমাংসিত মন্তব্য দেখান',
+    'comments.anonymous': 'কেউ একজন',
+    'comments.failed': 'মন্তব্যটি সংরক্ষণ করা যায়নি।',
+  },
+};
+
+const newId = () => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+/** The panel and the threads of one editor. */
+function createController(
+  editor: Editor,
+  store: CommentStore,
+  author: string,
+  t: Translate,
+  locale: string,
+) {
+  let threads: CommentThread[] = [];
+  let active = '';
+  let open = false;
+  let showResolved = false;
+  let loads = 0;
+
+  const fail = () => {
+    editor.storage.lipikit.bridge.notify(t('comments.failed'), 'error');
+  };
+
+  const highlight = () => {
+    if (editor.isDestroyed) return;
+    const ids = threads.filter(({ resolved }) => !resolved).map(({ id }) => id);
+    editor.view.dispatch(editor.state.tr.setMeta(highlightKey, { open: new Set(ids), active }));
+  };
+
+  const render = () => {
+    if (!open || editor.isDestroyed) return;
+    const ranges = rangesOf(editor.state.doc);
+    const frame = editor.view.dom.closest('.lipikit-frame') ?? editor.view.dom.parentElement;
+    if (frame && panel.element.parentElement !== frame) frame.append(panel.element);
+    // In the order of the text.
+    const at = (id: string) => ranges.get(id)?.[0]?.from ?? Infinity;
+    panel.render({
+      threads: [...threads].sort((a, b) => at(a.id) - at(b.id)),
+      active,
+      lost: new Set(threads.filter(({ id }) => !ranges.has(id)).map(({ id }) => id)),
+      showResolved,
+      canWrite: editor.isEditable,
+    });
+  };
+
+  const refresh = async () => {
+    const load = ++loads;
+    try {
+      const list = await store.list();
+      // A later load has the newer list.
+      if (load !== loads) return;
+      threads = list;
+      highlight();
+      render();
+    } catch {
+      fail();
+    }
+  };
+
+  /** Does one thing with the store, then reads it again. */
+  const save = async (work: () => void | Promise<void>) => {
+    try {
+      await work();
+    } catch {
+      fail();
+    }
+    await refresh();
+  };
+
+  const entry = (text: string) => ({
+    id: newId(),
+    author: author || t('comments.anonymous'),
+    text,
+    createdAt: new Date().toISOString(),
+  });
+
+  const close = () => {
+    open = false;
+    active = '';
+    panel.element.remove();
+    highlight();
+    if (!editor.isDestroyed) editor.view.focus();
+  };
+
+  const show = (id: string) => {
+    active = id;
+    const range = rangesOf(editor.state.doc).get(id)?.[0];
+    if (range) editor.chain().setTextSelection(range.from).scrollIntoView().run();
+    highlight();
+    render();
+  };
+
+  const panel = createPanel(t, locale, {
+    close,
+    show,
+    reply: (id, text) => void save(() => store.reply(id, entry(text))),
+    setResolved: (id, resolved) => void save(() => store.setResolved(id, resolved)),
+    remove: (id) => {
+      const type = editor.schema.marks.comment!;
+      const { tr } = editor.state;
+      for (const { from, to } of rangesOf(tr.doc).get(id) ?? [])
+        tr.removeMark(from, to, type.create({ id }));
+      editor.view.dispatch(tr);
+      void save(() => store.remove(id));
+    },
+  });
+
+  const stop = store.subscribe?.(() => void refresh());
+  queueMicrotask(() => void refresh());
+
+  return {
+    get open() {
+      return open;
+    },
+    get showResolved() {
+      return showResolved;
+    },
+    render,
+    toggle() {
+      if (open) return close();
+      open = true;
+      render();
+      panel.element.focus();
+      void refresh();
+    },
+    toggleResolved() {
+      showResolved = !showResolved;
+      if (!open) open = true;
+      render();
+    },
+    /** The cursor moved into words with a thread: it is the one being read. */
+    follow() {
+      const mark = editor.state.selection.$from.marks().find(({ type }) => type.name === 'comment');
+      const id = mark ? String(mark.attrs.id) : '';
+      if (!id || id === active) return;
+      active = id;
+      // After the change that moved the cursor.
+      queueMicrotask(() => {
+        highlight();
+        render();
+      });
+    },
+    add(range: { from: number; to: number }, text: string) {
+      const id = newId();
+      const type = editor.schema.marks.comment!;
+      const quote = editor.state.doc.textBetween(range.from, range.to, ' ').slice(0, 200);
+      editor.view.dispatch(editor.state.tr.addMark(range.from, range.to, type.create({ id })));
+      active = id;
+      open = true;
+      void save(() => store.create({ id, quote, resolved: false, comments: [entry(text)] }));
+    },
+    destroy() {
+      stop?.();
+      panel.element.remove();
+    },
+  };
+}
+
+/** Comments on the text, listed beside it: `plugins={[comments({ store, user })]}`. */
+export function comments({ store, user }: CommentsOptions = {}): LipikitPlugin {
+  // Without a store of yours, one that lasts as long as this plugin.
+  const kept = store ?? memoryCommentStore();
+  const controllers = new WeakMap<Editor, ReturnType<typeof createController>>();
+  const of = ({ editor }: ToolContext) => controllers.get(editor);
+
+  const add = (context: ToolContext) => {
+    const { editor, ui, t } = context;
+    let { from, to } = editor.state.selection;
+    if (from === to) return;
+    // The words move while the comment is written.
+    const follow = ({
+      transaction,
+    }: {
+      transaction: { mapping: { map: (p: number) => number } };
+    }) => {
+      from = transaction.mapping.map(from);
+      to = transaction.mapping.map(to);
+    };
+    editor.on('transaction', follow);
+    ui.openDialog('form', {
+      title: 'comments.add',
+      submitLabel: 'comments.save',
+      fields: [{ name: 'text', label: 'comments.text', multiline: true }],
+      validate: ({ text = '' }: Record<string, string>) =>
+        text.trim() ? null : t('comments.empty'),
+      onSubmit: ({ text = '' }: Record<string, string>) => {
+        editor.off('transaction', follow);
+        if (from < to) of(context)?.add({ from, to }, text.trim());
+      },
+    });
+  };
+
+  return definePlugin({
+    name: 'comments',
+    messages: MESSAGES,
+    extensions: ({ t, locale }) => [
+      CommentMark,
+      Extension.create({
+        name: 'commentThreads',
+        addProseMirrorPlugins: () => [highlightPlugin()],
+        onCreate() {
+          const { editor } = this;
+          controllers.set(editor, createController(editor, kept, user?.name ?? '', t, locale));
+        },
+        onSelectionUpdate() {
+          controllers.get(this.editor)?.follow();
+        },
+        onUpdate() {
+          controllers.get(this.editor)?.render();
+        },
+        onDestroy() {
+          controllers.get(this.editor)?.destroy();
+        },
+      }),
+    ],
+    tools: [
+      {
+        id: 'comment',
+        label: 'comments.add',
+        icon: 'comment',
+        group: 'insert',
+        section: 'insert',
+        inMenu: true,
+        shortcut: 'Mod+Alt+M',
+        isDisabled: ({ editor }) => editor.state.selection.empty || !editor.isEditable,
+        run: add,
+      },
+      {
+        id: 'comments',
+        label: 'comments.title',
+        icon: 'comments',
+        section: 'tools',
+        inMenu: true,
+        isActive: (context) => of(context)?.open ?? false,
+        run: (context) => {
+          of(context)?.toggle();
+          context.editor.view.dispatch(context.editor.state.tr.setMeta('comments', true));
+        },
+      },
+      {
+        id: 'resolvedComments',
+        label: 'comments.showResolved',
+        icon: 'comments',
+        section: 'tools',
+        inMenu: true,
+        isActive: (context) => of(context)?.showResolved ?? false,
+        run: (context) => {
+          of(context)?.toggleResolved();
+        },
+      },
+    ],
+  });
+}

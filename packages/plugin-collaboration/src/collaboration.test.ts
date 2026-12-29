@@ -1,0 +1,102 @@
+import { createKit, createLipikitEditor, storedHTML } from '@lipikit/core';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Awareness } from 'y-protocols/awareness';
+import * as Y from 'yjs';
+
+import { collaboration, sharedCommentStore, type CollaborationOptions } from './index';
+
+const editors: ReturnType<typeof createLipikitEditor>[] = [];
+afterEach(() => {
+  for (const editor of editors.splice(0)) editor.destroy();
+});
+
+const settled = () => new Promise((done) => setTimeout(done, 20));
+
+/** Two documents that pass every change to each other. */
+function pair() {
+  const a = new Y.Doc();
+  const b = new Y.Doc();
+  a.on('update', (update: Uint8Array, origin) => {
+    if (origin !== b) Y.applyUpdate(b, update, a);
+  });
+  b.on('update', (update: Uint8Array, origin) => {
+    if (origin !== a) Y.applyUpdate(a, update, b);
+  });
+  return [a, b] as const;
+}
+
+async function open(options: CollaborationOptions) {
+  const kit = createKit({ plugins: [collaboration(options)] });
+  const element = document.body.appendChild(document.createElement('div'));
+  const editor = createLipikitEditor({ kit, element, content: '<p>ignored</p>' });
+  editors.push(editor);
+  await settled();
+  return { kit, editor, html: () => storedHTML(kit.content, editor) };
+}
+
+describe('collaboration', () => {
+  it('shares one text, seeded once, where undo is your own', async () => {
+    const [docA, docB] = pair();
+    const initialContent = '<p>Start</p>';
+    const a = await open({ document: docA, initialContent, user: { name: 'Ana' } });
+    const b = await open({ document: docB, initialContent, user: { name: 'Bo' } });
+    expect(a.html()).toBe('<p>Start</p>');
+    expect(b.html()).toBe('<p>Start</p>');
+
+    a.editor.chain().setTextSelection(6).insertContent(' from A').run();
+    await settled();
+    b.editor.chain().setTextSelection(1).insertContent('B: ').run();
+    await settled();
+    expect(a.html()).toBe('<p>B: Start from A</p>');
+    expect(b.html()).toBe(a.html());
+
+    a.editor.commands.undo();
+    await settled();
+    expect(b.html()).toBe('<p>B: Start</p>');
+  });
+
+  it('shows cursors when the provider knows who is here, after its text arrived', async () => {
+    const doc = new Y.Doc();
+    const awareness = new Awareness(doc);
+    let sync: ((state?: unknown) => void) | undefined;
+    const { editor, html } = await open({
+      document: doc,
+      provider: {
+        awareness,
+        synced: false,
+        on: (event, callback) => {
+          if (event === 'sync') sync = callback;
+        },
+      },
+      user: { name: 'Ana', color: '#123456' },
+      initialContent: '<p>Seed</p>',
+    });
+    expect(awareness.getLocalState()?.user).toEqual({ name: 'Ana', color: '#123456' });
+    expect(html()).toBe('');
+    sync!(true);
+    await settled();
+    expect(html()).toBe('<p>Seed</p>');
+    expect(editor.storage.collaborationCaret.users).toHaveLength(1);
+    awareness.destroy();
+  });
+
+  it('keeps comment threads in the document, with every reply', () => {
+    const [docA, docB] = pair();
+    const a = sharedCommentStore(docA);
+    const b = sharedCommentStore(docB);
+    let changes = 0;
+    const stop = b.subscribe!(() => (changes += 1));
+    const entry = (id: string) => ({ id, author: id, text: id, createdAt: '2026-01-01T00:00:00Z' });
+
+    void a.create({ id: 't', quote: 'word', resolved: false, comments: [entry('1')] });
+    void b.reply('t', entry('2'));
+    void a.reply('t', entry('3'));
+    void b.setResolved('t', true);
+    expect(a.list()).toEqual(b.list());
+    expect((a.list() as { comments: unknown[] }[])[0]!.comments).toHaveLength(3);
+    expect(changes).toBeGreaterThan(0);
+    void a.remove('t');
+    expect(b.list()).toEqual([]);
+    stop();
+  });
+});

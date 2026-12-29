@@ -71,7 +71,7 @@ function useKit(options: LipikitOptions) {
     options.menubar,
     options.contextMenu,
     sources.map((source) => source.char ?? '@'),
-    options.plugins?.map((plugin) => plugin.name),
+    options.plugins?.map((plugin) => [plugin.name, plugin.key]),
     options.extensions?.map((extension) => extension.name),
     Boolean(has?.media?.upload),
     Boolean(has?.media?.pick),
@@ -198,10 +198,15 @@ export function LipikitRoot(props: LipikitRootProps) {
   const editor = useEditor(
     {
       extensions,
-      content:
-        previous.current && !previous.current.isDestroyed
-          ? storedJSON(content, previous.current)
-          : (value ?? defaultValue ?? ''),
+      // A shared text comes from the shared document, never from here.
+      ...(kit.shared
+        ? {}
+        : {
+            content:
+              previous.current && !previous.current.isDestroyed
+                ? storedJSON(content, previous.current)
+                : (value ?? defaultValue ?? ''),
+          }),
       editable,
       autofocus: autoFocus,
       immediatelyRender: false,
@@ -254,7 +259,7 @@ export function LipikitRoot(props: LipikitRootProps) {
 
   const valueKey = typeof value === 'object' ? JSON.stringify(value) : value;
   useEffect(() => {
-    if (!editor || editor.isDestroyed || valueKey === undefined) return;
+    if (!editor || editor.isDestroyed || valueKey === undefined || kit.shared) return;
     if (valueKey === emitted.current) return;
     const next = callbacks.current.value!;
     const current =
@@ -265,7 +270,7 @@ export function LipikitRoot(props: LipikitRootProps) {
     emitted.current = valueKey;
     editor.commands.setContent(next, { emitUpdate: false });
     setHtml(storedHTML(content, editor));
-  }, [editor, valueKey, content, callbacks]);
+  }, [editor, valueKey, content, callbacks, kit]);
 
   useEffect(() => {
     if (!toast) return;
@@ -278,7 +283,8 @@ export function LipikitRoot(props: LipikitRootProps) {
   }, [toast]);
 
   useFullscreen(root, flags.fullscreen);
-  const autosave = useAutosave(editor, content, storage, props.autosave);
+  // A draft brought back into a shared text would be added to what others wrote.
+  const autosave = useAutosave(editor, content, storage, kit.shared ? undefined : props.autosave);
   const clearDraft = useLatest(autosave.clear);
 
   useImperativeHandle(

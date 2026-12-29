@@ -15,8 +15,10 @@ const link = Link.extend({
 /** The document itself: lines, the basic marks, undo and the word count. */
 export const basePlugin = definePlugin({
   name: 'base',
-  extensions: ({ content, placeholder }) => [
+  extensions: ({ content, placeholder, shared }) => [
     StarterKit.configure({
+      // A shared text has its own history, which undoes only what you did.
+      ...(shared ? { undoRedo: false as const } : {}),
       heading: { levels: [...content.headingLevels] },
       codeBlock: false,
       bulletList: false,

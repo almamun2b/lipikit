@@ -109,7 +109,11 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 ## 0.4 — collaboration
 
-⬜ Comments · real-time collaboration (Yjs) · AI assistant
+| Feature                                           | Status | Proven by                                 |
+| ------------------------------------------------- | ------ | ----------------------------------------- |
+| Comments and replies (`@lipikit/plugin-comments`) | ✅     | `comments.test`; e2e `together.spec`      |
+| Real-time collaboration with Yjs                  | ✅     | `collaboration.test`; e2e `together.spec` |
+| AI assistant with your own model                  | ✅     | `ai.test`; e2e `together.spec`            |
 
 ## 0.5 → 1.0
 

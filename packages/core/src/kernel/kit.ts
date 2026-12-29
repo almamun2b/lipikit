@@ -132,6 +132,8 @@ export interface Kit {
   moreMenu: readonly string[] | null;
   /** The keys of a tool after the overrides. */
   shortcutOf: (id: string) => string | undefined;
+  /** Several people edit the text at once, so it is not set from outside. */
+  shared: boolean;
   /** A fresh set of TipTap extensions for one editor. */
   createExtensions: (ui?: UiExtensions) => Extensions;
   /** What tools and blocks of an editor made from this kit get. */
@@ -162,6 +164,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
     [...builtinPlugins, ...(options.plugins ?? [])],
     (plugin) => plugin.name,
   ).filter((plugin) => !excluded.has(plugin.name));
+  const shared = plugins.some((plugin) => plugin.shared);
 
   const t = createTranslator(locale, [
     builtinMessages,
@@ -257,6 +260,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
 
   const createExtensions = (ui: UiExtensions = {}): Extensions => {
     const pluginContext: PluginContext = {
+      shared,
       content,
       t,
       locale,
@@ -279,6 +283,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
   return {
     content,
     t,
+    shared,
     locale,
     adapters,
     tools,
@@ -310,6 +315,8 @@ export interface CreateEditorOptions extends Partial<Omit<EditorOptions, 'extens
 
 /** A headless editor, for tests, scripts and UIs of your own. */
 export function createLipikitEditor({ kit = createKit(), ...options }: CreateEditorOptions = {}) {
+  // Content given to a shared text would be added to it again by everyone who opens it.
+  if (kit.shared) delete options.content;
   return new Editor({ ...options, extensions: kit.createExtensions() });
 }
 

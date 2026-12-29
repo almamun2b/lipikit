@@ -39,7 +39,7 @@ declare module '@tiptap/core' {
 const htmlOf = (editor: Editor) => (editor.isEmpty ? '' : editor.getHTML());
 
 /** Files of the device: the file window, paste, drop and the uploads. */
-export const mediaFiles = ({ content, t, adapters, context }: PluginContext) => {
+export const mediaFiles = ({ content, t, adapters, context, shared }: PluginContext) => {
   const upload = adapters.media?.upload;
   const eager = (adapters.media?.uploadOn ?? 'insert') === 'insert';
   return Extension.create<object, MediaStorage>({
@@ -54,7 +54,7 @@ export const mediaFiles = ({ content, t, adapters, context }: PluginContext) => 
       storage.uploadPending = () => Promise.resolve({ ok: true, html: htmlOf(editor) });
       if (!upload) return [];
       const files = new WaitingFiles();
-      const uploader = createUploader({ editor, content, t, files, upload });
+      const uploader = createUploader({ editor, content, t, files, upload, shared });
       const fileContext: FileContext = {
         content,
         t,
