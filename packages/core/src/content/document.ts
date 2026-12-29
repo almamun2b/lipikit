@@ -48,6 +48,14 @@ export const NODE_TYPES = [
   'mediaVideo',
   'videoEmbed',
   'audioFile',
+  'details',
+  'detailsSummary',
+  'detailsContent',
+  'anchor',
+  'toc',
+  'footnote',
+  'footnotes',
+  'mention',
 ] as const;
 
 export const MARK_TYPES = [

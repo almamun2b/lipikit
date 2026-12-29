@@ -243,3 +243,41 @@ describe('tables', () => {
     expect(clean).not.toMatch(/position|url\(|data-x|colwidth="x"|data-valign="up"|color: ?red/);
   });
 });
+
+describe('long documents', () => {
+  const HTML =
+    '<nav class="toc" aria-label="Contents"><ol><li data-level="2"><a href="#one">One</a></li></ol></nav>' +
+    '<h2 id="one">One</h2><p><span class="anchor" id="here"></span>x<sup class="footnote" data-id="a1" data-note="n"><a href="#fn-a1" id="fnref-a1">1</a></sup></p>' +
+    '<details open=""><summary>S</summary><div data-type="detailsContent"><p>y</p></div></details>' +
+    '<section class="footnotes" aria-label="Footnotes"><ol><li id="fn-a1"><p>n <a class="footnote-back" href="#fnref-a1" aria-label="Back">↩</a></p></li></ol></section>';
+
+  it('keeps contents, anchors, sections and footnotes', () => {
+    const clean = sanitize(HTML);
+    for (const part of [
+      '<nav class="toc" aria-label="Contents">',
+      'data-level="2"',
+      '<h2 id="one">',
+      '<span class="anchor" id="here"></span>',
+      'data-note="n"',
+      'id="fnref-a1"',
+      '<details open>',
+      '<div data-type="detailsContent">',
+      '<li id="fn-a1">',
+      'class="footnote-back"',
+    ])
+      expect(clean).toContain(part);
+  });
+
+  it('takes no ids but the editor’s own forms', () => {
+    const clean = sanitize(
+      '<p><span id="x">a</span><a href="/x" id="login">b</a></p><ul><li id="cart">c</li></ul><h2 id="a b">d</h2><span class="anchor" id="1&quot;">e</span>',
+    );
+    expect(clean).not.toContain('id=');
+  });
+
+  it('uses the ids the editor wrote when it lists headings', () => {
+    const { html, headings } = withHeadingIds('<h2>One</h2><h2 id="one">Other</h2>');
+    expect(headings.map((heading) => heading.id)).toEqual(['one-2', 'one']);
+    expect(html).toBe('<h2 id="one-2">One</h2><h2 id="one">Other</h2>');
+  });
+});

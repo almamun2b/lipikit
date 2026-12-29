@@ -6,6 +6,7 @@ import { useKolom } from '../editor/context';
 import { CheckDialog } from './CheckDialog';
 import { ImageEditDialog } from './ImageEditDialog';
 import { LinkDialog } from './LinkDialog';
+import { NoteDialog } from './NoteDialog';
 import { PreviewDialog } from './PreviewDialog';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { SourceDialog } from './SourceDialog';
@@ -17,6 +18,8 @@ export type DialogRenderer = (props: { data: unknown; onClose: () => void }) => 
 
 const builtinDialogs: Readonly<Record<string, DialogRenderer>> = {
   link: ({ onClose }) => <LinkDialog onClose={onClose} />,
+  footnote: ({ onClose }) => <NoteDialog kind="footnote" onClose={onClose} />,
+  anchor: ({ onClose }) => <NoteDialog kind="anchor" onClose={onClose} />,
   mediaUrl: ({ data, onClose }) => (
     <UrlMediaDialog kind={(data as { kind: MediaKind }).kind} onClose={onClose} />
   ),

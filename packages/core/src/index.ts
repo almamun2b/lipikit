@@ -24,3 +24,6 @@ export * from './plugins/table';
 export * from './plugins/text';
 export * from './presets';
 export type { Editor, Extensions, Range } from '@tiptap/core';
+export * from './plugins/details';
+export * from './plugins/outline';
+export * from './plugins/templates';

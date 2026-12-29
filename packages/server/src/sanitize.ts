@@ -1,4 +1,5 @@
 import {
+  ANCHOR_NAME,
   dirOf,
   indentOf,
   mediaSizeAttrs,
@@ -22,6 +23,7 @@ const TAGS = [
   ...['blockquote', 'ul', 'ol', 'li', 'a', 'img', 'span', 'div', 'input', 'label'],
   ...['table', 'thead', 'tbody', 'tr', 'th', 'td', 'colgroup', 'col'],
   ...['figure', 'figcaption', 'iframe', 'video', 'audio'],
+  ...['details', 'summary', 'nav', 'section'],
 ];
 
 /** Tags whose `style` is rebuilt from the content rules. */
@@ -32,6 +34,15 @@ const SIZED = ['src', 'controls', 'preload', 'width', 'height', 'style'];
 const BLOCK = ['style', 'dir', 'data-indent'];
 
 const trimmed = (value: string | undefined, fallback: string) => value?.trim() || fallback;
+
+/** Ids are kept only in the forms the editor writes, so a page's own are not taken over. */
+function idAllowed(tag: string, { id = '', class: classes = '' }: Attribs) {
+  // Letters, the marks vowels are written as, numbers, the two joiners and `-`.
+  if (/^h[1-6]$/.test(tag)) return /^(?:\p{L}|\p{M}|\p{N}|\u200c|\u200d|-){1,200}$/u.test(id);
+  if (tag === 'span') return classes === 'anchor' && ANCHOR_NAME.test(id);
+  if (tag === 'li') return /^fn-[a-z\d]{1,32}$/.test(id);
+  return tag === 'a' && /^fnref-[a-z\d]{1,32}$/.test(id);
+}
 
 /** Rebuilds the attributes that are not taken as they come. */
 function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
@@ -48,6 +59,9 @@ function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
     delete attribs['data-valign'];
   if (tag === 'table' && !/^(?:plain|borderless)$/.test(attribs['data-style'] ?? ''))
     delete attribs['data-style'];
+  if ('id' in attribs && !idAllowed(tag, attribs)) delete attribs.id;
+  if ('data-level' in attribs && !/^[1-6]$/.test(attribs['data-level']!))
+    delete attribs['data-level'];
   // A refused value would otherwise leave the bare attribute behind.
   if (tag === 'span' && attribs['data-type'] !== 'mention') delete attribs['data-type'];
   if ('data-indent' in attribs && !indentOf(content, attribs['data-indent']))
@@ -112,7 +126,7 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
   return {
     allowedTags: [...headings, ...TAGS],
     allowedAttributes: {
-      a: ['href', 'title', 'target', 'rel'],
+      a: ['href', 'title', 'target', 'rel', 'id', 'class', 'aria-label'],
       img: ['src', 'alt', 'width', 'height', 'style', 'loading', 'decoding'],
       // The editor finds its media blocks again by these.
       figure: [
@@ -137,6 +151,7 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       code: ['class'],
       // A mention carries who was mentioned; your site may link it.
       span: [
+        'id',
         'class',
         'style',
         { name: 'data-type', values: ['mention'] },
@@ -146,12 +161,17 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       ],
       mark: ['style'],
       p: ['class', ...BLOCK],
-      ...Object.fromEntries(headings.map((tag) => [tag, BLOCK])),
+      ...Object.fromEntries(headings.map((tag) => [tag, [...BLOCK, 'id']])),
+      // Collapsible sections, the table of contents and the footnotes.
+      details: ['open'],
+      nav: ['class', 'aria-label'],
+      section: ['class', 'aria-label'],
+      sup: ['class', 'data-id', 'data-note'],
       blockquote: ['dir'],
-      div: ['class', 'data-icon'],
+      div: ['class', 'data-icon', { name: 'data-type', values: ['detailsContent'] }],
       ul: ['data-type', 'style', 'dir'],
       ol: ['start', 'style', 'dir'],
-      li: ['data-type', 'data-checked'],
+      li: ['data-type', 'data-checked', 'data-level', 'id'],
       input: ['type', 'disabled', 'checked', 'aria-label'],
       // Column widths, cell colours and the look of the table.
       table: [{ name: 'data-style', values: ['plain', 'borderless'] }],
@@ -161,7 +181,11 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
     },
     allowedClasses: {
       code: [/^language-[\w-]+$/],
-      span: [/^hljs-[\w-]+$/, 'mention'],
+      span: [/^hljs-[\w-]+$/, 'mention', 'anchor'],
+      a: ['footnote-back'],
+      nav: ['toc'],
+      section: ['footnotes'],
+      sup: ['footnote'],
       p: ['lede'],
       div: ['callout'],
     },

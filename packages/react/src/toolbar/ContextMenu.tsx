@@ -59,13 +59,25 @@ export function KolomContextMenu({ panels }: { panels?: Readonly<Record<string, 
       }
       if (!groupsAt(editor, kit.contextMenu, tool).length) return;
       event.preventDefault();
-      if (!byKey) return setAt({ x: event.clientX, y: event.clientY });
+      if (byKey) openAtCursor();
+      else setAt({ x: event.clientX, y: event.clientY });
+    };
+    const openAtCursor = () => {
       const cursor = view.coordsAtPos(view.state.selection.head);
       setAt({ x: cursor.left, y: cursor.bottom });
     };
+    // Not every browser turns the menu keys into a `contextmenu` event, so they are read here.
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+      if (!groupsAt(editor, kit.contextMenu, tool).length) return;
+      event.preventDefault();
+      openAtCursor();
+    };
     view.dom.addEventListener('contextmenu', open);
+    view.dom.addEventListener('keydown', onKey);
     return () => {
       view.dom.removeEventListener('contextmenu', open);
+      view.dom.removeEventListener('keydown', onKey);
     };
   }, [editor, kit, tool]);
 

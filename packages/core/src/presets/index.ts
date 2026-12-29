@@ -18,7 +18,7 @@ export interface Preset {
 const HISTORY = 'undo redo';
 const MEDIA = 'image video audio';
 const RARE =
-  'callout divider characters emoji date painter ltr rtl find source check spellcheck invisible help';
+  'callout divider details toc footnote anchor characters emoji date painter ltr rtl find source check spellcheck invisible help';
 const COUNTS = 'words readingTime autosave';
 
 export const presets = {
@@ -63,7 +63,7 @@ export const presets = {
       'find fullscreen',
     ].join(' | '),
     moreMenu:
-      'video audio quote code codeBlock callout divider characters emoji date up down ltr rtl source check spellcheck invisible help preview',
+      'video audio quote code codeBlock callout divider details toc footnote anchor characters emoji date up down ltr rtl source check spellcheck invisible help preview',
     statusBar: `path | ${COUNTS}`,
     menubar: true,
     contextMenu: true,

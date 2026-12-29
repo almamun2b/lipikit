@@ -61,6 +61,9 @@ export function addMedia(context: ToolContext, kind: MediaKind, source: Source, 
 export type AlignSide = (typeof SIDES)[number];
 
 // @public
+export const ANCHOR_NAME: RegExp;
+
+// @public
 export function applyCase(editor: Editor, to: LetterCase): boolean;
 
 // @public
@@ -395,6 +398,9 @@ export function definePlugin(plugin: KolomPlugin): KolomPlugin;
 export function defineTool(tool: Tool): Tool;
 
 // @public
+export const detailsPlugin: KolomPlugin;
+
+// @public
 export function deviceFont(content: ContentConfig, name: string): TextFont | null;
 
 // @public (undocumented)
@@ -523,6 +529,25 @@ export const en: {
     readonly 'image.editBlocked': "This picture can’t be edited here. Upload a copy of it first.";
     readonly 'image.editFailed': "The picture could not be saved. Try a smaller crop.";
     readonly 'image.editGone': "The picture is no longer there.";
+    readonly 'block.details': "Collapsible section";
+    readonly 'details.summary': "Summary";
+    readonly 'details.expand': "Open the section";
+    readonly 'details.collapse': "Close the section";
+    readonly 'block.toc': "Table of contents";
+    readonly 'toc.label': "Contents";
+    readonly 'tool.footnote': "Footnote";
+    readonly 'footnote.text': "Note";
+    readonly 'footnote.add': "Add footnote";
+    readonly 'footnote.change': "Change footnote";
+    readonly 'footnotes.label': "Footnotes";
+    readonly 'footnotes.back': "Back to the text";
+    readonly 'tool.anchor': "Anchor";
+    readonly 'anchor.add': "Add anchor";
+    readonly 'anchor.change': "Change anchor";
+    readonly 'anchor.name': "Name";
+    readonly 'anchor.hint': "A link to #name leads here.";
+    readonly 'anchor.invalid': "Start with a letter; use letters, numbers, - and _.";
+    readonly 'tool.template': "Templates";
     readonly 'status.words': "{count} words";
     readonly 'status.characters': "{count} characters";
     readonly 'status.charactersOf': "{count} of {limit} characters";
@@ -1288,7 +1313,18 @@ export function moveIndent(content: ContentConfig, editor: Editor, by: 1 | -1): 
 export const NO_EDIT: ImageEdit;
 
 // @public
-export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile"];
+export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile", "details", "detailsSummary", "detailsContent", "anchor", "toc", "footnote", "footnotes", "mention"];
+
+// @public (undocumented)
+export interface NoteItem {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    note: string;
+}
+
+// @public
+export const outlinePlugin: KolomPlugin;
 
 // @public
 export function parseAudioUrl(input: string): UrlResult<{
@@ -1460,7 +1496,13 @@ export const SECTIONS: readonly ["insert", "text", "paragraph", "tools"];
 export const selectedMedia: (editor: Editor) => Node_2 | null;
 
 // @public
+export function selectedNode(editor: Editor, type: 'anchor' | 'footnote'): Node_2 | null;
+
+// @public
 export function setAlign(editor: Editor, side: TextSide): boolean;
+
+// @public (undocumented)
+export function setAnchor(editor: Editor, name: string): boolean;
 
 // @public
 export function setCells(editor: Editor, name: 'background' | 'valign', value: string | null): void;
@@ -1476,6 +1518,9 @@ export function setFont(input: ToolContext, stack: string): boolean;
 
 // @public
 export function setFontSize(context: ToolContext, size: number | null, focus?: boolean): boolean;
+
+// @public (undocumented)
+export function setFootnote(editor: Editor, note: string): boolean;
 
 // @public
 export function setHighlight(context: ToolContext, color: string | null): boolean;
@@ -1494,6 +1539,9 @@ export function setTextColor(context: ToolContext, color: string | null): boolea
 
 // @public
 export function sideFor(side: 'width' | 'height', value: number, ratio: number): number;
+
+// @public
+export const slugOf: (text: string) => string;
 
 // @public (undocumented)
 export const soundcloud: EmbedProvider;
@@ -1580,6 +1628,17 @@ export const TABLE_TOOL_IDS: string[];
 export const tablePlugin: KolomPlugin;
 
 // @public (undocumented)
+export interface Template {
+    html: string;
+    // (undocumented)
+    id: string;
+    label: string;
+}
+
+// @public
+export const templates: (items: readonly Template[]) => KolomPlugin;
+
+// @public (undocumented)
 export type TextDir = 'ltr' | 'rtl';
 
 // @public (undocumented)
@@ -1608,6 +1667,16 @@ export interface ThemeBackgrounds {
 
 // @public
 export const themeSwatches: (use: "ink" | "mark", prefix?: string) => ColorSwatch[];
+
+// @public (undocumented)
+export interface TocItem {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    level: number;
+    // (undocumented)
+    text: string;
+}
 
 // @public
 export function togglePainter(editor: Editor): void;
@@ -1782,6 +1851,9 @@ export interface UiExtensions {
 // @public (undocumented)
 export type UiFlag = 'find' | 'fullscreen' | 'spellcheck';
 
+// @public
+export function uniqueId(base: string, taken: Set<string>): string;
+
 // @public (undocumented)
 export interface UploadOptions {
     // (undocumented)
@@ -1832,6 +1904,9 @@ export interface ValidateOptions {
 
 // @public (undocumented)
 export const vimeo: EmbedProvider;
+
+// @public
+export function wrapInDetails(editor: Editor, summary: string): boolean;
 
 // @public (undocumented)
 export function writePreference(storage: Adapters['storage'], key: string, value: string): void;

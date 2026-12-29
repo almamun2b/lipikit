@@ -3,6 +3,7 @@
  * them too and nothing extra is stored. All expect sanitized HTML: there every "<" that starts
  * a tag really is one, because text and attribute values are escaped.
  */
+import { slugOf, uniqueId } from '@kolom-editor/core/content';
 import { lowlight } from '@kolom-editor/core/highlight';
 
 import { decodeEntities } from './text';
@@ -49,20 +50,15 @@ export interface HeadingOptions {
   reserved?: readonly string[];
 }
 
-/** Letters of any language, with the marks vowels are written as (Bengali among them). */
-const slugOf = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}\u200c\u200d]+/gu, '-')
-    .replace(/^-+|-+$/g, '');
-
 /** Gives headings an id to link to, and lists them for a table of contents. */
 export function withHeadingIds(
   html: string,
   { levels = [2], reserved = [] }: HeadingOptions = {},
 ): { html: string; headings: Heading[] } {
   const headings: Heading[] = [];
+  // Ids written by the editor (or by you) stay, so no other heading may take one of them.
   const used = new Set(reserved);
+  for (const [, id] of html.matchAll(/<h[1-6]\s[^>]*?\bid="([^"]*)"/g)) used.add(id!);
   const out = html.replace(
     /<h([1-6])(\s[^>]*)?>([\s\S]*?)<\/h\1>/g,
     (whole: string, level: string, attributes: string | undefined, inner: string) => {
@@ -70,11 +66,10 @@ export function withHeadingIds(
         .replace(/\s+/g, ' ')
         .trim();
       if (!text || !levels.includes(Number(level))) return whole;
-      const base = slugOf(text) || 'section';
-      let id = base;
-      for (let n = 2; used.has(id); n += 1) id = `${base}-${n}`;
-      used.add(id);
+      const own = /\bid="([^"]*)"/.exec(attributes ?? '')?.[1];
+      const id = own ?? uniqueId(slugOf(text), used);
       headings.push({ id, text, level: Number(level) });
+      if (own !== undefined) return whole;
       return `<h${level} id="${id}"${attributes ?? ''}>${inner}</h${level}>`;
     },
   );

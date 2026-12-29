@@ -12,5 +12,6 @@ export * from './document';
 export { codepen, dailymotion, loom, soundcloud, spotify, vimeo, youtube } from './embeds';
 export * from './font';
 export * from './media-size';
+export * from './slug';
 export * from './types';
 export * from './url';

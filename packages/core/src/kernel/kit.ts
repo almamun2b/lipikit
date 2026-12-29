@@ -7,6 +7,7 @@ import { basePlugin } from '../plugins/base';
 import { behaviourPlugin } from '../plugins/behaviour';
 import { blocksPlugin } from '../plugins/blocks';
 import { dateTimePlugin } from '../plugins/date-time';
+import { detailsPlugin } from '../plugins/details';
 import { documentPlugin } from '../plugins/document';
 import { emojiSuggestPlugin } from '../plugins/emoji';
 import { helpPlugin } from '../plugins/help';
@@ -15,6 +16,7 @@ import { linkPlugin } from '../plugins/link';
 import { listsPlugin } from '../plugins/lists';
 import { mediaPlugin } from '../plugins/media';
 import { mentionPlugin } from '../plugins/mention';
+import { outlinePlugin } from '../plugins/outline';
 import { slashPlugin } from '../plugins/slash';
 import { tablePlugin } from '../plugins/table';
 import { textPlugin } from '../plugins/text';
@@ -51,6 +53,8 @@ export const builtinPlugins: readonly KolomPlugin[] = [
   blocksPlugin,
   listsPlugin,
   tablePlugin,
+  detailsPlugin,
+  outlinePlugin,
   linkPlugin,
   mediaPlugin,
   documentPlugin,
@@ -189,7 +193,9 @@ export function createKit(options: KolomOptions = {}): Kit {
     .filter((row) => row.length);
 
   const placed = new Set(toolIds(toolbar));
-  const listed = options.moreMenu ?? (options.toolbar === undefined ? preset.moreMenu : '');
+  const usual = options.toolbar === undefined ? preset.moreMenu : '';
+  // Templates you have given have a place in the `+` menu without being named.
+  const listed = options.moreMenu ?? (usual && tools.has('template') ? `${usual} template` : usual);
   const moreMenu =
     listed === false
       ? null

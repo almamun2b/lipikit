@@ -91,8 +91,12 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | Table column widths, by choice and by dragging    | ✅     | e2e `a column is widened…`                           |
 | Image crop, rotate and mirror                     | ✅     | `image-edit.test`; e2e `a picture is cropped…`       |
 | More embed providers, opt-in                      | ✅     | `embeds.test`                                        |
-| Anchor · table of contents · footnotes · details  | ⬜     |                                                      |
-| Math · templates · Markdown · Word/Docs paste     | ⬜     |                                                      |
+| Table of contents that follows the headings       | ✅     | `outline.test`; e2e `outline.spec`                   |
+| Footnotes, numbered, with their list              | ✅     | `outline.test`; e2e `a footnote is added…`           |
+| Anchors                                           | ✅     | `outline.test`; e2e `an anchor gets a name…`         |
+| Collapsible sections                              | ✅     | `outline.test`; e2e `a section is made…`             |
+| Templates of your own                             | ✅     | `outline.test`                                       |
+| Math · Markdown · Word/Docs paste                 | ⬜     |                                                      |
 
 ## 0.3 — documents
 

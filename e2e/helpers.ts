@@ -64,7 +64,7 @@ export async function press(page: Page, name: string, option?: { list: string; n
     if (!option) return;
   } else {
     await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
-    await page.getByRole('menuitem', { name: new RegExp(`^${name}`) }).click();
+    await page.getByRole('menuitem', { name, exact: true }).click();
     if (!option) return;
   }
   await page
