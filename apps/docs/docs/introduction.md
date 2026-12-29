@@ -39,9 +39,8 @@ A text editor for a comment box, a blog, or a whole document, from one package:
 | `@lipikit/plugin-markdown` | Markdown in and out                                 |
 | `@lipikit/plugin-math`     | formulas with KaTeX                                 |
 | `@lipikit/plugin-pages`    | page view, printing and PDF                         |
+| `@lipikit/plugin-docx`     | Word files in and out                               |
 
 ## Planned
 
-Word (`.docx`) import and export, page view and
-print, comments, real-time collaboration, an AI assistant and track changes. None of these exist
-yet.
+Comments, real-time collaboration, an AI assistant and track changes. None of these exist yet.

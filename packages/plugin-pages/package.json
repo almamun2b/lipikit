@@ -17,6 +17,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./layout": {
+      "@lipikit/source": "./src/layout.ts",
+      "types": "./dist/layout.d.ts",
+      "default": "./dist/layout.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -25,6 +30,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./layout": {
+        "types": "./dist/layout.d.ts",
+        "default": "./dist/layout.js"
       },
       "./package.json": "./package.json"
     }

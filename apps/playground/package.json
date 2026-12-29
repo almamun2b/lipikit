@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/noto-sans": "^6.0.1",
     "@fontsource/noto-sans-bengali": "^6.0.0",
+    "@lipikit/plugin-docx": "workspace:*",
     "@lipikit/plugin-markdown": "workspace:*",
     "@lipikit/plugin-math": "workspace:*",
     "@lipikit/plugin-pages": "workspace:*",

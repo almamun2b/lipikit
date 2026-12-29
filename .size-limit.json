@@ -54,5 +54,15 @@
     "path": "packages/plugin-pages/dist/index.js",
     "ignore": ["@lipikit/core", "@tiptap/core", "@tiptap/pm"],
     "limit": "4 kB"
+  },
+  {
+    "name": "plugin-docx, its own code",
+    "path": [
+      "packages/plugin-docx/dist/index.js",
+      "packages/plugin-docx/dist/export.js",
+      "packages/plugin-docx/dist/import.js"
+    ],
+    "ignore": ["@lipikit/core", "@lipikit/plugin-pages", "@tiptap/core", "docx", "mammoth"],
+    "limit": "8 kB"
   }
 ]

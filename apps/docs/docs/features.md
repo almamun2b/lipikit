@@ -39,6 +39,7 @@ the test behind each one.
 - [Markdown](./markdown.md): paste, open, copy and download.
 - [Math formulas](./math.md) in LaTeX.
 - [Pages](./pages.md): page breaks, page view, printing and PDF.
+- [Word documents](./word.md): open and download `.docx`.
 
 ## Long documents
 
@@ -59,6 +60,4 @@ the test behind each one.
 
 ## Planned
 
-`.docx` import and export, print and PDF,
-page view, comments, real-time collaboration, an AI assistant and track changes. None of these
-exist yet.
+Comments, real-time collaboration, an AI assistant and track changes. None of these exist yet.

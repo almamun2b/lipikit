@@ -55,6 +55,7 @@ import 'lipikit/styles.css';
 | [`@lipikit/plugin-markdown`](packages/plugin-markdown) | Markdown in and out                       |
 | [`@lipikit/plugin-math`](packages/plugin-math)         | formulas with KaTeX                       |
 | [`@lipikit/plugin-pages`](packages/plugin-pages)       | page view, printing and PDF               |
+| [`@lipikit/plugin-docx`](packages/plugin-docx)         | Word files in and out                     |
 
 ## Project documents
 

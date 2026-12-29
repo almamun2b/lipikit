@@ -21,7 +21,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Plugin packages',
       collapsed: false,
-      items: ['markdown', 'math', 'pages'],
+      items: ['word', 'pages', 'markdown', 'math'],
     },
     {
       type: 'category',

@@ -93,3 +93,28 @@ test('page view shows where pages end, and printing shows the text alone', async
   await expect(frame).toHaveCount(1);
   await expect(frame.contentFrame().locator('.lipikit-content p').first()).toHaveText('Start');
 });
+
+test('the text is downloaded as a Word file, which opens again', async ({ page }) => {
+  await begin(
+    page,
+    '<h2>Report</h2><p>Some <strong>bold</strong> words.</p><ul><li><p>one</p></li></ul>',
+    '?plugins',
+  );
+  const tool = async (name: string) => {
+    await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
+    await page.getByRole('menuitem', { name: 'Word', exact: true }).click();
+    return page.getByRole('menuitem', { name });
+  };
+  const download = await tool('Download as Word');
+  const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
+  expect(file.suggestedFilename()).toBe('document.docx');
+  const path = await file.path();
+
+  await text(page).locator('h2').click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  const open = await tool('Open a Word file');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), open.click()]);
+  await chooser.setFiles(path);
+  await stored(page, '<h2>Report</h2><p>Some <strong>bold</strong> words.</p><ul>');
+});

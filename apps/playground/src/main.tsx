@@ -1,3 +1,4 @@
+import { word } from '@lipikit/plugin-docx';
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
 import { pages } from '@lipikit/plugin-pages';
@@ -39,7 +40,7 @@ const PEOPLE = [
 ];
 const draftKey = query.get('autosave');
 const plugins = query.has('plugins')
-  ? [math(), markdown(), pages({ footer: '{page} / {pages}' })]
+  ? [math(), markdown(), pages({ footer: '{page} / {pages}' }), word()]
   : [];
 const limit = Number(query.get('limit')) || null;
 

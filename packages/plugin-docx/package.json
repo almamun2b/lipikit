@@ -1,0 +1,88 @@
+{
+  "name": "@lipikit/plugin-docx",
+  "version": "0.0.0",
+  "description": "Word (.docx) import and export for the Lipikit rich text editor.",
+  "license": "MIT",
+  "author": "Md Abdul Mamun (https://github.com/almamun2b)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
+    "directory": "packages/plugin-docx"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@lipikit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./export": {
+      "@lipikit/source": "./src/export.ts",
+      "types": "./dist/export.d.ts",
+      "default": "./dist/export.js"
+    },
+    "./import": {
+      "@lipikit/source": "./src/import.ts",
+      "types": "./dist/import.d.ts",
+      "default": "./dist/import.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./export": {
+        "types": "./dist/export.d.ts",
+        "default": "./dist/export.js"
+      },
+      "./import": {
+        "types": "./dist/import.d.ts",
+        "default": "./dist/import.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "check:package": "publint && attw --pack . --profile esm-only"
+  },
+  "dependencies": {
+    "@lipikit/core": "workspace:*",
+    "@lipikit/plugin-pages": "workspace:*",
+    "@tiptap/core": "3.35.3",
+    "docx": "^9.22.0",
+    "mammoth": "^1.13.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
+    "wysiwyg",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "docx",
+    "word",
+    "document-editor",
+    "export",
+    "import"
+  ],
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues",
+  "devDependencies": {
+    "@lipikit/plugin-math": "workspace:*",
+    "jszip": "^3.10.1"
+  }
+}

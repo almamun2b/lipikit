@@ -91,6 +91,7 @@ const config: Config = {
           'plugin-math',
           'plugin-markdown',
           'plugin-pages',
+          'plugin-docx',
         ].map((name) => `../../packages/${name}/src/index.ts`),
         tsconfig: './typedoc.tsconfig.json',
         out: 'docs/api',

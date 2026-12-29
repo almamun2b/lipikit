@@ -1,3 +1,4 @@
+import { word } from '@lipikit/plugin-docx';
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
 import { pages } from '@lipikit/plugin-pages';
@@ -12,7 +13,7 @@ import 'katex/dist/katex.min.css';
 import { SAMPLE } from '../components/sample';
 
 const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;
-const ADDED = [math(), markdown(), pages({ footer: '{page} / {pages}' })];
+const ADDED = [math(), markdown(), pages({ footer: '{page} / {pages}' }), word()];
 
 export default function Playground() {
   const [preset, setPreset] = useState<(typeof PRESETS)[number]>('full');
@@ -35,7 +36,7 @@ export default function Playground() {
       ? [`  theme={{ tokens: { 'color-accent': '${accent}', 'color-accent-text': '${accent}' } }}`]
       : []),
     ...(editable ? [] : ['  editable={false}']),
-    ...(added ? ['  plugins={[math(), markdown(), pages()]}'] : []),
+    ...(added ? ['  plugins={[math(), markdown(), pages(), word()]}'] : []),
     '/>',
   ].join('\n');
 
