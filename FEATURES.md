@@ -10,37 +10,37 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | Feature                                                          | Status | Test                                       |
 | ---------------------------------------------------------------- | ------ | ------------------------------------------ |
 | Bold, italic, underline, strikethrough                           | ✅     | e2e `bold, italic…`                        |
-| Inline code, subscript, superscript                              | 🟨     |                                            |
+| Inline code, subscript, superscript                              | ✅     | e2e `inline code, subscript…`              |
 | Text colour and highlight: theme swatches and custom colour      | ✅     | e2e `text and highlight…`; `parts.test`    |
 | Font family (bundled, configured and device fonts) and font size | ✅     | `parts.test` (device font list not tested) |
 | Change case (upper, lower, title, sentence)                      | ✅     | `editing.test`; e2e                        |
 | Copy formatting (format painter)                                 | ✅     | e2e `formatting is copied…`                |
 | Clear formatting (keeps links and headings)                      | ✅     | `editing.test`; e2e                        |
-| Smart typography                                                 | 🟨     |                                            |
+| Smart typography                                                 | ✅     | e2e `typed dashes…`                        |
 
 ### Blocks and paragraphs
 
-| Feature                                                          | Status | Test                                              |
-| ---------------------------------------------------------------- | ------ | ------------------------------------------------- |
-| Paragraph, intro (lede), headings 1–4                            | 🟨     | kept in stored HTML: `editing.test`               |
-| Bulleted, numbered and task lists, with list styles per level    | ✅     | e2e `lists take…`                                 |
-| Indent and outdent, Backspace to step back                       | ✅     | e2e `indent moves…`                               |
-| Align left, centre, right, justify                               | ✅     | e2e `text is aligned…`                            |
-| Line height, text direction (LTR/RTL)                            | ✅     | e2e `line height…`                                |
-| Quote, callout, code block with highlighting and language picker | 🟨     | picker: `parts.test`; highlighting: `server.test` |
-| Divider                                                          | 🟨     |                                                   |
-| Move block up/down, drag handle                                  | 🟨     | move: `editing.test`; drag handle untested        |
-| Tables: size grid, rows, columns, merge, split, header           | ✅     | `parts.test`; e2e `a table is drawn…`             |
+| Feature                                                          | Status | Test                                               |
+| ---------------------------------------------------------------- | ------ | -------------------------------------------------- |
+| Paragraph, intro (lede), headings 1–4                            | ✅     | e2e `a line turns into…`; `editing.test`           |
+| Bulleted, numbered and task lists, with list styles per level    | ✅     | e2e `lists take…`                                  |
+| Indent and outdent, Backspace to step back                       | ✅     | e2e `indent moves…`                                |
+| Align left, centre, right, justify                               | ✅     | e2e `text is aligned…`                             |
+| Line height, text direction (LTR/RTL)                            | ✅     | e2e `line height…`                                 |
+| Quote, callout, code block with highlighting and language picker | ✅     | e2e `quote, callout…`; `parts.test`, `server.test` |
+| Divider                                                          | ✅     | e2e `quote, callout…`                              |
+| Move block up/down, drag handle                                  | ✅     | `editing.test`; e2e `a block is dragged…`          |
+| Tables: size grid, rows, columns, merge, split, header           | ✅     | `parts.test`; e2e `a table is drawn…`              |
 
 ### Media and links
 
-| Feature                                                                  | Status | Test                                                             |
-| ------------------------------------------------------------------------ | ------ | ---------------------------------------------------------------- |
-| Link dialog: words, title, new window, address completion                | ✅     | e2e `a link gets…`                                               |
-| Image, video, audio: from device, library or web address                 | 🟨     | `uploads.test`, `parts.test`                                     |
-| YouTube and Vimeo embeds                                                 | 🟨     | `content.test`                                                   |
-| Paste and drop files; upload now or on save                              | 🟨     | paste: `uploads.test`; drop untested                             |
-| Resize (corners, sides, fields, lock), align, caption, alt text, replace | 🟨     | fields, caption, replace: `parts.test`, e2e; drag grips untested |
+| Feature                                                                  | Status | Test                                      |
+| ------------------------------------------------------------------------ | ------ | ----------------------------------------- |
+| Link dialog: words, title, new window, address completion                | ✅     | e2e `a link gets…`                        |
+| Image, video, audio: from device, library or web address                 | ✅     | e2e `media.spec`; library: `parts.test`   |
+| YouTube and Vimeo embeds                                                 | ✅     | `content.test`; e2e `video pages become…` |
+| Paste and drop files; upload now or on save                              | ✅     | paste, on save: `uploads.test`; drop: e2e |
+| Resize (corners, sides, fields, lock), align, caption, alt text, replace | ✅     | `parts.test`; e2e `a picture is sized…`   |
 
 ### Working with the document
 
@@ -48,16 +48,16 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | --------------------------------------------------------- | ------ | ------------------------------------------------- |
 | Toolbar with overflow `+` menu and split buttons          | ✅     | `KolomEditor.test`, `split.test`; e2e             |
 | Keyboard toolbar: one tab stop, arrows follow LTR and RTL | ✅     | e2e `the toolbar is one tab stop…`                |
-| `/` block menu                                            | 🟨     | e2e (full screen test)                            |
-| Bubble menus: text, table, code, media                    | 🟨     | table, code, media: e2e; text menu untested       |
+| `/` block menu                                            | ✅     | e2e `the / menu adds…`                            |
+| Bubble menus: text, table, code, media                    | ✅     | e2e `selected words…`; `parts.test`               |
 | Special characters and emoji pickers                      | ✅     | `parts.test`; e2e                                 |
 | Find and replace                                          | ✅     | `editing.test`; e2e                               |
 | Source code view                                          | ✅     | `KolomEditor.test`; e2e                           |
 | Preview                                                   | ✅     | `KolomEditor.test`; e2e                           |
 | Accessibility check                                       | ✅     | `parts.test`; e2e                                 |
 | Full screen                                               | ✅     | `KolomEditor.test`; e2e                           |
-| Spell check toggle                                        | 🟨     |                                                   |
-| Undo, redo, word count and reading time                   | 🟨     | word count: `KolomEditor.test`                    |
+| Spell check toggle                                        | ✅     | e2e `spell check…`                                |
+| Undo, redo, word count and reading time                   | ✅     | e2e `undo and redo…`; `KolomEditor.test`          |
 | Clean paste from other pages; long paste keeps its place  | ✅     | e2e `colours of another page…`, `a long article…` |
 
 ### Platform
@@ -66,8 +66,8 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | -------------------------------------------------------- | ------ | ------------------------------------------ |
 | Plugin, tool and block API                               | ✅     | `kit.test`, `KolomEditor.test`             |
 | Configurable toolbar, presets, shortcuts                 | ✅     | `kit.test`                                 |
-| Design tokens, light/dark/auto, `classNames`, `unstyled` | 🟨     | `KolomEditor.test`; e2e axe in both themes |
-| Replaceable icons, components and messages (`en`, `bn`)  | 🟨     | `KolomEditor.test`, `kit.test`             |
+| Design tokens, light/dark/auto, `classNames`, `unstyled` | ✅     | `KolomEditor.test`; e2e axe, `visual.spec` |
+| Replaceable icons, components and messages (`en`, `bn`)  | ✅     | `KolomEditor.test`, `kit.test`             |
 | Server sanitizer sharing the editor's content rules      | ✅     | `server.test`                              |
 | `<kolom-editor>` custom element and CDN bundle           | ✅     | `element.test`; e2e `element.spec`         |
 | One-install `kolom` package                              | ✅     | `pnpm smoke`                               |

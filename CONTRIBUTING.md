@@ -14,6 +14,13 @@ pnpm dev
 [Conventional Commits](https://www.conventionalcommits.org), checked by
 commitlint. Authorship rules are in [AGENTS.md](AGENTS.md#git-identity-hard-rule).
 
+## Pictures of the editor
+
+`e2e/visual.spec.ts` compares how the editor looks with the pictures in
+`e2e/__screenshots__/` (Chromium, one bundled font). After a wanted change of
+look, run `pnpm test:e2e -g looks --update-snapshots`, look at the new
+pictures, and commit them.
+
 ## Changesets
 
 A change to the public API also changes `etc/*.api.md`: run `pnpm build &&

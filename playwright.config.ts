@@ -4,7 +4,13 @@ import { defineConfig, devices } from '@playwright/test';
 const all = Boolean(process.env.KOLOM_ALL_BROWSERS);
 /** A Chromium that is already on the machine, instead of the one Playwright downloads. */
 const executablePath = process.env.KOLOM_CHROMIUM;
-const chromium = { launchOptions: executablePath ? { executablePath } : {} };
+// Without font hinting, letters sit at the same pixels on every machine.
+const chromium = {
+  launchOptions: {
+    args: ['--font-render-hinting=none'],
+    ...(executablePath && { executablePath }),
+  },
+};
 
 export default defineConfig({
   testDir: 'e2e',

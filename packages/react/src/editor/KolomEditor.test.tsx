@@ -115,6 +115,25 @@ describe('<KolomEditor>', () => {
     expect(toolbar().querySelector('[data-part="button"]')).not.toBeNull();
   });
 
+  it('draws its buttons and windows with your own components', async () => {
+    const { toolbar, user } = await setup({
+      toolbar: 'bold link',
+      components: {
+        Button: ({ label, onClick }) => (
+          <button type="button" aria-label={label} data-mine="button" onClick={onClick} />
+        ),
+        Dialog: ({ title, children }) => (
+          <section role="dialog" aria-label={title} data-mine="dialog">
+            {children}
+          </section>
+        ),
+      },
+    });
+    expect(button(toolbar(), 'Bold').dataset.mine).toBe('button');
+    await user.click(button(toolbar(), 'Link'));
+    expect(screen.getByRole('dialog', { name: /link/i }).dataset.mine).toBe('dialog');
+  });
+
   it('runs a tool of your own from the toolbar', async () => {
     const stamp = definePlugin({
       name: 'stamp',

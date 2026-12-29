@@ -1,0 +1,139 @@
+import { expect, type Page } from '@playwright/test';
+
+import { bar, begin, caret, press, stored, storedIs, test, text } from './helpers';
+
+// Blocks, the menus that follow the text, and the small helpers around writing.
+
+const line = async (page: Page, content = '<p>Hello world</p>') => {
+  await begin(page, content);
+  await caret(page, 'ControlOrMeta+a');
+};
+/** A caret in the line: what changes a block needs no selection. */
+const inLine = async (page: Page) => {
+  await begin(page, '<p>Hello world</p>');
+  await caret(page, 'End');
+};
+
+test('inline code, subscript and superscript mark the selection', async ({ page }) => {
+  await line(page);
+  await press(page, 'Inline code');
+  await stored(page, '<code>Hello world</code>');
+  await press(page, 'Inline code');
+  await press(page, 'Subscript');
+  await stored(page, '<sub>Hello world</sub>');
+  // One takes the place of the other.
+  await press(page, 'Superscript');
+  await storedIs(page, '<p><sup>Hello world</sup></p>');
+});
+
+test('typed dashes, dots and quotes become their typographic forms', async ({ page }) => {
+  await begin(page, '<p></p>');
+  await page.keyboard.type('a -- b... "c" (c) ', { delay: 10 });
+  await stored(page, 'a — b… “c” ©');
+});
+
+test('a line turns into an intro, a heading of each size, and back', async ({ page }) => {
+  await inLine(page);
+  for (const [name, html] of [
+    ['Intro', '<p class="lede">Hello world</p>'],
+    ['Title', '<h1>Hello world</h1>'],
+    ['Heading', '<h2>Hello world</h2>'],
+    ['Subheading', '<h3>Hello world</h3>'],
+    ['Small heading', '<h4>Hello world</h4>'],
+    ['Text', '<p>Hello world</p>'],
+  ] as const) {
+    await bar(page)
+      .getByRole('button', { name: /, Block type$/ })
+      .click();
+    await page.getByRole('menuitem', { name: new RegExp(`^${name}( |$)`) }).click();
+    // The empty line the editor keeps after a heading may follow.
+    await stored(page, new RegExp(`^${html}(<p></p>)?$`));
+  }
+});
+
+test('quote, callout, code block and divider are added', async ({ page }) => {
+  await inLine(page);
+  for (const [name, wrapped] of [
+    ['Quote', '<blockquote><p>Hello world</p></blockquote>'],
+    ['Callout', /^<div[^>]*class="callout"[^>]*><div><p>Hello world<\/p><\/div><\/div>/],
+  ] as const) {
+    await inLine(page);
+    await press(page, name);
+    await stored(page, wrapped);
+    // The same button takes it off again.
+    await press(page, name);
+    await stored(page, /^<p>Hello world<\/p>(<p><\/p>)?$/);
+  }
+  await press(page, 'Code block');
+  await stored(page, /<pre><code[^>]*>Hello world<\/code><\/pre>/);
+  const language = page.getByRole('combobox', { name: 'Code language' });
+  await language.selectOption('typescript');
+  await stored(page, 'class="language-typescript"');
+  await begin(page, '<p>Above</p>');
+  await caret(page, 'End');
+  await press(page, 'Divider');
+  await stored(page, '<p>Above</p><hr>');
+});
+
+test('the / menu adds a block where it is typed', async ({ page }) => {
+  await begin(page, '<p></p>');
+  await page.keyboard.type('/head');
+  const menu = page.locator('[data-part="slash-menu"]');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await page.keyboard.type('Made by slash');
+  await stored(page, /<h[1-6]>Made by slash<\/h[1-6]>/);
+  // Escape closes it and leaves what was typed.
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('/quo');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await stored(page, '<p>/quo</p>');
+});
+
+test('selected words get a menu of their own', async ({ page }) => {
+  await line(page);
+  const menu = page.locator('[data-part="bubble-menu"].kolom-bubble-text');
+  await expect(menu).toBeVisible();
+  await menu.getByRole('button', { name: 'Bold' }).click();
+  await stored(page, '<strong>Hello world</strong>');
+  await caret(page, 'End');
+  await expect(menu).toBeHidden();
+});
+
+test('a block is dragged by its grip to another place', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'dragging is for the mouse; the move tools serve the rest');
+  await begin(page, '<p>First</p><p>Second</p><p>Third</p>');
+  const paragraph = (name: string) => text(page).locator('p', { hasText: name });
+  await paragraph('Third').hover();
+  const grip = page.locator('[data-part="drag-handle"]');
+  await expect(grip).toBeVisible();
+  const from = (await grip.boundingBox())!;
+  const to = (await paragraph('First').boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 10, to.y + 2, { steps: 10 });
+  await page.mouse.up();
+  await storedIs(page, '<p>Third</p><p>First</p><p>Second</p>');
+});
+
+test('spell check can be turned off, and stays off', async ({ page }) => {
+  await begin(page, '<p>Hello</p>');
+  await expect(text(page)).toHaveAttribute('spellcheck', 'true');
+  await press(page, 'Spell check');
+  await expect(text(page)).toHaveAttribute('spellcheck', 'false');
+  await page.reload();
+  await expect(text(page)).toHaveAttribute('spellcheck', 'false');
+});
+
+test('undo and redo walk through the changes, and words are counted', async ({ page }) => {
+  await begin(page, '<p></p>');
+  await page.keyboard.type('one two three');
+  await expect(page.locator('[data-part="status-bar"]')).toContainText('3 words · 1 min read');
+  await press(page, 'Undo');
+  await expect(text(page)).not.toContainText('three');
+  await press(page, 'Redo');
+  await expect(text(page)).toContainText('one two three');
+});
