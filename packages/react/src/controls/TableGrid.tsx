@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 
 import { useKolom } from '../editor/context';
+import { horizontalKeys } from '../ui/direction';
 import { afterClose } from '../ui/popover';
 
 const COLS = 10;
@@ -22,9 +23,10 @@ export function TableGrid({ close }: { close: () => void }) {
     });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const { onward, back } = horizontalKeys(event.currentTarget);
     const step = {
-      ArrowRight: [0, 1],
-      ArrowLeft: [0, -1],
+      [onward]: [0, 1],
+      [back]: [0, -1],
       ArrowDown: [1, 0],
       ArrowUp: [-1, 0],
     }[event.key];

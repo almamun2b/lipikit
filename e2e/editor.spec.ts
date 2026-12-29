@@ -579,3 +579,27 @@ for (const theme of ['light', 'dark']) {
     await check('find');
   });
 }
+
+test('the toolbar is one tab stop, and its arrows follow the writing direction', async ({
+  page,
+}) => {
+  await begin(page, '<p>Hello</p>');
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  for (const direction of ['ltr', 'rtl'] as const) {
+    await page.evaluate((dir) => (document.documentElement.dir = dir), direction);
+    const [onward, back] =
+      direction === 'ltr' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
+    // Back from the text, as a keyboard user gets there.
+    await text(page).focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Home');
+    const start = await focused();
+    await page.keyboard.press(onward);
+    expect(await focused()).not.toBe(start);
+    await page.keyboard.press(back);
+    expect(await focused()).toBe(start);
+    // Every control, the size field among them, is walked with arrows and left with one Tab.
+    await page.keyboard.press('Tab');
+    await expect(text(page)).toBeFocused();
+  }
+});

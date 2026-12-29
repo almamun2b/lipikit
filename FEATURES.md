@@ -44,20 +44,21 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 ### Working with the document
 
-| Feature                                                  | Status | Test                                              |
-| -------------------------------------------------------- | ------ | ------------------------------------------------- |
-| Toolbar with overflow `+` menu and split buttons         | ✅     | `KolomEditor.test`, `split.test`; e2e             |
-| `/` block menu                                           | 🟨     | e2e (full screen test)                            |
-| Bubble menus: text, table, code, media                   | 🟨     | table, code, media: e2e; text menu untested       |
-| Special characters and emoji pickers                     | ✅     | `parts.test`; e2e                                 |
-| Find and replace                                         | ✅     | `editing.test`; e2e                               |
-| Source code view                                         | ✅     | `KolomEditor.test`; e2e                           |
-| Preview                                                  | ✅     | `KolomEditor.test`; e2e                           |
-| Accessibility check                                      | ✅     | `parts.test`; e2e                                 |
-| Full screen                                              | ✅     | `KolomEditor.test`; e2e                           |
-| Spell check toggle                                       | 🟨     |                                                   |
-| Undo, redo, word count and reading time                  | 🟨     | word count: `KolomEditor.test`                    |
-| Clean paste from other pages; long paste keeps its place | ✅     | e2e `colours of another page…`, `a long article…` |
+| Feature                                                   | Status | Test                                              |
+| --------------------------------------------------------- | ------ | ------------------------------------------------- |
+| Toolbar with overflow `+` menu and split buttons          | ✅     | `KolomEditor.test`, `split.test`; e2e             |
+| Keyboard toolbar: one tab stop, arrows follow LTR and RTL | ✅     | e2e `the toolbar is one tab stop…`                |
+| `/` block menu                                            | 🟨     | e2e (full screen test)                            |
+| Bubble menus: text, table, code, media                    | 🟨     | table, code, media: e2e; text menu untested       |
+| Special characters and emoji pickers                      | ✅     | `parts.test`; e2e                                 |
+| Find and replace                                          | ✅     | `editing.test`; e2e                               |
+| Source code view                                          | ✅     | `KolomEditor.test`; e2e                           |
+| Preview                                                   | ✅     | `KolomEditor.test`; e2e                           |
+| Accessibility check                                       | ✅     | `parts.test`; e2e                                 |
+| Full screen                                               | ✅     | `KolomEditor.test`; e2e                           |
+| Spell check toggle                                        | 🟨     |                                                   |
+| Undo, redo, word count and reading time                   | 🟨     | word count: `KolomEditor.test`                    |
+| Clean paste from other pages; long paste keeps its place  | ✅     | e2e `colours of another page…`, `a long article…` |
 
 ### Platform
 
