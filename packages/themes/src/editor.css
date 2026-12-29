@@ -7,8 +7,8 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    border: 1px solid var(--kolom-color-border-strong);
-    border-radius: var(--kolom-radius-lg);
+    border: 1px solid var(--kolom-root-border, var(--kolom-color-border-strong));
+    border-radius: var(--kolom-root-radius, var(--kolom-radius-lg));
     background: var(--kolom-color-surface);
     color: var(--kolom-color-text);
     font-family: var(--kolom-font-ui);
@@ -93,7 +93,7 @@
     border-block-end: 1px solid var(--kolom-color-border);
     border-start-start-radius: inherit;
     border-start-end-radius: inherit;
-    background: var(--kolom-color-surface-sunken);
+    background: var(--kolom-toolbar-bg, var(--kolom-color-surface-sunken));
   }
   .kolom-toolbar-row {
     display: flex;
@@ -101,7 +101,7 @@
     align-items: center;
     gap: 2px;
     overflow: hidden;
-    padding: 6px;
+    padding: var(--kolom-toolbar-padding, 6px);
   }
   .kolom-toolbar-row + .kolom-toolbar-row {
     border-block-start: 1px solid var(--kolom-color-border);
@@ -137,7 +137,7 @@
     height: var(--kolom-button-size, 32px);
     padding: 0;
     border: 1px solid transparent;
-    border-radius: var(--kolom-radius-md);
+    border-radius: var(--kolom-button-radius, var(--kolom-radius-md));
     background: transparent;
     color: var(--kolom-color-text-muted);
     text-decoration: none;
@@ -289,8 +289,8 @@
   .kolom-bubble-menu,
   .kolom-toast {
     border: 1px solid var(--kolom-color-border);
-    border-radius: var(--kolom-radius-md);
-    background: var(--kolom-color-surface-raised);
+    border-radius: var(--kolom-popover-radius, var(--kolom-radius-md));
+    background: var(--kolom-popover-bg, var(--kolom-color-surface-raised));
     box-shadow: var(--kolom-shadow-popover);
     color: var(--kolom-color-text);
   }
@@ -873,6 +873,7 @@
     border-block-start: 1px solid var(--kolom-color-border);
     color: var(--kolom-color-text-muted);
     font-size: var(--kolom-text-xs);
+    background: var(--kolom-status-bg, transparent);
   }
   .kolom-status-count {
     margin-inline-start: auto;

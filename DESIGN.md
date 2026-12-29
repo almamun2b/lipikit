@@ -20,8 +20,12 @@ Three tiers, all CSS custom properties prefixed `--kolom-`:
 | semantic  | `--kolom-color-accent`, `--kolom-color-surface` | **integrators**, theming |
 | component | `--kolom-toolbar-bg`, `--kolom-button-radius`   | fine-tuning one part     |
 
-A component reads component tokens, which default to semantic ones, which
-default to primitives. CSS never hardcodes a colour, radius, spacing or font.
+A part reads its component token, which falls back to a semantic one; semantic
+colours are built from the primitives.
+
+Component set: `root-{radius,border}`, `toolbar-{bg,padding,offset}`,
+`button-{size,radius}`, `content-padding`, `popover-{bg,radius}`, `status-bg`,
+`editor-{min-height,max-height}`.
 
 Semantic set: `color-{surface,surface-raised,surface-sunken,text,text-muted,
 border,border-strong,accent,accent-text,accent-contrast,danger,warning,success,
@@ -43,16 +47,17 @@ Unlayered CSS of the host page always wins; no `!important`, no ids.
 - `data-theme="light|dark"` on the root, or `auto` (follows
   `prefers-color-scheme`), or `inherit` (follows the nearest `.dark` / `[data-theme]`).
 - High contrast follows `forced-colors`.
-- `theme={{ tokens: { accent: '#e11d48' } }}` sets semantic tokens inline.
-- `unstyled` renders the same markup with no Kolom classes applied by CSS.
+- `theme={{ tokens: { 'color-accent': '#e11d48' } }}` sets tokens inline.
+- `unstyled` renders the same markup without Kolom's classes, so none of its
+  styles apply.
 
 ## Anatomy and styling hooks
 
 Every part has a class `kolom-<part>` and `data-part="<part>"`; state is
 `data-state`, `data-active`, `data-disabled`. `classNames={{ part: '…' }}` adds
-classes. Parts: `root`, `menubar`, `toolbar`, `toolbar-group`, `button`,
+classes. Parts: `root`, `toolbar`, `toolbar-group`, `button`,
 `split-button`, `popover`, `menu`, `menu-item`, `dialog`, `find-panel`,
-`content`, `bubble-menu`, `slash-menu`, `status-bar`, `toast`.
+`scroller`, `content`, `bubble-menu`, `slash-menu`, `status-bar`, `toast`.
 
 ## Behaviour
 

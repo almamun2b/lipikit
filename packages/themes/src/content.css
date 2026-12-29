@@ -164,7 +164,7 @@
     border: 1px solid var(--kolom-color-border);
     border-radius: var(--kolom-radius-lg);
     background: var(--kolom-color-hover);
-    padding: var(--kolom-space-4) var(--kolom-space-5);
+    padding: var(--kolom-content-padding, var(--kolom-space-4) var(--kolom-space-5));
   }
   :where(.kolom-content) .callout::before {
     content: 'i';
