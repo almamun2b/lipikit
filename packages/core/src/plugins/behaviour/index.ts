@@ -15,4 +15,5 @@ export const behaviourPlugin = definePlugin({
   ],
 });
 
+export { cleanOfficeHtml, isOfficeHtml, type OfficeOptions } from './office';
 export { dropForeignStyles } from './paste';

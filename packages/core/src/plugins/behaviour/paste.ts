@@ -2,6 +2,8 @@ import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
+import { cleanOfficeHtml, isOfficeHtml } from './office';
+
 /** The look of the page the text comes from, which would not fit this one. */
 const FOREIGN = ['color', 'background', 'background-color', 'line-height'];
 
@@ -23,7 +25,21 @@ export const CleanPaste = Extension.create({
   name: 'cleanPaste',
   // Before the media plugin turns pictures into blocks.
   priority: 1000,
-  addProseMirrorPlugins: () => [new Plugin({ props: { transformPastedHTML: dropForeignStyles } })],
+  addProseMirrorPlugins() {
+    const footnotes = 'footnote' in this.editor.schema.nodes;
+    return [
+      new Plugin({
+        props: {
+          transformPastedHTML: (html) => {
+            const own = html.includes('data-pm-slice');
+            return dropForeignStyles(
+              !own && isOfficeHtml(html) ? cleanOfficeHtml(html, { footnotes }) : html,
+            );
+          },
+        },
+      }),
+    ];
+  },
 });
 
 /** Where the last paste began; null once anything else has happened. */

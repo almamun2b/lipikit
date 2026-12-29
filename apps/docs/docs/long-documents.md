@@ -64,6 +64,13 @@ const plugins = [
 The HTML of a template follows the same [content rules](./content-rules.md) as everything else in
 the editor.
 
+## Pasting from Word and Google Docs
+
+Text copied from either arrives as headings, real lists with their levels and numbering,
+checklists, tables and footnotes. Their fonts, sizes, colours and line heights are left behind, so
+the text takes your site's look. Pictures that Word points to on the author's own disk can't be
+read from a browser and are left out: copy such a picture on its own, or upload it.
+
 ## Turning them off
 
 Leave a plugin out by its name: `exclude={['outline']}` removes the table of contents, footnotes

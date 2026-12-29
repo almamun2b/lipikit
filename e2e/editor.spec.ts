@@ -523,6 +523,16 @@ test('a click on a picture leaves the text where it is', async ({ page }) => {
   expect(await scroller(page).evaluate((element) => element.scrollTop)).toBe(before);
 });
 
+test('a list from Word arrives as a list', async ({ page, browserName }) => {
+  test.skip(browserName === 'firefox', 'Firefox ignores the data of a made-up paste');
+  await begin(page, '<p></p>');
+  await text(page).locator('p').click();
+  const item = (words: string) =>
+    `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">·</span>${words}</p>`;
+  await paste(page, item('ink') + item('paper'));
+  await stored(page, '<ul><li><p>ink</p></li><li><p>paper</p></li></ul>');
+});
+
 test('a long article is pasted without a jump to its end', async ({ page, browserName }) => {
   test.skip(browserName === 'firefox', 'Firefox ignores the data of a made-up paste');
   await begin(page, '<p></p>');

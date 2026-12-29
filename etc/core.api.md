@@ -193,6 +193,9 @@ export interface CheckNode {
 // @public
 export function cleanDoc(content: ContentConfig, doc: RichDoc): RichDoc;
 
+// @public (undocumented)
+export function cleanOfficeHtml(html: string, input?: OfficeOptions): string;
+
 // @public
 export function clearFormat(editor: Editor): boolean;
 
@@ -991,6 +994,9 @@ export const isMac: () => boolean;
 // @public
 export const isMedia: (type: string) => boolean;
 
+// @public
+export const isOfficeHtml: (html: string) => boolean;
+
 // @public (undocumented)
 export const isPainting: (editor: Editor) => boolean;
 
@@ -1321,6 +1327,11 @@ export interface NoteItem {
     id: string;
     // (undocumented)
     note: string;
+}
+
+// @public (undocumented)
+export interface OfficeOptions {
+    footnotes?: boolean;
 }
 
 // @public

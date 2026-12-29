@@ -24,6 +24,7 @@ the test behind each one.
 - [Images, video and audio](./media.md): upload, paste, drop, resize, crop, rotate, caption and
   alternative text.
 - Embeds for YouTube and Vimeo, and more providers when you allow them.
+- Clean paste from [Word and Google Docs](./long-documents.md#pasting-from-word-and-google-docs).
 
 ## Ways to work
 
@@ -52,6 +53,6 @@ the test behind each one.
 
 ## Planned
 
-Markdown, math, Word and Google Docs paste clean-up, `.docx` import and export, print and PDF,
+Markdown, math, `.docx` import and export, print and PDF,
 page view, comments, real-time collaboration, an AI assistant and track changes. None of these
 exist yet.

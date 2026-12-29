@@ -39,6 +39,6 @@ A text editor for a comment box, a blog, or a whole document, from one package:
 
 ## Planned
 
-Markdown, math, Word and Docs paste clean-up, Word (`.docx`) import and export, page view and
+Markdown, math, Word (`.docx`) import and export, page view and
 print, comments, real-time collaboration, an AI assistant and track changes. None of these exist
 yet.
