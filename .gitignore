@@ -17,3 +17,5 @@ blob-report/
 !.env.example
 .claude/settings.local.json
 apps/docs/docs/api/
+.next/
+next-env.d.ts

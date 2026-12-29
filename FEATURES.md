@@ -69,6 +69,8 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | Replaceable icons, components and messages (`en`, `bn`)  | 🟨     | `KolomEditor.test`, `kit.test`             |
 | Server sanitizer sharing the editor's content rules      | ✅     | `server.test`                              |
 | `<kolom-editor>` custom element and CDN bundle           | ✅     | `element.test`; e2e `element.spec`         |
+| One-install `kolom` package                              | ✅     | `pnpm smoke`                               |
+| Examples: Vite, Next.js, Vue, plain HTML                 | 🟨     | built in CI; e2e `vue.spec`                |
 
 ## 0.2 — editor suite
 

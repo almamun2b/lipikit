@@ -57,6 +57,8 @@ language's HTML sanitizer before it is stored or shown. `@kolom-editor/server` d
 Node; see [Saving and showing](../saving-and-showing.md) for the markup an allow-list needs.
 
 :::note
-The Vue, Angular and Svelte snippets use the element's standard `value` property and `input`
-event. The repository does not yet have example apps that test them.
+The Vue binding is covered by a browser test of
+[`examples/vue`](https://github.com/almamun2b/kolom/tree/main/examples/vue). The Angular and
+Svelte snippets use the same `value` property and `input` event, but no example app tests them
+yet.
 :::

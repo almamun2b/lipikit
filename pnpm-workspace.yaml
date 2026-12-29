@@ -7,3 +7,5 @@ packages:
 allowBuilds:
   # Only prints a funding message.
   core-js: false
+  # Ships prebuilt binaries as optional dependencies; the script only builds from source.
+  sharp: false

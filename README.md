@@ -28,6 +28,10 @@ published at <https://almamun2b.github.io/kolom/> once GitHub Pages is switched 
 | [FEATURES.md](FEATURES.md)         | feature status            |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | development and releases  |
 
+## Examples
+
+Small apps for Vite + React, Next.js, Vue and plain HTML are in [`examples/`](examples).
+
 ## License
 
 [MIT](LICENSE)

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Kolom in plain HTML</title>
+    <!-- From a CDN: https://cdn.jsdelivr.net/npm/@kolom-editor/element/dist/cdn/… -->
+    <link rel="stylesheet" href="../../packages/element/dist/cdn/kolom-editor.css" />
+    <script type="module" src="../../packages/element/dist/cdn/kolom-editor.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Kolom in plain HTML</h1>
+      <form id="post">
+        <kolom-editor name="body" label="Body" preset="blog" required>
+          <template><p>Hello</p></template>
+        </kolom-editor>
+        <button type="submit">Publish</button>
+      </form>
+      <pre id="sent"></pre>
+    </main>
+    <script>
+      document.getElementById('post').addEventListener('submit', (event) => {
+        event.preventDefault();
+        document.getElementById('sent').textContent = new FormData(event.target).get('body');
+      });
+    </script>
+  </body>
+</html>

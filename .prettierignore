@@ -9,3 +9,5 @@ playwright-report
 test-results
 CHANGELOG.md
 apps/docs/docs/api
+.next
+next-env.d.ts
