@@ -91,7 +91,10 @@ test('page view shows where pages end, and printing shows the text alone', async
   await insert(page, 'Print or save as PDF');
   const frame = page.locator('iframe[data-lipikit-print]');
   await expect(frame).toHaveCount(1);
-  await expect(frame.contentFrame().locator('.lipikit-content p').first()).toHaveText('Start');
+  await expect(frame).toHaveAttribute(
+    'srcdoc',
+    /<div class="lipikit-content" dir="auto"><p>Start<\/p>/,
+  );
 });
 
 test('the text is downloaded as a Word file, which opens again', async ({ page }) => {

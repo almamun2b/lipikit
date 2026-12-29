@@ -48,15 +48,11 @@ export function printDocument(html: string, options: PrintOptions = {}) {
   frame.dataset.lipikitPrint = '';
   frame.srcdoc = printPage(html, options);
   frame.onload = () => {
-    const view = frame.contentWindow;
-    if (!view) return;
-    view.addEventListener('afterprint', () => {
-      frame.remove();
-    });
-    view.focus();
-    view.print();
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
   };
-  // A frame left over from a print that was never reported done.
+  // The last print's frame. It stays until now: a frame that runs no scripts can't tell when the
+  // print window closes, and some browsers cancel the print when it is taken away.
   document.querySelector('iframe[data-lipikit-print]')?.remove();
   document.body.append(frame);
   return frame;

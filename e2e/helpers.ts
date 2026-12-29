@@ -8,8 +8,10 @@ export const test = base.extend({
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
     page.on('console', (message) => {
-      // Some tests ask for a file that isn't there, on purpose.
-      if (message.type() === 'error' && !message.text().startsWith('Failed to load resource'))
+      // Some tests ask for a file that isn't there, on purpose. And the trace recorder tries to
+      // run its script in the print frame, which is sandboxed to run none.
+      const expected = /^(?:Failed to load resource|Blocked script execution in 'about:srcdoc')/;
+      if (message.type() === 'error' && !expected.test(message.text()))
         problems.push(message.text());
     });
     await run(page);
