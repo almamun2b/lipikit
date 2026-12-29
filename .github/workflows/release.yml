@@ -1,0 +1,43 @@
+# Releases with Changesets. While changesets are waiting it keeps a "version packages" pull
+# request open; merging that publishes to npm through trusted publishing (OIDC, with
+# provenance), so no npm token is stored anywhere. See CONTRIBUTING.md, "Releasing".
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release:
+    # Off until the npm side is set up: set the repository variable RELEASE_ENABLED to "true".
+    if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/kolom'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm test && pnpm build && pnpm check:packages
+      - uses: changesets/action@v2
+        with:
+          version-script: pnpm release:version
+          publish-script: pnpm release:publish
+          commit-message: 'chore: version packages'
+          pr-title: 'chore: version packages'
+          create-github-releases: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}

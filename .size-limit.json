@@ -1,0 +1,12 @@
+[
+  {
+    "name": "core with everything it needs",
+    "path": "packages/core/dist/index.js",
+    "limit": "220 kB"
+  },
+  {
+    "name": "core/content, what the server takes",
+    "path": "packages/core/dist/content.js",
+    "limit": "6 kB"
+  }
+]

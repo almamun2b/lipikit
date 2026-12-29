@@ -26,18 +26,26 @@ is protected and changes arrive by pull request with green checks.
 
 ## Releases
 
-`release.yml` opens a "Version Packages" pull request from the pending
-changesets. Merging it publishes to npm with provenance. Publishing is off until
-the repository variable `RELEASE_ENABLED` is `true`.
+`release.yml` keeps a "chore: version packages" pull request open while
+changesets are waiting. Merging it publishes to npm with provenance. Publishing
+is off until the repository variable `RELEASE_ENABLED` is `true`.
+
+GitHub does not start workflows on a pull request that a workflow opened, so run
+CI on the version pull request by hand (**Actions → CI → Run workflow**) before
+you merge it.
 
 ### One-time setup (maintainer)
 
 1. Create the free npm organisation `kolom-editor`.
-2. Publish each package once by hand, so it exists on npm:
+2. Give the packages their first version and publish them once by hand, so they
+   exist on npm: `pnpm release:version`, commit, then
    `pnpm build && pnpm -r publish --access public`.
 3. For each package on npmjs.com: **Settings → Trusted Publisher → GitHub
-   Actions**, repository `almamun2b/kolom`, workflow `release.yml`.
+   Actions**, repository `almamun2b/kolom`, workflow `release.yml`. A new
+   entry must be used within two days, or npm lets it expire.
 4. On GitHub: **Settings → Actions → General** → allow Actions to create pull
    requests; **Settings → Pages** → source "GitHub Actions";
    **Settings → Secrets and variables → Actions → Variables** →
    `RELEASE_ENABLED=true`.
+5. For dependency updates, install the Renovate app on the repository
+   (`renovate.json` is already there).
