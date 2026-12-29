@@ -106,4 +106,27 @@ describe('<kolom-editor>', () => {
     });
     expect(element.value).toBe('<p>Stay</p>');
   });
+
+  it('ignores being given the value it has, as two-way bindings do', async () => {
+    const { element, holder } = await place('<kolom-editor><p>One</p></kolom-editor>');
+    const change = vi.fn();
+    holder.addEventListener('change', change);
+    // What `:value="text"` with `@input="text = $event.target.value"` does.
+    holder.addEventListener('input', () => {
+      const same = element.value;
+      element.value = same;
+    });
+    act(() => {
+      element.editor!.commands.focus('start');
+      element.editor!.commands.insertContent('A ');
+    });
+    act(() => {
+      element.editor!.commands.insertContent('B ');
+    });
+    expect(element.value).toBe('<p>A B One</p>');
+    act(() => {
+      element.editor!.view.dom.dispatchEvent(new FocusEvent('blur'));
+    });
+    await waitFor(() => expect(change).toHaveBeenCalledTimes(1));
+  });
 });

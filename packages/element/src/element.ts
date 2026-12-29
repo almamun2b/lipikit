@@ -135,6 +135,9 @@ export class KolomEditorElement extends Base {
   }
   set value(value: string) {
     const text = String(value ?? '');
+    // A two-way binding hands back what was just typed: replacing the text would move the
+    // cursor and hide the change from the "change" event.
+    if (this.#ready && text === this.value) return;
     this.#value = text;
     if (this.#ready) this.#handle.current?.setContent(text);
     this.#report();
