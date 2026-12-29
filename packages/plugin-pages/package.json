@@ -1,0 +1,66 @@
+{
+  "name": "@lipikit/plugin-pages",
+  "version": "0.0.0",
+  "description": "Page view, page breaks, printing and PDF for the Lipikit rich text editor.",
+  "license": "MIT",
+  "author": "Md Abdul Mamun (https://github.com/almamun2b)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almamun2b/lipikit.git",
+    "directory": "packages/plugin-pages"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@lipikit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "check:package": "publint && attw --pack . --profile esm-only"
+  },
+  "dependencies": {
+    "@lipikit/core": "workspace:*",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/pm": "3.35.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
+    "wysiwyg",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "print",
+    "pdf",
+    "page-break",
+    "document-editor"
+  ],
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues",
+  "devDependencies": {
+    "@lipikit/server": "workspace:*"
+  }
+}

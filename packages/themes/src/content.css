@@ -210,6 +210,12 @@
     margin-block-start: 0.45em;
   }
 
+  /* Where a printed page ends. */
+  :where(.lipikit-content) .page-break {
+    height: 0;
+    border-block-start: 2px dashed var(--lipikit-color-border-strong);
+  }
+
   /* Formulas: the math plugin draws them; a wide one scrolls rather than overflow. */
   :where(.lipikit-content) div[data-type='block-math'] {
     overflow-x: auto;

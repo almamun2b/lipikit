@@ -195,7 +195,7 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       section: ['footnotes'],
       sup: ['footnote'],
       p: ['lede'],
-      div: ['callout'],
+      div: ['callout', 'page-break'],
     },
     // `style` is written by `rebuild` and nowhere else.
     parseStyleAttributes: false,

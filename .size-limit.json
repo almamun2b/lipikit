@@ -48,5 +48,11 @@
     "path": "packages/plugin-markdown/dist/index.js",
     "ignore": ["@lipikit/core", "@tiptap/core", "@tiptap/pm"],
     "limit": "30 kB"
+  },
+  {
+    "name": "plugin-pages, its own code",
+    "path": "packages/plugin-pages/dist/index.js",
+    "ignore": ["@lipikit/core", "@tiptap/core", "@tiptap/pm"],
+    "limit": "4 kB"
   }
 ]

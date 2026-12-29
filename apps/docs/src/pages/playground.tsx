@@ -1,5 +1,6 @@
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
+import { pages } from '@lipikit/plugin-pages';
 import { LipikitEditor, type LipikitEditorProps } from '@lipikit/react';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
@@ -11,7 +12,7 @@ import 'katex/dist/katex.min.css';
 import { SAMPLE } from '../components/sample';
 
 const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;
-const ADDED = [math(), markdown()];
+const ADDED = [math(), markdown(), pages({ footer: '{page} / {pages}' })];
 
 export default function Playground() {
   const [preset, setPreset] = useState<(typeof PRESETS)[number]>('full');
@@ -34,7 +35,7 @@ export default function Playground() {
       ? [`  theme={{ tokens: { 'color-accent': '${accent}', 'color-accent-text': '${accent}' } }}`]
       : []),
     ...(editable ? [] : ['  editable={false}']),
-    ...(added ? ['  plugins={[math(), markdown()]}'] : []),
+    ...(added ? ['  plugins={[math(), markdown(), pages()]}'] : []),
     '/>',
   ].join('\n');
 
@@ -82,7 +83,7 @@ export default function Playground() {
             />
           </label>
           <label>
-            Math and Markdown
+            Plugin packages
             <input
               type="checkbox"
               checked={added}

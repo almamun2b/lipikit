@@ -1,5 +1,6 @@
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
+import { pages } from '@lipikit/plugin-pages';
 import { LipikitEditor } from '@lipikit/react';
 import '@lipikit/themes/styles.css';
 import 'katex/dist/katex.min.css';
@@ -37,7 +38,9 @@ const PEOPLE = [
   { id: 'u3', label: 'রবীন্দ্রনাথ ঠাকুর' },
 ];
 const draftKey = query.get('autosave');
-const plugins = query.has('plugins') ? [math(), markdown()] : [];
+const plugins = query.has('plugins')
+  ? [math(), markdown(), pages({ footer: '{page} / {pages}' })]
+  : [];
 const limit = Number(query.get('limit')) || null;
 
 function App() {

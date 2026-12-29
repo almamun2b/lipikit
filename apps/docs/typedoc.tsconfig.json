@@ -6,7 +6,8 @@
     "../../packages/element/src",
     "../../packages/server/src",
     "../../packages/plugin-math/src",
-    "../../packages/plugin-markdown/src"
+    "../../packages/plugin-markdown/src",
+    "../../packages/plugin-pages/src"
   ],
   "exclude": ["../../packages/*/src/**/*.test.ts", "../../packages/*/src/**/*.test.tsx"]
 }

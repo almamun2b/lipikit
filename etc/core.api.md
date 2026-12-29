@@ -1343,7 +1343,7 @@ export function moveIndent(content: ContentConfig, editor: Editor, by: 1 | -1): 
 export const NO_EDIT: ImageEdit;
 
 // @public
-export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile", "details", "detailsSummary", "detailsContent", "anchor", "toc", "footnote", "footnotes", "mention", "inlineMath", "blockMath"];
+export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile", "details", "detailsSummary", "detailsContent", "anchor", "toc", "footnote", "footnotes", "mention", "inlineMath", "blockMath", "pageBreak"];
 
 // @public (undocumented)
 export interface NoteItem {

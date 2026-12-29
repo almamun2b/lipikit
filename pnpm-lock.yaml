@@ -131,6 +131,9 @@ importers:
       '@lipikit/plugin-math':
         specifier: workspace:*
         version: link:../../packages/plugin-math
+      '@lipikit/plugin-pages':
+        specifier: workspace:*
+        version: link:../../packages/plugin-pages
       '@lipikit/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -198,6 +201,9 @@ importers:
       '@lipikit/plugin-math':
         specifier: workspace:*
         version: link:../../packages/plugin-math
+      '@lipikit/plugin-pages':
+        specifier: workspace:*
+        version: link:../../packages/plugin-pages
       '@lipikit/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -494,6 +500,22 @@ importers:
       katex:
         specifier: ^0.18.2
         version: 0.18.10
+
+  packages/plugin-pages:
+    dependencies:
+      '@lipikit/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tiptap/core':
+        specifier: 3.35.3
+        version: 3.35.3(@tiptap/pm@3.35.3)
+      '@tiptap/pm':
+        specifier: 3.35.3
+        version: 3.35.3
+    devDependencies:
+      '@lipikit/server':
+        specifier: workspace:*
+        version: link:../server
 
   packages/react:
     dependencies:

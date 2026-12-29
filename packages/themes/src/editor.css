@@ -907,6 +907,47 @@
     outline: none;
   }
 
+  /* Page view (the pages plugin): the text on a sheet of paper, with a line where pages end. */
+  .lipikit-scroller:has(.lipikit-content[data-page-view]) {
+    background: var(--lipikit-color-surface-sunken);
+  }
+  .lipikit-scroller :has(> .lipikit-content[data-page-view]) {
+    position: relative;
+  }
+  .lipikit-root .lipikit-content[data-page-view] {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--lipikit-page-width);
+    max-width: calc(100% - 2 * var(--lipikit-space-3));
+    min-height: var(--lipikit-page-height);
+    margin: var(--lipikit-space-3) auto;
+    /* Narrow screens keep the text readable rather than the margins exact. */
+    padding: var(--lipikit-page-top) min(var(--lipikit-page-right), 8%) var(--lipikit-page-bottom)
+      min(var(--lipikit-page-left), 8%);
+    border: 1px solid var(--lipikit-color-border);
+    background: var(--lipikit-color-surface);
+    box-shadow: var(--lipikit-shadow-popover);
+  }
+  .lipikit-page-guides {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .lipikit-page-guide {
+    position: absolute;
+    border-block-start: 2px dashed var(--lipikit-color-border-strong);
+  }
+  .lipikit-page-guide::after {
+    content: attr(data-label);
+    position: absolute;
+    inset-block-start: -0.75em;
+    inset-inline-end: var(--lipikit-space-2);
+    padding-inline: var(--lipikit-space-1);
+    background: var(--lipikit-color-surface);
+    color: var(--lipikit-color-text-muted);
+    font-size: var(--lipikit-text-xs);
+  }
+
   /* Menus over the text. */
   .lipikit-bubble-menu {
     z-index: var(--lipikit-z-popover);

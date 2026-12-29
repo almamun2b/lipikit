@@ -54,6 +54,7 @@ import 'lipikit/styles.css';
 | [`@lipikit/core`](packages/core)                       | the headless core: tools, commands, rules |
 | [`@lipikit/plugin-markdown`](packages/plugin-markdown) | Markdown in and out                       |
 | [`@lipikit/plugin-math`](packages/plugin-math)         | formulas with KaTeX                       |
+| [`@lipikit/plugin-pages`](packages/plugin-pages)       | page view, printing and PDF               |
 
 ## Project documents
 

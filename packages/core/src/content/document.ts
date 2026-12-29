@@ -59,6 +59,8 @@ export const NODE_TYPES = [
   // Written by `@lipikit/plugin-math`.
   'inlineMath',
   'blockMath',
+  // Written by `@lipikit/plugin-pages`.
+  'pageBreak',
 ] as const;
 
 export const MARK_TYPES = [

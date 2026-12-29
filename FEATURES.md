@@ -102,8 +102,10 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 ## 0.3 — documents
 
-⬜ `.docx` import and export · print/PDF · page view (A4/Letter, margins,
-header/footer, page breaks)
+| Feature                               | Status | Proven by                        |
+| ------------------------------------- | ------ | -------------------------------- |
+| Page breaks, page view, print and PDF | ✅     | `pages.test`; e2e `plugins.spec` |
+| `.docx` import and export             | ⬜     |                                  |
 
 ## 0.4 — collaboration
 

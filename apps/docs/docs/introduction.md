@@ -38,6 +38,7 @@ A text editor for a comment box, a blog, or a whole document, from one package:
 | `@lipikit/core`            | the headless core: schema, tools, commands, plugins |
 | `@lipikit/plugin-markdown` | Markdown in and out                                 |
 | `@lipikit/plugin-math`     | formulas with KaTeX                                 |
+| `@lipikit/plugin-pages`    | page view, printing and PDF                         |
 
 ## Planned
 

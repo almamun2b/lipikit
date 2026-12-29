@@ -12,7 +12,15 @@ const bin = join(root, 'node_modules/@microsoft/api-extractor/bin/api-extractor'
 const update = process.argv.includes('--update');
 let failed = false;
 
-for (const name of ['core', 'react', 'element', 'server', 'plugin-math', 'plugin-markdown']) {
+for (const name of [
+  'core',
+  'react',
+  'element',
+  'server',
+  'plugin-math',
+  'plugin-markdown',
+  'plugin-pages',
+]) {
   // Without this a missing report would be written and pass.
   if (!update && !existsSync(join(root, 'etc', `${name}.api.md`))) {
     console.error(`etc/${name}.api.md is missing: run "pnpm api:update".`);

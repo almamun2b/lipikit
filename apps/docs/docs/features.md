@@ -38,6 +38,7 @@ the test behind each one.
 
 - [Markdown](./markdown.md): paste, open, copy and download.
 - [Math formulas](./math.md) in LaTeX.
+- [Pages](./pages.md): page breaks, page view, printing and PDF.
 
 ## Long documents
 

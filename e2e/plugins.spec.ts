@@ -75,3 +75,21 @@ test('pasted Markdown is formatted, and the text can be downloaded as Markdown',
   for await (const chunk of await file.createReadStream()) chunks.push(chunk as Buffer);
   expect(Buffer.concat(chunks).toString()).toBe('# Title\n\nSome **bold** words.');
 });
+
+test('page view shows where pages end, and printing shows the text alone', async ({ page }) => {
+  const long = Array.from({ length: 60 }, (_, i) => `<p>Line ${i + 1}</p>`).join('');
+  await begin(page, `<p>Start</p><div class="page-break"></div>${long}`, '?plugins');
+  await insert(page, 'Page view');
+  const sheet = page.locator('.lipikit-content[data-page-view]');
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('.lipikit-page-guide').first()).toHaveAttribute('data-label', 'Page 2');
+  await expect.poll(() => page.locator('.lipikit-page-guide').count()).toBeGreaterThan(1);
+  await expectNoSeriousA11yIssues(page, 'page view');
+  await insert(page, 'Page view');
+  await expect(sheet).toHaveCount(0);
+
+  await insert(page, 'Print or save as PDF');
+  const frame = page.locator('iframe[data-lipikit-print]');
+  await expect(frame).toHaveCount(1);
+  await expect(frame.contentFrame().locator('.lipikit-content p').first()).toHaveText('Start');
+});
