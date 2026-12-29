@@ -5,12 +5,15 @@
 ```ts
 
 import { Adapters } from '@kolom-editor/core';
+import { AutosaveOptions } from '@kolom-editor/core';
 import { ButtonHTMLAttributes } from 'react';
 import { ComponentType } from 'react';
 import { createKit } from '@kolom-editor/core';
 import { CSSProperties } from 'react';
+import { dateTime } from '@kolom-editor/core';
 import { definePlugin } from '@kolom-editor/core';
 import { defineTool } from '@kolom-editor/core';
+import { Draft } from '@kolom-editor/core';
 import { Editor } from '@kolom-editor/core';
 import { Editor as Editor_2 } from '@tiptap/core';
 import { HTMLAttributes } from 'react';
@@ -23,6 +26,8 @@ import { KolomPlugin } from '@kolom-editor/core';
 import { LucideIcon } from 'lucide-react';
 import { MediaAdapter } from '@kolom-editor/core';
 import { MediaItem } from '@kolom-editor/core';
+import { MentionItem } from '@kolom-editor/core';
+import { MentionSource } from '@kolom-editor/core';
 import { MessageKey } from '@kolom-editor/core';
 import { Placement } from '@floating-ui/react';
 import { ReactElement } from 'react';
@@ -30,12 +35,27 @@ import { ReactNode } from 'react';
 import { ReactPortal } from 'react';
 import { Ref } from 'react';
 import { RichDoc } from '@kolom-editor/core';
+import { SaveState } from '@kolom-editor/core';
 import { ThemeBackgrounds } from '@kolom-editor/core';
 import { Tool } from '@kolom-editor/core';
 import { ToolContext } from '@kolom-editor/core';
 import { ToolState } from '@kolom-editor/core';
 
 export { Adapters }
+
+// @public (undocumented)
+export interface Autosave {
+    // (undocumented)
+    clear: () => void;
+    // (undocumented)
+    discard: () => void;
+    draft: Draft | null;
+    // (undocumented)
+    restore: () => void;
+    state: SaveState | null;
+}
+
+export { AutosaveOptions }
 
 // @public
 export function Button(props: ButtonProps): JSX.Element;
@@ -73,6 +93,8 @@ export interface Components {
 export type ControlRenderer = (tool: ToolState) => ReactNode;
 
 export { createKit }
+
+export { dateTime }
 
 // @public (undocumented)
 export function DefaultButton(input: ButtonProps): JSX.Element;
@@ -145,6 +167,7 @@ export function KolomContent(): JSX.Element;
 
 // @public (undocumented)
 export interface KolomContextValue {
+    autosave: Autosave;
     // (undocumented)
     backgrounds: ThemeBackgrounds;
     // (undocumented)
@@ -192,13 +215,16 @@ export function KolomDialogs(input: {
 }): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null;
 
 // @public
+export function KolomDraftBanner(): JSX.Element | null;
+
+// @public
 export function KolomEditor(input: KolomEditorProps): JSX.Element;
 
 // @public (undocumented)
 export interface KolomEditorProps extends KolomRootProps, ToolbarProps {
     bubbleMenus?: boolean;
     dialogs?: Readonly<Record<string, DialogRenderer>>;
-    statusBar?: boolean;
+    statusItems?: StatusItems;
 }
 
 // @public
@@ -206,6 +232,7 @@ export function KolomFindPanel(): JSX.Element | null;
 
 // @public
 export interface KolomHandle {
+    clearDraft: () => void;
     // (undocumented)
     editor: Editor | null;
     // (undocumented)
@@ -236,6 +263,7 @@ export interface KolomRootProps extends KolomOptions {
     'aria-describedby'?: string;
     // (undocumented)
     autoFocus?: boolean;
+    autosave?: AutosaveOptions;
     // (undocumented)
     children?: ReactNode;
     // (undocumented)
@@ -276,7 +304,9 @@ export interface KolomRootProps extends KolomOptions {
 }
 
 // @public
-export function KolomStatusBar(): JSX.Element;
+export function KolomStatusBar(input: {
+    items?: StatusItems;
+}): JSX.Element | null;
 
 // @public
 export function KolomToolbar(input: ToolbarProps): JSX.Element | null;
@@ -284,6 +314,10 @@ export function KolomToolbar(input: ToolbarProps): JSX.Element | null;
 export { MediaAdapter }
 
 export { MediaItem }
+
+export { MentionItem }
+
+export { MentionSource }
 
 // @public
 export function Menu(input: MenuProps): JSX.Element;
@@ -338,7 +372,7 @@ export interface MenuProps {
 export type PanelRenderer = (close: () => void) => ReactNode;
 
 // @public
-export type Part = 'root' | 'toolbar' | 'toolbar-group' | 'button' | 'split-button' | 'popover' | 'menu' | 'menu-item' | 'dialog' | 'find-panel' | 'scroller' | 'content' | 'bubble-menu' | 'slash-menu' | 'status-bar' | 'toast';
+export type Part = 'root' | 'toolbar' | 'toolbar-group' | 'button' | 'split-button' | 'popover' | 'menu' | 'menu-item' | 'dialog' | 'find-panel' | 'scroller' | 'content' | 'bubble-menu' | 'suggestion-menu' | 'status-bar' | 'draft-banner' | 'toast';
 
 // @public
 export function Popover(input: PopoverProps): JSX.Element;
@@ -371,6 +405,9 @@ export function splitRow(items: readonly BarItem[], input: Room): {
     shown: Set<string>;
     hidden: string[];
 };
+
+// @public
+export type StatusItems = Readonly<Record<string, () => ReactNode>>;
 
 // @public
 export function TableGrid(input: {

@@ -6,6 +6,7 @@ import { useKolom } from '../editor/context';
 import { CheckDialog } from './CheckDialog';
 import { LinkDialog } from './LinkDialog';
 import { PreviewDialog } from './PreviewDialog';
+import { ShortcutsDialog } from './ShortcutsDialog';
 import { SourceDialog } from './SourceDialog';
 import { SymbolDialog } from './SymbolDialog';
 import { UrlMediaDialog } from './UrlMediaDialog';
@@ -23,6 +24,7 @@ const builtinDialogs: Readonly<Record<string, DialogRenderer>> = {
   source: ({ onClose }) => <SourceDialog onClose={onClose} />,
   preview: ({ onClose }) => <PreviewDialog onClose={onClose} />,
   check: ({ onClose }) => <CheckDialog onClose={onClose} />,
+  shortcuts: ({ onClose }) => <ShortcutsDialog onClose={onClose} />,
 };
 
 export function KolomDialogs({ dialogs }: { dialogs?: Readonly<Record<string, DialogRenderer>> }) {

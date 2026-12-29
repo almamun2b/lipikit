@@ -14,6 +14,7 @@ import { Extension } from '@tiptap/core';
 import { Extensions } from '@tiptap/core';
 import { LanguageFn } from 'highlight.js';
 import { Node as Node_2 } from '@tiptap/pm/model';
+import { Node as Node_3 } from '@tiptap/core';
 import { Options } from 'lowlight';
 import { Range as Range_2 } from '@tiptap/core';
 import { Root } from 'hast';
@@ -45,6 +46,7 @@ export const acceptFor: (content: ContentConfig, kinds: readonly MediaKind[]) =>
 export interface Adapters {
     // (undocumented)
     media?: MediaAdapter;
+    mentions?: MentionSource | readonly MentionSource[];
     preview?: (html: string) => Promise<string>;
     storage?: {
         get: (key: string) => string | null;
@@ -78,6 +80,20 @@ export function audioWidth(style: unknown): number | null;
 
 // @public (undocumented)
 export function audioWidthAttrs(width: unknown): Record<string, string>;
+
+// @public (undocumented)
+export interface AutosaveOptions {
+    delay?: number;
+    key: string;
+    save?: (html: string, json: RichDoc) => Promise<void>;
+}
+
+// @public (undocumented)
+export interface Autosaver {
+    changed: () => void;
+    dispose: () => void;
+    flush: () => void;
+}
 
 // @public
 export const behaviourPlugin: KolomPlugin;
@@ -262,6 +278,16 @@ export interface ContentConfig {
 export function contrast(a: string, b: string): number;
 
 // @public (undocumented)
+export function createAutosaver(input: Omit<AutosaveOptions, 'key'> & {
+    read: () => Text_2 | null;
+    store: DraftStore;
+    onState?: (state: SaveState) => void;
+}): Autosaver;
+
+// @public
+export function createDraftStore(storage: Adapters['storage'], key: string, now?: () => number): DraftStore;
+
+// @public (undocumented)
 export interface CreateEditorOptions extends Partial<Omit<EditorOptions, 'extensions'>> {
     // (undocumented)
     kit?: Kit;
@@ -292,6 +318,20 @@ export function currentSide(editor: Editor): TextSide | null;
 export const currentTextBlock: (context: ToolContext) => string;
 
 // @public (undocumented)
+export const DATE_FORMATS: readonly Intl.DateTimeFormatOptions[];
+
+// @public
+export const dateTime: (input?: DateTimeOptions) => KolomPlugin;
+
+// @public (undocumented)
+export interface DateTimeOptions {
+    formats?: readonly Intl.DateTimeFormatOptions[];
+}
+
+// @public (undocumented)
+export const dateTimePlugin: KolomPlugin;
+
+// @public (undocumented)
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends Primitive | readonly unknown[] | ((...args: never[]) => unknown) ? T[K] : DeepPartial<T[K]>; };
 
 // @public (undocumented)
@@ -315,6 +355,25 @@ export const dirOf: (value: unknown) => TextDir | null;
 // @public
 export const documentPlugin: KolomPlugin;
 
+// @public (undocumented)
+export interface Draft {
+    at: number;
+    // (undocumented)
+    html: string;
+    // (undocumented)
+    json: RichDoc;
+}
+
+// @public (undocumented)
+export interface DraftStore {
+    // (undocumented)
+    clear: () => void;
+    // (undocumented)
+    read: () => Draft | null;
+    // (undocumented)
+    write: (draft: Omit<Draft, 'at'>) => void;
+}
+
 // @public
 export function draggedSize(grip: string, start: Size, moved: {
     x: number;
@@ -329,6 +388,9 @@ export function draggedSize(grip: string, start: Size, moved: {
 export function dropForeignStyles(html: string): string;
 
 export { Editor }
+
+// @public
+export function elementPath(editor: Editor): PathStep[];
 
 // @public (undocumented)
 export interface EmbedProvider {
@@ -351,6 +413,32 @@ export const en: {
     readonly 'section.paragraph': "Paragraph";
     readonly 'section.tools': "Tools";
     readonly 'status.words': "{count} words";
+    readonly 'status.characters': "{count} characters";
+    readonly 'status.charactersOf': "{count} of {limit} characters";
+    readonly 'status.path': "Position in the document";
+    readonly 'status.saving': "Saving…";
+    readonly 'status.saved': "Saved";
+    readonly 'status.saveFailed': "Not saved";
+    readonly 'draft.found': "There is an unsaved draft from {time}.";
+    readonly 'draft.restore': "Restore";
+    readonly 'draft.discard': "Discard";
+    readonly 'node.listItem': "List item";
+    readonly 'node.row': "Row";
+    readonly 'node.cell': "Cell";
+    readonly 'node.headerCell': "Header cell";
+    readonly 'mention.list': "Mentions";
+    readonly 'mention.noMatch': "No one found";
+    readonly 'tool.date': "Date and time";
+    readonly 'tool.invisible': "Show hidden characters";
+    readonly 'tool.help': "Keyboard shortcuts";
+    readonly 'help.keys': "Keys";
+    readonly 'help.does': "What it does";
+    readonly 'help.lineBreak': "New line in the same block";
+    readonly 'help.indent': "Indent, or the next table cell";
+    readonly 'help.outdent': "Outdent, or the previous table cell";
+    readonly 'help.blocks': "Insert a block";
+    readonly 'help.emoji': "Insert an emoji by name";
+    readonly 'help.mention': "Mention";
     readonly 'status.readingTime': "{count} min read";
     readonly 'status.painting': "Select the text to give this formatting to. Esc cancels.";
     readonly 'tool.undo': "Undo";
@@ -777,6 +865,7 @@ export interface Kit {
     locale: string;
     moreMenu: readonly string[] | null;
     shortcutOf: (id: string) => string | undefined;
+    statusBar: string;
     // (undocumented)
     t: Translate;
     // (undocumented)
@@ -805,6 +894,7 @@ export interface KolomOptions {
     plugins?: readonly KolomPlugin[];
     preset?: PresetName;
     shortcuts?: Readonly<Record<string, string | false>>;
+    statusBar?: string | boolean;
     toolbar?: ToolbarInput;
 }
 
@@ -999,6 +1089,24 @@ export interface MediaStorage {
 export function mediaTarget(content: ContentConfig, type: string, address: string): Target;
 
 // @public
+export const Mention: Node_3<any, any>;
+
+// @public
+export interface MentionItem {
+    detail?: string;
+    id: string;
+    label: string;
+}
+
+// @public (undocumented)
+export interface MentionSource {
+    char?: string;
+    search: (query: string, options: {
+        signal: AbortSignal;
+    }) => Promise<readonly MentionItem[]>;
+}
+
+// @public
 export function mergeDeep<T>(base: T, over: unknown): T;
 
 // @public
@@ -1045,12 +1153,21 @@ export function parseVideoUrl(content: ContentConfig, input: string): UrlResult<
 }>;
 
 // @public (undocumented)
+export interface PathStep {
+    label: string;
+    pos: number;
+    type: string;
+}
+
+// @public (undocumented)
 export interface PluginContext {
     // (undocumented)
     adapters: Adapters;
     // (undocumented)
     content: ContentConfig;
     context: (editor: Editor) => ToolContext;
+    // (undocumented)
+    locale: string;
     // (undocumented)
     placeholder: string;
     // (undocumented)
@@ -1061,6 +1178,7 @@ export interface PluginContext {
 // @public (undocumented)
 export interface Preset {
     moreMenu: string;
+    statusBar: string;
     toolbar: ToolbarInput;
 }
 
@@ -1072,22 +1190,27 @@ export const presets: {
     minimal: {
         toolbar: string;
         moreMenu: string;
+        statusBar: string;
     };
     basic: {
         toolbar: string;
         moreMenu: string;
+        statusBar: string;
     };
     blog: {
         toolbar: string;
         moreMenu: string;
+        statusBar: string;
     };
     document: {
         toolbar: string;
         moreMenu: string;
+        statusBar: string;
     };
     full: {
         toolbar: string;
         moreMenu: string;
+        statusBar: string;
     };
 };
 
@@ -1153,6 +1276,9 @@ export interface RichNode {
     type: string;
 }
 
+// @public (undocumented)
+export type SaveState = 'idle' | 'saving' | 'saved' | 'failed';
+
 // @public
 export function searchSymbols(groups: SymbolGroup[], query: string): SymbolItem[];
 
@@ -1193,31 +1319,6 @@ export function setTextColor(context: ToolContext, color: string | null): boolea
 export function sideFor(side: 'width' | 'height', value: number, ratio: number): number;
 
 // @public (undocumented)
-export interface SlashMenuProps {
-    // (undocumented)
-    command: (block: Block) => void;
-    // (undocumented)
-    editor: Editor;
-    // (undocumented)
-    items: Block[];
-    // (undocumented)
-    labelOf: (block: Block) => string;
-    mount: (element: HTMLElement) => () => void;
-}
-
-// @public (undocumented)
-export interface SlashMenuRenderer {
-    // (undocumented)
-    onExit: () => void;
-    // (undocumented)
-    onKeyDown: (event: KeyboardEvent) => boolean;
-    // (undocumented)
-    onStart: (props: SlashMenuProps) => void;
-    // (undocumented)
-    onUpdate: (props: SlashMenuProps) => void;
-}
-
-// @public (undocumented)
 export function stepMatch(editor: Editor, by: 1 | -1): void;
 
 // @public
@@ -1225,6 +1326,42 @@ export function storedHTML(content: ContentConfig, editor: Editor): string;
 
 // @public
 export const storedJSON: (content: ContentConfig, editor: Editor) => RichDoc;
+
+// @public
+export interface SuggestionItem {
+    detail?: string;
+    icon?: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    label: string;
+    sample?: string;
+}
+
+// @public (undocumented)
+export interface SuggestionMenuProps {
+    // (undocumented)
+    command: (item: SuggestionItem) => void;
+    // (undocumented)
+    editor: Editor;
+    emptyText?: string;
+    // (undocumented)
+    items: readonly SuggestionItem[];
+    mount: (element: HTMLElement) => () => void;
+    name: string;
+}
+
+// @public (undocumented)
+export interface SuggestionMenuRenderer {
+    // (undocumented)
+    onExit: () => void;
+    // (undocumented)
+    onKeyDown: (event: KeyboardEvent) => boolean;
+    // (undocumented)
+    onStart: (props: SuggestionMenuProps) => void;
+    // (undocumented)
+    onUpdate: (props: SuggestionMenuProps) => void;
+}
 
 // @public (undocumented)
 export const swatchesOf: (content: ContentConfig, use: ColorUse) => readonly ColorSwatch[];
@@ -1338,6 +1475,7 @@ export interface ToolContext {
     content: ContentConfig;
     // (undocumented)
     editor: Editor;
+    locale: string;
     // (undocumented)
     memory: ToolMemory;
     // (undocumented)
@@ -1442,8 +1580,7 @@ export interface UiBridge {
 
 // @public
 export interface UiExtensions {
-    // (undocumented)
-    slashMenu?: () => SlashMenuRenderer;
+    suggestionMenu?: () => SuggestionMenuRenderer;
 }
 
 // @public (undocumented)

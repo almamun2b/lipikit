@@ -69,8 +69,8 @@ Each part has a `data-part` attribute and a `kolom-<part>` class. Add your own c
 ```
 
 Parts: `root`, `toolbar`, `toolbar-group`, `button`, `split-button`, `popover`, `menu`,
-`menu-item`, `dialog`, `find-panel`, `scroller`, `content`, `bubble-menu`, `slash-menu`,
-`status-bar`, `toast`.
+`menu-item`, `dialog`, `find-panel`, `scroller`, `content`, `bubble-menu`, `suggestion-menu`,
+`status-bar`, `draft-banner`, `toast`.
 
 ## No styles at all
 

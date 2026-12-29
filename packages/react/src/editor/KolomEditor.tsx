@@ -4,8 +4,9 @@ import { KolomFindPanel } from '../find/FindPanel';
 import { KolomToolbar, type ToolbarProps } from '../toolbar/Toolbar';
 
 import { KolomContent } from './KolomContent';
+import { KolomDraftBanner } from './KolomDraftBanner';
 import { KolomRoot } from './KolomRoot';
-import { KolomStatusBar } from './KolomStatusBar';
+import { KolomStatusBar, type StatusItems } from './KolomStatusBar';
 import type { KolomRootProps } from './types';
 
 export interface KolomEditorProps extends KolomRootProps, ToolbarProps {
@@ -13,8 +14,8 @@ export interface KolomEditorProps extends KolomRootProps, ToolbarProps {
   dialogs?: Readonly<Record<string, DialogRenderer>>;
   /** `false` hides the menus over selected text, tables, code and media. */
   bubbleMenus?: boolean;
-  /** `false` hides the word count line. */
-  statusBar?: boolean;
+  /** Your own items of the status line, by the name the `statusBar` option uses. */
+  statusItems?: StatusItems;
 }
 
 /** The whole editor: toolbar, text, menus, windows and status line. */
@@ -23,7 +24,7 @@ export function KolomEditor({
   controls,
   dialogs,
   bubbleMenus = true,
-  statusBar = true,
+  statusItems,
   children,
   ...props
 }: KolomEditorProps) {
@@ -33,10 +34,11 @@ export function KolomEditor({
       {editable ? (
         <KolomToolbar {...(panels ? { panels } : {})} {...(controls ? { controls } : {})} />
       ) : null}
+      {editable ? <KolomDraftBanner /> : null}
       <KolomFindPanel />
       <KolomContent />
       {editable && bubbleMenus ? <KolomBubbleMenus /> : null}
-      {statusBar ? <KolomStatusBar /> : null}
+      <KolomStatusBar {...(statusItems ? { items: statusItems } : {})} />
       <KolomDialogs {...(dialogs ? { dialogs } : {})} />
       {children}
     </KolomRoot>

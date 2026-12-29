@@ -5,22 +5,28 @@ export interface Preset {
   toolbar: ToolbarInput;
   /** Tools that are only ever in the `+` menu. */
   moreMenu: string;
+  /** The line under the text. */
+  statusBar: string;
 }
 
 const HISTORY = 'undo redo';
 const MEDIA = 'image video audio';
-const RARE = 'callout divider characters emoji painter ltr rtl find source check spellcheck';
+const RARE =
+  'callout divider characters emoji date painter ltr rtl find source check spellcheck invisible help';
+const COUNTS = 'words readingTime autosave';
 
 export const presets = {
   /** Comments and short messages. */
   minimal: {
     toolbar: 'bold italic underline | bulletList orderedList | link',
     moreMenu: '',
+    statusBar: 'words autosave',
   },
   /** A description field. */
   basic: {
     toolbar: `${HISTORY} | block | bold italic underline strike | bulletList orderedList | link | clear`,
     moreMenu: '',
+    statusBar: COUNTS,
   },
   /** An article or a blog post. */
   blog: {
@@ -36,6 +42,7 @@ export const presets = {
       'preview fullscreen',
     ].join(' | '),
     moreMenu: RARE,
+    statusBar: COUNTS,
   },
   /** A word processor: every text tool. */
   document: {
@@ -50,7 +57,8 @@ export const presets = {
       'find fullscreen',
     ].join(' | '),
     moreMenu:
-      'video audio quote code codeBlock callout divider characters emoji up down ltr rtl source check spellcheck preview',
+      'video audio quote code codeBlock callout divider characters emoji date up down ltr rtl source check spellcheck invisible help preview',
+    statusBar: `path | ${COUNTS}`,
   },
   /** Everything. */
   full: {
@@ -66,6 +74,7 @@ export const presets = {
       'preview fullscreen',
     ].join(' | '),
     moreMenu: RARE,
+    statusBar: `path | ${COUNTS}`,
   },
 } satisfies Record<string, Preset>;
 

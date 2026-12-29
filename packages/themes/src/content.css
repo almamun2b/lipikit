@@ -183,6 +183,14 @@
     min-width: 0;
     flex: 1;
   }
+  :where(.kolom-content) .mention {
+    border-radius: var(--kolom-radius-sm);
+    background: var(--kolom-color-hover);
+    color: var(--kolom-color-accent-text);
+    padding-inline: 2px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
   :where(.kolom-content) ul[data-type='taskList'] {
     list-style: none;
     padding-inline-start: 0;

@@ -42,6 +42,8 @@ function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
     else delete attribs.style;
   } else delete attribs.style;
   if ('dir' in attribs && !dirOf(attribs.dir)) delete attribs.dir;
+  // A refused value would otherwise leave the bare attribute behind.
+  if (tag === 'span' && attribs['data-type'] !== 'mention') delete attribs['data-type'];
   if ('data-indent' in attribs && !indentOf(content, attribs['data-indent']))
     delete attribs['data-indent'];
 
@@ -127,7 +129,15 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       audio: ['src', 'controls', 'preload', 'aria-label', 'style'],
       pre: ['tabindex'],
       code: ['class'],
-      span: ['class', 'style'],
+      // A mention carries who was mentioned; your site may link it.
+      span: [
+        'class',
+        'style',
+        { name: 'data-type', values: ['mention'] },
+        'data-id',
+        'data-label',
+        'data-char',
+      ],
       mark: ['style'],
       p: ['class', ...BLOCK],
       ...Object.fromEntries(headings.map((tag) => [tag, BLOCK])),
@@ -142,7 +152,7 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
     },
     allowedClasses: {
       code: [/^language-[\w-]+$/],
-      span: [/^hljs-[\w-]+$/],
+      span: [/^hljs-[\w-]+$/, 'mention'],
       p: ['lede'],
       div: ['callout'],
     },

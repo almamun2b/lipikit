@@ -49,7 +49,7 @@ ref.current?.editor; // the TipTap editor
 | `preset`, `toolbar`, `moreMenu`                     | [what is shown](../toolbar.md)                      |
 | `plugins`, `exclude`, `extensions`                  | [what the editor can do](../plugins.md)             |
 | `content`                                           | [the rules of the document](../content-rules.md)    |
-| `adapters`                                          | [uploads, media library, preview](../media.md)      |
+| `adapters`                                          | [uploads, library, preview, mentions](../media.md)  |
 | `locale`, `messages`                                | [languages](../languages.md)                        |
 | `theme`, `classNames`, `unstyled`, `icons`          | [looks](../theming.md)                              |
 | `components`                                        | your own `Button` and `Dialog`                      |
@@ -57,13 +57,15 @@ ref.current?.editor; // the TipTap editor
 | `onReady`, `onFocus`, `onBlur`                      | events, each with the TipTap editor                 |
 | `editable`, `autoFocus`, `placeholder`              | behaviour                                           |
 | `label`, `id`, `name`, `dir`, `lang`, `invalid`     | the text field                                      |
-| `bubbleMenus`, `statusBar`                          | `false` hides them                                  |
+| `bubbleMenus`                                       | `false` hides them                                  |
+| `statusBar`, `statusItems`                          | [the line under the text](../writing-tools.md)      |
+| `autosave`                                          | [drafts and saving](../writing-tools.md#autosave)   |
 | `panels`, `controls`, `dialogs`                     | [your own parts](../plugins.md#your-own-windows)    |
 | `fallback`                                          | shown while the editor is set up, and on the server |
 
 The full types are in the [API reference](/docs/api).
 
-`preset`, `toolbar`, `locale`, `content`, `shortcuts`, `messages`, `placeholder` and the names of
+`preset`, `toolbar`, `statusBar`, `locale`, `content`, `shortcuts`, `messages`, `placeholder` and the names of
 your plugins are compared by value: changing one builds a new editor that keeps the text. New
 adapter functions on each render change nothing.
 

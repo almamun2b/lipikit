@@ -4,17 +4,18 @@ import { createPortal } from 'react-dom';
 import { useKolom } from '../editor/context';
 import { Icon } from '../icons';
 
-import type { SlashStore } from './slash-store';
+import type { SuggestionStore } from './suggestion-store';
 
-/** The "/" menu. The cursor stays in the text, so keys come to it from the editor. */
-export function SlashMenu({ store }: { store: SlashStore }) {
-  const { t, part, cx } = useKolom();
+/** The `/`, `@` and `:` lists. The cursor stays in the text, so keys come from the editor. */
+export function SuggestionMenu({ store }: { store: SuggestionStore }) {
+  const { part, cx } = useKolom();
   const state = useSyncExternalStore(store.subscribe, store.get, () => null);
   if (!state) return null;
-  const { items, command, labelOf } = state.props;
+  const { items, command, name, emptyText } = state.props;
+  if (!items.length && !emptyText) return null;
   return createPortal(
-    <div role="listbox" aria-label={t('block.insert')} {...part('slash-menu')}>
-      {items.length ? null : <p className={cx('kolom-hint', 'kolom-pad')}>{t('block.noMatch')}</p>}
+    <div role="listbox" aria-label={name} {...part('suggestion-menu')}>
+      {items.length ? null : <p className={cx('kolom-hint', 'kolom-pad')}>{emptyText}</p>}
       {items.map((item, i) => (
         // The editor keeps the focus and handles the keys.
         <div
@@ -37,8 +38,10 @@ export function SlashMenu({ store }: { store: SlashStore }) {
             if (event.key === 'Enter') command(item);
           }}
         >
-          <Icon name={item.icon} />
-          {labelOf(item)}
+          {item.sample ? <span aria-hidden="true">{item.sample}</span> : null}
+          {item.icon ? <Icon name={item.icon} /> : null}
+          <span>{item.label}</span>
+          {item.detail ? <span className={cx('kolom-option-detail')}>{item.detail}</span> : null}
         </div>
       ))}
     </div>,

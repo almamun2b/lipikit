@@ -28,6 +28,14 @@ const upload = (file: File, { onProgress }: { onProgress: (percent: number) => v
     }, 300);
   });
 
+const PEOPLE = [
+  { id: 'u1', label: 'Ada Lovelace', detail: 'ada@example.com' },
+  { id: 'u2', label: 'Alan Turing', detail: 'alan@example.com' },
+  { id: 'u3', label: 'রবীন্দ্রনাথ ঠাকুর' },
+];
+const draftKey = query.get('autosave');
+const limit = Number(query.get('limit')) || null;
+
 function App() {
   const [html, setHtml] = useState(sample);
   return (
@@ -44,7 +52,13 @@ function App() {
           media: { upload },
           // A real site sanitizes here, on its server.
           preview: async (source) => source,
+          mentions: {
+            search: async (typed) =>
+              PEOPLE.filter(({ label }) => label.toLowerCase().includes(typed.toLowerCase())),
+          },
         }}
+        {...(draftKey ? { autosave: { key: draftKey, delay: 200 } } : {})}
+        {...(limit ? { content: { limits: { characters: limit } } } : {})}
         {...(query.has('toolbar') ? { toolbar: query.get('toolbar')! } : {})}
       />
       <details>

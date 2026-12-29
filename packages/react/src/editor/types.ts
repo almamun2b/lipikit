@@ -1,4 +1,4 @@
-import type { Editor, KolomOptions, RichDoc } from '@kolom-editor/core';
+import type { AutosaveOptions, Editor, KolomOptions, RichDoc } from '@kolom-editor/core';
 import type { CSSProperties, ReactNode, Ref } from 'react';
 
 import type { Components, Part, Theme } from './context';
@@ -14,6 +14,8 @@ export interface KolomHandle {
   setContent: (content: string | RichDoc) => void;
   /** With `uploadOn: "save"`: stores the files that wait, then gives the final HTML. */
   uploadPending: () => Promise<{ ok: true; html: string } | { ok: false; error: string }>;
+  /** With `autosave`: lets go of the draft, once your form or server has the text. */
+  clearDraft: () => void;
 }
 
 export interface KolomRootProps extends KolomOptions {
@@ -29,6 +31,8 @@ export interface KolomRootProps extends KolomOptions {
   onReady?: (editor: Editor) => void;
   onFocus?: (editor: Editor) => void;
   onBlur?: (editor: Editor) => void;
+  /** Keeps a draft in the browser while typing, and can send it to your server. */
+  autosave?: AutosaveOptions;
   /** `false` shows the text without letting it be changed. */
   editable?: boolean;
   autoFocus?: boolean;

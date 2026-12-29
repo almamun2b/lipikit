@@ -6,10 +6,15 @@ import { createTranslator, type MessageCatalog, type Translate } from '../i18n/t
 import { basePlugin } from '../plugins/base';
 import { behaviourPlugin } from '../plugins/behaviour';
 import { blocksPlugin } from '../plugins/blocks';
+import { dateTimePlugin } from '../plugins/date-time';
 import { documentPlugin } from '../plugins/document';
+import { emojiSuggestPlugin } from '../plugins/emoji';
+import { helpPlugin } from '../plugins/help';
+import { invisiblePlugin } from '../plugins/invisible';
 import { linkPlugin } from '../plugins/link';
 import { listsPlugin } from '../plugins/lists';
 import { mediaPlugin } from '../plugins/media';
+import { mentionPlugin } from '../plugins/mention';
 import { slashPlugin } from '../plugins/slash';
 import { tablePlugin } from '../plugins/table';
 import { textPlugin } from '../plugins/text';
@@ -41,8 +46,13 @@ export const builtinPlugins: readonly KolomPlugin[] = [
   linkPlugin,
   mediaPlugin,
   documentPlugin,
+  dateTimePlugin,
+  invisiblePlugin,
+  helpPlugin,
   behaviourPlugin,
   slashPlugin,
+  emojiSuggestPlugin,
+  mentionPlugin,
 ];
 
 export interface KolomOptions {
@@ -68,6 +78,11 @@ export interface KolomOptions {
   messages?: MessageCatalog;
   adapters?: Adapters;
   placeholder?: string;
+  /**
+   * The line under the text: `path`, `words`, `characters`, `readingTime` and `autosave`, or
+   * your own names; `|` pushes what follows to the right. `false` hides it.
+   */
+  statusBar?: string | boolean;
 }
 
 export interface Kit {
@@ -78,6 +93,8 @@ export interface Kit {
   tools: ReadonlyMap<string, Tool>;
   blocks: readonly Block[];
   toolbar: ToolbarLayout;
+  /** The items of the line under the text, such as `path | words readingTime`. */
+  statusBar: string;
   /** Ids of the tools in the `+` menu; `null` when there is no menu. */
   moreMenu: readonly string[] | null;
   /** The keys of a tool after the overrides. */
@@ -93,7 +110,7 @@ export interface Kit {
 }
 
 /** Tools whose keys the UI handles, because they act on the UI and not on the text. */
-const UI_KEYS = ['link', 'find', 'fullscreen', 'clear'];
+const UI_KEYS = ['link', 'find', 'fullscreen', 'clear', 'help'];
 
 /** Later entries with the same key replace earlier ones, in the earlier one's place. */
 const byKey = <T>(items: readonly T[], key: (item: T) => string) => [
@@ -156,10 +173,18 @@ export function createKit(options: KolomOptions = {}): Kit {
     return own === false ? undefined : (own ?? tools.get(id)?.shortcut);
   };
 
+  const statusBar = (() => {
+    if (options.statusBar === false) return '';
+    if (typeof options.statusBar === 'string') return options.statusBar;
+    // A limit is no use when the author can't see how near it is.
+    return content.limits.characters === null ? preset.statusBar : `${preset.statusBar} characters`;
+  })();
+
   const context = (editor: Editor): ToolContext => ({
     editor,
     content,
     t,
+    locale,
     adapters,
     blocks,
     get ui() {
@@ -174,6 +199,7 @@ export function createKit(options: KolomOptions = {}): Kit {
     const pluginContext: PluginContext = {
       content,
       t,
+      locale,
       adapters,
       context,
       ui,
@@ -199,6 +225,7 @@ export function createKit(options: KolomOptions = {}): Kit {
     blocks,
     toolbar,
     moreMenu,
+    statusBar,
     shortcutOf,
     createExtensions,
     context,

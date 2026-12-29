@@ -1,0 +1,142 @@
+import type { Editor } from '@kolom-editor/core';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { KolomEditor, type KolomEditorProps } from './KolomEditor';
+import type { KolomHandle } from './types';
+
+afterEach(cleanup);
+
+const memory = () => {
+  const values = new Map<string, string>();
+  return {
+    values,
+    get: (key: string) => values.get(key) ?? null,
+    set: (key: string, value: string) => {
+      values.set(key, value);
+    },
+  };
+};
+
+async function setup(props: KolomEditorProps = {}) {
+  const ref = createRef<KolomHandle>();
+  const view = render(<KolomEditor ref={ref} {...props} />);
+  await waitFor(() => expect(view.container.querySelector('[data-part="content"]')).not.toBeNull());
+  const editor = () => ref.current!.editor as Editor;
+  const status = () => view.container.querySelector<HTMLElement>('[data-part="status-bar"]')!;
+  return { ...view, ref, editor, status, user: userEvent.setup() };
+}
+
+describe('the status line', () => {
+  it('counts characters against a limit and warns near it', async () => {
+    const { status, editor } = await setup({
+      defaultValue: '<p>abc</p>',
+      content: { limits: { characters: 10 } },
+    });
+    expect(status().textContent).toContain('3 of 10 characters');
+    act(() => {
+      editor().commands.insertContentAt(4, 'defghi');
+    });
+    expect(status().querySelector('[data-state="near"]')).not.toBeNull();
+  });
+
+  it('shows where the cursor is, and selects the block that is pressed', async () => {
+    const { status, editor, user } = await setup({
+      defaultValue: '<blockquote><p>abc</p></blockquote>',
+    });
+    act(() => {
+      editor().commands.setTextSelection(3);
+    });
+    const path = within(status()).getByRole('group', { name: 'Position in the document' });
+    expect(
+      within(path)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Quote', 'Text']);
+    await user.click(within(path).getByRole('button', { name: 'Quote' }));
+    expect(editor().state.selection.to - editor().state.selection.from).toBeGreaterThan(5);
+  });
+
+  it('takes items of your own, and can be hidden', async () => {
+    const shown = await setup({
+      statusBar: 'mine | words',
+      statusItems: { mine: () => 'draft v2' },
+    });
+    expect(shown.status().textContent).toContain('draft v2');
+    cleanup();
+    const hidden = await setup({ statusBar: false });
+    expect(hidden.status()).toBeNull();
+  });
+});
+
+describe('adapters', () => {
+  it('reach the editor, mentions included', async () => {
+    const search = vi.fn(async () => [{ id: '1', label: 'Ada' }]);
+    const { user } = await setup({
+      toolbar: 'help',
+      adapters: { mentions: { char: '#', search } },
+    });
+    await user.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
+    const list = screen.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    expect(within(list).getByText('Mention').closest('tr')!.textContent).toContain('#');
+  });
+});
+
+describe('autosave', () => {
+  it('offers the unsaved text of last time and restores it', async () => {
+    const storage = memory();
+    storage.set(
+      'kolom-draft:post',
+      JSON.stringify({
+        html: '<p>lost words</p>',
+        json: {
+          type: 'doc',
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'lost words' }] }],
+        },
+        at: Date.now(),
+      }),
+    );
+    const onChange = vi.fn();
+    const { editor, user } = await setup({
+      defaultValue: '<p>old</p>',
+      adapters: { storage },
+      autosave: { key: 'post' },
+      onChange,
+    });
+    expect(screen.getByText(/unsaved draft/)).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Restore' }));
+    expect(editor().getText()).toBe('lost words');
+    expect(onChange).toHaveBeenLastCalledWith('<p>lost words</p>', expect.anything());
+    expect(screen.queryByText(/unsaved draft/)).toBeNull();
+  });
+
+  it('writes a draft after typing, says so, and lets it go when asked', async () => {
+    const storage = memory();
+    const { editor, status, ref } = await setup({
+      adapters: { storage },
+      autosave: { key: 'post', delay: 10 },
+    });
+    act(() => {
+      editor().commands.insertContent('words');
+    });
+    await waitFor(() => expect(status().textContent).toContain('Saved'));
+    expect(storage.values.get('kolom-draft:post')).toContain('<p>words</p>');
+    act(() => {
+      ref.current!.clearDraft();
+    });
+    expect(storage.values.get('kolom-draft:post')).toBe('');
+  });
+});
+
+describe('keyboard shortcuts', () => {
+  it('lists the keys, your own changes included', async () => {
+    const { user } = await setup({ toolbar: 'help', shortcuts: { bold: 'Mod+Shift+9' } });
+    await user.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
+    const list = screen.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    const bold = within(list).getByText('Bold').closest('tr')!;
+    expect(bold.textContent).toContain('9');
+    expect(within(list).getByText('Insert a block')).toBeDefined();
+  });
+});

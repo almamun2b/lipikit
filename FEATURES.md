@@ -75,11 +75,21 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 ## 0.2 — editor suite
 
-⬜ Menubar · context menu · status bar path · autosave and draft restore ·
-character limit · Markdown in/out · Word/Google Docs paste cleanup · templates ·
-date/time · anchor · table of contents · footnotes · details/accordion · math ·
-mentions · `:` emoji · invisible characters · table properties and column resize ·
-image crop/rotate · more embed providers · shortcut help
+| Feature                                           | Status | Test                                                 |
+| ------------------------------------------------- | ------ | ---------------------------------------------------- |
+| Status line: element path, counts, your own items | ✅     | `writing.test`, `features.test`; `visual.spec`       |
+| Character limit, shown and kept                   | ✅     | `writing.test`, `features.test`                      |
+| Autosave, draft restore                           | ✅     | `autosave.test`, `features.test`; e2e `a draft…`     |
+| Mentions, several characters                      | ✅     | `writing.test`, `server.test`; e2e `@ lists people…` |
+| `:` emoji by name                                 | ✅     | e2e `: and two letters…`                             |
+| Date and time                                     | ✅     | `writing.test`; e2e `the date is written…`           |
+| Hidden characters                                 | ✅     | e2e `hidden characters…`                             |
+| Keyboard shortcut help                            | ✅     | `features.test`; e2e `Ctrl+/…`                       |
+| Menubar · context menu                            | ⬜     |                                                      |
+| Table properties and column resize                | ⬜     |                                                      |
+| Image crop and rotate · more embed providers      | ⬜     |                                                      |
+| Anchor · table of contents · footnotes · details  | ⬜     |                                                      |
+| Math · templates · Markdown · Word/Docs paste     | ⬜     |                                                      |
 
 ## 0.3 — documents
 

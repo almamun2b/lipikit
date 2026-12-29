@@ -34,9 +34,28 @@ export interface MediaAdapter {
   uploadOn?: 'insert' | 'save';
 }
 
+/** Someone or something the author can mention. */
+export interface MentionItem {
+  /** Your own id; kept in the document as `data-id`. */
+  id: string;
+  /** What is written after the trigger character. */
+  label: string;
+  /** A second line in the list, such as a role or an address. */
+  detail?: string;
+}
+
+export interface MentionSource {
+  /** The character that opens the list. Default `@`. */
+  char?: string;
+  /** Who matches what was typed. `signal` is aborted when the author types on. */
+  search: (query: string, options: { signal: AbortSignal }) => Promise<readonly MentionItem[]>;
+}
+
 /** The ports to the outside world. A tool whose port is missing is not shown. */
 export interface Adapters {
   media?: MediaAdapter;
+  /** Turns on mentions; several sources can have their own characters, such as `@` and `#`. */
+  mentions?: MentionSource | readonly MentionSource[];
   /** Turns the editor's HTML into what your site shows, usually by sanitizing it on the server. */
   preview?: (html: string) => Promise<string>;
   /** Where per-user preferences are kept. Defaults to `localStorage`. */
@@ -63,6 +82,8 @@ export interface ToolContext {
   editor: Editor;
   content: ContentConfig;
   t: Translate;
+  /** The locale of the editor, such as `en` or `bn`. */
+  locale: string;
   adapters: Adapters;
   ui: UiBridge;
   memory: ToolMemory;
@@ -176,6 +197,7 @@ export interface Block {
 export interface PluginContext {
   content: ContentConfig;
   t: Translate;
+  locale: string;
   adapters: Adapters;
   placeholder: string;
   /** The context of one of the kit's editors, for extensions that act like a tool. */
@@ -186,21 +208,37 @@ export interface PluginContext {
 
 /** What a UI package hands to core when it creates the extensions. */
 export interface UiExtensions {
-  slashMenu?: () => SlashMenuRenderer;
+  /** Draws the lists that open while typing: the `/` menu, mentions and `:` emoji. */
+  suggestionMenu?: () => SuggestionMenuRenderer;
 }
 
-export interface SlashMenuProps {
+/** One entry of a list that opens while typing, ready to draw. */
+export interface SuggestionItem {
+  id: string;
+  label: string;
+  /** The name of an icon. */
+  icon?: string;
+  /** Drawn in place of an icon, such as the emoji itself. */
+  sample?: string;
+  /** A second line. */
+  detail?: string;
+}
+
+export interface SuggestionMenuProps {
   editor: Editor;
-  items: Block[];
-  labelOf: (block: Block) => string;
-  command: (block: Block) => void;
+  /** What the list is called for a screen reader. */
+  name: string;
+  items: readonly SuggestionItem[];
+  /** Shown when nothing matches; without it the list is not drawn then. */
+  emptyText?: string;
+  command: (item: SuggestionItem) => void;
   /** Places the element by the cursor; returns how to let go of it. */
   mount: (element: HTMLElement) => () => void;
 }
 
-export interface SlashMenuRenderer {
-  onStart: (props: SlashMenuProps) => void;
-  onUpdate: (props: SlashMenuProps) => void;
+export interface SuggestionMenuRenderer {
+  onStart: (props: SuggestionMenuProps) => void;
+  onUpdate: (props: SuggestionMenuProps) => void;
   onKeyDown: (event: KeyboardEvent) => boolean;
   onExit: () => void;
 }

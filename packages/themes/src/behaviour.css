@@ -253,4 +253,36 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* Hidden characters, when the author asks to see them. */
+  :where([data-kolom]) .tiptap-invisible-character {
+    width: 0;
+    height: 0;
+    padding: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  :where([data-kolom]) .tiptap-invisible-character::before {
+    display: inline-block;
+    width: 0;
+    color: var(--kolom-color-text-muted);
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1em;
+    caret-color: auto;
+  }
+  :where([data-kolom]) .tiptap-invisible-character--space::before {
+    content: '·';
+  }
+  :where([data-kolom]) .tiptap-invisible-character--break::before {
+    content: '¬';
+  }
+  :where([data-kolom]) .tiptap-invisible-character--paragraph::before {
+    content: '¶';
+  }
+  :where([data-kolom]) .tiptap-invisible-character + img.ProseMirror-separator {
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
 }

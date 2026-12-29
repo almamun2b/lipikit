@@ -29,8 +29,8 @@ there; `moreMenu={false}` removes the menu.
 | Text      | `bold` `italic` `underline` `strike` `code` `subscript` `superscript` `color` `highlight` `case` `clear` `painter` |
 | Paragraph | `align` `lineHeight` `outdent` `indent` `up` `down` `ltr` `rtl`                                                    |
 | Blocks    | `bulletList` `orderedList` `taskList` `quote` `codeBlock` `callout` `divider` `table`                              |
-| Insert    | `link` `image` `video` `audio` `characters` `emoji`                                                                |
-| Document  | `find` `source` `preview` `check` `spellcheck` `fullscreen`                                                        |
+| Insert    | `link` `image` `video` `audio` `characters` `emoji` `date`                                                         |
+| Document  | `find` `source` `preview` `check` `spellcheck` `invisible` `help` `fullscreen`                                     |
 
 `image`, `video` and `audio` offer uploads and your library only when you give those
 [adapters](./media.md), and `preview` appears only with a `preview` adapter.

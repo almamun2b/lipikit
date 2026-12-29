@@ -103,6 +103,7 @@ defaults ──► preset ──► user options ──► resolved (immutable f
 | --------------------------------- | ---------------------------------- | ------------------------------ |
 | `media.upload`                    | files from the device, paste, drop | device files are off           |
 | `media.pick`                      | a media library                    | the library choices are hidden |
+| `mentions`                        | people or things typed after `@`   | `@` is an ordinary character   |
 | `preview`                         | showing text as the site shows it  | the preview tool is not shown  |
 | `storage`                         | per-user preferences               | `localStorage`, guarded        |
 | `comments`, `collaboration`, `ai` | later phases                       | those tools are not shown      |

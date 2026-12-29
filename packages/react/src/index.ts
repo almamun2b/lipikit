@@ -10,9 +10,11 @@ export {
   type Theme,
 } from './editor/context';
 export { KolomContent } from './editor/KolomContent';
+export { KolomDraftBanner } from './editor/KolomDraftBanner';
 export { KolomEditor, type KolomEditorProps } from './editor/KolomEditor';
 export { KolomRoot } from './editor/KolomRoot';
-export { KolomStatusBar } from './editor/KolomStatusBar';
+export { KolomStatusBar, type StatusItems } from './editor/KolomStatusBar';
+export type { Autosave } from './editor/use-autosave';
 export type { KolomHandle, KolomRootProps } from './editor/types';
 export { useEditorVersion } from './editor/use-editor-version';
 export { KolomFindPanel } from './find/FindPanel';
@@ -27,9 +29,13 @@ export { Menu, MenuHeading, MenuItem, type MenuItemProps, type MenuProps } from 
 export { Popover, type PopoverProps } from './ui/popover';
 export {
   createKit,
+  dateTime,
   defineTool,
   definePlugin,
   type Adapters,
+  type AutosaveOptions,
+  type MentionItem,
+  type MentionSource,
   type Editor,
   type KolomOptions,
   type KolomPlugin,

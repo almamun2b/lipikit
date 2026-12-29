@@ -1,0 +1,109 @@
+---
+title: Writing tools
+---
+
+## The status line
+
+The line under the text is named like the toolbar: items separated by spaces, and `|` pushes
+what follows to the right. `false` hides it.
+
+```tsx
+<KolomEditor statusBar="path | words characters readingTime autosave" />
+```
+
+| Item          | Shows                                                                   |
+| ------------- | ----------------------------------------------------------------------- |
+| `path`        | the blocks around the cursor; pressing one selects it                   |
+| `words`       | the number of words                                                     |
+| `characters`  | the number of characters, against the limit when there is one           |
+| `readingTime` | whole minutes, at `content.wordsPerMinute`                              |
+| `autosave`    | `Saving…`, `Saved` or `Not saved`, when [autosave](#autosave) is set up |
+
+Your own items go in `statusItems`, under the name you use:
+
+```tsx
+<KolomEditor statusBar="words | version" statusItems={{ version: () => 'Draft 3' }} />
+```
+
+## Character limit
+
+```tsx
+<KolomEditor content={{ limits: { characters: 280 } }} />
+```
+
+The editor takes no more than that, and the status line shows how near the author is. A limit
+in the browser is a convenience: check the length again on your server, for example with
+`htmlToText(html).length` from `@kolom-editor/server`.
+
+## Autosave
+
+```tsx
+const editor = useRef<KolomHandle>(null);
+
+<KolomEditor
+  ref={editor}
+  autosave={{
+    key: 'post-42',
+    // Leave `save` out to keep the draft in the browser only.
+    save: (html) => fetch('/api/posts/42/draft', { method: 'PUT', body: html }).then(check),
+  }}
+/>;
+```
+
+A moment after the author pauses (`delay`, one second by default), the text is written to the
+browser under `key`, and sent to `save` if you give one. Once `save` succeeds the browser copy
+is let go; if it fails, the copy stays. Without `save`, call `editor.current.clearDraft()` when
+your form has been stored.
+
+When the page is opened again with a draft that differs from the text, a line above the editor
+offers **Restore** and **Discard**. Until the author chooses, the old draft is not written over.
+
+Drafts live in `localStorage`, or in the `storage` adapter you give. Use one key per document
+and per user, and don't use drafts for text that must not stay on the device.
+
+## Mentions
+
+Give a source of people and `@` lists them:
+
+```tsx
+<KolomEditor
+  adapters={{
+    mentions: {
+      search: async (query, { signal }) =>
+        fetch(`/api/people?q=${encodeURIComponent(query)}`, { signal }).then((r) => r.json()),
+      // each: { id, label, detail? }
+    },
+  }}
+/>
+```
+
+Several sources can have their own characters, such as `[{ char: '@', … }, { char: '#', … }]`.
+A mention is stored as
+`<span class="mention" data-type="mention" data-id="…" data-label="…" data-char="@">@Name</span>`,
+which the sanitizer keeps. Treat `data-id` as something the browser sent: check it on your
+server before you notify anyone.
+
+## Emoji by name
+
+Typing `:` and two letters of a name lists the matching emoji: `:rocket` → 🚀. Leave it out
+with `exclude={['emojiSuggest']}`.
+
+## Date and time
+
+The `date` tool writes today's date or the time in the editor's language. Give your own
+choices as `Intl.DateTimeFormat` options:
+
+```tsx
+import { dateTime } from '@kolom-editor/react';
+
+<KolomEditor plugins={[dateTime({ formats: [{ dateStyle: 'long' }, { year: 'numeric' }] })]} />;
+```
+
+## Hidden characters
+
+The `invisible` tool shows spaces, line breaks and paragraph ends. Nothing is added to the text.
+
+## Keyboard shortcuts
+
+`Ctrl` + `/` (`⌘` + `/` on a Mac), or the `help` tool, lists every key, with your
+[own shortcuts](./toolbar.md#keyboard-shortcuts).

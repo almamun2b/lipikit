@@ -1,25 +1,25 @@
-import type { SlashMenuProps, SlashMenuRenderer } from '@kolom-editor/core';
+import type { SuggestionMenuProps, SuggestionMenuRenderer } from '@kolom-editor/core';
 
-export interface SlashState {
-  props: SlashMenuProps;
+export interface SuggestionState {
+  props: SuggestionMenuProps;
   /** The element the menu is drawn into, placed by the cursor. */
   element: HTMLElement;
   active: number;
 }
 
 /**
- * The `/` menu lives outside React (core opens it while typing); this hands its state to the
+ * The lists that open while typing live outside React (core opens it while typing); this hands its state to the
  * component that draws it.
  */
-export function createSlashStore() {
-  let state: SlashState | null = null;
+export function createSuggestionStore() {
+  let state: SuggestionState | null = null;
   const listeners = new Set<() => void>();
-  const set = (next: SlashState | null) => {
+  const set = (next: SuggestionState | null) => {
     state = next;
     for (const listener of listeners) listener();
   };
 
-  const renderer = (): SlashMenuRenderer => {
+  const renderer = (): SuggestionMenuRenderer => {
     let release: (() => void) | undefined;
     const close = () => {
       release?.();
@@ -30,7 +30,7 @@ export function createSlashStore() {
     return {
       onStart: (props) => {
         const element = document.createElement('div');
-        element.dataset.kolomSlash = '';
+        element.dataset.kolomSuggest = '';
         // Inside the editor, which can lie over the whole page (full screen).
         const root = props.editor.view.dom.closest('[data-kolom]');
         (root ?? document.body).append(element);
@@ -42,11 +42,13 @@ export function createSlashStore() {
       },
       onKeyDown: (event) => {
         if (!state) return false;
+        if (!state.props.items.length && !state.props.emptyText) return false;
         if (event.key === 'Escape') {
           close();
           return true;
         }
         const { items, command } = state.props;
+        // With nothing to choose, the keys are the text's.
         if (!items.length) return false;
         const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
         if (step) {
@@ -74,4 +76,4 @@ export function createSlashStore() {
   };
 }
 
-export type SlashStore = ReturnType<typeof createSlashStore>;
+export type SuggestionStore = ReturnType<typeof createSuggestionStore>;

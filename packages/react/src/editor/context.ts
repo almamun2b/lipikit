@@ -4,6 +4,8 @@ import { createContext, useContext, type ComponentType, type ReactNode } from 'r
 import type { ButtonProps } from '../ui/button';
 import type { DialogProps } from '../ui/dialog';
 
+import type { Autosave } from './use-autosave';
+
 /** Every styled piece of the editor: `classNames` adds classes to it. */
 export type Part =
   | 'root'
@@ -19,8 +21,9 @@ export type Part =
   | 'scroller'
   | 'content'
   | 'bubble-menu'
-  | 'slash-menu'
+  | 'suggestion-menu'
   | 'status-bar'
+  | 'draft-banner'
   | 'toast';
 
 /** Replace a whole piece with your own component. */
@@ -52,6 +55,8 @@ export interface KolomContextValue {
   /** The label of the whole editor, used to name its parts. */
   label: string;
   t: (key: MessageKey | (string & {}), params?: Record<string, string | number>) => string;
+  /** Saving, and the unsaved draft of last time. */
+  autosave: Autosave;
   /** `className` and `data-part` of one piece. */
   part: (
     name: Part,

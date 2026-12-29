@@ -35,7 +35,9 @@ first text.
 | `theme`                                 | `light`, `dark` or `auto`                          |
 | `label`, `placeholder`, `dir`, `lang`   | the text field                                     |
 | `name`, `value`, `required`, `readonly` | as on a `<textarea>`                               |
-| `statusbar`, `bubble-menus`             | `"false"` hides them                               |
+| `statusbar`                             | `"false"` hides it, or names its items             |
+| `bubble-menus`                          | `"false"` hides them                               |
+| `autosave`                              | a key: keeps a draft in the browser                |
 | `unstyled`                              | no Kolom classes                                   |
 
 The first text comes from the `value` attribute, a `<template>` child, or the HTML inside the

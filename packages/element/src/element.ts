@@ -25,6 +25,7 @@ const ATTRIBUTES = [
   'unstyled',
   'statusbar',
   'bubble-menus',
+  'autosave',
 ] as const;
 
 /** Hands the translator of the editor to the element, which lives outside React. */
@@ -211,7 +212,9 @@ export class KolomEditorElement extends Base {
       lang: text('lang'),
       theme: mode ? { ...options.theme, mode } : undefined,
       unstyled: this.hasAttribute('unstyled') ? this.#flag('unstyled', false) : undefined,
-      statusBar: this.hasAttribute('statusbar') ? this.#flag('statusbar', true) : undefined,
+      statusBar: this.#statusBar(),
+      // The browser draft; a `save` function comes through `options.autosave`.
+      autosave: text('autosave') ? { ...options.autosave, key: text('autosave')! } : undefined,
       bubbleMenus: this.hasAttribute('bubble-menus') ? this.#flag('bubble-menus', true) : undefined,
     };
     const set = Object.fromEntries(
@@ -222,6 +225,14 @@ export class KolomEditorElement extends Base {
       ...set,
       editable: !this.#disabled && !this.hasAttribute('readonly') && (options.editable ?? true),
     };
+  }
+
+  /** `statusbar="false"` hides the line; any other text names what is on it. */
+  #statusBar() {
+    const value = this.getAttribute('statusbar');
+    if (value === null || value === '' || value === 'true')
+      return value === null ? undefined : true;
+    return value === 'false' ? false : value;
   }
 
   #draw() {

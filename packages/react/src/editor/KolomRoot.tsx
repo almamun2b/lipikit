@@ -26,8 +26,8 @@ import {
   type RefObject,
 } from 'react';
 
-import { createSlashStore } from '../slash/slash-store';
-import { SlashMenu } from '../slash/SlashMenu';
+import { createSuggestionStore } from '../suggest/suggestion-store';
+import { SuggestionMenu } from '../suggest/SuggestionMenu';
 
 import {
   DEFAULT_BACKGROUNDS,
@@ -36,6 +36,7 @@ import {
   type KolomContextValue,
 } from './context';
 import type { KolomRootProps } from './types';
+import { useAutosave } from './use-autosave';
 import { useFullscreen } from './use-fullscreen';
 
 const SPELLING = 'kolom:spellcheck';
@@ -55,6 +56,7 @@ function useLatest<T>(value: T): RefObject<T> {
 function useKit(options: KolomOptions) {
   const latest = useLatest(options.adapters);
   const has = options.adapters;
+  const sources = has?.mentions ? [has.mentions].flat() : [];
   const key = JSON.stringify([
     options.preset,
     options.toolbar,
@@ -65,6 +67,8 @@ function useKit(options: KolomOptions) {
     options.messages,
     options.content,
     options.placeholder,
+    options.statusBar,
+    sources.map((source) => source.char ?? '@'),
     options.plugins?.map((plugin) => plugin.name),
     options.extensions?.map((extension) => extension.name),
     Boolean(has?.media?.upload),
@@ -88,6 +92,14 @@ function useKit(options: KolomOptions) {
         : {}),
       ...(has?.preview ? { preview: (html) => latest.current!.preview!(html) } : {}),
       ...(has?.storage ? { storage: has.storage } : {}),
+      ...(sources.length
+        ? {
+            mentions: sources.map((source, i) => ({
+              ...(source.char ? { char: source.char } : {}),
+              search: (query, how) => [latest.current!.mentions!].flat()[i]!.search(query, how),
+            })),
+          }
+        : {}),
     };
     return createKit({ ...options, adapters });
     // The key stands for every option.
@@ -123,7 +135,7 @@ export function KolomRoot(props: KolomRootProps) {
   const label = props.label ?? t('editor.label');
   const callbacks = useLatest(props);
 
-  const [slash] = useState(createSlashStore);
+  const [suggestions] = useState(createSuggestionStore);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
   const [dialog, setDialog] = useState<DialogRequest | null>(null);
@@ -162,8 +174,8 @@ export function KolomRoot(props: KolomRootProps) {
   /** What the last `onChange` said, so it coming back as `value` changes nothing. */
   const emitted = useRef<string | null>(null);
   const extensions = useMemo(
-    () => kit.createExtensions({ slashMenu: slash.renderer }),
-    [kit, slash],
+    () => kit.createExtensions({ suggestionMenu: suggestions.renderer }),
+    [kit, suggestions],
   );
 
   const attributes = () => ({
@@ -264,6 +276,8 @@ export function KolomRoot(props: KolomRootProps) {
   }, [toast]);
 
   useFullscreen(root, flags.fullscreen);
+  const autosave = useAutosave(editor, content, storage, props.autosave);
+  const clearDraft = useLatest(autosave.clear);
 
   useImperativeHandle(
     ref,
@@ -276,13 +290,16 @@ export function KolomRoot(props: KolomRootProps) {
         editor?.commands.setContent(next, { emitUpdate: false });
         if (editor) setHtml(storedHTML(content, editor));
       },
+      clearDraft: () => {
+        clearDraft.current();
+      },
       uploadPending: async () => {
         if (!editor) return { ok: false, error: t('file.closed') };
         const result = await editor.storage.kolomMedia.uploadPending();
         return result.ok ? { ok: true, html: storedHTML(content, editor) } : result;
       },
     }),
-    [editor, content, t],
+    [editor, content, t, clearDraft],
   );
 
   const toggleFullscreen = () => {
@@ -300,7 +317,7 @@ export function KolomRoot(props: KolomRootProps) {
     const busy =
       (target instanceof Element && target.closest('dialog, [role="search"]')) ||
       currentTarget.querySelector(
-        'dialog[open], [data-part="popover"], [data-part="menu"], [data-part="slash-menu"]',
+        'dialog[open], [data-part="popover"], [data-part="menu"], [data-part="suggestion-menu"]',
       );
     if (busy) return;
     event.preventDefault();
@@ -351,6 +368,7 @@ export function KolomRoot(props: KolomRootProps) {
         kit,
         label,
         t,
+        autosave,
         part,
         cx,
         icons,
@@ -398,7 +416,7 @@ export function KolomRoot(props: KolomRootProps) {
       {context ? (
         <KolomContext.Provider value={context}>
           {children}
-          <SlashMenu store={slash} />
+          <SuggestionMenu store={suggestions} />
           {toast ? (
             <div
               key={toast.at}

@@ -1,7 +1,9 @@
 export * from './content';
+export * from './kernel/autosave';
 export * from './i18n';
 export * from './kernel/context';
 export * from './kernel/define';
+export * from './kernel/drafts';
 export * from './kernel/kit';
 export * from './kernel/output';
 export * from './kernel/preferences';
@@ -11,6 +13,8 @@ export * from './kernel/toolbar';
 export * from './kernel/types';
 export * from './plugins/behaviour';
 export * from './plugins/blocks';
+export * from './plugins/date-time';
+export { Mention } from './plugins/mention';
 export { lowlight } from './highlight';
 export * from './plugins/document';
 export * from './plugins/link';

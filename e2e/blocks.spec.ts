@@ -78,7 +78,7 @@ test('quote, callout, code block and divider are added', async ({ page }) => {
 test('the / menu adds a block where it is typed', async ({ page }) => {
   await begin(page, '<p></p>');
   await page.keyboard.type('/head');
-  const menu = page.locator('[data-part="slash-menu"]');
+  const menu = page.locator('[data-part="suggestion-menu"]');
   await expect(menu).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(menu).toBeHidden();

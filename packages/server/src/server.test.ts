@@ -16,6 +16,15 @@ import {
 const YT = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ';
 
 describe('sanitize', () => {
+  it('keeps mentions and nothing else of a span', () => {
+    const mention =
+      '<span class="mention" data-type="mention" data-id="u1" data-label="Ada" data-char="@">@Ada</span>';
+    expect(sanitize(`<p>${mention}</p>`)).toBe(`<p>${mention}</p>`);
+    expect(sanitize('<p><span data-type="widget" data-x="1" onclick="a()">x</span></p>')).toBe(
+      '<p><span>x</span></p>',
+    );
+  });
+
   it('removes scripts, handlers, strange players and styles', () => {
     const out = sanitize(
       '<p onclick="x()">hi</p><script>alert(1)</script><iframe src="https://evil.test"></iframe><img src="https://a.test/x.png" onerror="alert(1)" style="x:y">',
