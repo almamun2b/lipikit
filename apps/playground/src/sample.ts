@@ -1,0 +1,16 @@
+export const sample = [
+  '<h1>Kolom playground</h1>',
+  '<p class="lede">Every tool of the editor, in one place.</p>',
+  '<p>Select some <strong>words</strong> to see the menu over them, or type <code>/</code> on an empty line to add a block. ',
+  'Read the <a href="https://github.com/almamun2b/kolom">source</a>.</p>',
+  '<h2>কলম দিয়ে বাংলা</h2>',
+  '<p>বাংলা লেখা, তালিকা আর টেবিল সবই চলে।</p>',
+  '<ul><li><p>A bullet</p></li><li><p>Another one</p></li></ul>',
+  '<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>Done</p></li></ul>',
+  '<blockquote><p>A quotation stands apart.</p></blockquote>',
+  '<pre><code class="language-ts">const pen = "kolom"; // ink\n</code></pre>',
+  '<table><tbody><tr><th><p>Name</p></th><th><p>Role</p></th></tr>',
+  '<tr><td><p>Ada</p></td><td><p>Author</p></td></tr></tbody></table>',
+  '<div class="callout"><div><p>Good to know.</p></div></div>',
+  '<p>The end.</p>',
+].join('');
