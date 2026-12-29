@@ -9,5 +9,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   // Everything here uses state and the DOM: say so to React Server Components.
-  banner: "'use client';",
+  banner: { js: "'use client';" },
 });

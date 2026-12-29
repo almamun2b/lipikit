@@ -1,12 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { createKit, createKolomEditor } from './kit';
 import { storedHTML, storedJSON } from './output';
 
 describe('stored output', () => {
   const kit = createKit();
-  const editorWith = (content: string) =>
-    createKolomEditor({ kit, content, element: document.createElement('div') });
+  const editors: ReturnType<typeof createKolomEditor>[] = [];
+  const editorWith = (content: string) => {
+    const editor = createKolomEditor({ kit, content, element: document.createElement('div') });
+    editors.push(editor);
+    return editor;
+  };
+  // An editor left alive runs a timer after the test's page is gone.
+  afterEach(() => {
+    for (const editor of editors.splice(0)) editor.destroy();
+  });
 
   it('is empty for a text with nothing in it', () => {
     expect(storedHTML(kit.content, editorWith(''))).toBe('');
