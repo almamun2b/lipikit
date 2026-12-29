@@ -1,0 +1,103 @@
+import { KolomEditor, type KolomEditorProps } from '@kolom-editor/react';
+import CodeBlock from '@theme/CodeBlock';
+import Layout from '@theme/Layout';
+import { useState } from 'react';
+
+import '@kolom-editor/themes/styles.css';
+
+import { SAMPLE } from '../components/sample';
+
+const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;
+
+export default function Playground() {
+  const [preset, setPreset] = useState<(typeof PRESETS)[number]>('full');
+  const [locale, setLocale] = useState('en');
+  const [accent, setAccent] = useState('');
+  const [toolbar, setToolbar] = useState('');
+  const [editable, setEditable] = useState(true);
+  const [html, setHtml] = useState(SAMPLE);
+
+  const theme: KolomEditorProps['theme'] = accent
+    ? { tokens: { 'color-accent': accent, 'color-accent-text': accent } }
+    : {};
+  const code = [
+    '<KolomEditor',
+    `  preset="${preset}"`,
+    ...(toolbar ? [`  toolbar="${toolbar}"`] : []),
+    ...(locale === 'en' ? [] : [`  locale="${locale}"`]),
+    ...(accent
+      ? [`  theme={{ tokens: { 'color-accent': '${accent}', 'color-accent-text': '${accent}' } }}`]
+      : []),
+    ...(editable ? [] : ['  editable={false}']),
+    '/>',
+  ].join('\n');
+
+  return (
+    <Layout title="Playground" description="Try the options of the Kolom editor.">
+      <main className="container margin-vert--lg">
+        <h1>Playground</h1>
+        <div className="playground-controls">
+          <label>
+            Preset
+            <select
+              value={preset}
+              onChange={(event) => setPreset(event.target.value as typeof preset)}
+            >
+              {PRESETS.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Language
+            <select value={locale} onChange={(event) => setLocale(event.target.value)}>
+              <option value="en">English</option>
+              <option value="bn">বাংলা</option>
+            </select>
+          </label>
+          <label>
+            Your toolbar
+            <input
+              type="text"
+              placeholder="bold italic | link"
+              value={toolbar}
+              onChange={(event) => setToolbar(event.target.value)}
+            />
+          </label>
+          <label>
+            Accent colour
+            <input
+              type="color"
+              value={accent || '#6d28d9'}
+              onChange={(event) => setAccent(event.target.value)}
+            />
+          </label>
+          <label>
+            Editable
+            <input
+              type="checkbox"
+              checked={editable}
+              onChange={(event) => setEditable(event.target.checked)}
+            />
+          </label>
+        </div>
+        <KolomEditor
+          preset={preset}
+          {...(toolbar ? { toolbar } : {})}
+          locale={locale}
+          theme={theme}
+          editable={editable}
+          label="Playground editor"
+          defaultValue={html}
+          onChange={setHtml}
+        />
+        <h2 className="margin-top--lg">The code</h2>
+        <CodeBlock language="tsx">{code}</CodeBlock>
+        <h2>The HTML you would save</h2>
+        <CodeBlock className="playground-output" language="html">
+          {html || ' '}
+        </CodeBlock>
+      </main>
+    </Layout>
+  );
+}

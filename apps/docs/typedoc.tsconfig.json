@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "../../packages/core/src",
+    "../../packages/react/src",
+    "../../packages/element/src",
+    "../../packages/server/src"
+  ],
+  "exclude": ["../../packages/*/src/**/*.test.ts", "../../packages/*/src/**/*.test.tsx"]
+}

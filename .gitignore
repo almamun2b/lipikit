@@ -16,3 +16,4 @@ blob-report/
 .env.*
 !.env.example
 .claude/settings.local.json
+apps/docs/docs/api/

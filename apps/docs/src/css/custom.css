@@ -1,0 +1,59 @@
+:root {
+  --ifm-color-primary: #6d28d9;
+  --ifm-color-primary-dark: #6224c3;
+  --ifm-color-primary-darker: #5d22b8;
+  --ifm-color-primary-darkest: #4c1c98;
+  --ifm-color-primary-light: #782fe5;
+  --ifm-color-primary-lighter: #7e39e6;
+  --ifm-color-primary-lightest: #9459ea;
+}
+[data-theme='dark'] {
+  --ifm-color-primary: #c4b5fd;
+  --ifm-color-primary-dark: #a991fc;
+  --ifm-color-primary-darker: #9b7ffb;
+  --ifm-color-primary-darkest: #714afa;
+  --ifm-color-primary-light: #dfd9fe;
+  --ifm-color-primary-lighter: #ede9ff;
+  --ifm-color-primary-lightest: #ffffff;
+}
+
+.hero-kolom {
+  padding: 3rem 0 2rem;
+  text-align: center;
+}
+.hero-kolom h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.hero-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-block: 2.5rem;
+}
+.playground-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+.playground-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+.playground-controls select,
+.playground-controls input[type='text'] {
+  padding: 0.35rem 0.5rem;
+}
+.playground-output {
+  max-height: 20rem;
+  white-space: pre-wrap;
+}

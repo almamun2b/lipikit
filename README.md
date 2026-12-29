@@ -18,6 +18,9 @@ custom element.
 
 ## Documentation
 
+Guides, API reference and a playground are in [`apps/docs`](apps/docs/docs/introduction.md),
+published at <https://almamun2b.github.io/kolom/> once GitHub Pages is switched on.
+
 |                                    |                           |
 | ---------------------------------- | ------------------------- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | how it is built           |

@@ -1,0 +1,87 @@
+---
+title: Theming
+---
+
+## Light and dark
+
+By default the editor follows a `.dark` class or `data-theme` attribute around it.
+
+```tsx
+<KolomEditor theme={{ mode: 'dark' }} /> // 'light' | 'dark' | 'auto' | 'inherit'
+```
+
+`auto` follows the reader's system setting.
+
+## Tokens
+
+Every colour, radius, space and font is a CSS custom property starting with `--kolom-`. Set them
+in your CSS:
+
+```css
+.kolom-root,
+.kolom-content {
+  --kolom-color-accent: #e11d48;
+  --kolom-color-accent-text: #be123c;
+  --kolom-radius-lg: 4px;
+  --kolom-font-ui: 'Inter', sans-serif;
+}
+```
+
+or on one editor, without the prefix:
+
+```tsx
+<KolomEditor theme={{ tokens: { 'color-accent': '#e11d48' } }} />
+```
+
+The stylesheet lives in CSS cascade layers, so any CSS of yours wins without `!important`. The
+other side of that: a global rule of your site, such as `button { … }`, also applies to the
+editor's buttons. If that gets in the way, put your global or framework CSS in a layer of its own.
+
+### Tokens for the whole editor
+
+`color-surface`, `color-surface-raised`, `color-surface-sunken`, `color-text`,
+`color-text-muted`, `color-border`, `color-border-strong`, `color-accent`, `color-accent-text`,
+`color-accent-contrast`, `color-danger`, `color-warning`, `color-success`, `color-selection`,
+`color-focus`, `radius-sm`/`md`/`lg`, `space-1` … `space-6`, `font-ui`, `font-content`,
+`font-mono`, `text-xs`/`sm`/`md`, `shadow-popover`, `z-toolbar`/`popover`/`dialog`/`toast`,
+`duration-fast`.
+
+### Tokens for one part
+
+| Token                                    | Part                               |
+| ---------------------------------------- | ---------------------------------- |
+| `root-radius`, `root-border`             | the frame                          |
+| `toolbar-bg`, `toolbar-padding`          | the toolbar                        |
+| `toolbar-offset`                         | where the sticky toolbar stops     |
+| `button-size`, `button-radius`           | toolbar buttons                    |
+| `content-padding`, `content-size`        | the text while editing / published |
+| `editor-min-height`, `editor-max-height` | the height of the text area        |
+| `popover-bg`, `popover-radius`           | panels that open from the toolbar  |
+| `status-bg`                              | the word count line                |
+
+## Classes per part
+
+Each part has a `data-part` attribute and a `kolom-<part>` class. Add your own classes with
+`classNames`:
+
+```tsx
+<KolomEditor classNames={{ root: 'shadow-lg', content: 'prose' }} />
+```
+
+Parts: `root`, `toolbar`, `toolbar-group`, `button`, `split-button`, `popover`, `menu`,
+`menu-item`, `dialog`, `find-panel`, `scroller`, `content`, `bubble-menu`, `slash-menu`,
+`status-bar`, `toast`.
+
+## No styles at all
+
+`unstyled` renders the same markup without Kolom's classes. Style the `data-part` attributes, and
+keep `kolom/behaviour.css` for the few rules the editor needs to work.
+
+## Icons and components
+
+```tsx
+<KolomEditor icons={{ bold: <MyBoldIcon /> }} components={{ Button: MyButton }} />
+```
+
+`Button` gets `ButtonProps` and `Dialog` gets `DialogProps`; spread the other props on your
+`<button>` so it keeps its accessible name and state.

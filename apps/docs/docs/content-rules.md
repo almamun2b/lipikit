@@ -1,0 +1,74 @@
+---
+title: Content rules
+---
+
+`content` says what a document may hold. The editor offers only that, and the
+[server sanitizer](./saving-and-showing.md) removes everything else — so give both the same
+object.
+
+```ts title="content.ts"
+import { themeSwatches, type ContentConfig, type DeepPartial } from 'kolom/core';
+
+export const content: DeepPartial<ContentConfig> = {
+  headingLevels: [2, 3],
+  fonts: [
+    { name: 'Inter', stack: 'Inter, sans-serif' },
+    { name: 'Hind Siliguri', stack: "'Hind Siliguri', sans-serif" },
+  ],
+  deviceFonts: false,
+  fontSize: { min: 12, max: 48, presets: [12, 14, 16, 18, 24, 32, 48] },
+  textColors: [...themeSwatches('ink'), { name: 'Brand', value: '#e11d48' }],
+  customColors: false,
+  media: { maxSize: { image: 2_000_000 } },
+};
+```
+
+```tsx
+<KolomEditor content={content} />
+```
+
+Objects are merged with the defaults key by key; lists replace the default whole.
+
+| Key                                | Default                                                      |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `headingLevels`                    | `[1, 2, 3, 4]`                                               |
+| `fonts`, `deviceFonts`             | common fonts; fonts on the author's device allowed           |
+| `fontFallbacks`                    | what follows a device font: `sans`, `serif`, `mono`          |
+| `fontSize`                         | 8–96 px                                                      |
+| `textColors`, `highlightColors`    | eight theme colours each                                     |
+| `customColors`                     | `true`                                                       |
+| `lineHeights`                      | `1` … `2.5`                                                  |
+| `maxIndent`                        | 6                                                            |
+| `bulletStyles`, `numberStyles`     | including Greek, Roman and Bengali numbers                   |
+| `codeLanguages`                    | JavaScript, TypeScript, JSON, Shell, HTML, CSS, SQL and more |
+| `embeds`                           | YouTube, Vimeo                                               |
+| `link.protocols`                   | `http`, `https`, `mailto`, `tel`                             |
+| `media.fileTypes`, `media.maxSize` | common image, video and audio types; 10, 100, 25 MB          |
+| `limits.documentBytes`             | 2,000,000                                                    |
+| `wordsPerMinute`                   | 220                                                          |
+
+Theme colours are stored by name (`var(--kolom-ink-red)`), so published text follows the
+reader's theme. A custom colour is stored as `#rrggbb`, and the editor warns when it is hard to
+read on a light or dark page.
+
+## Another video site
+
+An embed provider turns a page address into a player address. Its hosts are the only places a
+player may be loaded from.
+
+```ts
+import type { EmbedProvider } from 'kolom/core';
+import { vimeo, youtube } from 'kolom/core';
+
+const loom: EmbedProvider = {
+  name: 'Loom',
+  hosts: ['www.loom.com'],
+  parse: (url) => {
+    if (url.hostname !== 'www.loom.com') return undefined; // not ours
+    const id = /^\/share\/([\da-f]+)$/.exec(url.pathname)?.[1];
+    return id ? `https://www.loom.com/embed/${id}` : null; // ours, but no video
+  },
+};
+
+export const content = { embeds: [youtube, vimeo, loom] };
+```

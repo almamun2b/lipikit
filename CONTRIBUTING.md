@@ -34,6 +34,13 @@ GitHub does not start workflows on a pull request that a workflow opened, so run
 CI on the version pull request by hand (**Actions → CI → Run workflow**) before
 you merge it.
 
+### Documentation site
+
+`apps/docs` is a Docusaurus site; `pnpm docs:dev` runs it and `pnpm docs:build`
+builds it into `apps/docs/build`. The API pages are generated from the source.
+Every push to `main` builds it (`docs.yml`) and publishes it to GitHub Pages once
+`PAGES_ENABLED` is set.
+
 ### One-time setup (maintainer)
 
 1. Create the free npm organisation `kolom-editor`.
@@ -46,6 +53,7 @@ you merge it.
 4. On GitHub: **Settings → Actions → General** → allow Actions to create pull
    requests; **Settings → Pages** → source "GitHub Actions";
    **Settings → Secrets and variables → Actions → Variables** →
-   `RELEASE_ENABLED=true`.
+   `RELEASE_ENABLED=true` (publishes to npm) and `PAGES_ENABLED=true` (publishes the
+   documentation site).
 5. For dependency updates, install the Renovate app on the repository
    (`renovate.json` is already there).

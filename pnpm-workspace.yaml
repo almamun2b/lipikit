@@ -2,3 +2,8 @@ packages:
   - packages/*
   - apps/*
   - examples/*
+
+# Which dependencies may run install scripts.
+allowBuilds:
+  # Only prints a funding message.
+  core-js: false
