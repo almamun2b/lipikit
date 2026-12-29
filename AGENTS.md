@@ -44,6 +44,7 @@ pnpm verify           # format, lint, typecheck, test, build, package checks
 pnpm test             # unit and component tests
 pnpm test:e2e         # Playwright against the playground
 pnpm docs:dev         # documentation site
+pnpm storybook        # design system catalogue
 pnpm changeset        # describe a change that users will notice
 ```
 
@@ -52,7 +53,7 @@ A change is not done until `pnpm verify` passes.
 ## Hard rules
 
 1. Respect the dependency rule. `core` imports no UI library; `server` imports
-   only `@kolom-editor/core/content`.
+   only `@kolom-editor/core/content` and `@kolom-editor/core/highlight`.
 2. No hardcoded colour, size, text or URL in a component. Use a token, a message
    key or config.
 3. Every user-facing string exists in `en` and `bn`.

@@ -53,7 +53,7 @@ core/src/
   content/     pure data + pure functions: colours, fonts, sizes, list styles, embeds,
                URL rules, document schema. No DOM, no TipTap. Shared with the server.
   highlight/   the code grammars. No DOM, no TipTap. Shared with the server.
-  kernel/      plugin registry, editor factory, config resolution, event bus
+  kernel/      plugin registry, editor factory, config resolution, stored output
   i18n/        message catalogue and translate()
   plugins/     one folder per feature (feature-first):
      <feature>/  extension.ts  commands.ts  tools.ts  index.ts  *.test.ts
@@ -80,8 +80,9 @@ definePlugin({
   string. A tool is plain data plus functions of a `ToolContext`; it names its
   icon and label by key, so any UI can draw it.
 - **Block**: an insertable block shown in the `/` menu.
-- **UI contributions** (dialogs, panels, bubble menus) are registered by the UI
-  package under the same plugin name, so `core` stays headless.
+- **UI contributions** (dialogs, panels, controls) are named by a tool and drawn
+  by the UI from its `dialogs`, `panels` and `controls` props, so `core` stays
+  headless.
 
 A later plugin with the same tool or block id replaces the earlier one. That is
 the supported way to override a built-in.
@@ -93,18 +94,18 @@ defaults ──► preset ──► user options ──► resolved (immutable f
 ```
 
 - `content`: rules about the document (shared with the server).
-- `toolbar`, `menus`, `shortcuts`, `messages`, `theme`: presentation.
+- `toolbar`, `moreMenu`, `shortcuts`, `messages`, `theme`: presentation.
 - `adapters`: ports to the outside world.
 
 ## Ports and adapters
 
-| Port                              | Used for                           | Without it                          |
-| --------------------------------- | ---------------------------------- | ----------------------------------- |
-| `media.upload`                    | files from the device, paste, drop | device files are off                |
-| `media.pick`                      | a media library                    | the library choices are hidden      |
-| `preview`                         | server-rendered preview            | preview shows the editor's own HTML |
-| `storage`                         | per-user preferences               | `localStorage`, guarded             |
-| `comments`, `collaboration`, `ai` | later phases                       | those tools are not shown           |
+| Port                              | Used for                           | Without it                     |
+| --------------------------------- | ---------------------------------- | ------------------------------ |
+| `media.upload`                    | files from the device, paste, drop | device files are off           |
+| `media.pick`                      | a media library                    | the library choices are hidden |
+| `preview`                         | showing text as the site shows it  | the preview tool is not shown  |
+| `storage`                         | per-user preferences               | `localStorage`, guarded        |
+| `comments`, `collaboration`, `ai` | later phases                       | those tools are not shown      |
 
 A tool whose port is not configured is **not shown**. Adapters receive an
 `AbortSignal` where work can be cancelled.
@@ -139,7 +140,17 @@ of these is a breaking change and needs a migration note.
 `pnpm verify` = format → lint → typecheck → unit tests → build → package checks
 (`publint`, `are-the-types-wrong`, size limits) → a smoke test that installs the packed
 packages into a new React 18 app and type-checks them. Browser behaviour is covered by
-Playwright against `apps/playground`, with axe on every surface.
+Playwright against `apps/playground` (and `examples/vue` for two-way binding), with axe on
+every surface.
+
+## Apps and examples
+
+| Folder            | What it is                                                            |
+| ----------------- | --------------------------------------------------------------------- |
+| `apps/playground` | the app for development and browser tests                             |
+| `apps/docs`       | the documentation site; its API pages are generated from the source   |
+| `apps/storybook`  | the design system catalogue: the editor, its parts, tokens and icons  |
+| `examples/*`      | Vite + React, Next.js, Vue and plain HTML, as a user would write them |
 
 ## Decisions
 

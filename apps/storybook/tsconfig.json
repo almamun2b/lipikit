@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "customConditions": [], "types": [] },
+  "include": [".storybook", "stories"]
+}

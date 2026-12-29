@@ -38,7 +38,8 @@ you merge it.
 
 `apps/docs` is a Docusaurus site; `pnpm docs:dev` runs it and `pnpm docs:build`
 builds it into `apps/docs/build`. The API pages are generated from the source.
-Every push to `main` builds it (`docs.yml`) and publishes it to GitHub Pages once
+`apps/storybook` is the design system catalogue (`pnpm storybook`), published
+under `/storybook/`. Every push to `main` builds both (`docs.yml`) and publishes it to GitHub Pages once
 `PAGES_ENABLED` is set.
 
 ### One-time setup (maintainer)

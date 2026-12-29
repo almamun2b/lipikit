@@ -1,0 +1,26 @@
+{
+  "name": "@kolom-editor/storybook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006 --no-open",
+    "build:docs": "storybook build -o storybook-static",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kolom-editor/react": "workspace:*",
+    "@kolom-editor/themes": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.1.2",
+    "@storybook/addon-docs": "^11.1.2",
+    "@storybook/react-vite": "^11.1.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "storybook": "^11.1.2",
+    "vite": "^8.4.6"
+  }
+}

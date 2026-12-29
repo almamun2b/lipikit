@@ -9,3 +9,5 @@ allowBuilds:
   core-js: false
   # Ships prebuilt binaries as optional dependencies; the script only builds from source.
   sharp: false
+  # Its binary comes as an optional dependency; the script only double-checks it.
+  esbuild: false

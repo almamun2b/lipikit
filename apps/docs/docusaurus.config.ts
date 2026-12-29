@@ -63,6 +63,8 @@ const config: Config = {
         { type: 'docSidebar', sidebarId: 'docs', label: 'Docs', position: 'left' },
         { to: '/playground', label: 'Playground', position: 'left' },
         { type: 'docSidebar', sidebarId: 'api', label: 'API', position: 'left' },
+        // Copied beside the site when it is published: see docs.yml.
+        { href: 'pathname:///storybook/', label: 'Storybook', position: 'left' },
         { href: REPO, label: 'GitHub', position: 'right' },
       ],
     },
