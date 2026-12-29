@@ -26,7 +26,7 @@ this file first (with an ADR when the decision is significant).
 | `@kolom-editor/react`   | core, React (peer)   | `<KolomEditor/>`, compound components, hooks, UI primitives                         |
 | `@kolom-editor/element` | react (bundled)      | `<kolom-editor>` custom element and the CDN bundle                                  |
 | `@kolom-editor/server`  | core (DOM-free only) | HTML sanitizer, plain text, reading time, published-page helpers                    |
-| `kolom`                 | the above            | the batteries-included entry point                                                  |
+| `kolom`                 | the above            | `npm i kolom`: `.`, `/element`, `/server`, `/core`, `/styles.css`                   |
 
 Heavy or optional features ship as their own packages when they arrive
 (`plugin-comments`, `plugin-collaboration`, `plugin-ai`, `plugin-track-changes`,
@@ -137,7 +137,8 @@ of these is a breaking change and needs a migration note.
 ## Quality gates
 
 `pnpm verify` = format → lint → typecheck → unit tests → build → package checks
-(`publint`, `are-the-types-wrong`, size limits). Browser behaviour is covered by
+(`publint`, `are-the-types-wrong`, size limits) → a smoke test that installs the packed
+packages into a new React 18 app and type-checks them. Browser behaviour is covered by
 Playwright against `apps/playground`, with axe on every surface.
 
 ## Decisions

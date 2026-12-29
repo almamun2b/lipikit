@@ -1,0 +1,105 @@
+{
+  "name": "kolom",
+  "version": "0.0.0",
+  "description": "Kolom: a fully customisable rich text editor for React and any website.",
+  "keywords": [
+    "editor",
+    "rich-text",
+    "wysiwyg",
+    "tiptap",
+    "prosemirror",
+    "react",
+    "web-component",
+    "bengali"
+  ],
+  "license": "MIT",
+  "author": "Md Abdul Mamun (https://github.com/almamun2b)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almamun2b/kolom.git",
+    "directory": "packages/kolom"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./src/element.ts",
+    "./dist/element.js"
+  ],
+  "exports": {
+    ".": {
+      "@kolom-editor/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./element": {
+      "@kolom-editor/source": "./src/element.ts",
+      "types": "./dist/element.d.ts",
+      "default": "./dist/element.js"
+    },
+    "./server": {
+      "@kolom-editor/source": "./src/server.ts",
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./core": {
+      "@kolom-editor/source": "./src/core.ts",
+      "types": "./dist/core.d.ts",
+      "default": "./dist/core.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./content.css": "./dist/content.css",
+    "./behaviour.css": "./dist/behaviour.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./element": {
+        "types": "./dist/element.d.ts",
+        "default": "./dist/element.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "./core": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "./styles.css": "./dist/styles.css",
+      "./content.css": "./dist/content.css",
+      "./behaviour.css": "./dist/behaviour.css",
+      "./tokens.css": "./dist/tokens.css",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "check:package": "publint && attw --pack . --profile esm-only --exclude-entrypoints styles.css content.css behaviour.css tokens.css"
+  },
+  "dependencies": {
+    "@kolom-editor/core": "workspace:*",
+    "@kolom-editor/element": "workspace:*",
+    "@kolom-editor/react": "workspace:*",
+    "@kolom-editor/server": "workspace:*",
+    "@kolom-editor/themes": "workspace:*"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@types/react": "^19.3.4"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0 || ^19.0.0",
+    "react-dom": "^18.3.0 || ^19.0.0"
+  }
+}
