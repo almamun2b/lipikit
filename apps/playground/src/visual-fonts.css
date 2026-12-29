@@ -1,0 +1,11 @@
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/700.css';
+@import '@fontsource/noto-sans-bengali/400.css';
+@import '@fontsource/noto-sans-bengali/700.css';
+
+html[data-visual] :is(body, .kolom-root, .kolom-content) {
+  --kolom-font-ui: 'Noto Sans', 'Noto Sans Bengali';
+  --kolom-font-content: 'Noto Sans', 'Noto Sans Bengali';
+  --kolom-font-mono: 'Noto Sans';
+  font-family: 'Noto Sans', 'Noto Sans Bengali';
+}

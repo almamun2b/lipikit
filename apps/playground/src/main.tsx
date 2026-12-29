@@ -4,6 +4,7 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import './page.css';
+import './visual-fonts.css';
 import { sample } from './sample';
 
 // The address bar chooses the setup, so a test can ask for any of them.
@@ -15,6 +16,8 @@ const theme = (query.get('theme') ?? 'light') as 'light' | 'dark';
 const dir = query.get('dir') === 'rtl' ? 'rtl' : 'ltr';
 document.documentElement.dir = dir;
 document.documentElement.dataset.theme = theme;
+// Screenshots are compared in one bundled font, so they don't depend on the machine's.
+if (query.has('visual')) document.documentElement.dataset.visual = '';
 
 /** Stands in for a server: keeps the file in the browser and reports progress. */
 const upload = (file: File, { onProgress }: { onProgress: (percent: number) => void }) =>

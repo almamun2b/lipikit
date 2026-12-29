@@ -8,6 +8,9 @@ const chromium = { launchOptions: executablePath ? { executablePath } : {} };
 
 export default defineConfig({
   testDir: 'e2e',
+  // One picture for every machine: the pages use a bundled font.
+  snapshotPathTemplate: '{testDir}/__screenshots__/{testFileName}/{arg}{ext}',
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

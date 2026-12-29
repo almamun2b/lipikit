@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/noto-sans": "^6.0.1",
+    "@fontsource/noto-sans-bengali": "^6.0.0",
     "@kolom-editor/react": "workspace:*",
     "@kolom-editor/themes": "workspace:*",
     "react": "^19.3.1",
