@@ -1,0 +1,94 @@
+/*
+ * Design tokens. Three tiers: primitive (raw values), semantic (what integrators set) and
+ * component (fine-tuning one part, in editor.css). See DESIGN.md.
+ */
+@layer kolom.tokens, kolom.base, kolom.components;
+
+@layer kolom.tokens {
+  :where(.kolom-root, .kolom-content, [data-kolom]) {
+    /* Primitive */
+    --kolom-violet-300: #c4b5fd;
+    --kolom-violet-600: #7c3aed;
+    --kolom-violet-700: #6d28d9;
+    --kolom-violet-800: #5b21b6;
+
+    /* Semantic. light-dark() follows the color-scheme of the element that uses the token. */
+    --kolom-color-surface: light-dark(#ffffff, #13111b);
+    --kolom-color-surface-raised: light-dark(#ffffff, #1c1927);
+    --kolom-color-surface-sunken: light-dark(#f6f5f9, #181522);
+    --kolom-color-text: light-dark(#1a1523, #f2f0f7);
+    --kolom-color-text-muted: light-dark(#5d586b, #aca7bb);
+    --kolom-color-border: light-dark(#e3e1ea, #2e2a3b);
+    --kolom-color-border-strong: light-dark(#c9c6d5, #46405a);
+    --kolom-color-accent: light-dark(var(--kolom-violet-700), var(--kolom-violet-600));
+    --kolom-color-accent-text: light-dark(var(--kolom-violet-800), var(--kolom-violet-300));
+    --kolom-color-accent-contrast: #ffffff;
+    --kolom-color-danger: light-dark(#b91c1c, #f87171);
+    --kolom-color-warning: light-dark(#8a4b0a, #fbbf24);
+    --kolom-color-success: light-dark(#166534, #4ade80);
+    --kolom-color-selection: color-mix(in srgb, var(--kolom-color-accent) 24%, transparent);
+    --kolom-color-hover: color-mix(in srgb, var(--kolom-color-accent) 10%, transparent);
+    --kolom-color-focus: var(--kolom-color-accent);
+
+    --kolom-radius-sm: 6px;
+    --kolom-radius-md: 9px;
+    --kolom-radius-lg: 16px;
+    --kolom-space-1: 0.25rem;
+    --kolom-space-2: 0.5rem;
+    --kolom-space-3: 0.75rem;
+    --kolom-space-4: 1rem;
+    --kolom-space-5: 1.25rem;
+    --kolom-space-6: 1.5rem;
+    --kolom-font-ui: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --kolom-font-content: inherit;
+    --kolom-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --kolom-text-xs: 0.75rem;
+    --kolom-text-sm: 0.875rem;
+    --kolom-text-md: 1rem;
+    --kolom-shadow-popover: 0 12px 32px rgb(15 8 30 / 0.18), 0 2px 8px rgb(15 8 30 / 0.12);
+    --kolom-z-toolbar: 10;
+    --kolom-z-popover: 30;
+    --kolom-z-dialog: 40;
+    --kolom-z-toast: 50;
+    --kolom-duration-fast: 150ms;
+
+    /* Content colours: stored by name in documents, so they follow the reader's theme. */
+    --kolom-ink-gray: light-dark(#5f5a6e, #b3adc4);
+    --kolom-ink-red: light-dark(#b91c1c, #f87171);
+    --kolom-ink-orange: light-dark(#b93c0a, #fb923c);
+    --kolom-ink-yellow: light-dark(#854d0e, #facc15);
+    --kolom-ink-green: light-dark(#166534, #4ade80);
+    --kolom-ink-blue: light-dark(#1d4ed8, #60a5fa);
+    --kolom-ink-purple: light-dark(#7e22ce, #c084fc);
+    --kolom-ink-pink: light-dark(#be185d, #f472b6);
+    --kolom-mark-gray: light-dark(#e2dfea, #3f3b4d);
+    --kolom-mark-red: light-dark(#fecaca, #7f1d1d);
+    --kolom-mark-orange: light-dark(#fed7aa, #7c2d12);
+    --kolom-mark-yellow: light-dark(#fef08a, #5f4a06);
+    --kolom-mark-green: light-dark(#bbf7d0, #14532d);
+    --kolom-mark-blue: light-dark(#bfdbfe, #1e3a8a);
+    --kolom-mark-purple: light-dark(#e9d5ff, #581c87);
+    --kolom-mark-pink: light-dark(#fbcfe8, #831843);
+  }
+
+  /* The theme: chosen on the editor, or taken from the page around it. */
+  :where(.dark, [data-theme='dark']) :where(.kolom-content, [data-theme='inherit']) {
+    color-scheme: dark;
+  }
+  :where(.light, [data-theme='light']) :where(.kolom-content, [data-theme='inherit']) {
+    color-scheme: light;
+  }
+  :where([data-kolom][data-theme='auto']) {
+    color-scheme: light dark;
+  }
+  :where([data-kolom][data-theme='light']) {
+    color-scheme: light;
+  }
+  :where([data-kolom][data-theme='dark']) {
+    color-scheme: dark;
+  }
+  /* Text inside an editor follows that editor, not the page around it. */
+  :where(.kolom-root) :where(.kolom-content) {
+    color-scheme: inherit;
+  }
+}

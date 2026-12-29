@@ -1,0 +1,92 @@
+import type { Editor, Kit, MessageKey, ThemeBackgrounds, ToolState } from '@kolom-editor/core';
+import { createContext, useContext, type ComponentType, type ReactNode } from 'react';
+
+import type { ButtonProps } from '../ui/button';
+import type { DialogProps } from '../ui/dialog';
+
+/** Every styled piece of the editor: `classNames` adds classes to it. */
+export type Part =
+  | 'root'
+  | 'toolbar'
+  | 'toolbar-group'
+  | 'button'
+  | 'split-button'
+  | 'popover'
+  | 'menu'
+  | 'menu-item'
+  | 'dialog'
+  | 'find-panel'
+  | 'scroller'
+  | 'content'
+  | 'bubble-menu'
+  | 'slash-menu'
+  | 'status-bar'
+  | 'toast';
+
+/** Replace a whole piece with your own component. */
+export interface Components {
+  /** Every button of the toolbar and the menus over the text. */
+  Button?: ComponentType<ButtonProps>;
+  Dialog?: ComponentType<DialogProps>;
+}
+
+export interface Theme {
+  /** `inherit` (default) follows a `.dark` or `data-theme` around the editor. */
+  mode?: 'light' | 'dark' | 'auto' | 'inherit';
+  /** Semantic tokens without their prefix: `{ 'color-accent': '#e11d48' }`. */
+  tokens?: Readonly<Record<string, string>>;
+  /** The page backgrounds a custom text colour is checked against. */
+  backgrounds?: ThemeBackgrounds;
+}
+
+export const DEFAULT_BACKGROUNDS: ThemeBackgrounds = { dark: '#13111b', light: '#ffffff' };
+
+export interface DialogRequest {
+  name: string;
+  data?: unknown;
+}
+
+export interface KolomContextValue {
+  editor: Editor;
+  kit: Kit;
+  /** The label of the whole editor, used to name its parts. */
+  label: string;
+  t: (key: MessageKey | (string & {}), params?: Record<string, string | number>) => string;
+  /** `className` and `data-part` of one piece. */
+  part: (
+    name: Part,
+    ...extra: (string | false | null | undefined)[]
+  ) => {
+    className: string;
+    'data-part': Part;
+  };
+  /** A class of ours, or nothing when the editor is `unstyled`. */
+  cx: (...names: (string | false | null | undefined)[]) => string;
+  icons: Readonly<Record<string, ReactNode>>;
+  components: Components;
+  backgrounds: ThemeBackgrounds;
+  /** Where popovers and dialogs are drawn, so they get the editor's tokens. */
+  rootElement: HTMLElement | null;
+  /** The element that scrolls the text. */
+  scroller: HTMLElement | null;
+  setScroller: (element: HTMLElement | null) => void;
+  dialog: DialogRequest | null;
+  openDialog: (name: string, data?: unknown) => void;
+  closeDialog: () => void;
+  finding: boolean;
+  fullscreen: boolean;
+  toggleFind: () => void;
+  toggleFullscreen: () => void;
+  notify: (message: string, kind: 'error' | 'info') => void;
+  /** A tool as it is now; null when it can't exist here. */
+  tool: (id: string) => ToolState | null;
+}
+
+export const KolomContext = createContext<KolomContextValue | null>(null);
+
+/** The editor around your component: use it inside `KolomRoot` or `KolomEditor`. */
+export function useKolom(): KolomContextValue {
+  const value = useContext(KolomContext);
+  if (!value) throw new Error('useKolom must be used inside <KolomRoot> or <KolomEditor>.');
+  return value;
+}

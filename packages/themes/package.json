@@ -1,0 +1,33 @@
+{
+  "name": "@kolom-editor/themes",
+  "version": "0.0.0",
+  "description": "Design tokens and stylesheets of the Kolom editor and of the content it writes.",
+  "license": "MIT",
+  "author": "Md Abdul Mamun (https://github.com/almamun2b)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almamun2b/kolom.git",
+    "directory": "packages/themes"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./styles.css": "./dist/styles.css",
+    "./content.css": "./dist/content.css",
+    "./behaviour.css": "./dist/behaviour.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check:package": "publint"
+  }
+}

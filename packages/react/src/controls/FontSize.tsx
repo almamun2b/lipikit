@@ -1,0 +1,97 @@
+import { fontSizeAtCursor, fontSizeOf, setFontSize } from '@kolom-editor/core';
+import { useState, type KeyboardEvent } from 'react';
+
+import { useKolom } from '../editor/context';
+import { Icon } from '../icons';
+import { Menu, MenuItem } from '../ui/menu';
+
+/**
+ * Type a size and press Enter, step with the arrow keys, or pick a preset. It always shows the
+ * size at the cursor; "Default" takes the set size off again.
+ */
+export function FontSizeControl() {
+  const { kit, editor, t, cx } = useKolom();
+  const { content } = kit;
+  const shown = fontSizeAtCursor(content, editor);
+  const set = fontSizeOf(content, editor.getAttributes('textStyle').fontSize);
+  const [draft, setDraft] = useState<string | null>(null);
+  const apply = (size: number | null, focus = true) => {
+    setFontSize(kit.context(editor), size, focus);
+  };
+
+  const commit = () => {
+    if (draft === null) return;
+    const size = Number.parseFloat(draft);
+    setDraft(null);
+    if (!draft.trim()) apply(null);
+    else if (!Number.isNaN(size)) apply(size);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commit();
+    } else if (event.key === 'Escape') {
+      setDraft(null);
+      editor.commands.focus();
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      const from = (draft === null ? shown : Number.parseFloat(draft)) ?? 16;
+      setDraft(null);
+      apply((Number.isNaN(from) ? 16 : from) + (event.key === 'ArrowUp' ? 1 : -1), false);
+    }
+  };
+
+  return (
+    <div role="group" aria-label={t('tool.fontSize')} className={cx('kolom-size')}>
+      <input
+        className={cx('kolom-size-input')}
+        inputMode="decimal"
+        aria-label={t('size.input')}
+        title={t('size.input')}
+        value={draft ?? (shown === null ? '' : String(shown))}
+        onChange={(event) => {
+          setDraft(event.target.value.replace(/[^\d.]/g, '').slice(0, 4));
+        }}
+        onFocus={(event) => {
+          event.target.select();
+        }}
+        onBlur={commit}
+        onKeyDown={onKeyDown}
+      />
+      <Menu
+        label={t('tool.fontSize')}
+        className="kolom-menu-sizes"
+        trigger={
+          <button
+            type="button"
+            className={cx('kolom-size-arrow')}
+            aria-label={t('size.choose')}
+            title={t('size.choose')}
+          >
+            <Icon name="chevron-down" />
+          </button>
+        }
+      >
+        <MenuItem
+          onSelect={() => {
+            apply(null);
+          }}
+        >
+          {/* In normal text the default is the base size; a heading's default is its own. */}
+          {editor.isActive('paragraph') ? t('size.plain', { size: 16 }) : t('font.default')}
+        </MenuItem>
+        {content.fontSize.presets.map((size) => (
+          <MenuItem
+            key={size}
+            active={set === size}
+            onSelect={() => {
+              apply(size);
+            }}
+          >
+            {size}
+          </MenuItem>
+        ))}
+      </Menu>
+    </div>
+  );
+}

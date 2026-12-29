@@ -8,5 +8,22 @@
     "name": "core/content, what the server takes",
     "path": "packages/core/dist/content.js",
     "limit": "6 kB"
+  },
+  {
+    "name": "react, its own code",
+    "path": "packages/react/dist/index.js",
+    "ignore": [
+      "react",
+      "react-dom",
+      "@kolom-editor/core",
+      "@tiptap/core",
+      "@tiptap/pm",
+      "@tiptap/react",
+      "@tiptap/extension-bubble-menu",
+      "@floating-ui/dom",
+      "@floating-ui/react",
+      "lucide-react"
+    ],
+    "limit": "40 kB"
   }
 ]

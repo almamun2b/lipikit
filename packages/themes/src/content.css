@@ -1,0 +1,324 @@
+/*
+ * How a text looks: in the editor and on the published page. Put `kolom-content` on the element
+ * that holds sanitized HTML. Every rule is in a layer, so your own CSS always wins.
+ */
+@layer kolom.base {
+  :where(.kolom-content) {
+    color: var(--kolom-color-text);
+    font-family: var(--kolom-font-content);
+    font-size: var(--kolom-content-size, 1rem);
+    line-height: var(--kolom-content-leading, 1.75);
+    overflow-wrap: anywhere;
+  }
+  :where(.kolom-content) :where(p, ul, ol, blockquote, pre, table, figure, hr, .callout) {
+    margin: 0;
+  }
+  :where(.kolom-content) > * + *,
+  :where(.kolom-content) :where(blockquote, .callout > div, td, th, li) > * + * {
+    margin-block-start: 0.9em;
+  }
+  :where(.kolom-content) :where(h1, h2, h3, h4, h5, h6) {
+    margin-block: 1.6em 0;
+    font-family: var(--kolom-font-heading, inherit);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  :where(.kolom-content) > :first-child {
+    margin-block-start: 0;
+  }
+  :where(.kolom-content) h1 {
+    font-size: 2em;
+  }
+  :where(.kolom-content) h2 {
+    font-size: 1.55em;
+  }
+  :where(.kolom-content) h3 {
+    font-size: 1.25em;
+  }
+  :where(.kolom-content) h4 {
+    font-size: 1.08em;
+  }
+  :where(.kolom-content) :where(h5, h6) {
+    font-size: 1em;
+  }
+  :where(.kolom-content) p.lede {
+    color: var(--kolom-color-text-muted);
+    font-size: 1.15em;
+    line-height: 1.65;
+  }
+  :where(.kolom-content) a {
+    color: var(--kolom-color-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  :where(.kolom-content) :where(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+  :where(.kolom-content) ul {
+    list-style: disc;
+  }
+  :where(.kolom-content) :where(ul, ol) ul {
+    list-style: circle;
+  }
+  :where(.kolom-content) :where(ul, ol) :where(ul, ol) ul {
+    list-style: square;
+  }
+  :where(.kolom-content) ol {
+    list-style: decimal;
+  }
+  :where(.kolom-content) li + li {
+    margin-block-start: 0.3em;
+  }
+  :where(.kolom-content) li > :where(ul, ol) {
+    margin-block-start: 0.3em;
+  }
+  :where(.kolom-content) li > p {
+    margin: 0;
+  }
+  /* Paragraphs moved in by the author, in smaller steps on a phone. */
+  :where(.kolom-content) [data-indent] {
+    margin-inline-start: calc(var(--kolom-steps) * clamp(1rem, 4vw, 2.5rem));
+  }
+  :where(.kolom-content) [data-indent='1'] {
+    --kolom-steps: 1;
+  }
+  :where(.kolom-content) [data-indent='2'] {
+    --kolom-steps: 2;
+  }
+  :where(.kolom-content) [data-indent='3'] {
+    --kolom-steps: 3;
+  }
+  :where(.kolom-content) [data-indent='4'] {
+    --kolom-steps: 4;
+  }
+  :where(.kolom-content) [data-indent='5'] {
+    --kolom-steps: 5;
+  }
+  :where(.kolom-content) [data-indent='6'] {
+    --kolom-steps: 6;
+  }
+  :where(.kolom-content) blockquote {
+    border-inline-start: 3px solid var(--kolom-color-accent);
+    color: var(--kolom-color-text-muted);
+    padding-inline-start: 1em;
+  }
+  :where(.kolom-content) code {
+    border: 1px solid var(--kolom-color-border);
+    border-radius: var(--kolom-radius-sm);
+    background: var(--kolom-color-surface-sunken);
+    font-family: var(--kolom-font-mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+  }
+  :where(.kolom-content) pre {
+    overflow: auto;
+    border: 1px solid var(--kolom-color-border);
+    border-radius: var(--kolom-radius-lg);
+    background: var(--kolom-color-surface-sunken);
+    color: var(--kolom-color-text);
+    font-family: var(--kolom-font-mono);
+    font-size: 0.875em;
+    line-height: 1.65;
+    padding: 1.1em 1.35em;
+    overflow-wrap: normal;
+  }
+  :where(.kolom-content) pre code {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    padding: 0;
+  }
+  :where(.kolom-content) :where(.hljs-comment, .hljs-quote) {
+    color: var(--kolom-color-text-muted);
+    font-style: italic;
+  }
+  :where(.kolom-content) :where(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type) {
+    color: var(--kolom-color-accent-text);
+  }
+  :where(.kolom-content) :where(.hljs-string, .hljs-attr, .hljs-title, .hljs-section) {
+    color: var(--kolom-ink-green);
+  }
+  :where(.kolom-content) :where(.hljs-number, .hljs-literal, .hljs-symbol) {
+    color: var(--kolom-ink-orange);
+  }
+  :where(.kolom-content) :where(.hljs-variable, .hljs-template-variable, .hljs-name) {
+    color: var(--kolom-ink-blue);
+  }
+  :where(.kolom-content) hr {
+    border: 0;
+    border-block-start: 1px solid var(--kolom-color-border-strong);
+    margin-block: 1.8em;
+  }
+  :where(.kolom-content) mark {
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, var(--kolom-color-accent) 24%, transparent);
+    color: inherit;
+    padding: 0.05em 0.2em;
+  }
+  :where(.kolom-content) .callout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kolom-space-3);
+    border: 1px solid var(--kolom-color-border);
+    border-radius: var(--kolom-radius-lg);
+    background: var(--kolom-color-hover);
+    padding: var(--kolom-space-4) var(--kolom-space-5);
+  }
+  :where(.kolom-content) .callout::before {
+    content: 'i';
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-block-start: 0.2em;
+    border: 1.5px solid var(--kolom-color-accent);
+    border-radius: 50%;
+    color: var(--kolom-color-accent-text);
+    font: 600 12px/1 var(--kolom-font-ui);
+  }
+  :where(.kolom-content) .callout > div {
+    min-width: 0;
+    flex: 1;
+  }
+  :where(.kolom-content) ul[data-type='taskList'] {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+  :where(.kolom-content) ul[data-type='taskList'] li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kolom-space-2);
+  }
+  :where(.kolom-content) ul[data-type='taskList'] li > div {
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+  }
+  :where(.kolom-content) ul[data-type='taskList'] input[type='checkbox'] {
+    accent-color: var(--kolom-color-accent);
+    margin-block-start: 0.45em;
+  }
+
+  /* Tables: separate borders allow the rounded frame. */
+  :where(.kolom-content) table {
+    width: 100%;
+    margin-block: 1.4em;
+    border: 1px solid var(--kolom-color-border-strong);
+    border-radius: var(--kolom-radius-lg);
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.95em;
+    line-height: 1.6;
+  }
+  :where(.kolom-content) :where(th, td) {
+    border: 0 solid var(--kolom-color-border-strong);
+    border-width: 0 1px 1px 0;
+    padding: 0.65em 0.9em;
+    text-align: start;
+    vertical-align: top;
+    /* Whole words, even in a narrow column; the box around the table scrolls instead. */
+    overflow-wrap: break-word;
+  }
+  :where(.kolom-content) tr > :last-child {
+    border-inline-end-width: 0;
+  }
+  :where(.kolom-content) table > :last-child > tr:last-child > * {
+    border-block-end-width: 0;
+  }
+  /* Cells in the corners follow the frame's curve. */
+  :where(.kolom-content) table > :nth-child(1 of thead, tbody) > tr:first-child > :first-child {
+    border-start-start-radius: calc(var(--kolom-radius-lg) - 1px);
+  }
+  :where(.kolom-content) table > :nth-child(1 of thead, tbody) > tr:first-child > :last-child {
+    border-start-end-radius: calc(var(--kolom-radius-lg) - 1px);
+  }
+  :where(.kolom-content) table > :last-child > tr:last-child > :first-child {
+    border-end-start-radius: calc(var(--kolom-radius-lg) - 1px);
+  }
+  :where(.kolom-content) table > :last-child > tr:last-child > :last-child {
+    border-end-end-radius: calc(var(--kolom-radius-lg) - 1px);
+  }
+  :where(.kolom-content) th {
+    background: color-mix(in srgb, var(--kolom-color-accent) 14%, transparent);
+    font-weight: 600;
+  }
+  :where(.kolom-content) tr:nth-child(odd) > td {
+    background: var(--kolom-color-surface-sunken);
+  }
+  :where(.kolom-content) :where(td, th) > p {
+    margin: 0;
+  }
+  :where(.kolom-content) .kolom-table-scroll {
+    overflow-x: auto;
+    margin-block: 1.4em;
+    border-radius: var(--kolom-radius-lg);
+  }
+  :where(.kolom-content) .kolom-table-scroll:focus-visible {
+    outline: 2px solid var(--kolom-color-focus);
+    outline-offset: 2px;
+  }
+  :where(.kolom-content) .kolom-table-scroll table {
+    margin: 0;
+  }
+
+  /* Pictures, videos and players, with their captions. */
+  :where(.kolom-content) figure {
+    margin: 1.6em 0;
+  }
+  :where(.kolom-content) img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--kolom-radius-lg);
+  }
+  :where(.kolom-content) figure img {
+    display: block;
+    margin-inline: auto;
+    /* With a size that isn't the picture's own shape, it is cropped, never squashed. */
+    object-fit: cover;
+  }
+  :where(.kolom-content) figure :where(video, iframe) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+    border: 1px solid var(--kolom-color-border);
+    border-radius: var(--kolom-radius-lg);
+    background: var(--kolom-color-surface-sunken);
+    object-fit: cover;
+  }
+  :where(.kolom-content) figure video {
+    height: auto;
+  }
+  :where(.kolom-content) figure iframe {
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+  :where(.kolom-content) figure audio {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  :where(.kolom-content) figure[data-align='left'] :where(img, video, iframe, audio) {
+    margin-inline: 0 auto;
+  }
+  :where(.kolom-content) figure[data-align='right'] :where(img, video, iframe, audio) {
+    margin-inline: auto 0;
+  }
+  :where(.kolom-content) figure[data-align='left'] figcaption {
+    text-align: left;
+  }
+  :where(.kolom-content) figure[data-align='right'] figcaption {
+    text-align: right;
+  }
+  :where(.kolom-content) figcaption {
+    margin-block-start: 0.55rem;
+    color: var(--kolom-color-text-muted);
+    font-size: 0.875em;
+    line-height: 1.5;
+    text-align: center;
+  }
+}

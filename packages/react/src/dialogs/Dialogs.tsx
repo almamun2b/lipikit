@@ -1,0 +1,33 @@
+import type { MediaKind } from '@kolom-editor/core';
+import type { ReactNode } from 'react';
+
+import { useKolom } from '../editor/context';
+
+import { CheckDialog } from './CheckDialog';
+import { LinkDialog } from './LinkDialog';
+import { PreviewDialog } from './PreviewDialog';
+import { SourceDialog } from './SourceDialog';
+import { SymbolDialog } from './SymbolDialog';
+import { UrlMediaDialog } from './UrlMediaDialog';
+
+/** What `ui.openDialog(name, data)` draws; add your own with the `dialogs` prop. */
+export type DialogRenderer = (props: { data: unknown; onClose: () => void }) => ReactNode;
+
+const builtinDialogs: Readonly<Record<string, DialogRenderer>> = {
+  link: ({ onClose }) => <LinkDialog onClose={onClose} />,
+  mediaUrl: ({ data, onClose }) => (
+    <UrlMediaDialog kind={(data as { kind: MediaKind }).kind} onClose={onClose} />
+  ),
+  characters: ({ onClose }) => <SymbolDialog kind="characters" onClose={onClose} />,
+  emoji: ({ onClose }) => <SymbolDialog kind="emoji" onClose={onClose} />,
+  source: ({ onClose }) => <SourceDialog onClose={onClose} />,
+  preview: ({ onClose }) => <PreviewDialog onClose={onClose} />,
+  check: ({ onClose }) => <CheckDialog onClose={onClose} />,
+};
+
+export function KolomDialogs({ dialogs }: { dialogs?: Readonly<Record<string, DialogRenderer>> }) {
+  const { dialog, closeDialog } = useKolom();
+  if (!dialog) return null;
+  const render = { ...builtinDialogs, ...dialogs }[dialog.name];
+  return render?.({ data: dialog.data, onClose: closeDialog }) ?? null;
+}

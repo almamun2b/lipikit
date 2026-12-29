@@ -1,0 +1,57 @@
+import type { Editor, KolomOptions, RichDoc } from '@kolom-editor/core';
+import type { CSSProperties, ReactNode, Ref } from 'react';
+
+import type { Components, Part, Theme } from './context';
+
+/** What a `ref` on the editor gives. */
+export interface KolomHandle {
+  editor: Editor | null;
+  focus: () => void;
+  /** The text as it should be stored; `""` when empty. */
+  getHTML: () => string;
+  getJSON: () => RichDoc | null;
+  /** Replaces the text. `onChange` is not called. */
+  setContent: (content: string | RichDoc) => void;
+  /** With `uploadOn: "save"`: stores the files that wait, then gives the final HTML. */
+  uploadPending: () => Promise<{ ok: true; html: string } | { ok: false; error: string }>;
+}
+
+export interface KolomRootProps extends KolomOptions {
+  ref?: Ref<KolomHandle>;
+  /** The text, when you keep it: HTML or a JSON document. */
+  value?: string | RichDoc;
+  /** The starting text, when the editor keeps it. */
+  defaultValue?: string | RichDoc;
+  /** Called with HTML after every change. */
+  onChange?: (html: string, editor: Editor) => void;
+  /** The same as a JSON document. */
+  onChangeJSON?: (doc: RichDoc, editor: Editor) => void;
+  onReady?: (editor: Editor) => void;
+  onFocus?: (editor: Editor) => void;
+  onBlur?: (editor: Editor) => void;
+  /** `false` shows the text without letting it be changed. */
+  editable?: boolean;
+  autoFocus?: boolean;
+  /** The accessible name of the text field. */
+  label?: string;
+  id?: string;
+  /** With a name, the HTML is sent with the form around the editor. */
+  name?: string;
+  dir?: 'ltr' | 'rtl' | 'auto';
+  lang?: string;
+  invalid?: boolean;
+  'aria-describedby'?: string;
+  theme?: Theme;
+  /** Extra classes for each part. */
+  classNames?: Partial<Record<Part, string>>;
+  /** Your icons, by the name a tool uses. */
+  icons?: Readonly<Record<string, ReactNode>>;
+  components?: Components;
+  /** No Kolom classes: style the `data-part` attributes (or your classNames) yourself. */
+  unstyled?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  /** Shown while the editor is being set up (and on the server). */
+  fallback?: ReactNode;
+  children?: ReactNode;
+}

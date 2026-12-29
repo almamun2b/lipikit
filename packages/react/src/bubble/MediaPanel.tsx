@@ -1,0 +1,78 @@
+import { isBusy, selectedMedia } from '@kolom-editor/core';
+import { NodeSelection } from '@tiptap/pm/state';
+
+import { useKolom } from '../editor/context';
+import { Button } from '../ui/button';
+import { Field } from '../ui/field';
+
+import { MediaSizeFields } from './MediaSizeFields';
+import { MediaSource } from './MediaSource';
+
+type Attr = 'alt' | 'title' | 'caption' | 'failed';
+
+/** The selected picture or player: its address, description, caption and size. */
+export function MediaPanel() {
+  const { editor, t, cx } = useKolom();
+  const node = selectedMedia(editor);
+  if (!node) return null;
+  const pos = editor.state.selection.from;
+  const type = node.type.name;
+  const audio = type === 'audioFile';
+  const attr = (name: string) => String(node.attrs[name] ?? '');
+  const set = (name: Attr, value: string) => {
+    editor.commands.command(({ tr }) => {
+      tr.setNodeAttribute(pos, name, value);
+      tr.setSelection(NodeSelection.create(tr.doc, pos));
+      return true;
+    });
+  };
+  const words = (name: Attr, label: string, placeholder: string) => (
+    <Field
+      label={label}
+      placeholder={placeholder}
+      value={attr(name)}
+      onChange={(event) => {
+        set(name, event.target.value);
+      }}
+    />
+  );
+  return (
+    <div className={cx('kolom-media-panel')}>
+      {attr('failed') ? (
+        <div className={cx('kolom-row', 'kolom-row-between')}>
+          <span className={cx('kolom-error')}>{attr('failed')}</span>
+          <Button
+            variant="outline"
+            onClick={() => {
+              set('failed', '');
+            }}
+          >
+            {t('media.retry')}
+          </Button>
+        </div>
+      ) : null}
+      {/* Not while a pasted picture is on its way to the library. */}
+      {isBusy(node.attrs) ? null : (
+        <MediaSource key={`${pos} ${attr('src')}`} pos={pos} type={type} src={attr('src')} />
+      )}
+      {type === 'mediaImage' ? words('alt', t('media.alt'), t('media.altPlaceholder')) : null}
+      {type === 'videoEmbed' || audio
+        ? words(
+            'title',
+            t(audio ? 'media.audioTitle' : 'media.videoTitle'),
+            t(audio ? 'media.audioTitlePlaceholder' : 'media.videoTitlePlaceholder'),
+          )
+        : null}
+      {words('caption', t('media.caption'), t('media.captionPlaceholder'))}
+      {attr('failed') ? null : (
+        <MediaSizeFields
+          key={pos}
+          pos={pos}
+          audio={audio}
+          width={(node.attrs.width ?? null) as number | null}
+          height={(node.attrs.height ?? null) as number | null}
+        />
+      )}
+    </div>
+  );
+}
