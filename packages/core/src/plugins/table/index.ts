@@ -26,6 +26,7 @@ export const tablePlugin = definePlugin({
       section: 'insert',
       late: true,
       panel: 'tableGrid',
+      optionsLabel: 'table.size',
       isActive: ({ editor }) => editor.isActive('table'),
       run: (context) => context.blocks.find((b) => b.id === 'table')?.run(context),
     },

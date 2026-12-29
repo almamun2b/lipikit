@@ -3,7 +3,9 @@
  * server sanitizer.
  */
 export * from './block-style';
+export { cleanDoc } from './clean-doc';
 export * from './color';
+export * from './color-convert';
 export * from './contrast';
 export { COLOR_NAMES, defaultContent, mergeDeep, resolveContent, themeSwatches } from './defaults';
 export * from './document';

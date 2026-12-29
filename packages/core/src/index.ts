@@ -3,6 +3,8 @@ export * from './i18n';
 export * from './kernel/context';
 export * from './kernel/define';
 export * from './kernel/kit';
+export * from './kernel/output';
+export * from './kernel/preferences';
 export * from './kernel/resolve';
 export { ariaKeys, isMac, keysLabel, matchesShortcut } from './kernel/shortcuts';
 export * from './kernel/toolbar';

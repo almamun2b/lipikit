@@ -18,6 +18,8 @@ export interface SymbolGroup {
 
 export type SymbolKind = 'characters' | 'emoji';
 
+export { recentSymbols, rememberSymbol } from './recent';
+
 const read = (groups: { name: string; items: string[][] }[]): SymbolGroup[] =>
   groups.map(({ name, items }) => ({
     name,

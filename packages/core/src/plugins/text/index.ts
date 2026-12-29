@@ -161,12 +161,14 @@ const colorTools: Tool[] = [
     group: 'color',
     section: 'text',
     panel: 'ink',
+    optionsLabel: 'color.ink',
     color: lastInk,
     run: (context) => context.editor.chain().focus().setColor(lastInk(context)).run(),
   },
   mark('highlight', 'highlight', 'Mod+Shift+H', {
     group: 'color',
     panel: 'mark',
+    optionsLabel: 'color.mark',
     color: (context) => lastMark(context) ?? 'var(--kolom-color-accent)',
     run: (context) => {
       const color = lastMark(context);

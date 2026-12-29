@@ -34,7 +34,9 @@ export function resolveTool(
     ...(keys ? { shortcut: keys } : {}),
     ...(tool.panel ? { panel: tool.panel } : {}),
     ...(disabled && tool.disabledReason ? { reason: t(tool.disabledReason) } : {}),
-    ...(options ? { options, optionsLabel: t(tool.optionsLabel ?? tool.label) } : {}),
+    ...(options ? { options } : {}),
+    // What ▾ is called: the list of choices, or the panel.
+    ...(options || tool.optionsLabel ? { optionsLabel: t(tool.optionsLabel ?? tool.label) } : {}),
     ...(color ? { color } : {}),
     run: () => tool.run?.(context),
   };
