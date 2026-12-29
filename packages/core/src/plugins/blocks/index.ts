@@ -253,7 +253,7 @@ export const blocksPlugin = definePlugin({
       at(context, range).toggleBlockquote().run(),
     ),
     simple('callout', 'note tip info box', 'callout', (context, range) =>
-      at(context, range).wrapIn('callout').run(),
+      at(context, range).toggleWrap('callout').run(),
     ),
     simple('codeBlock', 'pre snippet code', 'code-block', (context, range) =>
       at(context, range).toggleCodeBlock().run(),
@@ -277,7 +277,12 @@ export const blocksPlugin = definePlugin({
       icon: 'code-block',
       isActive: ({ editor }) => editor.isActive('codeBlock'),
     }),
-    blockTool('callout', { group: 'insert', section: 'insert', late: false }),
+    blockTool('callout', {
+      group: 'insert',
+      section: 'insert',
+      late: false,
+      isActive: ({ editor }) => editor.isActive('callout'),
+    }),
     blockTool('divider', { group: 'insert', section: 'insert', late: false }),
   ],
 });

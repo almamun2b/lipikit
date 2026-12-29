@@ -189,8 +189,9 @@ export const textPlugin = definePlugin({
     textColor(content),
     FontSize,
     fontFamily(content),
-    Subscript,
-    Superscript,
+    // Text is raised or lowered, never both: each takes the place of the other.
+    Subscript.extend({ excludes: 'subscript superscript' }),
+    Superscript.extend({ excludes: 'subscript superscript' }),
     Typography,
     FormatPainter,
   ],
