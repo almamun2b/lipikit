@@ -1,5 +1,7 @@
 import type { ToolbarInput } from '../kernel/toolbar';
 
+export * from './menus';
+
 export interface Preset {
   /** `|` separates groups. What doesn't fit the width moves into the `+` menu. */
   toolbar: ToolbarInput;
@@ -7,6 +9,10 @@ export interface Preset {
   moreMenu: string;
   /** The line under the text. */
   statusBar: string;
+  /** Whether the preset has a menubar. */
+  menubar?: boolean;
+  /** Whether right-click in a table or a link opens the editor's own menu. */
+  contextMenu?: boolean;
 }
 
 const HISTORY = 'undo redo';
@@ -59,6 +65,8 @@ export const presets = {
     moreMenu:
       'video audio quote code codeBlock callout divider characters emoji date up down ltr rtl source check spellcheck invisible help preview',
     statusBar: `path | ${COUNTS}`,
+    menubar: true,
+    contextMenu: true,
   },
   /** Everything. */
   full: {
@@ -75,6 +83,7 @@ export const presets = {
     ].join(' | '),
     moreMenu: RARE,
     statusBar: `path | ${COUNTS}`,
+    contextMenu: true,
   },
 } satisfies Record<string, Preset>;
 

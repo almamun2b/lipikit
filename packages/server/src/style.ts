@@ -57,6 +57,12 @@ export function styleOf(content: ContentConfig, tag: string, attribs: Attribs): 
     if (background && isCustomColor(background)) keep('color', textOn(background));
   } else if (tag === 'img' || tag === 'video' || tag === 'iframe') {
     return mediaSizeAttrs(attribs.width, attribs.height).style ?? '';
+  } else if (tag === 'th' || tag === 'td') {
+    const background = colorOf(content, 'mark', given.get('background-color'));
+    keep('background-color', background);
+    if (background && isCustomColor(background)) keep('color', textOn(background));
+  } else if (tag === 'col') {
+    keep('width', /^\d{1,4}px$/.exec(given.get('width') ?? '')?.[0]);
   } else if (tag === 'audio') {
     return audioWidthAttrs(audioWidth(attribs.style)).style ?? '';
   }

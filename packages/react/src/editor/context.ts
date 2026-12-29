@@ -9,6 +9,7 @@ import type { Autosave } from './use-autosave';
 /** Every styled piece of the editor: `classNames` adds classes to it. */
 export type Part =
   | 'root'
+  | 'menubar'
   | 'toolbar'
   | 'toolbar-group'
   | 'button'

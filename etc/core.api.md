@@ -139,6 +139,9 @@ export const builtinPlugins: readonly KolomPlugin[];
 // @public (undocumented)
 export const CASES: readonly ["upper", "lower", "title", "sentence"];
 
+// @public (undocumented)
+export const CELL_ALIGNS: readonly ["middle", "bottom"];
+
 // @public
 export function changeCase(text: string, to: LetterCase, before?: string): string;
 
@@ -268,10 +271,25 @@ export interface ContentConfig {
     };
     // (undocumented)
     numberStyles: readonly ListStyle[];
+    tableColumnResize: boolean;
     // (undocumented)
     textColors: readonly ColorSwatch[];
     // (undocumented)
     wordsPerMinute: number;
+}
+
+// @public
+export interface ContextMenuLayout {
+    // (undocumented)
+    groups: readonly (readonly string[])[];
+    // (undocumented)
+    in: string;
+}
+
+// @public
+export interface ContextMenuSpec {
+    in: string;
+    items: string;
 }
 
 // @public
@@ -333,6 +351,12 @@ export const dateTimePlugin: KolomPlugin;
 
 // @public (undocumented)
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends Primitive | readonly unknown[] | ((...args: never[]) => unknown) ? T[K] : DeepPartial<T[K]>; };
+
+// @public (undocumented)
+export const DEFAULT_CONTEXT_MENU: readonly ContextMenuSpec[];
+
+// @public (undocumented)
+export const DEFAULT_MENUS: readonly MenuSpec[];
 
 // @public (undocumented)
 export const defaultContent: ContentConfig;
@@ -412,6 +436,29 @@ export const en: {
     readonly 'section.text': "Text";
     readonly 'section.paragraph': "Paragraph";
     readonly 'section.tools': "Tools";
+    readonly 'table.cellColor': "Cell colour";
+    readonly 'table.noColor': "No colour";
+    readonly 'table.cellAlign': "Cell alignment";
+    readonly 'table.align.top': "Top";
+    readonly 'table.align.middle': "Middle";
+    readonly 'table.align.bottom': "Bottom";
+    readonly 'table.columnWidth': "Column width";
+    readonly 'table.width.auto': "Fit the text";
+    readonly 'table.width.narrow': "Narrow";
+    readonly 'table.width.medium': "Medium";
+    readonly 'table.width.wide': "Wide";
+    readonly 'table.style': "Table style";
+    readonly 'table.look.striped': "Striped";
+    readonly 'table.look.plain': "Plain";
+    readonly 'table.look.borderless': "No borders";
+    readonly 'menubar.label': "{label}: menus";
+    readonly 'menubar.edit': "Edit";
+    readonly 'menubar.view': "View";
+    readonly 'menubar.insert': "Insert";
+    readonly 'menubar.format': "Format";
+    readonly 'menubar.table': "Table";
+    readonly 'menubar.help': "Help";
+    readonly 'menu.context': "Actions here";
     readonly 'status.words': "{count} words";
     readonly 'status.characters': "{count} characters";
     readonly 'status.charactersOf': "{count} of {limit} characters";
@@ -860,9 +907,11 @@ export interface Kit {
     // (undocumented)
     content: ContentConfig;
     context: (editor: Editor) => ToolContext;
+    contextMenu: readonly ContextMenuLayout[];
     createExtensions: (ui?: UiExtensions) => Extensions;
     // (undocumented)
     locale: string;
+    menubar: readonly MenuLayout[];
     moreMenu: readonly string[] | null;
     shortcutOf: (id: string) => string | undefined;
     statusBar: string;
@@ -884,9 +933,11 @@ export interface KolomOptions {
     // (undocumented)
     adapters?: Adapters;
     content?: DeepPartial<ContentConfig>;
+    contextMenu?: boolean | readonly ContextMenuSpec[];
     exclude?: readonly string[];
     extensions?: Extensions;
     locale?: string;
+    menubar?: boolean | readonly MenuSpec[];
     messages?: MessageCatalog;
     moreMenu?: string | false;
     // (undocumented)
@@ -1107,6 +1158,25 @@ export interface MentionSource {
 }
 
 // @public
+export interface MenuLayout {
+    // (undocumented)
+    groups: readonly (readonly string[])[];
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    label: string;
+}
+
+// @public
+export interface MenuSpec {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    items: string;
+    label: string;
+}
+
+// @public
 export function mergeDeep<T>(base: T, over: unknown): T;
 
 // @public
@@ -1177,6 +1247,8 @@ export interface PluginContext {
 
 // @public (undocumented)
 export interface Preset {
+    contextMenu?: boolean;
+    menubar?: boolean;
     moreMenu: string;
     statusBar: string;
     toolbar: ToolbarInput;
@@ -1206,11 +1278,14 @@ export const presets: {
         toolbar: string;
         moreMenu: string;
         statusBar: string;
+        menubar: true;
+        contextMenu: true;
     };
     full: {
         toolbar: string;
         moreMenu: string;
         statusBar: string;
+        contextMenu: true;
     };
 };
 
@@ -1295,6 +1370,12 @@ export const selectedMedia: (editor: Editor) => Node_2 | null;
 export function setAlign(editor: Editor, side: TextSide): boolean;
 
 // @public
+export function setCells(editor: Editor, name: 'background' | 'valign', value: string | null): void;
+
+// @public
+export function setColumnWidth(editor: Editor, width: number | null): void;
+
+// @public
 export function setDirection(editor: Editor, dir: TextDir): boolean;
 
 // @public
@@ -1311,6 +1392,9 @@ export function setLineHeight(editor: Editor, height: string | null): boolean;
 
 // @public
 export function setListStyle(editor: Editor, kind: ListKind, style: string): boolean;
+
+// @public
+export function setTableStyle(editor: Editor, style: string | null): void;
 
 // @public (undocumented)
 export function setTextColor(context: ToolContext, color: string | null): boolean;
@@ -1386,6 +1470,12 @@ export interface SymbolItem {
 
 // @public (undocumented)
 export type SymbolKind = 'characters' | 'emoji';
+
+// @public (undocumented)
+export const TABLE_STYLES: readonly ["plain", "borderless"];
+
+// @public
+export const TABLE_TOOL_IDS: string[];
 
 // @public (undocumented)
 export const tablePlugin: KolomPlugin;
@@ -1499,6 +1589,7 @@ export interface ToolMemory {
 export interface ToolOption {
     // (undocumented)
     active?: boolean;
+    color?: string;
     // (undocumented)
     disabled?: boolean;
     fontFamily?: string;

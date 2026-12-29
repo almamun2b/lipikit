@@ -57,7 +57,7 @@ Every part has a class `kolom-<part>` and `data-part="<part>"`; state is
 `data-state`, `data-active`, `data-disabled`. `classNames={{ part: '…' }}` adds
 classes. Parts: `root`, `toolbar`, `toolbar-group`, `button`,
 `split-button`, `popover`, `menu`, `menu-item`, `dialog`, `find-panel`,
-`scroller`, `content`, `bubble-menu`, `suggestion-menu`, `status-bar`, `draft-banner`, `toast`.
+`menubar`, `scroller`, `content`, `bubble-menu`, `suggestion-menu`, `status-bar`, `draft-banner`, `toast`.
 
 ## Behaviour
 

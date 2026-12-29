@@ -1,5 +1,5 @@
 ---
-title: Toolbar and shortcuts
+title: Toolbar, menus and shortcuts
 ---
 
 ## Write your own
@@ -31,9 +31,59 @@ there; `moreMenu={false}` removes the menu.
 | Blocks    | `bulletList` `orderedList` `taskList` `quote` `codeBlock` `callout` `divider` `table`                              |
 | Insert    | `link` `image` `video` `audio` `characters` `emoji` `date`                                                         |
 | Document  | `find` `source` `preview` `check` `spellcheck` `invisible` `help` `fullscreen`                                     |
+| Table     | See [Tables](#tables)                                                                                              |
 
 `image`, `video` and `audio` offer uploads and your library only when you give those
 [adapters](./media.md), and `preview` appears only with a `preview` adapter.
+
+## Menubar
+
+A row of named menus, as in a word processor. It is on in the `document` preset.
+
+```tsx
+<KolomEditor menubar />
+<KolomEditor menubar={false} preset="document" />
+<KolomEditor menubar={[{ id: 'mine', label: 'Mine', items: 'bold italic | link' }]} />
+```
+
+`items` are tool names, `|` draws a line, and `label` is a [message key](./languages.md) or the
+text itself. The arrow keys walk the menus. Fields of the bar (block type, font, size) have no
+menu row. The `<kolom-editor>` element takes a `menubar` attribute.
+
+## Right-click menu
+
+In the `full` (default) and `document` presets, a right-click in a table or on a link opens the
+editor's own menu; so do the menu key and `Shift+F10`. Everywhere else, with `Shift` held, and on
+a touch screen, the browser's menu is shown, so spelling suggestions stay.
+
+```tsx
+<KolomEditor contextMenu={false} />
+<KolomEditor
+  contextMenu={[
+    { in: 'selection', items: 'bold italic | link' },
+    { in: 'table', items: 'tableRowAfter tableColumnAfter | tableDelete' },
+  ]}
+/>
+```
+
+`in` is a node or mark name, `selection` for selected text, or `*` for anywhere. Tools that
+can't be used at that place are left out. The element's attribute is `contextmenu-tools`.
+
+## Tables
+
+The menu over a table (and the Table menu of the menubar) holds these tools:
+
+| Names                                                                   | What they do                             |
+| ----------------------------------------------------------------------- | ---------------------------------------- |
+| `tableRowBefore` `tableRowAfter` `tableColumnBefore` `tableColumnAfter` | add rows and columns                     |
+| `tableMerge` `tableSplit`                                               | merge and split cells                    |
+| `tableHeaderRow` `tableHeaderColumn`                                    | header cells                             |
+| `tableCellColor` `tableCellAlign`                                       | a highlight colour, top/middle/bottom    |
+| `tableColumnWidth` `tableStyle`                                         | column width; striped, plain, no borders |
+| `tableRowDelete` `tableColumnDelete` `tableDelete`                      | delete                                   |
+
+With a mouse, drag the edge of a column to size it. `content={{ tableColumnResize: false }}`
+turns widths off.
 
 ## Keyboard shortcuts
 

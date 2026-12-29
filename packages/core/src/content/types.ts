@@ -52,6 +52,8 @@ export interface ContentConfig {
   customColors: boolean;
   lineHeights: readonly string[];
   maxIndent: number;
+  /** Whether the edges of table columns can be dragged; the widths are stored. */
+  tableColumnResize: boolean;
   bulletStyles: readonly ListStyle[];
   numberStyles: readonly ListStyle[];
   codeLanguages: readonly { value: string; label: string }[];

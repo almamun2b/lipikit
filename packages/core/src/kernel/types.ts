@@ -97,6 +97,8 @@ export interface ToolOption {
   icon?: string;
   /** Drawn before the name: "i, ii, iii". */
   sample?: string;
+  /** A swatch of this colour is drawn before the label. */
+  color?: string;
   /** Draws the label in this font. */
   fontFamily?: string;
   group?: string;

@@ -57,7 +57,7 @@ export class KolomEditorElement extends Base {
     // (undocumented)
     get name(): string;
     // (undocumented)
-    static observedAttributes: ("preset" | "toolbar" | "locale" | "theme" | "label" | "placeholder" | "readonly" | "required" | "dir" | "lang" | "unstyled" | "statusbar" | "bubble-menus" | "autosave")[];
+    static observedAttributes: ("preset" | "toolbar" | "locale" | "theme" | "label" | "placeholder" | "readonly" | "required" | "dir" | "lang" | "unstyled" | "statusbar" | "menubar" | "contextmenu-tools" | "bubble-menus" | "autosave")[];
     get options(): KolomElementOptions;
     set options(options: KolomElementOptions);
     // (undocumented)

@@ -1,12 +1,12 @@
-import { TableKit } from '@tiptap/extension-table';
-
 import { definePlugin } from '../../kernel/define';
 import { at } from '../blocks';
 
+import { tableNodes } from './nodes';
+import { tableTools } from './tools';
+
 export const tablePlugin = definePlugin({
   name: 'table',
-  // Fixed column widths: the site lays tables out itself.
-  extensions: () => [TableKit.configure({ table: { resizable: false } })],
+  extensions: ({ content }) => tableNodes(content),
   blocks: [
     {
       id: 'table',
@@ -30,5 +30,10 @@ export const tablePlugin = definePlugin({
       isActive: ({ editor }) => editor.isActive('table'),
       run: (context) => context.blocks.find((b) => b.id === 'table')?.run(context),
     },
+    ...tableTools,
   ],
 });
+
+export * from './commands';
+export { CELL_ALIGNS, TABLE_STYLES } from './nodes';
+export { TABLE_TOOL_IDS } from './tools';

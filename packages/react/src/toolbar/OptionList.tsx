@@ -17,6 +17,7 @@ export function OptionList({
       key={option.id}
       icon={option.icon}
       sample={option.sample}
+      color={option.color}
       wideSample={wideSample}
       shortcut={option.shortcut}
       active={option.active}

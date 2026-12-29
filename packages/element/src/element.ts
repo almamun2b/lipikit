@@ -24,6 +24,8 @@ const ATTRIBUTES = [
   'lang',
   'unstyled',
   'statusbar',
+  'menubar',
+  'contextmenu-tools',
   'bubble-menus',
   'autosave',
 ] as const;
@@ -213,6 +215,11 @@ export class KolomEditorElement extends Base {
       theme: mode ? { ...options.theme, mode } : undefined,
       unstyled: this.hasAttribute('unstyled') ? this.#flag('unstyled', false) : undefined,
       statusBar: this.#statusBar(),
+      menubar: this.hasAttribute('menubar') ? this.#flag('menubar', true) : undefined,
+      // `contextmenu` is an attribute of HTML itself, so this one has a longer name.
+      contextMenu: this.hasAttribute('contextmenu-tools')
+        ? this.#flag('contextmenu-tools', true)
+        : undefined,
       // The browser draft; a `save` function comes through `options.autosave`.
       autosave: text('autosave') ? { ...options.autosave, key: text('autosave')! } : undefined,
       bubbleMenus: this.hasAttribute('bubble-menus') ? this.#flag('bubble-menus', true) : undefined,

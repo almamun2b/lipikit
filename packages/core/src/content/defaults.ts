@@ -67,6 +67,7 @@ export const defaultContent: ContentConfig = {
   customColors: true,
   lineHeights: ['1', '1.15', '1.3', '1.5', '1.75', '2', '2.5'],
   maxIndent: 6,
+  tableColumnResize: true,
   bulletStyles: [
     { value: 'disc', label: 'list.disc', sample: '●' },
     { value: 'circle', label: 'list.circle', sample: '○' },

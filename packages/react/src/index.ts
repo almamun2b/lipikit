@@ -21,6 +21,8 @@ export { KolomFindPanel } from './find/FindPanel';
 export { defaultIcons, Icon } from './icons';
 export type { ControlRenderer, PanelRenderer } from './toolbar/BarTool';
 export { splitRow } from './toolbar/split';
+export { KolomContextMenu } from './toolbar/ContextMenu';
+export { KolomMenubar } from './toolbar/Menubar';
 export { KolomToolbar, type ToolbarProps } from './toolbar/Toolbar';
 export { Button, DefaultButton, type ButtonProps } from './ui/button';
 export { DefaultDialog, Dialog, type DialogProps } from './ui/dialog';
@@ -39,6 +41,8 @@ export {
   type Editor,
   type KolomOptions,
   type KolomPlugin,
+  type ContextMenuSpec,
+  type MenuSpec,
   type MediaAdapter,
   type MediaItem,
   type RichDoc,

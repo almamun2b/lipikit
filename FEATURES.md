@@ -85,8 +85,10 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | Date and time                                     | ✅     | `writing.test`; e2e `the date is written…`           |
 | Hidden characters                                 | ✅     | e2e `hidden characters…`                             |
 | Keyboard shortcut help                            | ✅     | `features.test`; e2e `Ctrl+/…`                       |
-| Menubar · context menu                            | ⬜     |                                                      |
-| Table properties and column resize                | ⬜     |                                                      |
+| Menubar, your own menus                           | ✅     | `features.test`; e2e `menus.spec`                    |
+| Right-click menu in tables and links              | ✅     | e2e `menus.spec`                                     |
+| Table cell colour and alignment, table looks      | ✅     | e2e `a cell gets a colour…`                          |
+| Table column widths, by choice and by dragging    | ✅     | e2e `a column is widened…`                           |
 | Image crop and rotate · more embed providers      | ⬜     |                                                      |
 | Anchor · table of contents · footnotes · details  | ⬜     |                                                      |
 | Math · templates · Markdown · Word/Docs paste     | ⬜     |                                                      |

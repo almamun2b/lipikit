@@ -16,6 +16,7 @@ import {
   useContext,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -28,6 +29,7 @@ import {
 import { useKolom } from '../editor/context';
 import { Icon } from '../icons';
 
+import { horizontalKeys } from './direction';
 import { afterClose, usePlacement } from './popover';
 
 interface MenuContextValue {
@@ -48,6 +50,13 @@ export interface MenuProps {
   label: string;
   placement?: Placement;
   className?: string;
+  /** Give both to open and close it yourself, as a menubar does. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** A point of the window to open at, in place of beside the trigger. */
+  at?: { x: number; y: number } | null;
+  /** Left or right pressed inside the menu: -1 or 1, mirrored in right-to-left text. */
+  onSideArrow?: (step: -1 | 1) => void;
 }
 
 /** A list of actions behind a button, with the keys of the WAI-ARIA menu pattern. */
@@ -57,9 +66,21 @@ export function Menu({
   label,
   placement = 'bottom-start',
   className,
+  open: controlled,
+  onOpenChange,
+  onSideArrow,
+  at,
 }: MenuProps) {
   const { part, rootElement } = useKolom();
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = controlled ?? own;
+  const setOpen = useCallback(
+    (next: boolean) => {
+      setOwn(next);
+      onOpenChange?.(next);
+    },
+    [onOpenChange],
+  );
   const { refs, floatingStyles, context } = usePlacement(open, setOpen, placement);
   // The trigger may have a ref of its own.
   const reference = useMergeRefs([refs.setReference, trigger.props.ref]);
@@ -72,6 +93,12 @@ export function Menu({
     useListNavigation(context, { listRef, activeIndex, onNavigate: setActiveIndex, loop: true }),
   ]);
   const menu = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    if (!open || !at) return;
+    refs.setPositionReference({
+      getBoundingClientRect: () => new DOMRect(at.x, at.y, 0, 0),
+    });
+  }, [open, at, refs]);
 
   // Rows can appear and go (a row that unfolds), so the list is read again after every draw.
   useEffect(() => {
@@ -99,6 +126,19 @@ export function Menu({
   );
 
   const onKeyDown = (event: KeyboardEvent) => {
+    const { back, onward } = horizontalKeys(event.target as Element);
+    if (onSideArrow && (event.key === back || event.key === onward)) {
+      event.preventDefault();
+      event.stopPropagation();
+      onSideArrow(event.key === onward ? 1 : -1);
+      return;
+    }
+    // In a menubar Tab closes the menu and goes back to its name.
+    if (onSideArrow && event.key === 'Tab') {
+      event.preventDefault();
+      setOpen(false);
+      return;
+    }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     const items = itemsOf(menu.current);
     const index = items.indexOf(event.target as HTMLElement);
@@ -116,8 +156,9 @@ export function Menu({
   return (
     <>
       {cloneElement(trigger, getReferenceProps({ ...trigger.props, ref: reference }))}
+      {/* A menubar may hold only menu names, so no tab stops are added beside this one. */}
       {open ? (
-        <FloatingPortal root={rootElement}>
+        <FloatingPortal root={rootElement} preserveTabOrder={!onSideArrow}>
           <FloatingFocusManager context={context} modal={false} initialFocus={-1}>
             <div
               ref={floating}
@@ -149,6 +190,8 @@ export interface MenuItemProps {
   /** Drawn before the name: "i, ii, iii". */
   sample?: string | undefined;
   wideSample?: boolean;
+  /** A swatch of this colour. */
+  color?: string | undefined;
   shortcut?: string | undefined;
   active?: boolean | undefined;
   disabled?: boolean | undefined;
@@ -164,6 +207,7 @@ export function MenuItem({
   icon,
   sample,
   wideSample,
+  color,
   shortcut,
   active,
   disabled,
@@ -196,6 +240,13 @@ export function MenuItem({
       }}
     >
       {icon ? <Icon name={icon} /> : null}
+      {color ? (
+        <span
+          aria-hidden="true"
+          className={cx('kolom-menu-swatch')}
+          style={{ background: color }}
+        />
+      ) : null}
       {sample ? (
         <span
           aria-hidden="true"
@@ -214,6 +265,11 @@ export function MenuItem({
       {unfolds ? <Icon name="chevron-down" className="kolom-menu-chevron" /> : null}
     </button>
   );
+}
+
+export function MenuSeparator() {
+  const { cx } = useKolom();
+  return <div role="separator" className={cx('kolom-menu-separator')} />;
 }
 
 export function MenuHeading({ children }: { children: ReactNode }) {

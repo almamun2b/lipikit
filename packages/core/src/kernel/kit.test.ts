@@ -57,7 +57,13 @@ describe('presets', () => {
 
   it('the full preset reaches every tool', () => {
     const kit = createKit({ preset: 'full' });
-    const reached = new Set([...kit.toolbar.flat(2), ...(kit.moreMenu ?? [])]);
+    // The menubar is optional and holds what only makes sense in a place, such as table tools.
+    const menus = createKit({ preset: 'full', menubar: true }).menubar;
+    const reached = new Set([
+      ...kit.toolbar.flat(2),
+      ...(kit.moreMenu ?? []),
+      ...menus.flatMap((menu) => menu.groups.flat()),
+    ]);
     expect([...kit.tools.keys()].filter((id) => !reached.has(id))).toEqual([]);
   });
 });

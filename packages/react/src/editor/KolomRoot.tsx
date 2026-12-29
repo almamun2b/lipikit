@@ -68,6 +68,8 @@ function useKit(options: KolomOptions) {
     options.content,
     options.placeholder,
     options.statusBar,
+    options.menubar,
+    options.contextMenu,
     sources.map((source) => source.char ?? '@'),
     options.plugins?.map((plugin) => plugin.name),
     options.extensions?.map((extension) => extension.name),

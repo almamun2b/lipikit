@@ -42,7 +42,15 @@ const tableAt = (editor: Editor) => {
 };
 
 /** Over selected text: the common marks. Over a table, code or a picture: its own controls. */
-export function KolomBubbleMenus({ textTools = TEXT_TOOLS }: { textTools?: readonly string[] }) {
+export function KolomBubbleMenus({
+  textTools = TEXT_TOOLS,
+  tableTools,
+}: {
+  /** The tools over selected text, by name. */
+  textTools?: readonly string[];
+  /** The tools over a table, by name. */
+  tableTools?: readonly string[];
+}) {
   const { editor, scroller, part, tool, t } = useKolom();
   useEditorVersion(editor);
   // A text that starts with a picture opens with it selected; its menu waits until the author
@@ -159,7 +167,12 @@ export function KolomBubbleMenus({ textTools = TEXT_TOOLS }: { textTools?: reado
         )}
       </BubbleMenu>
       <BubbleMenu {...menus.table}>
-        {menu('kolom-bubble-table', editor.isActive('table') ? <TableButtons /> : null)}
+        {menu(
+          'kolom-bubble-table',
+          editor.isActive('table') ? (
+            <TableButtons {...(tableTools ? { tools: tableTools } : {})} />
+          ) : null,
+        )}
       </BubbleMenu>
       <BubbleMenu {...menus.code}>
         {menu('kolom-bubble-code', editor.isActive('codeBlock') ? <CodeLanguage /> : null)}

@@ -229,3 +229,17 @@ describe('helpers', () => {
     expect(out).toContain('</table></div>');
   });
 });
+
+describe('tables', () => {
+  it('keeps widths, cell colours and looks, and nothing else', () => {
+    const clean = sanitize(
+      '<table data-style="plain" data-x="1"><colgroup><col style="width: 120px; color: red"></colgroup><tbody><tr><td colwidth="120" data-valign="middle" style="background-color: var(--kolom-mark-green); position: fixed"><p>a</p></td><td colwidth="x" data-valign="up" style="background-color: url(x)"><p>b</p></td></tr></tbody></table>',
+    );
+    expect(clean).toContain('data-style="plain"');
+    expect(clean).toContain('<col style="width:120px"');
+    expect(clean).toContain('colwidth="120"');
+    expect(clean).toContain('data-valign="middle"');
+    expect(clean).toContain('background-color:var(--kolom-mark-green)');
+    expect(clean).not.toMatch(/position|url\(|data-x|colwidth="x"|data-valign="up"|color: ?red/);
+  });
+});

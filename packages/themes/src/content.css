@@ -249,6 +249,20 @@
   :where(.kolom-content) table > :last-child > tr:last-child > :last-child {
     border-end-end-radius: calc(var(--kolom-radius-lg) - 1px);
   }
+  :where(.kolom-content) table[data-style='plain'] tr:nth-child(odd) > td {
+    background-color: transparent;
+  }
+  :where(.kolom-content) table[data-style='borderless'],
+  :where(.kolom-content) table[data-style='borderless'] :where(th, td) {
+    border-width: 0;
+    background-color: transparent;
+  }
+  :where(.kolom-content) :where(td, th)[data-valign='middle'] {
+    vertical-align: middle;
+  }
+  :where(.kolom-content) :where(td, th)[data-valign='bottom'] {
+    vertical-align: bottom;
+  }
   :where(.kolom-content) th {
     background: color-mix(in srgb, var(--kolom-color-accent) 14%, transparent);
     font-weight: 600;

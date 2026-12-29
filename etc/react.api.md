@@ -8,6 +8,7 @@ import { Adapters } from '@kolom-editor/core';
 import { AutosaveOptions } from '@kolom-editor/core';
 import { ButtonHTMLAttributes } from 'react';
 import { ComponentType } from 'react';
+import { ContextMenuSpec } from '@kolom-editor/core';
 import { createKit } from '@kolom-editor/core';
 import { CSSProperties } from 'react';
 import { dateTime } from '@kolom-editor/core';
@@ -28,6 +29,7 @@ import { MediaAdapter } from '@kolom-editor/core';
 import { MediaItem } from '@kolom-editor/core';
 import { MentionItem } from '@kolom-editor/core';
 import { MentionSource } from '@kolom-editor/core';
+import { MenuSpec } from '@kolom-editor/core';
 import { MessageKey } from '@kolom-editor/core';
 import { Placement } from '@floating-ui/react';
 import { ReactElement } from 'react';
@@ -88,6 +90,8 @@ export interface Components {
     // (undocumented)
     Dialog?: ComponentType<DialogProps>;
 }
+
+export { ContextMenuSpec }
 
 // @public
 export type ControlRenderer = (tool: ToolState) => ReactNode;
@@ -160,10 +164,16 @@ export function Icon(input: {
 // @public
 export function KolomBubbleMenus(input: {
     textTools?: readonly string[];
+    tableTools?: readonly string[];
 }): JSX.Element | null;
 
 // @public
 export function KolomContent(): JSX.Element;
+
+// @public
+export function KolomContextMenu(input: {
+    panels?: Readonly<Record<string, PanelRenderer>>;
+}): JSX.Element | null;
 
 // @public (undocumented)
 export interface KolomContextValue {
@@ -249,6 +259,11 @@ export interface KolomHandle {
         error: string;
     }>;
 }
+
+// @public
+export function KolomMenubar(input: {
+    panels?: Readonly<Record<string, PanelRenderer>>;
+}): JSX.Element | null;
 
 export { KolomOptions }
 
@@ -336,6 +351,7 @@ export interface MenuItemProps {
     active?: boolean | undefined;
     // (undocumented)
     children: ReactNode;
+    color?: string | undefined;
     // (undocumented)
     disabled?: boolean | undefined;
     expanded?: boolean;
@@ -356,6 +372,10 @@ export interface MenuItemProps {
 
 // @public (undocumented)
 export interface MenuProps {
+    at?: {
+        x: number;
+        y: number;
+    } | null;
     // (undocumented)
     children: ReactNode;
     // (undocumented)
@@ -363,16 +383,22 @@ export interface MenuProps {
     // (undocumented)
     label: string;
     // (undocumented)
+    onOpenChange?: (open: boolean) => void;
+    onSideArrow?: (step: -1 | 1) => void;
+    open?: boolean;
+    // (undocumented)
     placement?: Placement;
     // (undocumented)
     trigger: ReactElement<TriggerProps$1>;
 }
 
+export { MenuSpec }
+
 // @public
 export type PanelRenderer = (close: () => void) => ReactNode;
 
 // @public
-export type Part = 'root' | 'toolbar' | 'toolbar-group' | 'button' | 'split-button' | 'popover' | 'menu' | 'menu-item' | 'dialog' | 'find-panel' | 'scroller' | 'content' | 'bubble-menu' | 'suggestion-menu' | 'status-bar' | 'draft-banner' | 'toast';
+export type Part = 'root' | 'menubar' | 'toolbar' | 'toolbar-group' | 'button' | 'split-button' | 'popover' | 'menu' | 'menu-item' | 'dialog' | 'find-panel' | 'scroller' | 'content' | 'bubble-menu' | 'suggestion-menu' | 'status-bar' | 'draft-banner' | 'toast';
 
 // @public
 export function Popover(input: PopoverProps): JSX.Element;

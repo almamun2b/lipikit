@@ -137,3 +137,38 @@ test('undo and redo walk through the changes, and words are counted', async ({ p
   await press(page, 'Redo');
   await expect(text(page)).toContainText('one two three');
 });
+
+const TABLE =
+  '<table><tbody><tr><th><p>A</p></th><th><p>B</p></th></tr><tr><td><p>c</p></td><td><p>d</p></td></tr></tbody></table><p>after</p>';
+
+test('a cell gets a colour and a place, and the table a look', async ({ page }) => {
+  await begin(page, TABLE);
+  await text(page).getByText('c', { exact: true }).click();
+  const menu = page.locator('[data-part="bubble-menu"].kolom-bubble-table');
+  const choose = async (tool: string, option: string) => {
+    await menu.getByRole('button', { name: tool }).click();
+    await page.getByRole('menuitem', { name: option, exact: true }).click();
+  };
+  await choose('Cell colour', 'Green');
+  await stored(page, /<td[^>]*background-color: var\(--kolom-mark-green\)[^>]*><p>c<\/p>/);
+  await choose('Cell alignment', 'Middle');
+  await stored(page, 'data-valign="middle"');
+  await choose('Table style', 'No borders');
+  await stored(page, /<table[^>]*data-style="borderless"/);
+  await expect(text(page).locator('table')).toHaveAttribute('data-style', 'borderless');
+  await choose('Column width', 'Medium');
+  await stored(page, /colwidth="200"/);
+});
+
+test('a column is widened by dragging its edge', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'on a phone the column width choices are used');
+  await begin(page, TABLE);
+  const cell = text(page).getByRole('cell', { name: 'c', exact: true });
+  const box = (await cell.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2);
+  await expect(page.locator('.column-resize-handle').first()).toBeAttached();
+  await page.mouse.down();
+  await page.mouse.move(box.x + 150, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await stored(page, /colwidth="1[45]\d"/);
+});

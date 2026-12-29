@@ -1,6 +1,8 @@
 import { KolomBubbleMenus } from '../bubble/BubbleMenus';
 import { KolomDialogs, type DialogRenderer } from '../dialogs/Dialogs';
 import { KolomFindPanel } from '../find/FindPanel';
+import { KolomContextMenu } from '../toolbar/ContextMenu';
+import { KolomMenubar } from '../toolbar/Menubar';
 import { KolomToolbar, type ToolbarProps } from '../toolbar/Toolbar';
 
 import { KolomContent } from './KolomContent';
@@ -31,6 +33,7 @@ export function KolomEditor({
   const editable = props.editable ?? true;
   return (
     <KolomRoot {...props}>
+      {editable ? <KolomMenubar {...(panels ? { panels } : {})} /> : null}
       {editable ? (
         <KolomToolbar {...(panels ? { panels } : {})} {...(controls ? { controls } : {})} />
       ) : null}
@@ -39,6 +42,7 @@ export function KolomEditor({
       <KolomContent />
       {editable && bubbleMenus ? <KolomBubbleMenus /> : null}
       <KolomStatusBar {...(statusItems ? { items: statusItems } : {})} />
+      {editable ? <KolomContextMenu {...(panels ? { panels } : {})} /> : null}
       <KolomDialogs {...(dialogs ? { dialogs } : {})} />
       {children}
     </KolomRoot>

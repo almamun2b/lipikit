@@ -853,6 +853,15 @@
     flex-wrap: wrap;
     max-width: min(24rem, var(--kolom-menu-room, calc(100vw - 16px)));
   }
+  /* On a phone the table tools are one row to swipe, so they don't cover the table. */
+  @media (pointer: coarse) {
+    .kolom-bubble-table {
+      flex-wrap: nowrap;
+    }
+    .kolom-bubble-table > * {
+      flex: none;
+    }
+  }
   .kolom-bubble-media {
     display: block;
     width: min(20rem, var(--kolom-menu-room, calc(100vw - 16px)));
@@ -917,6 +926,51 @@
     border-block-end: 1px solid var(--kolom-color-border);
     background: var(--kolom-color-surface-sunken);
     font-size: var(--kolom-text-sm);
+  }
+  .kolom-menubar {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 2px var(--kolom-space-2);
+    border-block-end: 1px solid var(--kolom-color-border);
+    background: var(--kolom-toolbar-bg, var(--kolom-color-surface-sunken));
+    font-size: var(--kolom-text-sm);
+  }
+  .kolom-menubar + .kolom-toolbar {
+    border-radius: 0;
+  }
+  .kolom-menubar-item {
+    min-height: 28px;
+    padding: 2px var(--kolom-space-2);
+    border: 0;
+    border-radius: var(--kolom-button-radius, var(--kolom-radius-sm));
+    background: transparent;
+    color: var(--kolom-color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .kolom-menubar-item:hover,
+  .kolom-menubar-item[data-active] {
+    background: var(--kolom-color-hover);
+  }
+  @media (pointer: coarse) {
+    .kolom-menubar-item {
+      min-height: 44px;
+    }
+  }
+  .kolom-menu-separator {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--kolom-color-border);
+  }
+  .kolom-menu-swatch {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--kolom-color-border-strong);
+    border-radius: 3px;
   }
   .kolom-option-detail {
     margin-inline-start: auto;

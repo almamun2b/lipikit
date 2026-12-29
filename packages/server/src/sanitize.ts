@@ -20,12 +20,12 @@ export interface SanitizerOptions {
 const TAGS = [
   ...['p', 'br', 'hr', 'strong', 'b', 'em', 'u', 's', 'mark', 'sub', 'sup', 'code', 'pre'],
   ...['blockquote', 'ul', 'ol', 'li', 'a', 'img', 'span', 'div', 'input', 'label'],
-  ...['table', 'thead', 'tbody', 'tr', 'th', 'td'],
+  ...['table', 'thead', 'tbody', 'tr', 'th', 'td', 'colgroup', 'col'],
   ...['figure', 'figcaption', 'iframe', 'video', 'audio'],
 ];
 
 /** Tags whose `style` is rebuilt from the content rules. */
-const STYLED = /^(?:p|h[1-6]|ul|ol|span|mark|img|video|iframe|audio)$/;
+const STYLED = /^(?:p|h[1-6]|ul|ol|span|mark|img|video|iframe|audio|th|td|col)$/;
 const PLAYERS = ['iframe', 'video', 'audio'];
 
 const SIZED = ['src', 'controls', 'preload', 'width', 'height', 'style'];
@@ -42,6 +42,12 @@ function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
     else delete attribs.style;
   } else delete attribs.style;
   if ('dir' in attribs && !dirOf(attribs.dir)) delete attribs.dir;
+  if ('colwidth' in attribs && !/^\d{1,4}(?:,\d{1,4})*$/.test(attribs.colwidth!))
+    delete attribs.colwidth;
+  if ('data-valign' in attribs && !/^(?:middle|bottom)$/.test(attribs['data-valign']!))
+    delete attribs['data-valign'];
+  if (tag === 'table' && !/^(?:plain|borderless)$/.test(attribs['data-style'] ?? ''))
+    delete attribs['data-style'];
   // A refused value would otherwise leave the bare attribute behind.
   if (tag === 'span' && attribs['data-type'] !== 'mention') delete attribs['data-type'];
   if ('data-indent' in attribs && !indentOf(content, attribs['data-indent']))
@@ -147,8 +153,11 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       ol: ['start', 'style', 'dir'],
       li: ['data-type', 'data-checked'],
       input: ['type', 'disabled', 'checked', 'aria-label'],
-      th: ['colspan', 'rowspan'],
-      td: ['colspan', 'rowspan'],
+      // Column widths, cell colours and the look of the table.
+      table: [{ name: 'data-style', values: ['plain', 'borderless'] }],
+      col: ['style'],
+      th: ['colspan', 'rowspan', 'colwidth', 'style', 'data-valign'],
+      td: ['colspan', 'rowspan', 'colwidth', 'style', 'data-valign'],
     },
     allowedClasses: {
       code: [/^language-[\w-]+$/],

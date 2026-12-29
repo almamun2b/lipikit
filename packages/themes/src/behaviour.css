@@ -285,4 +285,28 @@
     height: 0;
     pointer-events: none;
   }
+
+  /* Dragging the edge of a table column. */
+  :where([data-kolom]) .ProseMirror .tableWrapper {
+    overflow-x: auto;
+  }
+  :where([data-kolom]) .ProseMirror :where(th, td) {
+    position: relative;
+  }
+  :where([data-kolom]) .column-resize-handle {
+    position: absolute;
+    inset-block: 0;
+    right: -2px;
+    z-index: 1;
+    width: 4px;
+    background: var(--kolom-color-accent);
+    pointer-events: none;
+  }
+  :where([data-kolom]) .ProseMirror.resize-cursor {
+    cursor: col-resize;
+  }
+  :where([data-kolom]) .ProseMirror .selectedCell {
+    outline: 2px solid var(--kolom-color-focus);
+    outline-offset: -2px;
+  }
 }

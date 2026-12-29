@@ -18,7 +18,15 @@ import { mentionPlugin } from '../plugins/mention';
 import { slashPlugin } from '../plugins/slash';
 import { tablePlugin } from '../plugins/table';
 import { textPlugin } from '../plugins/text';
-import { presets, type PresetName } from '../presets';
+import {
+  DEFAULT_CONTEXT_MENU,
+  DEFAULT_MENUS,
+  presets,
+  type MenuSpec,
+  type Preset,
+  type PresetName,
+  type ContextMenuSpec,
+} from '../presets';
 
 import { KolomCore } from './context';
 import { resolveTool } from './resolve';
@@ -83,6 +91,23 @@ export interface KolomOptions {
    * your own names; `|` pushes what follows to the right. `false` hides it.
    */
   statusBar?: string | boolean;
+  /** `true` for the usual menus (Edit, View, Insert…), or your own. */
+  menubar?: boolean | readonly MenuSpec[];
+  /** `true` for the usual right-click menu in tables and links, or your own. */
+  contextMenu?: boolean | readonly ContextMenuSpec[];
+}
+
+/** A menu of the menubar, with the tools that exist. */
+export interface MenuLayout {
+  id: string;
+  label: string;
+  groups: readonly (readonly string[])[];
+}
+
+/** A part of the right-click menu, with the tools that exist. */
+export interface ContextMenuLayout {
+  in: string;
+  groups: readonly (readonly string[])[];
 }
 
 export interface Kit {
@@ -95,6 +120,10 @@ export interface Kit {
   toolbar: ToolbarLayout;
   /** The items of the line under the text, such as `path | words readingTime`. */
   statusBar: string;
+  /** Empty when there is no menubar. */
+  menubar: readonly MenuLayout[];
+  /** Empty when the browser's own menu is always shown. */
+  contextMenu: readonly ContextMenuLayout[];
   /** Ids of the tools in the `+` menu; `null` when there is no menu. */
   moreMenu: readonly string[] | null;
   /** The keys of a tool after the overrides. */
@@ -118,7 +147,7 @@ const byKey = <T>(items: readonly T[], key: (item: T) => string) => [
 ];
 
 export function createKit(options: KolomOptions = {}): Kit {
-  const preset = presets[options.preset ?? 'full'];
+  const preset: Preset = presets[options.preset ?? 'full'];
   const content = resolveContent(options.content);
   const adapters = options.adapters ?? {};
   const locale = options.locale ?? 'en';
@@ -180,6 +209,27 @@ export function createKit(options: KolomOptions = {}): Kit {
     return content.limits.characters === null ? preset.statusBar : `${preset.statusBar} characters`;
   })();
 
+  // Your own menus are checked; the usual ones may name tools you left out.
+  const groupsOf = (items: string, usual: boolean) =>
+    items
+      .split('|')
+      .map((group) =>
+        group.split(/\s+/).filter((name) => name && (usual ? tools.has(name) : known(name))),
+      )
+      .filter((group) => group.length);
+  const wanted = options.menubar ?? preset.menubar ?? false;
+  const menubar = (wanted === true ? DEFAULT_MENUS : wanted || []).flatMap(
+    ({ id, label, items }) => {
+      const groups = groupsOf(items, wanted === true);
+      return groups.length ? [{ id, label, groups }] : [];
+    },
+  );
+  const right = options.contextMenu ?? preset.contextMenu ?? false;
+  const contextMenu = (right === true ? DEFAULT_CONTEXT_MENU : right || []).flatMap((spec) => {
+    const groups = groupsOf(spec.items, right === true);
+    return groups.length ? [{ in: spec.in, groups }] : [];
+  });
+
   const context = (editor: Editor): ToolContext => ({
     editor,
     content,
@@ -226,6 +276,8 @@ export function createKit(options: KolomOptions = {}): Kit {
     toolbar,
     moreMenu,
     statusBar,
+    menubar,
+    contextMenu,
     shortcutOf,
     createExtensions,
     context,
