@@ -11,3 +11,4 @@ CHANGELOG.md
 apps/docs/docs/api
 .next
 next-env.d.ts
+etc/*.api.md

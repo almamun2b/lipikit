@@ -132,6 +132,8 @@ of these is a breaking change and needs a migration note.
 ## Public API and versioning
 
 - Only what `index.ts` (or a documented subpath) exports is public.
+- The public API of `core`, `react`, `element` and `server` is written down in `etc/*.api.md`.
+  CI fails when it changes without that file changing (`pnpm api:update`).
 - SemVer. All packages share one version (Changesets `fixed`). While `0.x`,
   breaking changes ship in a minor and are listed in the changelog.
 

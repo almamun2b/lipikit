@@ -16,6 +16,9 @@ commitlint. Authorship rules are in [AGENTS.md](AGENTS.md#git-identity-hard-rule
 
 ## Changesets
 
+A change to the public API also changes `etc/*.api.md`: run `pnpm build &&
+pnpm api:update` and commit the result.
+
 A change that users can notice needs `pnpm changeset`. All packages are
 versioned together.
 
