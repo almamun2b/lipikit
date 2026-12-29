@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+dist
+build
+coverage
+.turbo
+.docusaurus
+storybook-static
+playwright-report
+test-results
+CHANGELOG.md

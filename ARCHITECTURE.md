@@ -19,14 +19,14 @@ this file first (with an ADR when the decision is significant).
 
 ## Packages
 
-| Package | Depends on | Owns |
-| --- | --- | --- |
-| `@kolom-editor/core` | TipTap, ProseMirror | kernel, plugin API, content rules, extensions, commands, tools, i18n. **No React.** |
-| `@kolom-editor/themes` | nothing | design tokens, editor CSS, published-content CSS |
-| `@kolom-editor/react` | core, React (peer) | `<KolomEditor/>`, compound components, hooks, UI primitives |
-| `@kolom-editor/element` | react (bundled) | `<kolom-editor>` custom element and the CDN bundle |
-| `@kolom-editor/server` | core (`/content` only) | HTML sanitizer, plain text, reading time |
-| `kolom` | the above | the batteries-included entry point |
+| Package                 | Depends on             | Owns                                                                                |
+| ----------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| `@kolom-editor/core`    | TipTap, ProseMirror    | kernel, plugin API, content rules, extensions, commands, tools, i18n. **No React.** |
+| `@kolom-editor/themes`  | nothing                | design tokens, editor CSS, published-content CSS                                    |
+| `@kolom-editor/react`   | core, React (peer)     | `<KolomEditor/>`, compound components, hooks, UI primitives                         |
+| `@kolom-editor/element` | react (bundled)        | `<kolom-editor>` custom element and the CDN bundle                                  |
+| `@kolom-editor/server`  | core (`/content` only) | HTML sanitizer, plain text, reading time                                            |
+| `kolom`                 | the above              | the batteries-included entry point                                                  |
 
 Heavy or optional features ship as their own packages when they arrive
 (`plugin-comments`, `plugin-collaboration`, `plugin-ai`, `plugin-track-changes`,
@@ -96,13 +96,13 @@ defaults ──► preset ──► user options ──► resolved (immutable f
 
 ## Ports and adapters
 
-| Port | Used for | Without it |
-| --- | --- | --- |
-| `media.upload` | files from the device, paste, drop | device files are off |
-| `media.pick` | a media library | the library choices are hidden |
-| `preview` | server-rendered preview | preview shows the editor's own HTML |
-| `storage` | per-user preferences | `localStorage`, guarded |
-| `comments`, `collaboration`, `ai` | later phases | those tools are not shown |
+| Port                              | Used for                           | Without it                          |
+| --------------------------------- | ---------------------------------- | ----------------------------------- |
+| `media.upload`                    | files from the device, paste, drop | device files are off                |
+| `media.pick`                      | a media library                    | the library choices are hidden      |
+| `preview`                         | server-rendered preview            | preview shows the editor's own HTML |
+| `storage`                         | per-user preferences               | `localStorage`, guarded             |
+| `comments`, `collaboration`, `ai` | later phases                       | those tools are not shown           |
 
 A tool whose port is not configured is **not shown**. Adapters receive an
 `AbortSignal` where work can be cancelled.

@@ -31,8 +31,14 @@ test('rejects agent identities', () => {
 });
 
 test('accepts messages that merely mention a provider', () => {
-  assert.deepEqual(checkMessage('feat(ai): add a Claude adapter example\n\nWorks with OpenAI too.'), []);
-  assert.deepEqual(checkMessage('fix: cursor jumps after paste\n\nCo-authored-by: Jane <j@x.dev>'), []);
+  assert.deepEqual(
+    checkMessage('feat(ai): add a Claude adapter example\n\nWorks with OpenAI too.'),
+    [],
+  );
+  assert.deepEqual(
+    checkMessage('fix: cursor jumps after paste\n\nCo-authored-by: Jane <j@x.dev>'),
+    [],
+  );
   assert.deepEqual(checkMessage('fix: x\n# Co-Authored-By: Claude <noreply@anthropic.com>'), []);
 });
 

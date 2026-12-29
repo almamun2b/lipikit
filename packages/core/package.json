@@ -1,0 +1,49 @@
+{
+  "name": "@kolom-editor/core",
+  "version": "0.0.0",
+  "description": "Headless core of the Kolom rich text editor: plugins, commands, content rules.",
+  "license": "MIT",
+  "author": "Md Abdul Mamun (https://github.com/almamun2b)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almamun2b/kolom.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@kolom-editor/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./content": {
+      "@kolom-editor/source": "./src/content/index.ts",
+      "types": "./dist/content.d.ts",
+      "default": "./dist/content.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./content": {
+        "types": "./dist/content.d.ts",
+        "default": "./dist/content.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "check:package": "publint && attw --pack . --profile esm-only"
+  }
+}

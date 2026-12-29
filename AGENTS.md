@@ -3,12 +3,12 @@
 Instructions for every AI coding agent (and a good checklist for people) working
 in this repository.
 
-| Read | For |
-| --- | --- |
+| Read                               | For                                                           |
+| ---------------------------------- | ------------------------------------------------------------- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | package boundaries, plugin model, ports, stored HTML contract |
-| [DESIGN.md](DESIGN.md) | tokens, theming, anatomy, interaction rules |
-| [FEATURES.md](FEATURES.md) | what exists, what is planned, which test proves it |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | setup, commits, changesets, releases |
+| [DESIGN.md](DESIGN.md)             | tokens, theming, anatomy, interaction rules                   |
+| [FEATURES.md](FEATURES.md)         | what exists, what is planned, which test proves it            |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | setup, commits, changesets, releases                          |
 
 ## Git identity (hard rule)
 

@@ -14,11 +14,11 @@ few token changes. Read this before any styling or component work.
 
 Three tiers, all CSS custom properties prefixed `--kolom-`:
 
-| Tier | Example | Who changes it |
-| --- | --- | --- |
-| primitive | `--kolom-violet-600` | rarely: the raw palette |
-| semantic | `--kolom-color-accent`, `--kolom-color-surface` | **integrators**, theming |
-| component | `--kolom-toolbar-bg`, `--kolom-button-radius` | fine-tuning one part |
+| Tier      | Example                                         | Who changes it           |
+| --------- | ----------------------------------------------- | ------------------------ |
+| primitive | `--kolom-violet-600`                            | rarely: the raw palette  |
+| semantic  | `--kolom-color-accent`, `--kolom-color-surface` | **integrators**, theming |
+| component | `--kolom-toolbar-bg`, `--kolom-button-radius`   | fine-tuning one part     |
 
 A component reads component tokens, which default to semantic ones, which
 default to primitives. CSS never hardcodes a colour, radius, spacing or font.

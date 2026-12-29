@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", "build/**"] },
+    "build:docs": {
+      "dependsOn": ["^build"],
+      "outputs": ["build/**", "storybook-static/**"]
+    },
+    "typecheck": { "dependsOn": ["^build"] },
+    "check:package": { "dependsOn": ["build"] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}

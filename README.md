@@ -18,12 +18,12 @@ custom element.
 
 ## Documentation
 
-| | |
-| --- | --- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | how it is built |
-| [DESIGN.md](DESIGN.md) | design system and theming |
-| [FEATURES.md](FEATURES.md) | feature status |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | development and releases |
+|                                    |                           |
+| ---------------------------------- | ------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | how it is built           |
+| [DESIGN.md](DESIGN.md)             | design system and theming |
+| [FEATURES.md](FEATURES.md)         | feature status            |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | development and releases  |
 
 ## License
 

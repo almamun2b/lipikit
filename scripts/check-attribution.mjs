@@ -32,11 +32,17 @@ const MESSAGE_RULES = [
     why: 'co-author trailer naming an AI agent',
     pattern: new RegExp(`^\\s*(?:co-authored-by|assisted-by|generated-by):.*\\b${AGENTS}\\b`, 'im'),
   },
-  { why: 'agent session trailer', pattern: /^\s*(?:claude|agent|copilot|codex)-session(?:-url)?:/im },
+  {
+    why: 'agent session trailer',
+    pattern: /^\s*(?:claude|agent|copilot|codex)-session(?:-url)?:/im,
+  },
   { why: 'agent session link', pattern: /https?:\/\/claude\.ai\/(?:code|chat)\b/i },
   {
     why: '"Generated with …" signature',
-    pattern: new RegExp(`(?:generated|created|written) (?:with|by) \\[?${AGENTS}\\b|🤖 Generated`, 'i'),
+    pattern: new RegExp(
+      `(?:generated|created|written) (?:with|by) \\[?${AGENTS}\\b|🤖 Generated`,
+      'i',
+    ),
   },
 ];
 

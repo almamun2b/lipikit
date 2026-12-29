@@ -1,0 +1,140 @@
+import type { ContentConfig, MediaKind } from './types';
+
+const MAX_URL = 2000;
+
+/** Browsers drop tabs and line breaks inside a scheme, so no control character is let through. */
+const hasControl = (value: string) =>
+  [...value].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127);
+
+/** Whether a link may point there: an allowed scheme, a page of this site or an anchor. */
+export function isSafeHref(content: ContentConfig, value: string): boolean {
+  if (value.length > MAX_URL || hasControl(value)) return false;
+  if (value.startsWith('#') || /^\/(?!\/)/.test(value)) return true;
+  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(value)?.[1]?.toLowerCase();
+  if (!scheme || !content.link.protocols.includes(scheme)) return false;
+  return scheme === 'http' || scheme === 'https' ? /^https?:\/\//i.test(value) : true;
+}
+
+/**
+ * "example.com" is meant as a web address and "name@example.com" as mail; the rest stays as
+ * typed. An address that is not allowed gives an empty string.
+ */
+export function toHref(content: ContentConfig, value: string): string {
+  const text = value.trim();
+  if (isSafeHref(content, text)) return text;
+  const guess = /^[^\s/:@]+@[^\s/:@]+\.[^\s/:@]+$/.test(text)
+    ? `mailto:${text}`
+    : /^[^\s/:]+\.[^\s:]+$/.test(text)
+      ? `https://${text}`
+      : '';
+  return guess && isSafeHref(content, guess) ? guess : '';
+}
+
+/** Why an address was refused; the value is a message key. */
+export type UrlError =
+  | 'url.empty'
+  | 'url.tooLong'
+  | 'url.invalid'
+  | 'url.https'
+  | 'url.noVideo'
+  | 'url.video'
+  | 'url.audio';
+
+export type UrlResult<T> = ({ ok: true } & T) | { ok: false; error: UrlError };
+
+/** A web address that must be https; a missing scheme is read as https. */
+function parseHttps(input: string): UrlResult<{ url: URL }> {
+  const text = input.trim();
+  if (!text) return { ok: false, error: 'url.empty' };
+  if (text.length > MAX_URL) return { ok: false, error: 'url.tooLong' };
+  let url: URL;
+  try {
+    url = new URL(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text}`);
+  } catch {
+    return { ok: false, error: 'url.invalid' };
+  }
+  return url.protocol === 'https:' ? { ok: true, url } : { ok: false, error: 'url.https' };
+}
+
+export function parseImageUrl(input: string): UrlResult<{ src: string }> {
+  const parsed = parseHttps(input);
+  return parsed.ok ? { ok: true, src: parsed.url.href } : parsed;
+}
+
+const VIDEO_FILE = /\.(?:mp4|webm|ogv)$/i;
+const AUDIO_FILE = /\.(?:mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i;
+
+/** A provider's page becomes an embed address; a direct video file plays in a video tag. */
+export function parseVideoUrl(
+  content: ContentConfig,
+  input: string,
+): UrlResult<{ kind: 'embed' | 'file'; src: string }> {
+  const parsed = parseHttps(input);
+  if (!parsed.ok) return parsed;
+  for (const provider of content.embeds) {
+    const src = provider.parse(parsed.url);
+    if (src === null) return { ok: false, error: 'url.noVideo' };
+    if (src !== undefined) return { ok: true, kind: 'embed', src };
+  }
+  return VIDEO_FILE.test(parsed.url.pathname)
+    ? { ok: true, kind: 'file', src: parsed.url.href }
+    : { ok: false, error: 'url.video' };
+}
+
+/** Only a direct https link to an audio file: it plays in the browser's own player. */
+export function parseAudioUrl(input: string): UrlResult<{ src: string }> {
+  const parsed = parseHttps(input);
+  if (!parsed.ok) return parsed;
+  return AUDIO_FILE.test(parsed.url.pathname)
+    ? { ok: true, src: parsed.url.href }
+    : { ok: false, error: 'url.audio' };
+}
+
+/** An iframe address the content rules accept: https on a provider's host. */
+export function isEmbedSrc(content: ContentConfig, src: string): boolean {
+  try {
+    const url = new URL(src);
+    return (
+      url.protocol === 'https:' &&
+      content.embeds.some((provider) => provider.hosts.includes(url.hostname))
+    );
+  } catch {
+    return false;
+  }
+}
+
+const extensionOf = (name: string) => /\.([a-z\d]+)$/i.exec(name)?.[1]?.toLowerCase() ?? '';
+
+/** By its name; by its type when the name says nothing. */
+export function mediaKindOf(
+  content: ContentConfig,
+  { name, type }: { name: string; type: string },
+): MediaKind {
+  const known = content.media.fileTypes[extensionOf(name)]?.kind;
+  if (known) return known;
+  if (type.startsWith('video/')) return 'video';
+  return type.startsWith('audio/') ? 'audio' : 'image';
+}
+
+/** An `accept` list for the file dialog. */
+export const acceptFor = (content: ContentConfig, kinds: readonly MediaKind[]) =>
+  Object.entries(content.media.fileTypes)
+    .filter(([, type]) => kinds.includes(type.kind))
+    .map(([extension]) => `.${extension}`)
+    .join(',');
+
+export type FileProblem = 'file.type' | 'file.size' | 'file.empty';
+
+/** Why a file can't be added; null when it can. */
+export function checkFile(
+  content: ContentConfig,
+  file: { name: string; type: string; size: number },
+  kinds: readonly MediaKind[],
+): FileProblem | null {
+  const byName = content.media.fileTypes[extensionOf(file.name)];
+  const byType = Object.values(content.media.fileTypes).find((type) => type.mime === file.type);
+  const known = byName ?? byType;
+  if (!known || !kinds.includes(known.kind)) return 'file.type';
+  if (file.size === 0) return 'file.empty';
+  return file.size > content.media.maxSize[known.kind] ? 'file.size' : null;
+}
