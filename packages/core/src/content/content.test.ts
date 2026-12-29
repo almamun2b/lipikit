@@ -116,6 +116,8 @@ describe('fonts and sizes', () => {
   it('reads listed and device fonts, and no injected CSS', () => {
     expect(fontOf(content, "'Arial', sans-serif")?.name).toBe('Arial');
     expect(fontOf(content, '"Arial",sans-serif')?.name).toBe('Arial');
+    // What a browser writes back for a quoted one-word name.
+    expect(fontOf(content, 'Arial, sans-serif')?.stack).toBe("'Arial', sans-serif");
     const device = deviceFont(content, 'Noto Serif Bengali');
     expect(fontOf(content, device?.stack)?.name).toBe('Noto Serif Bengali');
     expect(fontOf(content, "'a'; color: red")).toBeNull();

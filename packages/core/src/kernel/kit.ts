@@ -1,0 +1,227 @@
+import { Editor, type EditorOptions, type Extensions } from '@tiptap/core';
+
+import { resolveContent, type ContentConfig, type DeepPartial } from '../content';
+import { builtinMessages } from '../i18n';
+import { createTranslator, type MessageCatalog, type Translate } from '../i18n/translate';
+import { basePlugin } from '../plugins/base';
+import { behaviourPlugin } from '../plugins/behaviour';
+import { blocksPlugin } from '../plugins/blocks';
+import { documentPlugin } from '../plugins/document';
+import { linkPlugin } from '../plugins/link';
+import { listsPlugin } from '../plugins/lists';
+import { mediaPlugin } from '../plugins/media';
+import { slashPlugin } from '../plugins/slash';
+import { tablePlugin } from '../plugins/table';
+import { textPlugin } from '../plugins/text';
+import { presets, type PresetName } from '../presets';
+
+import { KolomCore } from './context';
+import { resolveTool } from './resolve';
+import { matchesShortcut, toKeymap, type KeyPress } from './shortcuts';
+import { parseToolbar, toolIds, type ToolbarInput, type ToolbarLayout } from './toolbar';
+import type {
+  Adapters,
+  Block,
+  KolomPlugin,
+  PluginContext,
+  Tool,
+  ToolContext,
+  ToolState,
+  UiExtensions,
+} from './types';
+import { shortcutOverrides } from './shortcut-extension';
+
+/** The plugins that make up the editor, in the order they are set up. */
+export const builtinPlugins: readonly KolomPlugin[] = [
+  basePlugin,
+  textPlugin,
+  blocksPlugin,
+  listsPlugin,
+  tablePlugin,
+  linkPlugin,
+  mediaPlugin,
+  documentPlugin,
+  behaviourPlugin,
+  slashPlugin,
+];
+
+export interface KolomOptions {
+  /** Which tools are shown, and where. Every preset reads and writes the same documents. */
+  preset?: PresetName;
+  /** Your plugins. One with the name of a built-in one replaces it. */
+  plugins?: readonly KolomPlugin[];
+  /** Names of built-in plugins to leave out. What they write is then not kept. */
+  exclude?: readonly string[];
+  /** Extra TipTap extensions. */
+  extensions?: Extensions;
+  /** Rules about the document; give the server sanitizer the same. */
+  content?: DeepPartial<ContentConfig>;
+  /** `"bold italic | link"`, several rows as an array, or `false`. */
+  toolbar?: ToolbarInput;
+  /** Tools listed in the `+` menu besides those that didn't fit; `false` removes the menu. */
+  moreMenu?: string | false;
+  /** New keys per tool id; `false` takes a tool's keys away. */
+  shortcuts?: Readonly<Record<string, string | false>>;
+  /** `en`, `bn`, or one you give messages for. */
+  locale?: string;
+  /** Your texts, over the built-in ones. */
+  messages?: MessageCatalog;
+  adapters?: Adapters;
+  placeholder?: string;
+}
+
+export interface Kit {
+  content: ContentConfig;
+  t: Translate;
+  locale: string;
+  adapters: Adapters;
+  tools: ReadonlyMap<string, Tool>;
+  blocks: readonly Block[];
+  toolbar: ToolbarLayout;
+  /** Ids of the tools in the `+` menu; `null` when there is no menu. */
+  moreMenu: readonly string[] | null;
+  /** The keys of a tool after the overrides. */
+  shortcutOf: (id: string) => string | undefined;
+  /** A fresh set of TipTap extensions for one editor. */
+  createExtensions: (ui?: UiExtensions) => Extensions;
+  /** What tools and blocks of an editor made from this kit get. */
+  context: (editor: Editor) => ToolContext;
+  /** A tool as it is now; null when it is unknown or can't exist here. */
+  toolState: (id: string, editor: Editor) => ToolState | null;
+  /** The tool a key press belongs to, for keys that no extension handles. */
+  toolForKey: (event: KeyPress) => Tool | undefined;
+}
+
+/** Tools whose keys the UI handles, because they act on the UI and not on the text. */
+const UI_KEYS = ['link', 'find', 'fullscreen', 'clear'];
+
+/** Later entries with the same key replace earlier ones, in the earlier one's place. */
+const byKey = <T>(items: readonly T[], key: (item: T) => string) => [
+  ...new Map(items.map((item) => [key(item), item])).values(),
+];
+
+export function createKit(options: KolomOptions = {}): Kit {
+  const preset = presets[options.preset ?? 'full'];
+  const content = resolveContent(options.content);
+  const adapters = options.adapters ?? {};
+  const locale = options.locale ?? 'en';
+  const overrides = options.shortcuts ?? {};
+
+  const excluded = new Set(options.exclude);
+  const plugins = byKey(
+    [...builtinPlugins, ...(options.plugins ?? [])],
+    (plugin) => plugin.name,
+  ).filter((plugin) => !excluded.has(plugin.name));
+
+  const t = createTranslator(locale, [
+    builtinMessages,
+    ...plugins.flatMap((plugin) => (plugin.messages ? [plugin.messages] : [])),
+    ...(options.messages ? [options.messages] : []),
+  ]);
+
+  const tools = new Map(
+    plugins.flatMap((plugin) => plugin.tools ?? []).map((tool) => [tool.id, tool]),
+  );
+  const blocks = byKey(
+    plugins.flatMap((plugin) => plugin.blocks ?? []),
+    (block) => block.id,
+  );
+
+  const known = (id: string) => {
+    if (tools.has(id)) return true;
+    console.warn(`Kolom: there is no tool "${id}".`);
+    return false;
+  };
+  const requested = options.toolbar ?? preset.toolbar;
+  const toolbar = parseToolbar(requested)
+    .map((row) =>
+      row
+        // A preset may name tools of a plugin that was left out; only your own names are checked.
+        .map((group) => group.filter(options.toolbar === undefined ? (id) => tools.has(id) : known))
+        .filter((group) => group.length),
+    )
+    .filter((row) => row.length);
+
+  const placed = new Set(toolIds(toolbar));
+  const listed = options.moreMenu ?? (options.toolbar === undefined ? preset.moreMenu : '');
+  const moreMenu =
+    listed === false
+      ? null
+      : listed
+          .split(/\s+/)
+          .filter((id) => id && !placed.has(id) && (options.moreMenu ? known(id) : tools.has(id)));
+
+  const shortcutOf = (id: string) => {
+    const own = overrides[id];
+    return own === false ? undefined : (own ?? tools.get(id)?.shortcut);
+  };
+
+  const context = (editor: Editor): ToolContext => ({
+    editor,
+    content,
+    t,
+    adapters,
+    blocks,
+    get ui() {
+      return editor.storage.kolom.bridge;
+    },
+    get memory() {
+      return editor.storage.kolom.memory;
+    },
+  });
+
+  const createExtensions = (ui: UiExtensions = {}): Extensions => {
+    const pluginContext: PluginContext = {
+      content,
+      t,
+      adapters,
+      context,
+      ui,
+      placeholder: options.placeholder ?? t('editor.placeholder'),
+    };
+    return byKey(
+      [
+        KolomCore,
+        ...plugins.flatMap((plugin) => plugin.extensions?.(pluginContext) ?? []),
+        ...(options.extensions ?? []),
+        shortcutOverrides({ overrides, tools, context }),
+      ],
+      (extension) => extension.name,
+    );
+  };
+
+  return {
+    content,
+    t,
+    locale,
+    adapters,
+    tools,
+    blocks,
+    toolbar,
+    moreMenu,
+    shortcutOf,
+    createExtensions,
+    context,
+    toolState: (id, editor) => {
+      const tool = tools.get(id);
+      return tool ? resolveTool(tool, context(editor), overrides[id]) : null;
+    },
+    toolForKey: (event) =>
+      [...tools.values()].find((tool) => {
+        const keys = shortcutOf(tool.id);
+        // An overridden key of a text tool is bound inside the editor.
+        return UI_KEYS.includes(tool.id) && keys ? matchesShortcut(event, keys) : false;
+      }),
+  };
+}
+
+export interface CreateEditorOptions extends Partial<Omit<EditorOptions, 'extensions'>> {
+  kit?: Kit;
+}
+
+/** A headless editor, for tests, scripts and UIs of your own. */
+export function createKolomEditor({ kit = createKit(), ...options }: CreateEditorOptions = {}) {
+  return new Editor({ ...options, extensions: kit.createExtensions() });
+}
+
+export { toKeymap };

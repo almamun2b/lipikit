@@ -1,0 +1,215 @@
+import type { Editor, Extensions, Range } from '@tiptap/core';
+
+import type { ContentConfig, MediaKind } from '../content';
+import type { MessageCatalog, Translate } from '../i18n/translate';
+
+/** The headings of the `+` menu, in order. */
+export const SECTIONS = ['insert', 'text', 'paragraph', 'tools'] as const;
+export type Section = (typeof SECTIONS)[number];
+
+/** A picture, video or sound your storage holds. */
+export interface MediaItem {
+  src: string;
+  /** Your own id of the file; kept on the block as `data-mediaid`. */
+  id?: string;
+  alt?: string;
+}
+
+export interface UploadOptions {
+  kind: MediaKind;
+  /** 0 to 100. */
+  onProgress: (percent: number) => void;
+  signal: AbortSignal;
+}
+
+export interface MediaAdapter {
+  /** Stores one file. Throw an `Error` with a message the author can read. */
+  upload?: (file: File, options: UploadOptions) => Promise<MediaItem>;
+  /** Opens your media library; resolve `null` when the author closes it. */
+  pick?: (kind: MediaKind) => Promise<MediaItem | null>;
+  /**
+   * `insert` (default) sends a file as soon as it is added. `save` keeps it in the browser until
+   * you call `uploadPending()`, so an abandoned draft leaves nothing behind.
+   */
+  uploadOn?: 'insert' | 'save';
+}
+
+/** The ports to the outside world. A tool whose port is missing is not shown. */
+export interface Adapters {
+  media?: MediaAdapter;
+  /** Turns the editor's HTML into what your site shows, usually by sanitizing it on the server. */
+  preview?: (html: string) => Promise<string>;
+  /** Where per-user preferences are kept. Defaults to `localStorage`. */
+  storage?: { get: (key: string) => string | null; set: (key: string, value: string) => void };
+}
+
+export type UiFlag = 'find' | 'fullscreen' | 'spellcheck';
+
+/** What core asks of whatever draws the editor. */
+export interface UiBridge {
+  openDialog: (name: string, data?: unknown) => void;
+  toggle: (flag: UiFlag) => void;
+  isOn: (flag: UiFlag) => boolean;
+  notify: (message: string, kind: 'error' | 'info') => void;
+}
+
+/** What a tool remembers between presses, per editor. */
+export interface ToolMemory {
+  get: <T>(key: string, fallback: T) => T;
+  set: (key: string, value: unknown) => void;
+}
+
+export interface ToolContext {
+  editor: Editor;
+  content: ContentConfig;
+  t: Translate;
+  adapters: Adapters;
+  ui: UiBridge;
+  memory: ToolMemory;
+  blocks: readonly Block[];
+}
+
+/** One choice behind a tool's ▾, ready to draw. */
+export interface ToolOption {
+  id: string;
+  label: string;
+  icon?: string;
+  /** Drawn before the name: "i, ii, iii". */
+  sample?: string;
+  /** Draws the label in this font. */
+  fontFamily?: string;
+  group?: string;
+  active?: boolean;
+  disabled?: boolean;
+  shortcut?: string;
+  run: () => void;
+}
+
+type FromContext<T> = T | ((context: ToolContext) => T);
+
+/**
+ * One tool of the editor: a button, a toggle, a dropdown or a panel. It is plain data and
+ * functions, so any UI can draw it. Add your own with `defineTool`.
+ */
+export interface Tool {
+  /** What a toolbar string names. A tool with the id of a built-in one replaces it. */
+  id: string;
+  /** A message key, or the text itself. */
+  label: string;
+  /** What its button does, when that is only one of its choices. */
+  barLabel?: (context: ToolContext) => string;
+  /** The name of an icon; the UI draws it. */
+  icon: FromContext<string>;
+  /** Tools of one group sit together. */
+  group?: string;
+  /** Its heading in the `+` menu. */
+  section?: Section;
+  /** A control of its own instead of a button, such as `blockSelect` or `fontSize`. */
+  control?: string;
+  /** "Mod+Shift+L"; Mod is Ctrl, or ⌘ on a Mac. */
+  shortcut?: string;
+  /** A panel behind ▾, such as `ink` or `tableGrid`. */
+  panel?: string;
+  /** The button does nothing by itself: all of it opens the list. */
+  listOnly?: boolean;
+  /** Never leaves the bar. */
+  pinned?: boolean;
+  /** Gets a place in the bar only when the others have theirs. */
+  late?: boolean;
+  /** Stands at the right end of the bar. */
+  end?: boolean;
+  run?: (context: ToolContext) => void;
+  isActive?: (context: ToolContext) => boolean;
+  isDisabled?: (context: ToolContext) => boolean;
+  /** A message key saying why it is disabled. */
+  disabledReason?: string;
+  /** `false` when the tool can't exist here (its adapter is missing): it is not shown at all. */
+  isAvailable?: (context: ToolContext) => boolean;
+  options?: (context: ToolContext) => ToolOption[];
+  /** A message key naming the list behind ▾. */
+  optionsLabel?: string;
+  /** The colour drawn under the icon. */
+  color?: (context: ToolContext) => string | undefined;
+  /** What a control such as a select shows. */
+  value?: (context: ToolContext) => string | number | null;
+}
+
+/** A tool as it is right now: everything resolved and translated, ready to draw. */
+export interface ToolState {
+  id: string;
+  label: string;
+  barLabel: string;
+  icon: string;
+  group: string;
+  section: Section;
+  control: string;
+  shortcut?: string;
+  panel?: string;
+  listOnly: boolean;
+  pinned: boolean;
+  late: boolean;
+  end: boolean;
+  active: boolean | undefined;
+  disabled: boolean;
+  reason?: string;
+  options?: ToolOption[];
+  optionsLabel?: string;
+  color?: string;
+  value: string | number | null;
+  run: () => void;
+}
+
+/** A block the author can insert: an entry of the `/` menu. */
+export interface Block {
+  id: string;
+  /** A message key, or the text itself. */
+  label: string;
+  /** Extra words the `/` menu matches. */
+  keywords: string;
+  icon: string;
+  /** Set on the kinds of text line, which the block select lists; `tag` is shown beside it. */
+  textStyle?: { tag: string; isActive: (context: ToolContext) => boolean };
+  isAvailable?: (context: ToolContext) => boolean;
+  run: (context: ToolContext, range?: Range) => void;
+}
+
+export interface PluginContext {
+  content: ContentConfig;
+  t: Translate;
+  adapters: Adapters;
+  placeholder: string;
+  /** The context of one of the kit's editors, for extensions that act like a tool. */
+  context: (editor: Editor) => ToolContext;
+  /** How the `/` menu is drawn; given by the UI. */
+  ui: UiExtensions;
+}
+
+/** What a UI package hands to core when it creates the extensions. */
+export interface UiExtensions {
+  slashMenu?: () => SlashMenuRenderer;
+}
+
+export interface SlashMenuProps {
+  editor: Editor;
+  items: Block[];
+  labelOf: (block: Block) => string;
+  command: (block: Block) => void;
+  /** Places the element by the cursor; returns how to let go of it. */
+  mount: (element: HTMLElement) => () => void;
+}
+
+export interface SlashMenuRenderer {
+  onStart: (props: SlashMenuProps) => void;
+  onUpdate: (props: SlashMenuProps) => void;
+  onKeyDown: (event: KeyboardEvent) => boolean;
+  onExit: () => void;
+}
+
+export interface KolomPlugin {
+  /** A plugin with the name of a built-in one replaces it. */
+  name: string;
+  extensions?: (context: PluginContext) => Extensions;
+  tools?: readonly Tool[];
+  blocks?: readonly Block[];
+  messages?: MessageCatalog;
+}

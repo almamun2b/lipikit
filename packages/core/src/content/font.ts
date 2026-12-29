@@ -13,22 +13,24 @@ export function deviceFont(content: ContentConfig, name: string): TextFont | nul
   return { name, stack: `'${name}', ${content.fontFallbacks[like]}` };
 }
 
-/** Browsers rewrite quotes and spacing when they read a style back. */
-const normal = (stack: string) =>
+/** Browsers rewrite quotes and spacing when they read a style back, so both are ignored. */
+const bare = (stack: string) =>
   stack
-    .replaceAll('"', "'")
+    .replaceAll(/["']/g, '')
     .replace(/\s*,\s*/g, ', ')
     .replace(/\s+/g, ' ')
     .trim();
 
-/** The font of a stored `font-family`; null unless the content rules allow exactly that. */
+/**
+ * The font of a `font-family` value; null unless the content rules allow exactly that. The
+ * `stack` returned is the canonical one, whatever quotes the value came with.
+ */
 export function fontOf(content: ContentConfig, value: unknown): TextFont | null {
   if (typeof value !== 'string') return null;
-  const stack = normal(value);
-  const listed = content.fonts.find((font) => normal(font.stack) === stack);
+  const stack = bare(value);
+  const listed = content.fonts.find((font) => bare(font.stack) === stack);
   if (listed) return listed;
-  const name = /^'([^']+)'/.exec(stack)?.[1];
-  if (!name) return null;
+  const name = stack.split(',')[0] ?? '';
   const device = deviceFont(content, name);
-  return device && normal(device.stack) === stack ? device : null;
+  return device && bare(device.stack) === stack ? device : null;
 }

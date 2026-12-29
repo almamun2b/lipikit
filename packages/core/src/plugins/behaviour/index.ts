@@ -1,0 +1,18 @@
+import { definePlugin } from '../../kernel/define';
+
+import { DragHandle } from './drag-handle';
+import { FirstClick } from './first-click';
+import { CleanPaste, LongPaste } from './paste';
+
+/** How the editor behaves under the mouse and on paste. */
+export const behaviourPlugin = definePlugin({
+  name: 'behaviour',
+  extensions: ({ t }) => [
+    CleanPaste,
+    DragHandle.configure({ title: t('block.drag') }),
+    FirstClick,
+    LongPaste,
+  ],
+});
+
+export { dropForeignStyles } from './paste';

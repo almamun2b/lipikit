@@ -1,0 +1,77 @@
+import { definePlugin } from '../../kernel/define';
+import type { Tool, UiFlag } from '../../kernel/types';
+import { isBusy } from '../media/element';
+
+import { FindReplace } from './find-replace';
+
+const dialogTool = (id: string, icon: string, dialog: string, extra: Partial<Tool> = {}): Tool => ({
+  id,
+  label: `tool.${id}`,
+  icon,
+  group: 'work',
+  section: 'tools',
+  run: ({ ui }) => {
+    ui.openDialog(dialog);
+  },
+  ...extra,
+});
+
+const flagTool = (
+  id: string,
+  flag: UiFlag,
+  icon: Tool['icon'],
+  extra: Partial<Tool> = {},
+): Tool => ({
+  id,
+  label: `tool.${id}`,
+  icon,
+  group: 'work',
+  section: 'tools',
+  isActive: ({ ui }) => ui.isOn(flag),
+  run: ({ ui }) => {
+    ui.toggle(flag);
+  },
+  ...extra,
+});
+
+/** A picture or video is being fetched or sent. */
+const isUploading: NonNullable<Tool['isDisabled']> = ({ editor }) => {
+  let found = false;
+  editor.state.doc.descendants((node) => {
+    if (isBusy(node.attrs)) found = true;
+    return !found && !node.isTextblock;
+  });
+  return found;
+};
+
+/** Tools for the whole document rather than a piece of it. */
+export const documentPlugin = definePlugin({
+  name: 'document',
+  extensions: () => [FindReplace],
+  tools: [
+    dialogTool('preview', 'preview', 'preview', {
+      end: true,
+      isAvailable: ({ adapters }) => Boolean(adapters.preview),
+    }),
+    flagTool(
+      'fullscreen',
+      'fullscreen',
+      ({ ui }) => (ui.isOn('fullscreen') ? 'minimize' : 'maximize'),
+      { end: true, shortcut: 'Mod+Shift+F' },
+    ),
+    flagTool('find', 'find', 'find', { shortcut: 'Mod+F' }),
+    dialogTool('source', 'source', 'source', {
+      isDisabled: isUploading,
+      disabledReason: 'reason.uploading',
+    }),
+    dialogTool('check', 'accessibility', 'check'),
+    flagTool('spellcheck', 'spellcheck', 'spellcheck'),
+    dialogTool('characters', 'omega', 'characters', { group: 'insert', section: 'insert' }),
+    dialogTool('emoji', 'emoji', 'emoji', { group: 'insert', section: 'insert' }),
+  ],
+});
+
+export * from './a11y';
+export * from './find-replace';
+export { formatHtml } from './format-html';
+export * from './symbols';

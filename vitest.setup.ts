@@ -7,3 +7,11 @@ if (typeof Range !== 'undefined') {
 if (typeof document !== 'undefined') {
   document.elementFromPoint ??= () => null;
 }
+
+// jsdom has no layout, so it has nothing to scroll.
+Element.prototype.scrollIntoView = () => undefined;
+
+// Node's own can't read the files of jsdom.
+let blobs = 0;
+URL.createObjectURL = () => `blob:test/${++blobs}`;
+URL.revokeObjectURL = () => undefined;
