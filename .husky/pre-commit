@@ -1,0 +1,3 @@
+node scripts/check-attribution.mjs identity
+node scripts/check-attribution.mjs branch
+pnpm exec lint-staged

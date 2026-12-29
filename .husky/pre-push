@@ -1,0 +1,9 @@
+# Each line on stdin: <local ref> <local sha> <remote ref> <remote sha>
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac # a deleted branch
+  node scripts/check-attribution.mjs branch "${remote_ref#refs/heads/}"
+  case "$remote_sha" in
+    *[!0]*) node scripts/check-attribution.mjs range "$remote_sha..$local_sha" ;;
+    *) node scripts/check-attribution.mjs range "$local_sha" ;;
+  esac
+done
