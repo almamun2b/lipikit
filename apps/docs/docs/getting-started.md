@@ -1,5 +1,7 @@
 ---
 title: Getting started
+description: 'Install the Lipikit rich text editor in a React app, show your first editor, save its HTML and choose a preset.'
+keywords: [install Lipikit, React rich text editor, getting started]
 ---
 
 ## Install

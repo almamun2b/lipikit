@@ -1,5 +1,7 @@
 ---
 title: Toolbar, menus and shortcuts
+description: 'Build your own toolbar, menubar, right-click menu and keyboard shortcuts for the Lipikit editor.'
+keywords: [editor toolbar, menubar, keyboard shortcuts]
 ---
 
 ## Write your own

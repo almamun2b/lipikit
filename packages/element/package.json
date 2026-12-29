@@ -1,7 +1,7 @@
 {
   "name": "@lipikit/element",
   "version": "0.0.0",
-  "description": "The Lipikit rich text editor as a custom element, for any framework or plain HTML.",
+  "description": "Lipikit rich text editor as a web component, for Vue, Angular, Svelte, PHP and plain HTML.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
@@ -62,5 +62,21 @@
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
-  }
+  },
+  "keywords": [
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
+    "wysiwyg",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "web-component",
+    "custom-element",
+    "vue",
+    "angular",
+    "svelte"
+  ],
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues"
 }

@@ -1,7 +1,7 @@
 {
   "name": "@lipikit/themes",
   "version": "0.0.0",
-  "description": "Design tokens and stylesheets of the Lipikit editor and of the content it writes.",
+  "description": "Design tokens and stylesheets of the Lipikit rich text editor and of the content it writes.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
@@ -29,5 +29,20 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check:package": "publint"
-  }
+  },
+  "keywords": [
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
+    "wysiwyg",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "css",
+    "theme",
+    "design-tokens",
+    "dark-mode"
+  ],
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues"
 }

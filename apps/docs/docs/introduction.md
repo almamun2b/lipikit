@@ -1,5 +1,7 @@
 ---
 title: Introduction
+description: 'Lipikit is a free, open-source rich text editor for React and any website: a fully customisable WYSIWYG editor built on TipTap and ProseMirror.'
+keywords: [Lipikit, rich text editor, WYSIWYG editor, TipTap]
 ---
 
 Lipikit (লিপিকিট, from _lipi_, "script") is a rich text editor you can shape completely. It is built on
@@ -14,14 +16,15 @@ today and what is planned.
 
 ## What you get
 
-- Text formatting, colours, fonts and sizes, change case, format painter.
-- Headings, lists with numbering styles, checklists, alignment, line height, text direction.
-- Tables, links, images, video, audio, YouTube and Vimeo.
-- A toolbar that never wraps: what does not fit moves into a `+` menu.
-- Menus over selected text, tables, code and media, and a `/` menu to add blocks.
-- Find and replace, source view, preview, accessibility check, special characters and emoji.
-- English and Bengali, light and dark.
-- A server sanitizer that follows the same rules as the editor.
+A text editor for a comment box, a blog, or a whole document, from one package:
+
+- formatting, colours, fonts, lists, tables, links, images, video and audio;
+- a toolbar, menubar, right-click menu and `/` menu that you decide;
+- tables of contents, footnotes, autosave, mentions and a character limit;
+- your own tools, themes, languages and content rules;
+- a server sanitizer that follows the same rules as the editor.
+
+[All features](./features.md) lists them one by one.
 
 ## Packages
 
@@ -36,6 +39,6 @@ today and what is planned.
 
 ## Planned
 
-A menubar, autosave, Markdown and Word paste, Word (`.docx`) import and export, page view and
+Markdown, math, Word and Docs paste clean-up, Word (`.docx`) import and export, page view and
 print, comments, real-time collaboration, an AI assistant and track changes. None of these exist
 yet.

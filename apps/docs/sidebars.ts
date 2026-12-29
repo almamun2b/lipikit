@@ -4,6 +4,7 @@ const sidebars: SidebarsConfig = {
   docs: [
     'introduction',
     'getting-started',
+    'features',
     {
       type: 'category',
       label: 'Frameworks',
@@ -14,7 +15,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Customise',
       collapsed: false,
-      items: ['toolbar', 'theming', 'content-rules', 'languages', 'plugins'],
+      items: ['configuration', 'toolbar', 'theming', 'content-rules', 'languages', 'plugins'],
     },
     {
       type: 'category',

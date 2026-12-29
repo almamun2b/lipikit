@@ -1,7 +1,7 @@
 {
   "name": "@lipikit/core",
   "version": "0.0.0",
-  "description": "Headless core of the Lipikit rich text editor: plugins, commands, content rules.",
+  "description": "Headless core of the Lipikit rich text editor: plugins, tools, commands and content rules on TipTap.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
@@ -75,5 +75,19 @@
     "@tiptap/suggestion": "3.35.3",
     "highlight.js": "~11.11.0",
     "lowlight": "3.3.0"
-  }
+  },
+  "keywords": [
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
+    "wysiwyg",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "headless-editor",
+    "plugins",
+    "typescript"
+  ],
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues"
 }

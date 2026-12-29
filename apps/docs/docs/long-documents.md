@@ -1,5 +1,7 @@
 ---
 title: Long documents
+description: 'Table of contents, footnotes, anchors, collapsible sections and templates in the Lipikit document editor.'
+keywords: [table of contents, footnotes, document editor]
 ---
 
 Tools for text that people find their way around: a table of contents, footnotes, anchors,
@@ -48,8 +50,7 @@ Give your own ready-made texts to the `templates` plugin. The tool appears in th
 there is something to offer.
 
 ```tsx
-import { templates } from '@lipikit/core';
-import { LipikitEditor } from '@lipikit/react';
+import { LipikitEditor, templates } from '@lipikit/react';
 
 const plugins = [
   templates([

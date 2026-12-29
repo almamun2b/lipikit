@@ -1,5 +1,7 @@
 ---
 title: Plain HTML (CDN)
+description: 'Add a rich text editor to any HTML page with the lipikit-editor web component from a CDN. No build step and no framework.'
+keywords: [HTML text editor, web component editor, CDN rich text editor]
 ---
 
 No build step is needed. The script below registers `<lipikit-editor>`.

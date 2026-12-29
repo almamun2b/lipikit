@@ -1,5 +1,7 @@
 ---
 title: Vue, Angular, Svelte and server apps
+description: 'Use the Lipikit web component as a rich text editor in Vue, Angular, Svelte and server-rendered apps such as PHP.'
+keywords: [Vue rich text editor, Angular rich text editor, Svelte editor]
 ---
 
 Install the element and import it once:

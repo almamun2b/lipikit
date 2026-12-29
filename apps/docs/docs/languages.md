@@ -1,5 +1,7 @@
 ---
 title: Languages
+description: 'Use the Lipikit editor in English or Bengali, change any label, add a language and write right to left.'
+keywords: [Bengali text editor, localisation, RTL editor]
 ---
 
 English (`en`) and Bengali (`bn`) are built in.

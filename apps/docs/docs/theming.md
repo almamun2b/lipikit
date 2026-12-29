@@ -1,5 +1,7 @@
 ---
 title: Theming
+description: 'Theme the Lipikit editor with design tokens, dark mode, class names, your own icons and components.'
+keywords: [editor theming, dark mode, design tokens]
 ---
 
 ## Light and dark

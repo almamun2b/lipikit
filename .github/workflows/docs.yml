@@ -20,6 +20,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The whole history, so each page can say when it last changed.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -27,17 +30,18 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm docs:build
+      - run: pnpm docs:check
       # The design system catalogue lives beside the guides.
       - run: cp -r apps/storybook/storybook-static apps/docs/build/storybook
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/docs/build
 
-  # Publishes once GitHub Pages is switched on: see CONTRIBUTING.md.
+  # Needs GitHub Pages with "GitHub Actions" as its source: see CONTRIBUTING.md.
   deploy:
     name: Publish to GitHub Pages
     needs: build
-    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write

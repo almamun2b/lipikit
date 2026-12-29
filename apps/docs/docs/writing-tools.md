@@ -1,5 +1,7 @@
 ---
 title: Writing tools
+description: 'Status line, character limit, autosave and drafts, mentions, emoji, date and hidden characters in the Lipikit editor.'
+keywords: [autosave, character limit, mentions]
 ---
 
 ## The status line

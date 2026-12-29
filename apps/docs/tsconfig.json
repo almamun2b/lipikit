@@ -2,6 +2,8 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "customConditions": [],
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "types": ["node", "@docusaurus/module-type-aliases", "@docusaurus/preset-classic"]
   },
   "include": ["src", "*.ts"]

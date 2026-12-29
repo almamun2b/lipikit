@@ -2,14 +2,18 @@ import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 import { themes } from 'prism-react-renderer';
 
-const REPO = 'https://github.com/almamun2b/lipikit';
+import { DESCRIPTION, KEYWORDS, REPO, SITE, TITLE } from './seo.ts';
+
+const url = process.env.DOCS_URL ?? 'https://almamun2b.github.io';
+const baseUrl = process.env.DOCS_BASE_URL ?? '/lipikit/';
+const home = `${url}${baseUrl}`;
 
 const config: Config = {
-  title: 'Lipikit',
-  tagline: 'A fully customisable rich text editor for React and any website',
+  title: SITE,
+  tagline: TITLE,
   favicon: 'img/logo.svg',
-  url: process.env.DOCS_URL ?? 'https://almamun2b.github.io',
-  baseUrl: process.env.DOCS_BASE_URL ?? '/lipikit/',
+  url,
+  baseUrl,
   organizationName: 'almamun2b',
   projectName: 'lipikit',
   trailingSlash: false,
@@ -20,13 +24,57 @@ const config: Config = {
   markdown: { format: 'detect', hooks: { onBrokenMarkdownLinks: 'throw' } },
   i18n: { defaultLocale: 'en', locales: ['en'] },
 
+  headTags: [
+    {
+      tagName: 'link',
+      attributes: { rel: 'apple-touch-icon', href: `${baseUrl}img/apple-touch-icon.png` },
+    },
+    // What the project is, for search engines.
+    {
+      tagName: 'script',
+      attributes: { type: 'application/ld+json' },
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'WebSite', name: SITE, alternateName: TITLE, url: home },
+          {
+            '@type': 'SoftwareSourceCode',
+            name: SITE,
+            description: DESCRIPTION,
+            url: home,
+            codeRepository: REPO,
+            programmingLanguage: 'TypeScript',
+            runtimePlatform: 'Web browser',
+            license: 'https://opensource.org/license/mit',
+            keywords: KEYWORDS.join(', '),
+            author: {
+              '@type': 'Person',
+              name: 'Md Abdul Mamun',
+              url: 'https://github.com/almamun2b',
+            },
+          },
+        ],
+      }),
+    },
+  ],
+
   presets: [
     [
       'classic',
       {
-        docs: { sidebarPath: './sidebars.ts', editUrl: `${REPO}/edit/main/apps/docs/` },
+        docs: {
+          sidebarPath: './sidebars.ts',
+          editUrl: `${REPO}/edit/main/apps/docs/`,
+          showLastUpdateTime: true,
+        },
         blog: false,
         theme: { customCss: './src/css/custom.css' },
+        sitemap: {
+          lastmod: 'date',
+          changefreq: null,
+          priority: null,
+          ignorePatterns: [`${baseUrl}search`],
+        },
       } satisfies Preset.Options,
     ],
   ],
@@ -55,12 +103,31 @@ const config: Config = {
   ],
 
   themeConfig: {
+    // The picture shown when a page is shared.
+    image: 'img/social-card.png',
+    metadata: [
+      { name: 'keywords', content: KEYWORDS.join(', ') },
+      { name: 'author', content: 'Md Abdul Mamun' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: SITE },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      { property: 'og:image:alt', content: TITLE },
+    ],
     colorMode: { respectPrefersColorScheme: true },
+    docs: { sidebar: { hideable: true } },
+    announcementBar: {
+      id: 'pre-release',
+      content: `Lipikit is in active development — the first npm release is on the way. <a href="${REPO}">Follow it on GitHub</a>.`,
+      isCloseable: true,
+    },
     navbar: {
-      title: 'Lipikit',
-      logo: { alt: '', src: 'img/logo.svg' },
+      title: SITE,
+      logo: { alt: 'Lipikit logo', src: 'img/logo.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'docs', label: 'Docs', position: 'left' },
+        { to: '/docs/features', label: 'Features', position: 'left' },
         { to: '/playground', label: 'Playground', position: 'left' },
         { type: 'docSidebar', sidebarId: 'api', label: 'API', position: 'left' },
         // Copied beside the site when it is published: see docs.yml.
@@ -69,12 +136,37 @@ const config: Config = {
       ],
     },
     footer: {
+      style: 'dark',
       links: [
-        { label: 'Getting started', to: '/docs/getting-started' },
-        { label: 'Features', href: `${REPO}/blob/main/FEATURES.md` },
-        { label: 'Issues', href: `${REPO}/issues` },
+        {
+          title: 'Learn',
+          items: [
+            { label: 'Getting started', to: '/docs/getting-started' },
+            { label: 'Features', to: '/docs/features' },
+            { label: 'Configuration', to: '/docs/configuration' },
+            { label: 'Theming', to: '/docs/theming' },
+          ],
+        },
+        {
+          title: 'Frameworks',
+          items: [
+            { label: 'React', to: '/docs/frameworks/react' },
+            { label: 'Next.js', to: '/docs/frameworks/nextjs' },
+            { label: 'Plain HTML', to: '/docs/frameworks/html' },
+            { label: 'Vue, Angular, Svelte', to: '/docs/frameworks/others' },
+          ],
+        },
+        {
+          title: 'Project',
+          items: [
+            { label: 'GitHub', href: REPO },
+            { label: 'Issues', href: `${REPO}/issues` },
+            { label: 'Roadmap', href: `${REPO}/blob/main/FEATURES.md` },
+            { label: 'Security', href: `${REPO}/blob/main/SECURITY.md` },
+          ],
+        },
       ],
-      copyright: 'MIT licensed.',
+      copyright: 'Lipikit rich text editor — free and open source under the MIT licence.',
     },
     prism: {
       theme: themes.github,

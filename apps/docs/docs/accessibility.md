@@ -1,5 +1,7 @@
 ---
 title: Accessibility
+description: 'Keyboard use, screen reader names, contrast and the accessibility checker of the Lipikit editor.'
+keywords: [accessible rich text editor, WCAG, keyboard]
 ---
 
 The goal is WCAG 2.2 AA.

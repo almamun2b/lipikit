@@ -32,12 +32,14 @@ import { MentionSource } from '@lipikit/core';
 import { MenuSpec } from '@lipikit/core';
 import { MessageKey } from '@lipikit/core';
 import { Placement } from '@floating-ui/react';
+import { PresetName } from '@lipikit/core';
 import { ReactElement } from 'react';
 import { ReactNode } from 'react';
 import { ReactPortal } from 'react';
 import { Ref } from 'react';
 import { RichDoc } from '@lipikit/core';
 import { SaveState } from '@lipikit/core';
+import { templates } from '@lipikit/core';
 import { ThemeBackgrounds } from '@lipikit/core';
 import { Tool } from '@lipikit/core';
 import { ToolContext } from '@lipikit/core';
@@ -424,6 +426,8 @@ export interface PopoverProps {
     trigger: ReactElement<TriggerProps>;
 }
 
+export { PresetName }
+
 export { RichDoc }
 
 // @public
@@ -439,6 +443,8 @@ export type StatusItems = Readonly<Record<string, () => ReactNode>>;
 export function TableGrid(input: {
     close: () => void;
 }): JSX.Element;
+
+export { templates }
 
 // @public (undocumented)
 export interface Theme {

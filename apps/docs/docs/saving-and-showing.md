@@ -1,5 +1,7 @@
 ---
 title: Saving and showing text
+description: 'Save the editor HTML safely: sanitize it on your server, add heading ids, count reading time and style the published page.'
+keywords: [sanitize HTML, XSS protection, save rich text]
 ---
 
 :::danger Never trust the browser

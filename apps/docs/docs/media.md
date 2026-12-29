@@ -1,5 +1,7 @@
 ---
 title: Images, video and audio
+description: 'Upload, paste, resize, crop and caption images, video and audio in the Lipikit editor, with your own storage.'
+keywords: [image upload editor, crop images, video embed]
 ---
 
 Without adapters, authors add media by web address. Uploads and a media library appear when you

@@ -1,5 +1,7 @@
 ---
 title: Plugins and your own tools
+description: 'Write your own tools, buttons, windows and TipTap extensions for the Lipikit editor with its plugin API.'
+keywords: [editor plugins, custom toolbar button, TipTap extension]
 ---
 
 Every built-in feature is a plugin, written with the same API as yours.

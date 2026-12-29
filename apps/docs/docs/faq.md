@@ -1,5 +1,7 @@
 ---
 title: Questions
+description: 'Answers about the Lipikit rich text editor: browsers, licence, use without React, styling and server cleaning.'
+keywords: [Lipikit FAQ, rich text editor questions]
 ---
 
 ### Which browsers work?

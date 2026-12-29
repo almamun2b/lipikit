@@ -1,5 +1,7 @@
 ---
 title: Next.js
+description: 'Add the Lipikit rich text editor to Next.js, with the App Router, server rendering and safe HTML on the server.'
+keywords: [Next.js rich text editor, Next.js WYSIWYG, Lipikit Next.js]
 ---
 
 The editor runs in the browser. On the server it renders its `fallback`, so it works with server

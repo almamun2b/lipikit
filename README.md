@@ -1,25 +1,59 @@
-# Lipikit (লিপিকিট)
+# Lipikit (লিপিকিট) – rich text editor for React and any website
 
-A fully customisable rich text editor for the web, built on
-[TipTap](https://tiptap.dev). Use it from React, or from any other stack as a
-custom element.
+Lipikit is a free, open-source **rich text editor** (WYSIWYG editor) built on
+[TipTap](https://tiptap.dev) and ProseMirror. Use it as a React component, or as a web component
+in Vue, Angular, Svelte, PHP and plain HTML. Every part of it can be changed.
 
-> **Status: in development.** Nothing is published to npm yet. See
-> [FEATURES.md](FEATURES.md) for what works today.
+[![CI](https://github.com/almamun2b/lipikit/actions/workflows/ci.yml/badge.svg)](https://github.com/almamun2b/lipikit/actions/workflows/ci.yml)
+[![E2E](https://github.com/almamun2b/lipikit/actions/workflows/e2e.yml/badge.svg)](https://github.com/almamun2b/lipikit/actions/workflows/e2e.yml)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-6d28d9)](LICENSE)
+
+**[Documentation](https://almamun2b.github.io/lipikit/)** ·
+**[Playground](https://almamun2b.github.io/lipikit/playground)** ·
+**[Features](https://almamun2b.github.io/lipikit/docs/features)** ·
+**[API](https://almamun2b.github.io/lipikit/docs/api)**
+
+> **Status: in development.** Nothing is published to npm yet; the commands below work from the
+> first release. [FEATURES.md](FEATURES.md) says what works today and what is planned.
+
+## Quick start
+
+```bash
+npm install lipikit
+```
+
+```tsx
+import { LipikitEditor } from 'lipikit';
+import 'lipikit/styles.css';
+
+<LipikitEditor preset="blog" defaultValue="<p>Hello</p>" onChange={(html) => save(html)} />;
+```
 
 ## Why Lipikit
 
-- **Everything is replaceable:** toolbar, tools, icons, text, colours, layout,
-  content rules.
+- **A complete editor:** formatting, tables, images, video, footnotes, table of contents, find and
+  replace, autosave, mentions and more.
+- **Everything is replaceable:** toolbar, menus, tools, icons, text, colours, layout and content
+  rules.
 - **Plugins all the way down:** built-in features use the same API as yours.
-- **One set of rules** for the editor and the server sanitizer.
-- **Bring your own services:** uploads and other back ends are small adapters;
-  no keys ever live in the packages.
+- **Safe to publish:** one set of rules for the editor and the server sanitizer.
+- **Accessible:** keyboard and screen reader support, checked contrast, an accessibility checker.
+- **English and বাংলা**, light and dark, left to right and right to left.
+- **Bring your own services:** uploads and other back ends are small adapters; no keys ever live
+  in the packages.
 
-## Documentation
+## Packages
 
-Guides, API reference and a playground are in [`apps/docs`](apps/docs/docs/introduction.md),
-published at <https://almamun2b.github.io/lipikit/> once GitHub Pages is switched on.
+| Package                                | Use it for                                |
+| -------------------------------------- | ----------------------------------------- |
+| [`lipikit`](packages/lipikit)          | everything, through one install           |
+| [`@lipikit/react`](packages/react)     | the React component                       |
+| [`@lipikit/element`](packages/element) | the `<lipikit-editor>` web component      |
+| [`@lipikit/server`](packages/server)   | cleaning and preparing HTML on a server   |
+| [`@lipikit/themes`](packages/themes)   | stylesheets and design tokens             |
+| [`@lipikit/core`](packages/core)       | the headless core: tools, commands, rules |
+
+## Project documents
 
 |                                    |                           |
 | ---------------------------------- | ------------------------- |
@@ -27,8 +61,6 @@ published at <https://almamun2b.github.io/lipikit/> once GitHub Pages is switche
 | [DESIGN.md](DESIGN.md)             | design system and theming |
 | [FEATURES.md](FEATURES.md)         | feature status            |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | development and releases  |
-
-## Examples
 
 Small apps for Vite + React, Next.js, Vue and plain HTML are in [`examples/`](examples).
 

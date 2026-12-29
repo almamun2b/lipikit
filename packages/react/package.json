@@ -1,7 +1,7 @@
 {
   "name": "@lipikit/react",
   "version": "0.0.0",
-  "description": "React UI of the Lipikit rich text editor: a complete, themable editor component.",
+  "description": "Lipikit rich text editor for React: a complete, customisable and accessible WYSIWYG component built on TipTap.",
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
   "repository": {
@@ -56,5 +56,20 @@
   "peerDependencies": {
     "react": "^18.3.0 || ^19.0.0",
     "react-dom": "^18.3.0 || ^19.0.0"
-  }
+  },
+  "keywords": [
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
+    "wysiwyg",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "react",
+    "react-component",
+    "react-editor",
+    "react-rich-text-editor"
+  ],
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues"
 }

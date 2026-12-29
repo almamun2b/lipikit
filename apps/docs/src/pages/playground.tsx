@@ -33,7 +33,10 @@ export default function Playground() {
   ].join('\n');
 
   return (
-    <Layout title="Playground" description="Try the options of the Lipikit editor.">
+    <Layout
+      title="Rich text editor playground"
+      description="Try the Lipikit rich text editor online: switch presets, language and colours, and see the HTML and code."
+    >
       <main className="container margin-vert--lg">
         <h1>Playground</h1>
         <div className="playground-controls">

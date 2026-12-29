@@ -34,6 +34,8 @@ export {
   dateTime,
   defineTool,
   definePlugin,
+  templates,
+  type PresetName,
   type Adapters,
   type AutosaveOptions,
   type MentionItem,

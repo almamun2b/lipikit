@@ -1,5 +1,7 @@
 ---
 title: React
+description: 'Use the Lipikit rich text editor in React: controlled and uncontrolled text, forms, refs, hooks and your own layout.'
+keywords: [React rich text editor, React WYSIWYG, Lipikit React]
 ---
 
 ## Who holds the text

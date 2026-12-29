@@ -212,6 +212,8 @@
 
   /* Tables: separate borders allow the rounded frame. */
   :where(.lipikit-content) table {
+    /* Said outright: many site stylesheets make every table a block, which breaks its frame. */
+    display: table;
     width: 100%;
     margin-block: 1.4em;
     border: 1px solid var(--lipikit-color-border-strong);

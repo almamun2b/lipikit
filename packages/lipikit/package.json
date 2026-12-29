@@ -1,16 +1,20 @@
 {
   "name": "lipikit",
   "version": "0.0.0",
-  "description": "Lipikit: a fully customisable rich text editor for React and any website.",
+  "description": "Lipikit – a free, open-source rich text editor (WYSIWYG) for React and any website, built on TipTap.",
   "keywords": [
-    "editor",
-    "rich-text",
+    "lipikit",
+    "rich-text-editor",
+    "text-editor",
     "wysiwyg",
+    "editor",
     "tiptap",
     "prosemirror",
     "react",
+    "react-editor",
     "web-component",
-    "bengali"
+    "bengali",
+    "typescript"
   ],
   "license": "MIT",
   "author": "Md Abdul Mamun (https://github.com/almamun2b)",
@@ -101,5 +105,7 @@
   "peerDependencies": {
     "react": "^18.3.0 || ^19.0.0",
     "react-dom": "^18.3.0 || ^19.0.0"
-  }
+  },
+  "homepage": "https://almamun2b.github.io/lipikit/",
+  "bugs": "https://github.com/almamun2b/lipikit/issues"
 }

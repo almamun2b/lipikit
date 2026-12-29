@@ -49,8 +49,9 @@ you merge it.
 `apps/docs` is a Docusaurus site; `pnpm docs:dev` runs it and `pnpm docs:build`
 builds it into `apps/docs/build`. The API pages are generated from the source.
 `apps/storybook` is the design system catalogue (`pnpm storybook`), published
-under `/storybook/`. Every push to `main` builds both (`docs.yml`) and publishes it to GitHub Pages once
-`PAGES_ENABLED` is set.
+under `/storybook/`. Every push to `main` builds both (`docs.yml`) and publishes them to GitHub
+Pages. `pnpm docs:check` checks the titles, descriptions and headings of the built pages; a new page
+needs a `description` of its own. `node apps/docs/scripts/images.mjs` draws the sharing picture.
 
 ### One-time setup (maintainer)
 
@@ -64,7 +65,8 @@ under `/storybook/`. Every push to `main` builds both (`docs.yml`) and publishes
 4. On GitHub: **Settings → Actions → General** → allow Actions to create pull
    requests; **Settings → Pages** → source "GitHub Actions";
    **Settings → Secrets and variables → Actions → Variables** →
-   `RELEASE_ENABLED=true` (publishes to npm) and `PAGES_ENABLED=true` (publishes the
-   documentation site).
+   `RELEASE_ENABLED=true` (publishes to npm).
 5. For dependency updates, install the Renovate app on the repository
    (`renovate.json` is already there).
+6. For search engines: add the site to [Google Search Console](https://search.google.com/search-console)
+   and submit `https://almamun2b.github.io/lipikit/sitemap.xml`.
