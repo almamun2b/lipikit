@@ -1,0 +1,64 @@
+{
+  "name": "@kolom-editor/element",
+  "version": "0.0.0",
+  "description": "The Kolom rich text editor as a custom element, for any framework or plain HTML.",
+  "license": "MIT",
+  "author": "Md Abdul Mamun (https://github.com/almamun2b)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almamun2b/kolom.git",
+    "directory": "packages/element"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./src/auto.ts",
+    "./dist/auto.js",
+    "./dist/cdn/*"
+  ],
+  "exports": {
+    ".": {
+      "@kolom-editor/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./auto": {
+      "@kolom-editor/source": "./src/auto.ts",
+      "types": "./dist/auto.d.ts",
+      "default": "./dist/auto.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./auto": {
+        "types": "./dist/auto.d.ts",
+        "default": "./dist/auto.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "check:package": "publint && attw --pack . --profile esm-only"
+  },
+  "dependencies": {
+    "@kolom-editor/core": "workspace:*",
+    "@kolom-editor/react": "workspace:*",
+    "@kolom-editor/themes": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
+  }
+}

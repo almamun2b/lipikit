@@ -68,7 +68,7 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | Design tokens, light/dark/auto, `classNames`, `unstyled` | 🟨     | `KolomEditor.test`; e2e axe in both themes |
 | Replaceable icons, components and messages (`en`, `bn`)  | 🟨     | `KolomEditor.test`, `kit.test`             |
 | Server sanitizer sharing the editor's content rules      | ✅     | `server.test`                              |
-| `<kolom-editor>` custom element and CDN bundle           | ⬜     |                                            |
+| `<kolom-editor>` custom element and CDN bundle           | ✅     | `element.test`; e2e `element.spec`         |
 
 ## 0.2 — editor suite
 

@@ -25,5 +25,10 @@
       "lucide-react"
     ],
     "limit": "40 kB"
+  },
+  {
+    "name": "element, the CDN bundle",
+    "path": "packages/element/dist/cdn/kolom-editor.js",
+    "limit": "380 kB"
   }
 ]

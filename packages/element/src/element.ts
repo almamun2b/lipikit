@@ -1,0 +1,297 @@
+import type { Editor, Translate } from '@kolom-editor/core';
+import {
+  KolomEditor,
+  useKolom,
+  type KolomEditorProps,
+  type KolomHandle,
+} from '@kolom-editor/react';
+import { createElement, createRef, useEffect } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+
+/** Everything `<KolomEditor>` takes, for what an attribute can't say (adapters, plugins…). */
+export type KolomElementOptions = Omit<KolomEditorProps, 'ref' | 'value' | 'defaultValue' | 'name'>;
+
+const ATTRIBUTES = [
+  'preset',
+  'toolbar',
+  'locale',
+  'theme',
+  'label',
+  'placeholder',
+  'readonly',
+  'required',
+  'dir',
+  'lang',
+  'unstyled',
+  'statusbar',
+  'bubble-menus',
+] as const;
+
+/** Hands the translator of the editor to the element, which lives outside React. */
+function Words({ take }: { take: (t: Translate) => void }) {
+  const { t } = useKolom();
+  useEffect(() => {
+    take(t);
+  }, [t, take]);
+  return null;
+}
+
+// A server that imports this has no DOM to extend.
+const Base = (typeof HTMLElement === 'undefined'
+  ? Object
+  : HTMLElement) as unknown as typeof HTMLElement;
+
+/**
+ * `<kolom-editor>`: a form field like `<textarea>`. It has a `value`, fires `input` and
+ * `change`, takes part in forms, reset and `required`, and reads its first text from its
+ * `value` attribute or its own content.
+ */
+export class KolomEditorElement extends Base {
+  static formAssociated = true;
+  static observedAttributes = [...ATTRIBUTES];
+
+  #internals: ElementInternals | undefined;
+  #root: Root | null = null;
+  #box: HTMLDivElement | null = null;
+  #handle = createRef<KolomHandle>();
+  #options: KolomElementOptions = {};
+  /** The text before the editor exists, and after it is gone. */
+  #value: string | null = null;
+  #defaultValue = '';
+  #committed = '';
+  #disabled = false;
+  #ready = false;
+  #t: Translate | undefined;
+
+  constructor() {
+    super();
+    this.#internals = this.attachInternals?.();
+    // The windows and menus of the editor have fields of their own: what is typed there is not
+    // the value of this element, so their events stop here.
+    const keepInside = (event: Event) => {
+      if (event.target !== this) event.stopImmediatePropagation();
+    };
+    this.addEventListener('input', keepInside);
+    this.addEventListener('change', keepInside);
+  }
+
+  connectedCallback() {
+    // A property set before the element was defined hides the one of this class.
+    for (const name of ['options', 'value'] as const) {
+      if (!Object.hasOwn(this, name)) continue;
+      const own = (this as never)[name];
+      delete (this as never)[name];
+      (this as never as Record<string, unknown>)[name] = own;
+    }
+    if (this.#root) return;
+    // While the page is still being read, the content of the element may not be there yet.
+    if (document.readyState === 'loading')
+      document.addEventListener('DOMContentLoaded', () => this.#mount(), { once: true });
+    else this.#mount();
+  }
+
+  disconnectedCallback() {
+    // Moving an element removes and adds it in one go: then the editor stays.
+    queueMicrotask(() => {
+      if (this.isConnected || !this.#root) return;
+      this.#value = this.value;
+      this.#root.unmount();
+      this.#root = null;
+      this.#box?.remove();
+      this.#ready = false;
+    });
+  }
+
+  attributeChangedCallback() {
+    this.#draw();
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.#disabled = disabled;
+    this.#draw();
+  }
+
+  formResetCallback() {
+    this.value = this.#defaultValue;
+  }
+
+  formStateRestoreCallback(state: string) {
+    this.value = state;
+  }
+
+  /** What the editor is set up with, beyond the attributes. */
+  get options() {
+    return this.#options;
+  }
+  set options(options: KolomElementOptions) {
+    this.#options = options;
+    this.#draw();
+  }
+
+  /** The text as HTML; `""` when empty. */
+  get value(): string {
+    if (this.#ready && this.#handle.current?.editor) return this.#handle.current.getHTML();
+    return this.#value ?? this.getAttribute('value') ?? '';
+  }
+  set value(value: string) {
+    const text = String(value ?? '');
+    this.#value = text;
+    if (this.#ready) this.#handle.current?.setContent(text);
+    this.#report();
+    this.#committed = this.value;
+  }
+
+  get editor(): Editor | null {
+    return this.#handle.current?.editor ?? null;
+  }
+
+  get name() {
+    return this.getAttribute('name') ?? '';
+  }
+  get form() {
+    return this.#internals?.form ?? null;
+  }
+  get validity() {
+    return this.#internals?.validity;
+  }
+  get validationMessage() {
+    return this.#internals?.validationMessage ?? '';
+  }
+  checkValidity() {
+    return this.#internals?.checkValidity() ?? true;
+  }
+  reportValidity() {
+    return this.#internals?.reportValidity() ?? true;
+  }
+
+  override focus() {
+    this.#handle.current?.focus();
+  }
+
+  /** With `uploadOn: "save"`: stores the files that wait, then gives the final HTML. */
+  async uploadPending() {
+    return this.#handle.current?.uploadPending() ?? { ok: true as const, html: this.value };
+  }
+
+  #mount() {
+    if (this.#root || !this.isConnected) return;
+    if (this.#value === null) {
+      const template = this.querySelector(':scope > template');
+      this.#value =
+        this.getAttribute('value') ?? (template ? template.innerHTML : this.innerHTML).trim();
+    }
+    this.#defaultValue = this.getAttribute('value') ?? this.#value;
+    this.textContent = '';
+    this.#box = document.createElement('div');
+    this.append(this.#box);
+    this.#root = createRoot(this.#box);
+    this.#draw();
+  }
+
+  #flag(name: string, fallback: boolean) {
+    const value = this.getAttribute(name);
+    return value === null ? fallback : value !== 'false';
+  }
+
+  #props(): KolomEditorProps {
+    const options = this.#options;
+    const text = (name: string) => this.getAttribute(name) ?? undefined;
+    const toolbar = text('toolbar');
+    const mode = text('theme') as 'light' | 'dark' | 'auto' | undefined;
+    const attributes = {
+      preset: text('preset') as KolomEditorProps['preset'],
+      toolbar: toolbar === 'false' ? false : toolbar,
+      locale: text('locale'),
+      label: text('label') ?? this.#internals?.labels[0]?.textContent?.trim(),
+      placeholder: text('placeholder'),
+      dir: text('dir') as KolomEditorProps['dir'],
+      lang: text('lang'),
+      theme: mode ? { ...options.theme, mode } : undefined,
+      unstyled: this.hasAttribute('unstyled') ? this.#flag('unstyled', false) : undefined,
+      statusBar: this.hasAttribute('statusbar') ? this.#flag('statusbar', true) : undefined,
+      bubbleMenus: this.hasAttribute('bubble-menus') ? this.#flag('bubble-menus', true) : undefined,
+    };
+    const set = Object.fromEntries(
+      Object.entries(attributes).filter(([, value]) => value !== undefined),
+    ) as KolomEditorProps;
+    return {
+      ...options,
+      ...set,
+      editable: !this.#disabled && !this.hasAttribute('readonly') && (options.editable ?? true),
+    };
+  }
+
+  #draw() {
+    if (!this.#root) return;
+    const props = this.#props();
+    this.#root.render(
+      createElement(
+        KolomEditor,
+        {
+          ...props,
+          ref: this.#handle,
+          defaultValue: this.#value ?? '',
+          onReady: (editor) => {
+            this.#ready = true;
+            // A value may have come while the editor was being made.
+            this.#handle.current?.setContent(this.#value ?? '');
+            this.#committed = this.value;
+            this.#report();
+            props.onReady?.(editor);
+            this.dispatchEvent(new CustomEvent('kolom-ready', { detail: { editor } }));
+          },
+          onChange: (html, editor) => {
+            this.#value = html;
+            this.#report();
+            props.onChange?.(html, editor);
+            this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+          },
+          onBlur: (editor) => {
+            props.onBlur?.(editor);
+            if (this.value === this.#committed) return;
+            this.#committed = this.value;
+            this.dispatchEvent(new Event('change', { bubbles: true }));
+          },
+        },
+        createElement(Words, { take: this.#takeWords }),
+        props.children,
+      ),
+    );
+    this.#report();
+  }
+
+  #takeWords = (t: Translate) => {
+    this.#t = t;
+    this.#report();
+  };
+
+  /** Tells the form what the value is and whether it will do. */
+  #report() {
+    const internals = this.#internals;
+    if (!internals?.setFormValue) return;
+    const value = this.value;
+    internals.setFormValue(value);
+    if (this.hasAttribute('required') && !value)
+      internals.setValidity(
+        { valueMissing: true },
+        this.#t?.('form.required') ?? 'Please fill in this field.',
+        this.#box ?? undefined,
+      );
+    else internals.setValidity({});
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'kolom-editor': KolomEditorElement;
+  }
+}
+
+/** Registers the element, once; does nothing where there is no DOM. */
+export function defineKolomEditor(tag = 'kolom-editor') {
+  if (typeof customElements === 'undefined' || customElements.get(tag)) return;
+  customElements.define(
+    tag,
+    tag === 'kolom-editor' ? KolomEditorElement : class extends KolomEditorElement {},
+  );
+}

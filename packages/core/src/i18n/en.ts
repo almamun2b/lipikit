@@ -1,6 +1,7 @@
 /** Every text the editor shows. Keys are shared by all locales. */
 export const en = {
   'editor.label': 'Text editor',
+  'form.required': 'Please fill in this field.',
   'editor.placeholder': 'Write, or type / to add a block',
   'editor.fullscreen': '{label}: full screen',
   'toolbar.label': '{label}: formatting',

@@ -25,8 +25,7 @@ export default defineConfig({
   ],
   webServer: {
     // The built app, against the built stylesheets.
-    command:
-      'pnpm --filter @kolom-editor/themes build && pnpm --filter @kolom-editor/playground build && pnpm --filter @kolom-editor/playground preview',
+    command: 'pnpm build && pnpm --filter @kolom-editor/playground preview',
     url: 'http://localhost:5173',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

@@ -1,0 +1,109 @@
+import { act, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { defineKolomEditor, type KolomEditorElement } from './element';
+
+defineKolomEditor();
+
+afterEach(() => {
+  act(() => {
+    document.body.textContent = '';
+  });
+});
+
+/** Puts the markup on the page and waits for the editor inside it. */
+async function place(markup: string, before?: (element: KolomEditorElement) => void) {
+  const holder = document.createElement('div');
+  holder.innerHTML = markup;
+  const element = holder.querySelector('kolom-editor')!;
+  before?.(element);
+  const ready = vi.fn();
+  element.addEventListener('kolom-ready', ready);
+  act(() => {
+    document.body.append(holder);
+  });
+  await waitFor(() => expect(ready).toHaveBeenCalled());
+  return { element, holder };
+}
+
+const textOf = (element: Element) => element.querySelector('.ProseMirror')?.textContent;
+
+describe('<kolom-editor>', () => {
+  it('starts with its own content and follows its attributes', async () => {
+    const { element } = await place(
+      '<kolom-editor label="Body" toolbar="bold italic"><p>Hello</p></kolom-editor>',
+    );
+    expect(element.value).toBe('<p>Hello</p>');
+    expect(element.querySelector('[role="textbox"]')?.getAttribute('aria-label')).toBe('Body');
+    const names = () =>
+      [...element.querySelectorAll('[role="toolbar"] button')].map((b) =>
+        b.getAttribute('aria-label'),
+      );
+    await waitFor(() => expect(names()).toContain('Italic'));
+    act(() => element.setAttribute('toolbar', 'false'));
+    await waitFor(() => expect(element.querySelector('[role="toolbar"]')).toBeNull());
+    act(() => element.setAttribute('readonly', ''));
+    await waitFor(() =>
+      expect(element.querySelector('.ProseMirror')?.getAttribute('contenteditable')).toBe('false'),
+    );
+    expect(element.value).toBe('<p>Hello</p>');
+  });
+
+  it('has a value to read and write, and says input for changes by hand only', async () => {
+    const { element, holder } = await place('<kolom-editor></kolom-editor>');
+    const input = vi.fn();
+    holder.addEventListener('input', input);
+    expect(element.value).toBe('');
+    act(() => {
+      element.value = '<p>Set</p>';
+    });
+    await waitFor(() => expect(textOf(element)).toBe('Set'));
+    expect(input).not.toHaveBeenCalled();
+    act(() => {
+      element.editor!.commands.insertContent(' more');
+    });
+    await waitFor(() => expect(input).toHaveBeenCalled());
+    expect(element.value).toContain('more');
+  });
+
+  it('keeps the events of its own fields to itself', async () => {
+    const { element, holder } = await place('<kolom-editor></kolom-editor>');
+    const heard = vi.fn();
+    holder.addEventListener('input', heard);
+    holder.addEventListener('change', heard);
+    const field = document.createElement('input');
+    element.querySelector('.kolom-root')!.append(field);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('takes options set before it was on the page', async () => {
+    const onChange = vi.fn();
+    const { element } = await place('<kolom-editor></kolom-editor>', (it) => {
+      it.options = { placeholder: 'Say it', onChange };
+      it.value = '<p>Early</p>';
+    });
+    await waitFor(() => expect(textOf(element)).toBe('Early'));
+    act(() => {
+      element.editor!.commands.insertContent('!');
+    });
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+  });
+
+  it('keeps its text when it is moved, and reads it after it is gone', async () => {
+    const { element } = await place('<kolom-editor><p>Stay</p></kolom-editor>');
+    const other = document.body.appendChild(document.createElement('section'));
+    const editor = element.editor;
+    await act(async () => {
+      other.append(element);
+      await Promise.resolve();
+    });
+    expect(element.editor).toBe(editor);
+    await act(async () => {
+      element.remove();
+      await Promise.resolve();
+    });
+    expect(element.value).toBe('<p>Stay</p>');
+  });
+});

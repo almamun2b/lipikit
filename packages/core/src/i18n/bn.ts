@@ -2,6 +2,7 @@ import type { MessageKey } from './en';
 
 export const bn: Record<MessageKey, string> = {
   'editor.label': 'লেখার ঘর',
+  'form.required': 'এই ঘরটি পূরণ করুন।',
   'editor.placeholder': 'লিখুন, অথবা ব্লক যোগ করতে / চাপুন',
   'editor.fullscreen': '{label}: পুরো পর্দা',
   'toolbar.label': '{label}: ফরম্যাটিং',
