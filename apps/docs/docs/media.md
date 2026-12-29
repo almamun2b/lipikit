@@ -50,6 +50,16 @@ async function save() {
 
 A file that is not uploaded yet is never part of the HTML from `onChange`.
 
+## Crop and rotate
+
+With an `upload` adapter, a selected picture has a **Crop and rotate** button: quarter turns,
+mirroring, and a crop that can be dragged or moved with the arrow keys (`Shift` changes its size),
+free or in a fixed shape. The result is a new file sent through your `upload` adapter; the old
+file is left where it is, and undo brings it back into the text.
+
+The browser must be allowed to read the old picture, so one from another host needs a CORS header
+(`Access-Control-Allow-Origin`). GIF and SVG pictures are left as they are.
+
 ## Preview
 
 The `preview` tool appears when you give a `preview` adapter, which turns the editor's HTML into

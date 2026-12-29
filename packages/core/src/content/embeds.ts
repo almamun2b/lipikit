@@ -42,3 +42,88 @@ export const vimeo: EmbedProvider = {
     return `https://player.vimeo.com/video/${id}${key && HEX.test(key) ? `?h=${key}` : ''}`;
   },
 };
+
+// The players below are yours to add: `embeds: [youtube, vimeo, loom]`, on the page and the server.
+
+const parts = (url: URL) => url.pathname.split('/').filter(Boolean);
+const host = (url: URL) => url.hostname.replace(/^www\./, '');
+
+export const dailymotion: EmbedProvider = {
+  name: 'Dailymotion',
+  hosts: ['geo.dailymotion.com'],
+  parse: (url) => {
+    const site = host(url);
+    if (!['dailymotion.com', 'geo.dailymotion.com', 'dai.ly'].includes(site)) return undefined;
+    const [first, second] = parts(url);
+    const id =
+      site === 'dai.ly'
+        ? first
+        : site === 'geo.dailymotion.com'
+          ? url.searchParams.get('video')
+          : first === 'video'
+            ? second
+            : null;
+    return id && /^[a-z\d]+$/i.test(id)
+      ? `https://geo.dailymotion.com/player.html?video=${id}`
+      : null;
+  },
+};
+
+export const loom: EmbedProvider = {
+  name: 'Loom',
+  hosts: ['www.loom.com'],
+  parse: (url) => {
+    if (host(url) !== 'loom.com') return undefined;
+    const [kind, id] = parts(url);
+    return (kind === 'share' || kind === 'embed') && id && /^[\da-f]{32}$/i.test(id)
+      ? `https://www.loom.com/embed/${id}`
+      : null;
+  },
+};
+
+const SPOTIFY = ['track', 'album', 'playlist', 'episode', 'show'];
+
+export const spotify: EmbedProvider = {
+  name: 'Spotify',
+  hosts: ['open.spotify.com'],
+  parse: (url) => {
+    if (url.hostname !== 'open.spotify.com') return undefined;
+    // A link may carry the language, or be a player's address already.
+    const path = parts(url).filter((part) => part !== 'embed' && !part.startsWith('intl-'));
+    const [kind, id] = path;
+    return kind && SPOTIFY.includes(kind) && id && /^[a-z\d]{22}$/i.test(id)
+      ? `https://open.spotify.com/embed/${kind}/${id}`
+      : null;
+  },
+};
+
+const soundcloudPlayer = (track: string) =>
+  `https://w.soundcloud.com/player/?url=${encodeURIComponent(track)}`;
+
+export const soundcloud: EmbedProvider = {
+  name: 'SoundCloud',
+  hosts: ['w.soundcloud.com'],
+  parse: (url) => {
+    if (url.hostname === 'w.soundcloud.com') {
+      const track = url.searchParams.get('url');
+      return track && /^https:\/\/(?:api\.)?soundcloud\.com\//.test(track)
+        ? soundcloudPlayer(track)
+        : null;
+    }
+    if (host(url) !== 'soundcloud.com') return undefined;
+    const path = parts(url);
+    return path.length >= 2 ? soundcloudPlayer(`https://soundcloud.com/${path.join('/')}`) : null;
+  },
+};
+
+export const codepen: EmbedProvider = {
+  name: 'CodePen',
+  hosts: ['codepen.io'],
+  parse: (url) => {
+    if (url.hostname !== 'codepen.io') return undefined;
+    const [user, kind, pen] = parts(url);
+    return user && pen && /^(?:pen|embed|full|details)$/.test(kind ?? '') && /^[\w-]+$/.test(pen)
+      ? `https://codepen.io/${encodeURIComponent(user)}/embed/${pen}?default-tab=result`
+      : null;
+  },
+};

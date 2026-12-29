@@ -121,6 +121,22 @@ export const mediaPlugin = definePlugin({
 
 export * from './element';
 export { MEDIA_NODE } from './files';
+export {
+  canEditImage,
+  cropToRatio,
+  drawTurned,
+  editedFile,
+  editedSize,
+  fitCrop,
+  FULL_CROP,
+  loadForEdit,
+  MIN_CROP,
+  NO_EDIT,
+  turnedSize,
+  type CropBox,
+  type EditableImage,
+  type ImageEdit,
+} from './image-edit';
 export { insertUrlMedia, mediaTarget, replaceMedia, type UrlMediaValues } from './replace';
 export { draggedSize } from './resize';
 export type { MediaStorage } from './extension';

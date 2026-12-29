@@ -89,7 +89,8 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | Right-click menu in tables and links              | ✅     | e2e `menus.spec`                                     |
 | Table cell colour and alignment, table looks      | ✅     | e2e `a cell gets a colour…`                          |
 | Table column widths, by choice and by dragging    | ✅     | e2e `a column is widened…`                           |
-| Image crop and rotate · more embed providers      | ⬜     |                                                      |
+| Image crop, rotate and mirror                     | ✅     | `image-edit.test`; e2e `a picture is cropped…`       |
+| More embed providers, opt-in                      | ✅     | `embeds.test`                                        |
 | Anchor · table of contents · footnotes · details  | ⬜     |                                                      |
 | Math · templates · Markdown · Word/Docs paste     | ⬜     |                                                      |
 

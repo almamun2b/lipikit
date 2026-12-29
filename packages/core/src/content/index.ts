@@ -9,7 +9,7 @@ export * from './color-convert';
 export * from './contrast';
 export { COLOR_NAMES, defaultContent, mergeDeep, resolveContent, themeSwatches } from './defaults';
 export * from './document';
-export { vimeo, youtube } from './embeds';
+export { codepen, dailymotion, loom, soundcloud, spotify, vimeo, youtube } from './embeds';
 export * from './font';
 export * from './media-size';
 export * from './types';

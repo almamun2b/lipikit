@@ -51,7 +51,20 @@ Theme colours are stored by name (`var(--kolom-ink-red)`), so published text fol
 reader's theme. A custom colour is stored as `#rrggbb`, and the editor warns when it is hard to
 read on a light or dark page.
 
-## Another video site
+## More players
+
+YouTube and Vimeo are on by default. Add the others you want, on the page **and** on the server,
+since the sanitizer reads the same list:
+
+```ts
+import { codepen, dailymotion, loom, soundcloud, spotify, vimeo, youtube } from 'kolom/core';
+
+export const content = { embeds: [youtube, vimeo, loom, spotify] };
+```
+
+A `Content-Security-Policy` needs their hosts under `frame-src`.
+
+## A player of your own
 
 An embed provider turns a page address into a player address. Its hosts are the only places a
 player may be loaded from.
@@ -60,15 +73,15 @@ player may be loaded from.
 import type { EmbedProvider } from 'kolom/core';
 import { vimeo, youtube } from 'kolom/core';
 
-const loom: EmbedProvider = {
-  name: 'Loom',
-  hosts: ['www.loom.com'],
+const peertube: EmbedProvider = {
+  name: 'PeerTube',
+  hosts: ['video.example.org'],
   parse: (url) => {
-    if (url.hostname !== 'www.loom.com') return undefined; // not ours
-    const id = /^\/share\/([\da-f]+)$/.exec(url.pathname)?.[1];
-    return id ? `https://www.loom.com/embed/${id}` : null; // ours, but no video
+    if (url.hostname !== 'video.example.org') return undefined; // not ours
+    const id = /^\/w\/([\w-]+)$/.exec(url.pathname)?.[1];
+    return id ? `https://video.example.org/videos/embed/${id}` : null; // ours, but no video
   },
 };
 
-export const content = { embeds: [youtube, vimeo, loom] };
+export const content = { embeds: [youtube, vimeo, peertube] };
 ```

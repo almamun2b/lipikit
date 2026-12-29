@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-import { bar, begin, stored, test, text } from './helpers';
+import { bar, begin, expectNoSeriousA11yIssues, stored, test, text } from './helpers';
 
 // Pictures, videos and sounds: how they get in and how they are sized.
 
@@ -109,4 +109,50 @@ test('the library is offered only with an adapter for it', async ({ page }) => {
   await begin(page, '<p></p>');
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
   await expect(page.getByRole('menuitem', { name: /media library/ })).toHaveCount(0);
+});
+
+test('a picture is cropped and turned, and uploaded as a new file', async ({ page }) => {
+  // A 40×20 PNG served by the site itself.
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 40;
+    canvas.height = 20;
+    canvas.getContext('2d')!.fillRect(0, 0, 40, 20);
+    return canvas.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.route('**/pictures/photo.png', (route) =>
+    route.fulfill({ contentType: 'image/png', body: Buffer.from(png, 'base64') }),
+  );
+  await begin(
+    page,
+    '<figure data-kind="mediaImage"><img src="/pictures/photo.png" alt="Ink" width="40" height="20"></figure><p>End</p>',
+  );
+  await text(page).locator('figure img').click();
+  await page.getByRole('button', { name: 'Crop and rotate' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit picture' });
+  await expect(dialog.getByText('40 × 20 pixels')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Apply' })).toBeDisabled();
+
+  await dialog.getByRole('button', { name: 'Rotate right' }).click();
+  await expect(dialog.getByText('20 × 40 pixels')).toBeVisible();
+  await dialog.getByRole('combobox', { name: 'Shape of the crop' }).selectOption('1:1');
+  await expect(dialog.getByText('20 × 20 pixels')).toBeVisible();
+  // The box is sized by the keys too.
+  await dialog.getByRole('application', { name: 'Part to keep' }).focus();
+  for (let i = 0; i < 25; i += 1) await page.keyboard.press('Shift+ArrowLeft');
+  await expect(dialog.getByText('15 × 15 pixels')).toBeVisible();
+  await expectNoSeriousA11yIssues(page, 'image editor');
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await expect(dialog).toBeHidden();
+
+  // The new file goes through the upload adapter like any other.
+  await stored(page, /<img[^>]*src="blob:[^"]+"[^>]*width="40" height="40"/);
+  await stored(page, 'alt="Ink"');
+  await expect
+    .poll(() =>
+      text(page)
+        .locator('figure img')
+        .evaluate((img: HTMLImageElement) => img.naturalWidth),
+    )
+    .toBe(15);
 });

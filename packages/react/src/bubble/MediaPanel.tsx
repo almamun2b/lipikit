@@ -1,4 +1,4 @@
-import { isBusy, selectedMedia } from '@kolom-editor/core';
+import { canEditImage, isBusy, selectedMedia } from '@kolom-editor/core';
 import { NodeSelection } from '@tiptap/pm/state';
 
 import { useKolom } from '../editor/context';
@@ -12,7 +12,7 @@ type Attr = 'alt' | 'title' | 'caption' | 'failed';
 
 /** The selected picture or player: its address, description, caption and size. */
 export function MediaPanel() {
-  const { editor, t, cx } = useKolom();
+  const { editor, kit, t, cx, openDialog } = useKolom();
   const node = selectedMedia(editor);
   if (!node) return null;
   const pos = editor.state.selection.from;
@@ -55,6 +55,21 @@ export function MediaPanel() {
       {isBusy(node.attrs) ? null : (
         <MediaSource key={`${pos} ${attr('src')}`} pos={pos} type={type} src={attr('src')} />
       )}
+      {type === 'mediaImage' &&
+      kit.adapters.media?.upload &&
+      !isBusy(node.attrs) &&
+      !attr('failed') &&
+      canEditImage(attr('src')) ? (
+        <Button
+          variant="outline"
+          icon="crop"
+          onClick={() => {
+            openDialog('imageEdit', { pos });
+          }}
+        >
+          {t('image.edit')}
+        </Button>
+      ) : null}
       {type === 'mediaImage' ? words('alt', t('media.alt'), t('media.altPlaceholder')) : null}
       {type === 'videoEmbed' || audio
         ? words(

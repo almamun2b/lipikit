@@ -137,6 +137,9 @@ export const builtinMessages: MessageCatalog;
 export const builtinPlugins: readonly KolomPlugin[];
 
 // @public (undocumented)
+export const canEditImage: (src: string) => boolean;
+
+// @public (undocumented)
 export const CASES: readonly ["upper", "lower", "title", "sentence"];
 
 // @public (undocumented)
@@ -195,6 +198,9 @@ export function closeFind(editor: Editor): void;
 
 // @public
 export const codeOf: (char: string) => string;
+
+// @public (undocumented)
+export const codepen: EmbedProvider;
 
 // @public (undocumented)
 export const COLOR_FORMATS: readonly ["hex", "rgb", "hsl"];
@@ -320,6 +326,21 @@ export function createKolomEditor(input?: CreateEditorOptions): Editor;
 // @public
 export function createTranslator(locale: string, catalogs: readonly MessageCatalog[]): Translate;
 
+// @public (undocumented)
+export interface CropBox {
+    // (undocumented)
+    height: number;
+    // (undocumented)
+    width: number;
+    // (undocumented)
+    x: number;
+    // (undocumented)
+    y: number;
+}
+
+// @public
+export function cropToRatio(ratio: number, width: number, height: number): CropBox;
+
 // @public
 export function currentList(state: EditorState): {
     list: null;
@@ -334,6 +355,9 @@ export function currentSide(editor: Editor): TextSide | null;
 
 // @public
 export const currentTextBlock: (context: ToolContext) => string;
+
+// @public (undocumented)
+export const dailymotion: EmbedProvider;
 
 // @public (undocumented)
 export const DATE_FORMATS: readonly Intl.DateTimeFormatOptions[];
@@ -409,7 +433,32 @@ export function draggedSize(grip: string, start: Size, moved: {
 }): Size;
 
 // @public
+export function drawTurned(canvas: HTMLCanvasElement, image: CanvasImageSource & {
+    width: number;
+    height: number;
+}, input: Pick<ImageEdit, 'turns' | 'flip'>, scale?: number): void;
+
+// @public
 export function dropForeignStyles(html: string): string;
+
+// @public (undocumented)
+export interface EditableImage {
+    // (undocumented)
+    image: HTMLImageElement;
+    // (undocumented)
+    release: () => void;
+    // (undocumented)
+    type: 'image/jpeg' | 'image/png' | 'image/webp';
+}
+
+// @public
+export function editedFile(input: EditableImage, edit: ImageEdit, name: string): Promise<File | null>;
+
+// @public
+export function editedSize(width: number, height: number, input: ImageEdit): {
+    width: number;
+    height: number;
+};
 
 export { Editor }
 
@@ -459,6 +508,21 @@ export const en: {
     readonly 'menubar.table': "Table";
     readonly 'menubar.help': "Help";
     readonly 'menu.context': "Actions here";
+    readonly 'image.edit': "Crop and rotate";
+    readonly 'image.editTitle': "Edit picture";
+    readonly 'image.rotateLeft': "Rotate left";
+    readonly 'image.rotateRight': "Rotate right";
+    readonly 'image.flip': "Flip";
+    readonly 'image.shape': "Shape of the crop";
+    readonly 'image.shape.free': "Free";
+    readonly 'image.shape.original': "As the picture";
+    readonly 'image.reset': "Start again";
+    readonly 'image.cropArea': "Part to keep";
+    readonly 'image.cropHelp': "Drag, or move with the arrow keys. Hold Shift to change its size.";
+    readonly 'image.size': "{width} × {height} pixels";
+    readonly 'image.editBlocked': "This picture can’t be edited here. Upload a copy of it first.";
+    readonly 'image.editFailed': "The picture could not be saved. Try a smaller crop.";
+    readonly 'image.editGone': "The picture is no longer there.";
     readonly 'status.words': "{count} words";
     readonly 'status.characters': "{count} characters";
     readonly 'status.charactersOf': "{count} of {limit} characters";
@@ -817,6 +881,9 @@ export interface FindQuery {
 export const FindReplace: Extension<any, any>;
 
 // @public
+export function fitCrop(input: CropBox): CropBox;
+
+// @public
 export function fontOf(content: ContentConfig, value: unknown): TextFont | null;
 
 // @public
@@ -843,6 +910,9 @@ export interface Found {
 // @public (undocumented)
 export const foundIn: (state: EditorState) => Found;
 
+// @public (undocumented)
+export const FULL_CROP: CropBox;
+
 // @public
 export function hardToRead(color: string, backgrounds: ThemeBackgrounds): (keyof ThemeBackgrounds)[];
 
@@ -864,6 +934,13 @@ export interface Hsv {
 
 // @public (undocumented)
 export const hsvToHex: (color: Hsv) => string;
+
+// @public
+export interface ImageEdit {
+    crop: CropBox;
+    flip: boolean;
+    turns: number;
+}
 
 // @public
 export function indentOf(content: ContentConfig, value: unknown): number | null;
@@ -1032,11 +1109,17 @@ export function listStyleOf(content: ContentConfig, kind: ListKind, value: unkno
 // @public (undocumented)
 export const listStylesOf: (content: ContentConfig, kind: ListKind) => readonly ListStyle[];
 
+// @public
+export function loadForEdit(src: string): Promise<EditableImage | null>;
+
 // @public (undocumented)
 export const loadSymbols: Record<SymbolKind, () => Promise<SymbolGroup[]>>;
 
 // @public
 export function lockProportions(editor: Editor, locked: boolean): void;
+
+// @public (undocumented)
+export const loom: EmbedProvider;
 
 // @public
 export const lowlight: {
@@ -1133,6 +1216,10 @@ export function mediaSizeAttrs(width: unknown, height: unknown): Record<string, 
 // @public (undocumented)
 export interface MediaStorage {
     pickFiles: (kind: MediaKind) => void;
+    replaceFile: (pos: number, file: File, size: {
+        width: number;
+        height: number;
+    }) => string | null;
     uploadPending: () => Promise<UploadPendingResult>;
 }
 
@@ -1189,10 +1276,16 @@ export type MessageKey = keyof typeof en;
 export type Messages = Readonly<Record<string, string>>;
 
 // @public
+export const MIN_CROP = 0.05;
+
+// @public
 export function moveBlock(editor: Editor, direction: -1 | 1): boolean;
 
 // @public
 export function moveIndent(content: ContentConfig, editor: Editor, by: 1 | -1): boolean;
+
+// @public (undocumented)
+export const NO_EDIT: ImageEdit;
 
 // @public
 export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile"];
@@ -1401,6 +1494,12 @@ export function setTextColor(context: ToolContext, color: string | null): boolea
 
 // @public
 export function sideFor(side: 'width' | 'height', value: number, ratio: number): number;
+
+// @public (undocumented)
+export const soundcloud: EmbedProvider;
+
+// @public (undocumented)
+export const spotify: EmbedProvider;
 
 // @public (undocumented)
 export function stepMatch(editor: Editor, by: 1 | -1): void;
@@ -1656,6 +1755,12 @@ export interface ToolState {
 
 // @public (undocumented)
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
+
+// @public
+export const turnedSize: (width: number, height: number, turns: number) => {
+    width: number;
+    height: number;
+};
 
 // @public
 export interface UiBridge {

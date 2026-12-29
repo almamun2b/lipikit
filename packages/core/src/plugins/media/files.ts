@@ -76,6 +76,40 @@ export function insertFiles(
 }
 
 /**
+ * Sends `file` in place of the one of the picture at `pos`, as one step to undo. The caption, side
+ * and shown width stay; the height follows the new shape. Returns what is wrong, or null.
+ */
+export function replaceWithFile(
+  view: EditorView,
+  pos: number,
+  file: File,
+  size: { width: number; height: number },
+  { content, t, files }: FileContext,
+) {
+  const problem = checkFile(content, file, ['image']);
+  if (problem) return t(problem);
+  const node = view.state.doc.nodeAt(pos);
+  if (node?.type.name !== MEDIA_NODE.image) return t('image.editGone');
+  const id = newId();
+  const width = typeof node.attrs.width === 'number' ? node.attrs.width : null;
+  view.dispatch(
+    view.state.tr.setNodeMarkup(pos, undefined, {
+      ...node.attrs,
+      pending: id,
+      src: files.add(id, file),
+      name: file.name,
+      mediaId: '',
+      source: '',
+      progress: '',
+      failed: '',
+      width,
+      height: width ? Math.max(1, Math.round((width * size.height) / size.width)) : null,
+    }),
+  );
+  return null;
+}
+
+/**
  * Opens the device's own file window and puts what is chosen at the cursor. Call it from a press
  * or a key: browsers open the window only then.
  */

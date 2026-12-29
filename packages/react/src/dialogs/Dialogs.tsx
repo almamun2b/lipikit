@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useKolom } from '../editor/context';
 
 import { CheckDialog } from './CheckDialog';
+import { ImageEditDialog } from './ImageEditDialog';
 import { LinkDialog } from './LinkDialog';
 import { PreviewDialog } from './PreviewDialog';
 import { ShortcutsDialog } from './ShortcutsDialog';
@@ -21,6 +22,9 @@ const builtinDialogs: Readonly<Record<string, DialogRenderer>> = {
   ),
   characters: ({ onClose }) => <SymbolDialog kind="characters" onClose={onClose} />,
   emoji: ({ onClose }) => <SymbolDialog kind="emoji" onClose={onClose} />,
+  imageEdit: ({ data, onClose }) => (
+    <ImageEditDialog pos={(data as { pos: number }).pos} onClose={onClose} />
+  ),
   source: ({ onClose }) => <SourceDialog onClose={onClose} />,
   preview: ({ onClose }) => <PreviewDialog onClose={onClose} />,
   check: ({ onClose }) => <CheckDialog onClose={onClose} />,

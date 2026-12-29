@@ -4,7 +4,14 @@ import { Plugin } from '@tiptap/pm/state';
 import type { MediaKind } from '../../content';
 import type { PluginContext } from '../../kernel/types';
 
-import { cleanPastedHtml, handleDrop, handlePaste, pickFiles, type FileContext } from './files';
+import {
+  cleanPastedHtml,
+  handleDrop,
+  handlePaste,
+  pickFiles,
+  replaceWithFile,
+  type FileContext,
+} from './files';
 import { createUploader, type UploadPendingResult } from './uploads';
 import { WaitingFiles } from './waiting-files';
 
@@ -16,6 +23,11 @@ export interface MediaStorage {
    * addresses. Call it before saving when `uploadOn` is `save`.
    */
   uploadPending: () => Promise<UploadPendingResult>;
+  /**
+   * Uploads `file` in place of the picture at `pos`, such as after cropping it. Returns what is
+   * wrong, or null. Does nothing without an upload adapter.
+   */
+  replaceFile: (pos: number, file: File, size: { width: number; height: number }) => string | null;
 }
 
 declare module '@tiptap/core' {
@@ -35,6 +47,7 @@ export const mediaFiles = ({ content, t, adapters, context }: PluginContext) => 
     addStorage: () => ({
       pickFiles: () => undefined,
       uploadPending: () => Promise.resolve({ ok: true, html: '' }),
+      replaceFile: () => null,
     }),
     addProseMirrorPlugins() {
       const { editor, storage } = this;
@@ -54,6 +67,8 @@ export const mediaFiles = ({ content, t, adapters, context }: PluginContext) => 
         pickFiles(editor, kind, fileContext);
       };
       storage.uploadPending = uploader.uploadAll;
+      storage.replaceFile = (pos, file, size) =>
+        replaceWithFile(editor.view, pos, file, size, fileContext);
 
       let queued = false;
       // After the current change, so a transaction is never sent from inside one.
