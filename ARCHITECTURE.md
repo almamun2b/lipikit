@@ -1,0 +1,147 @@
+# Architecture
+
+Kolom is a framework-independent rich text editor platform built on
+[TipTap](https://tiptap.dev) / [ProseMirror](https://prosemirror.net). This file
+is the blueprint: code follows it, and a change that does not fit it changes
+this file first (with an ADR when the decision is significant).
+
+## Goals
+
+1. **Everything is replaceable.** Toolbar, tools, icons, text, colours, layout,
+   content rules and external services are data or interfaces, never constants
+   buried in a component.
+2. **Works everywhere.** A headless core, a React UI, a custom element for every
+   other stack, and a server library for trusting nothing.
+3. **One source of truth for content.** The editor and the server sanitizer read
+   the same content rules, so they cannot disagree.
+4. **Safe by default.** Nothing the browser sends is trusted; no secrets ever
+   live in the packages.
+
+## Packages
+
+| Package | Depends on | Owns |
+| --- | --- | --- |
+| `@kolom-editor/core` | TipTap, ProseMirror | kernel, plugin API, content rules, extensions, commands, tools, i18n. **No React.** |
+| `@kolom-editor/themes` | nothing | design tokens, editor CSS, published-content CSS |
+| `@kolom-editor/react` | core, React (peer) | `<KolomEditor/>`, compound components, hooks, UI primitives |
+| `@kolom-editor/element` | react (bundled) | `<kolom-editor>` custom element and the CDN bundle |
+| `@kolom-editor/server` | core (`/content` only) | HTML sanitizer, plain text, reading time |
+| `kolom` | the above | the batteries-included entry point |
+
+Heavy or optional features ship as their own packages when they arrive
+(`plugin-comments`, `plugin-collaboration`, `plugin-ai`, `plugin-track-changes`,
+`plugin-docx`, `plugin-math`). An empty placeholder package is never published.
+
+### Dependency rule
+
+```
+kolom ─► element ─► react ─► core ◄─ server
+                      │        ▲
+                      ▼        │
+                    themes   plugin-*
+```
+
+Arrows point only downwards/inwards. `core` imports no UI library; `server`
+imports only the DOM-free `@kolom-editor/core/content` entry. ESLint
+(`no-restricted-imports`) enforces this.
+
+## Layers inside `core`
+
+```
+core/src/
+  content/     pure data + pure functions: colours, fonts, sizes, list styles, embeds,
+               URL rules, document schema. No DOM, no TipTap. Shared with the server.
+  kernel/      plugin registry, editor factory, config resolution, event bus
+  i18n/        message catalogue and translate()
+  plugins/     one folder per feature (feature-first):
+     <feature>/  extension.ts  commands.ts  tools.ts  index.ts  *.test.ts
+  presets/     named bundles of plugins + toolbar
+  index.ts     the only public entry
+```
+
+## Plugin model (microkernel)
+
+Every built-in feature is written against the same public API a user has.
+
+```ts
+definePlugin({
+  name: 'callout',
+  extensions: ({ content, t }) => [Callout],
+  tools: [calloutTool],
+  blocks: [calloutBlock],        // entries of the "/" menu
+  messages: { en: {…}, bn: {…} },
+});
+```
+
+- **Extension**: what the document may contain and how keys behave.
+- **Tool**: a button, toggle, dropdown or panel, addressed by id from a toolbar
+  string. A tool is plain data plus functions of a `ToolContext`; it names its
+  icon and label by key, so any UI can draw it.
+- **Block**: an insertable block shown in the `/` menu.
+- **UI contributions** (dialogs, panels, bubble menus) are registered by the UI
+  package under the same plugin name, so `core` stays headless.
+
+A later plugin with the same tool or block id replaces the earlier one. That is
+the supported way to override a built-in.
+
+## Configuration
+
+```
+defaults ──► preset ──► user options ──► resolved (immutable for the editor's life)
+```
+
+- `content`: rules about the document (shared with the server).
+- `toolbar`, `menus`, `shortcuts`, `messages`, `theme`: presentation.
+- `adapters`: ports to the outside world.
+
+## Ports and adapters
+
+| Port | Used for | Without it |
+| --- | --- | --- |
+| `media.upload` | files from the device, paste, drop | device files are off |
+| `media.pick` | a media library | the library choices are hidden |
+| `preview` | server-rendered preview | preview shows the editor's own HTML |
+| `storage` | per-user preferences | `localStorage`, guarded |
+| `comments`, `collaboration`, `ai` | later phases | those tools are not shown |
+
+A tool whose port is not configured is **not shown**. Adapters receive an
+`AbortSignal` where work can be cancelled.
+
+## Data flow
+
+```
+keys / tools ─► command ─► ProseMirror transaction ─► state
+                                                        ├─► onChange (JSON or HTML)
+                                                        └─► tool state ─► UI
+save ─► HTML ─► server sanitize (same content rules) ─► store ─► content.css
+```
+
+The server sanitizer is the trust boundary. The editor's own checks are a
+convenience.
+
+## Stored HTML contract
+
+Published HTML must stay readable across versions: `p.lede`, `div.callout`,
+`figure[data-kind="mediaImage|mediaVideo|videoEmbed|audioFile"]`,
+`figure[data-align]`, `[data-indent]`, `ul[data-type="taskList"]`. Changing any
+of these is a breaking change and needs a migration note.
+
+## Public API and versioning
+
+- Only what `index.ts` (or a documented subpath) exports is public.
+- SemVer. All packages share one version (Changesets `fixed`). While `0.x`,
+  breaking changes ship in a minor and are listed in the changelog.
+
+## Quality gates
+
+`pnpm verify` = format → lint → typecheck → unit tests → build → package checks
+(`publint`, `are-the-types-wrong`, size limits). Browser behaviour is covered by
+Playwright against `apps/playground`, with axe on every surface.
+
+## Decisions
+
+See [docs/adr](docs/adr/).
+
+## Implementation status
+
+The feature-by-feature state is in [FEATURES.md](FEATURES.md).
