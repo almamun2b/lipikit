@@ -9,6 +9,7 @@ import { Collaboration } from '@tiptap/extension-collaboration';
 import { CollaborationCaret } from '@tiptap/extension-collaboration-caret';
 import * as Y from 'yjs';
 
+import { messages } from './messages';
 import { people } from './people';
 
 /** The part of a Yjs provider (y-websocket, Hocuspocus, y-webrtc, …) that is used. */
@@ -97,22 +98,7 @@ export function collaboration({
     key: `${document.guid}:${document.clientID}:${field}`,
     shared: true,
     ...(provider ? { status: [people(provider)] } : {}),
-    messages: {
-      en: {
-        'collab.here': 'People here',
-        'collab.you': '{name} (you)',
-        'collab.connected': 'Connected',
-        'collab.connecting': 'Connecting…',
-        'collab.disconnected': 'Offline: your changes are sent when you are back',
-      },
-      bn: {
-        'collab.here': 'এখানে যারা আছেন',
-        'collab.you': '{name} (আপনি)',
-        'collab.connected': 'সংযুক্ত',
-        'collab.connecting': 'সংযোগ হচ্ছে…',
-        'collab.disconnected': 'অফলাইন: সংযোগ ফিরলে আপনার বদল পাঠানো হবে',
-      },
-    },
+    messages,
     extensions: () => [
       Collaboration.configure({ document, field }),
       ...(provider?.awareness

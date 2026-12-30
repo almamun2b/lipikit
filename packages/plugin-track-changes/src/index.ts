@@ -10,6 +10,7 @@ import { Plugin, TextSelection } from '@tiptap/pm/state';
 
 import { changesOf, resolve, type Change } from './changes';
 import { Deletion, FormatChange, Insertion } from './marks';
+import { messages } from './messages';
 import { track, trackKey, type Author } from './track';
 
 export { acceptedDoc, originalDoc, changesOf, type Change } from './changes';
@@ -22,35 +23,6 @@ export interface TrackChangesOptions {
   /** `false` for people who may suggest but not accept or reject. */
   canResolve?: boolean;
 }
-
-const MESSAGES = {
-  en: {
-    'track.mode': 'Suggest changes',
-    'track.next': 'Next change',
-    'track.accept': 'Accept change',
-    'track.reject': 'Reject change',
-    'track.acceptAll': 'Accept all changes',
-    'track.rejectAll': 'Reject all changes',
-    'track.insertion': 'Added by {author} · {date}',
-    'track.deletion': 'Removed by {author} · {date}',
-    'track.formatChange': 'Formatting changed by {author} · {date}',
-    'track.none': 'There are no changes.',
-    'track.anonymous': 'Someone',
-  },
-  bn: {
-    'track.mode': 'পরিবর্তন প্রস্তাব মোড',
-    'track.next': 'পরের পরিবর্তন',
-    'track.accept': 'পরিবর্তন গ্রহণ',
-    'track.reject': 'পরিবর্তন বাতিল',
-    'track.acceptAll': 'সব পরিবর্তন গ্রহণ',
-    'track.rejectAll': 'সব পরিবর্তন বাতিল',
-    'track.insertion': '{author} যোগ করেছেন · {date}',
-    'track.deletion': '{author} মুছেছেন · {date}',
-    'track.formatChange': '{author} ফরম্যাট বদলেছেন · {date}',
-    'track.none': 'কোনো পরিবর্তন নেই।',
-    'track.anonymous': 'কেউ একজন',
-  },
-};
 
 function here(editor: Editor): Change[] {
   const { from, to } = editor.state.selection;
@@ -118,7 +90,7 @@ export function trackChanges({
   return definePlugin({
     name: 'trackChanges',
     key: JSON.stringify([user?.name, enabled, canResolve]),
-    messages: MESSAGES,
+    messages,
     extensions: () => [
       Insertion,
       Deletion,

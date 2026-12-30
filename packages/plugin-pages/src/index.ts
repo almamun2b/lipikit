@@ -3,6 +3,7 @@ import { Extension, Node, type Editor } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
 
 import { pageStarts, resolvePage, type Page } from './layout';
+import { messages } from './messages';
 import { printDocument, type PrintOptions } from './print';
 
 export {
@@ -22,21 +23,6 @@ export interface PagesOptions extends PrintOptions {
   /** Whether the page view is on when the editor opens. */
   view?: boolean;
 }
-
-const MESSAGES = {
-  en: {
-    'pages.break': 'Page break',
-    'pages.view': 'Page view',
-    'pages.print': 'Print or save as PDF',
-    'pages.number': 'Page {page}',
-  },
-  bn: {
-    'pages.break': 'পেজ ব্রেক',
-    'pages.view': 'পেজ ভিউ',
-    'pages.print': 'প্রিন্ট বা PDF করুন',
-    'pages.number': 'পৃষ্ঠা {page}',
-  },
-};
 
 const PageBreak = Node.create({
   name: 'pageBreak',
@@ -126,7 +112,7 @@ export function pages(options: PagesOptions = {}): LipikitPlugin {
 
   return definePlugin({
     name: 'pages',
-    messages: MESSAGES,
+    messages,
     extensions: ({ t }) => [
       PageBreak,
       Extension.create({

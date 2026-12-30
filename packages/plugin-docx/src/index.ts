@@ -9,6 +9,7 @@ import type { Editor } from '@tiptap/core';
 
 import type { DocxOptions } from './export';
 import type { ImportOptions } from './import';
+import { messages } from './messages';
 
 export type { DocxOptions, FetchImage } from './export';
 export type { ImportOptions } from './import';
@@ -17,23 +18,6 @@ export interface WordOptions extends DocxOptions, Pick<ImportOptions, 'styleMap'
   /** The name of the downloaded file. */
   fileName?: string;
 }
-
-const MESSAGES = {
-  en: {
-    'docx.title': 'Word',
-    'docx.open': 'Open a Word file',
-    'docx.download': 'Download as Word',
-    'docx.openFailed': 'The file is not a Word document that can be read.',
-    'docx.saveFailed': 'The Word file could not be made.',
-  },
-  bn: {
-    'docx.title': 'Word',
-    'docx.open': 'Word ফাইল খুলুন',
-    'docx.download': 'Word হিসেবে ডাউনলোড',
-    'docx.openFailed': 'ফাইলটি পড়ার মতো Word ডকুমেন্ট নয়।',
-    'docx.saveFailed': 'Word ফাইল তৈরি করা যায়নি।',
-  },
-};
 
 const TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -85,7 +69,7 @@ async function download({ editor, content, t, ui }: ToolContext, options: WordOp
 export function word(options: WordOptions = {}): LipikitPlugin {
   return definePlugin({
     name: 'docx',
-    messages: MESSAGES,
+    messages,
     tools: [
       {
         id: 'word',
