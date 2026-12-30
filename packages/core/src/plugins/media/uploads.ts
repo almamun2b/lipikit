@@ -56,8 +56,10 @@ const waitingBlocks = findByBlock(
 export function createUploader(options: UploaderOptions) {
   const { editor, content, t, files, upload, shared = false } = options;
   const loading = new Map<string, Promise<void>>();
-  const sending = new Map<string, Promise<void>>();
-  const abort = new AbortController();
+  const sending = new Map<string, { job: Promise<void>; stop: AbortController }>();
+  const inTurn: (() => void)[] = [];
+  let running = 0;
+  let closed = false;
 
   const patch = (change: (id: string, node: Node) => Attrs | null) => {
     if (editor.isDestroyed) return;
@@ -96,7 +98,9 @@ export function createUploader(options: UploaderOptions) {
   };
 
   const scan = () => {
+    const present = new Set<string>();
     patch((id, node) => {
+      present.add(id);
       const media = files.stored(id);
       if (media) return nowStored(media);
       const file = files.get(id);
@@ -107,17 +111,17 @@ export function createUploader(options: UploaderOptions) {
       load(id, source, text(node, 'name') || text(node, 'alt'));
       return null;
     });
+    for (const [id, { stop }] of sending) if (!present.has(id)) stop.abort();
   };
 
-  const send = async (id: string) => {
+  const send = async (id: string, signal: AbortSignal) => {
     const waiting = files.get(id);
     if (!waiting || !upload) return;
     const kind = mediaKindOf(content, waiting.file);
-    patchOne(id, { progress: '0', failed: '' });
     try {
       const media = await upload(waiting.file, {
         kind,
-        signal: abort.signal,
+        signal,
         onProgress: (percent) => {
           patchOne(id, { progress: String(Math.round(percent)) });
         },
@@ -127,6 +131,7 @@ export function createUploader(options: UploaderOptions) {
       files.keep(id, media);
       patchOne(id, nowStored(media));
     } catch (error) {
+      if (signal.aborted) return;
       patchOne(id, {
         failed: error instanceof Error && error.message ? error.message : t('file.failed'),
         progress: '',
@@ -134,12 +139,14 @@ export function createUploader(options: UploaderOptions) {
     }
   };
 
-  const sendOnce = (id: string) => {
-    const running = sending.get(id);
-    if (running) return running;
-    const job = send(id).finally(() => sending.delete(id));
-    sending.set(id, job);
-    return job;
+  const takeTurn = async () => {
+    if (running >= AT_ONCE) await new Promise<void>((go) => inTurn.push(go));
+    else running += 1;
+  };
+  const endTurn = () => {
+    const next = inTurn.shift();
+    if (next) next();
+    else running -= 1;
   };
 
   const waitingIds = () => {
@@ -151,9 +158,27 @@ export function createUploader(options: UploaderOptions) {
     return ids;
   };
 
+  const sendOnce = (id: string): Promise<void> => {
+    const known = sending.get(id);
+    if (known) return known.job;
+    if (!files.get(id) || !upload) return Promise.resolve();
+    const stop = new AbortController();
+    const job = takeTurn()
+      .then(() => (stop.signal.aborted ? undefined : send(id, stop.signal)))
+      .finally(endTurn)
+      .then(() => {
+        sending.delete(id);
+        // Its block was removed, and undo has brought it back before the upload had stopped.
+        const back = stop.signal.aborted && !closed && waitingIds().has(id) && !files.stored(id);
+        return back ? sendOnce(id) : undefined;
+      });
+    sending.set(id, { job, stop });
+    patchOne(id, { progress: '0', failed: '' });
+    return job;
+  };
+
   const sendNew = () => {
-    for (const [id, failed] of waitingIds())
-      if (!failed && !sending.has(id) && files.get(id)) void sendOnce(id);
+    for (const [id, failed] of waitingIds()) if (!failed) void sendOnce(id);
   };
 
   const uploadAll = async (): Promise<UploadPendingResult> => {
@@ -166,13 +191,8 @@ export function createUploader(options: UploaderOptions) {
       // Again until nothing is left: something can be pasted meanwhile.
       const queue = [...waitingIds().keys()].filter((id) => !tried.has(id));
       if (!queue.length) break;
-      const work = async () => {
-        for (let id = queue.shift(); id; id = queue.shift()) {
-          tried.add(id);
-          await sendOnce(id);
-        }
-      };
-      await Promise.all(Array.from({ length: AT_ONCE }, work));
+      for (const id of queue) tried.add(id);
+      await Promise.all(queue.map(sendOnce));
     }
     if (editor.isDestroyed) return { ok: false, error: t('file.closed') };
     const failures = [...waitingIds().values()];
@@ -190,7 +210,8 @@ export function createUploader(options: UploaderOptions) {
     sendNew,
     uploadAll,
     destroy: () => {
-      abort.abort();
+      closed = true;
+      for (const { stop } of sending.values()) stop.abort();
     },
   };
 }

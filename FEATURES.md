@@ -57,6 +57,7 @@ its name begins with.
 | More embed providers, opt-in                                             | ✅     | `embeds.test`                                                          |
 | Paste and drop files; upload now or on save                              | ✅     | paste, on save: `uploads.test`; drop: e2e                              |
 | Resize (corners, sides, fields, lock), align, caption, alt text, replace | ✅     | `bubble.test`; e2e `a picture is sized…`                               |
+| A picture can be marked as decoration only                               | ✅     | `bubble.test`, server tests; accessibility check                       |
 | Image crop, rotate and mirror                                            | ✅     | `image-edit.test`; e2e `a picture is cropped…`                         |
 
 ## Long documents
@@ -109,6 +110,7 @@ its name begins with.
 | Character limit, shown and kept                                           | ✅     | `status-line.test`, `LipikitStatusBar.test`                              |
 | Autosave, draft restore                                                   | ✅     | `autosave.test`, `use-autosave.test`; e2e `a draft…`                     |
 | Saving goes on beside an undecided draft, and after a failure             | ✅     | `use-autosave.test`, `autosave.test`                                     |
+| Try again after a failed save, from the status bar                        | ✅     | `use-autosave.test`                                                      |
 | Asks before leaving with unsaved text (`warnOnLeave`)                     | ✅     | `use-leave-warning.test`; e2e `leaving with changes…`                    |
 | Clean paste from other pages; long paste keeps its place                  | ✅     | `paste.test`; e2e `colours of another page…`, `a long article…`          |
 | Full screen                                                               | ✅     | `LipikitEditor.test`; e2e                                                |

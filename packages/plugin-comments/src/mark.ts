@@ -44,8 +44,10 @@ export interface Highlight {
 
 export const highlightKey = new PluginKey<Highlight>('lipikitComments');
 
-export const highlightPlugin = () =>
-  new Plugin<Highlight>({
+export const highlightPlugin = () => {
+  // Moving the cursor asks again, and then nothing has changed.
+  let drawn: { doc: Node; value: Highlight; set: DecorationSet } | null = null;
+  return new Plugin<Highlight>({
     key: highlightKey,
     state: {
       init: () => ({ open: new Set(), active: '' }),
@@ -53,7 +55,9 @@ export const highlightPlugin = () =>
     },
     props: {
       decorations(state) {
-        const { open, active } = highlightKey.getState(state)!;
+        const value = highlightKey.getState(state)!;
+        if (drawn?.doc === state.doc && drawn.value === value) return drawn.set;
+        const { open, active } = value;
         const decorations: Decoration[] = [];
         for (const [id, ranges] of rangesOf(state.doc)) {
           if (!open.has(id)) continue;
@@ -61,7 +65,9 @@ export const highlightPlugin = () =>
           for (const { from, to } of ranges)
             decorations.push(Decoration.inline(from, to, { class: name }));
         }
-        return DecorationSet.create(state.doc, decorations);
+        drawn = { doc: state.doc, value, set: DecorationSet.create(state.doc, decorations) };
+        return drawn.set;
       },
     },
   });
+};

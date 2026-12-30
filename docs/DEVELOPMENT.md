@@ -44,17 +44,18 @@ something you see, search for its text in `packages/core/src/i18n/en.ts` and the
 
 ## Commands
 
-| Command                              | What it does                                                      |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `pnpm dev`                           | the playground                                                    |
-| `pnpm test`, `pnpm test:watch`       | unit and component tests (Vitest)                                 |
-| `pnpm test:e2e`                      | browser tests (Playwright)                                        |
-| `pnpm build`                         | all packages, apps and examples; unchanged ones come from a cache |
-| `pnpm verify`                        | everything CI checks except the browser tests                     |
-| `pnpm build && pnpm api:update`      | writes the public API to `etc/`                                   |
-| `pnpm docs:dev`, `pnpm storybook`    | the documentation site, the catalogue                             |
-| `pnpm docs:build && pnpm docs:check` | builds the site and checks its links, titles and descriptions     |
-| `pnpm changeset`                     | describes a change that users notice                              |
+| Command                              | What it does                                                          |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| `pnpm dev`                           | the playground                                                        |
+| `pnpm test`, `pnpm test:watch`       | unit and component tests (Vitest)                                     |
+| `pnpm bench`                         | how long one letter takes in a long text (build the playground first) |
+| `pnpm test:e2e`                      | browser tests (Playwright)                                            |
+| `pnpm build`                         | all packages, apps and examples; unchanged ones come from a cache     |
+| `pnpm verify`                        | everything CI checks except the browser tests                         |
+| `pnpm build && pnpm api:update`      | writes the public API to `etc/`                                       |
+| `pnpm docs:dev`, `pnpm storybook`    | the documentation site, the catalogue                                 |
+| `pnpm docs:build && pnpm docs:check` | builds the site and checks its links, titles and descriptions         |
+| `pnpm changeset`                     | describes a change that users notice                                  |
 
 One file or one test:
 

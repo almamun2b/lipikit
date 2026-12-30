@@ -22,6 +22,7 @@
     "test:e2e": "playwright test",
     "check:packages": "turbo run check:package",
     "size": "size-limit",
+    "bench": "node scripts/bench.mjs",
     "api:check": "node scripts/api-report.mjs",
     "api:update": "node scripts/api-report.mjs --update",
     "smoke": "node scripts/smoke.mjs",

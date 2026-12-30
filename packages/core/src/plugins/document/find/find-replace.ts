@@ -1,8 +1,10 @@
 import { Extension, type Editor } from '@tiptap/core';
 import { closeHistory } from '@tiptap/pm/history';
 import type { Node } from '@tiptap/pm/model';
-import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
+import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
+
+import { byBlock } from '../../../kernel/by-block';
 
 export interface FindQuery {
   text: string;
@@ -27,33 +29,85 @@ const EMPTY: Found = {
   matches: [],
   current: 0,
 };
-const key = new PluginKey<Found>('findReplace');
+interface Search {
+  found: Found;
+  decorations: DecorationSet;
+}
 
-/** Every place the words are in, also where bold or a link begins inside them. */
-export function findMatches(doc: Node, query: FindQuery): Match[] {
-  if (!query.text) return [];
+const key = new PluginKey<Search>('findReplace');
+
+/** How a query is looked for in one top-level block; each block is read once for each query. */
+const readers = new WeakMap<FindQuery, (block: Node) => Match[]>();
+
+function readerOf(query: FindQuery) {
+  const known = readers.get(query);
+  if (known) return known;
   const words = query.text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
   // `\b` knows only Latin letters, so the edges are checked by hand.
   const pattern = new RegExp(
     query.wholeWord ? `(?<![\\p{L}\\p{N}\\p{M}_])${words}(?![\\p{L}\\p{N}\\p{M}_])` : words,
     query.matchCase ? 'gu' : 'giu',
   );
-  const matches: Match[] = [];
-  doc.descendants((node, pos) => {
-    if (!node.isTextblock) return true;
-    // One character stands for each thing that isn't text, so places in the string are places in the block.
-    const text = node.textBetween(0, node.content.size, undefined, '\ufffc');
-    for (const match of text.matchAll(pattern))
-      matches.push({
-        from: pos + 1 + match.index,
-        to: pos + 1 + match.index + match[0].length,
+  const reader = byBlock((block) => {
+    const matches: Match[] = [];
+    const look = (node: Node, start: number) => {
+      // One character stands for each thing that isn't text, so places in the string are places in the block.
+      const text = node.textBetween(0, node.content.size, undefined, '\ufffc');
+      for (const match of text.matchAll(pattern))
+        matches.push({ from: start + match.index, to: start + match.index + match[0].length });
+    };
+    if (block.isTextblock) look(block, 1);
+    else
+      block.descendants((node, pos) => {
+        if (node.isTextblock) look(node, pos + 2);
+        return !node.isTextblock;
       });
-    return false;
+    return matches;
+  });
+  readers.set(query, reader);
+  return reader;
+}
+
+/** Every place the words are in, also where bold or a link begins inside them. */
+export function findMatches(doc: Node, query: FindQuery): Match[] {
+  if (!query.text) return [];
+  const read = readerOf(query);
+  const matches: Match[] = [];
+  doc.forEach((block, offset) => {
+    for (const { from, to } of read(block)) matches.push({ from: offset + from, to: offset + to });
   });
   return matches;
 }
 
-export const foundIn = (state: EditorState): Found => key.getState(state) ?? EMPTY;
+const drawn = (doc: Node, { matches, current }: Found) =>
+  DecorationSet.create(
+    doc,
+    matches.map(({ from, to }, i) =>
+      Decoration.inline(from, to, {
+        class: i === current ? 'lipikit-found lipikit-found-current' : 'lipikit-found',
+      }),
+    ),
+  );
+
+/** The search after a change of the text. When only places moved, what is drawn moves along. */
+function searchAgain(tr: Transaction, { found, decorations }: Search): Search {
+  const matches = findMatches(tr.doc, found.query);
+  const current = Math.min(found.current, Math.max(0, matches.length - 1));
+  const next = { ...found, matches, current };
+  const moved =
+    current === found.current &&
+    matches.length === found.matches.length &&
+    matches.every(({ from, to }, i) => {
+      const old = found.matches[i]!;
+      return tr.mapping.map(old.from, 1) === from && tr.mapping.map(old.to, -1) === to;
+    });
+  return {
+    found: next,
+    decorations: moved ? decorations.map(tr.mapping, tr.doc) : drawn(tr.doc, next),
+  };
+}
+
+export const foundIn = (state: EditorState): Found => key.getState(state)?.found ?? EMPTY;
 
 const send = (editor: Editor, change: Partial<Found>) => {
   const { state, view } = editor;
@@ -115,35 +169,18 @@ export function closeFind(editor: Editor) {
 export const FindReplace = Extension.create({
   name: 'findReplace',
   addProseMirrorPlugins: () => [
-    new Plugin<Found>({
+    new Plugin<Search>({
       key,
       state: {
-        init: () => EMPTY,
+        init: () => ({ found: EMPTY, decorations: DecorationSet.empty }),
         apply: (tr, value) => {
           const next = tr.getMeta(key) as Found | undefined;
-          if (next) return next;
-          if (!tr.docChanged || !value.query.text) return value;
-          const matches = findMatches(tr.doc, value.query);
-          return {
-            ...value,
-            matches,
-            current: Math.min(value.current, Math.max(0, matches.length - 1)),
-          };
+          if (next) return { found: next, decorations: drawn(tr.doc, next) };
+          if (!tr.docChanged || !value.found.query.text) return value;
+          return searchAgain(tr, value);
         },
       },
-      props: {
-        decorations: (state) => {
-          const { matches, current } = foundIn(state);
-          return DecorationSet.create(
-            state.doc,
-            matches.map(({ from, to }, i) =>
-              Decoration.inline(from, to, {
-                class: i === current ? 'lipikit-found lipikit-found-current' : 'lipikit-found',
-              }),
-            ),
-          );
-        },
-      },
+      props: { decorations: (state) => key.getState(state)?.decorations },
     }),
   ],
 });
