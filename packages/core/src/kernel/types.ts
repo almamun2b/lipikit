@@ -22,8 +22,14 @@ export interface UploadOptions {
   signal: AbortSignal;
 }
 
+/** A way to add media: a file of the device, your library, or a web address. */
+export type MediaSourceName = 'device' | 'library' | 'url';
+
 export interface MediaAdapter {
-  /** Stores one file. Throw an `Error` with a message the author can read. */
+  /**
+   * Stores one file. Throw an `Error` with a message the author can read. Without it, files of the
+   * device are shown but can't be saved: their blocks say so and `uploadPending()` fails.
+   */
   upload?: (file: File, options: UploadOptions) => Promise<MediaItem>;
   /** Opens your media library; resolve `null` when the author closes it. */
   pick?: (kind: MediaKind) => Promise<MediaItem | null>;
@@ -32,6 +38,11 @@ export interface MediaAdapter {
    * you call `uploadPending()`, so an abandoned draft leaves nothing behind.
    */
   uploadOn?: 'insert' | 'save';
+  /**
+   * The ways offered to add media, the first one behind the button itself. Default
+   * `['device', 'library', 'url']`; `library` is there only with `pick`.
+   */
+  sources?: readonly MediaSourceName[];
 }
 
 /** Someone or something the author can mention. */
@@ -175,6 +186,25 @@ export interface ToolOption {
   run: () => void;
 }
 
+/**
+ * An option of your own in the ▾ list of a tool that exists already, such as "From our media" under
+ * the image button.
+ */
+export interface OwnToolOption {
+  id: string;
+  /** A message key, or the text itself. */
+  label: string;
+  /** The name of an icon: one of the editor's, or one you give in `icons`. */
+  icon?: string;
+  /** Where it stands in the list. Default `end`. */
+  at?: 'start' | 'end';
+  /** Also lists it in the `/` menu; `keywords` are extra words that find it there. */
+  slash?: boolean;
+  keywords?: string;
+  isDisabled?: (context: ToolContext) => boolean;
+  run: (context: ToolContext) => void;
+}
+
 type FromContext<T> = T | ((context: ToolContext) => T);
 
 /**
@@ -248,6 +278,8 @@ export interface ToolState {
   disabled: boolean;
   reason?: string;
   options?: ToolOption[];
+  /** Options of yours for a tool with a panel: they are drawn under it. */
+  panelOptions?: ToolOption[];
   optionsLabel?: string;
   color?: string;
   value: string | number | null;

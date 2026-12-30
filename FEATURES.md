@@ -34,13 +34,15 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 ### Media and links
 
-| Feature                                                                  | Status | Test                                      |
-| ------------------------------------------------------------------------ | ------ | ----------------------------------------- |
-| Link dialog: words, title, new window, address completion                | ✅     | e2e `a link gets…`                        |
-| Image, video, audio: from device, library or web address                 | ✅     | e2e `media.spec`; library: `parts.test`   |
-| YouTube and Vimeo embeds                                                 | ✅     | `content.test`; e2e `video pages become…` |
-| Paste and drop files; upload now or on save                              | ✅     | paste, on save: `uploads.test`; drop: e2e |
-| Resize (corners, sides, fields, lock), align, caption, alt text, replace | ✅     | `parts.test`; e2e `a picture is sized…`   |
+| Feature                                                                  | Status | Test                                              |
+| ------------------------------------------------------------------------ | ------ | ------------------------------------------------- |
+| Link dialog: words, title, new window, address completion                | ✅     | e2e `a link gets…`                                |
+| Image, video, audio: from device, library or web address                 | ✅     | e2e `media.spec`, `own.spec`; `parts.test`        |
+| Files of the device without any setup, marked until they are stored      | ✅     | `uploads.test`; e2e `without uploads…`            |
+| A form stores waiting files before it is sent                            | ✅     | e2e `a form with a waiting file…`, `element.spec` |
+| YouTube and Vimeo embeds                                                 | ✅     | `content.test`; e2e `video pages become…`         |
+| Paste and drop files; upload now or on save                              | ✅     | paste, on save: `uploads.test`; drop: e2e         |
+| Resize (corners, sides, fields, lock), align, caption, alt text, replace | ✅     | `parts.test`; e2e `a picture is sized…`           |
 
 ### Working with the document
 
@@ -62,16 +64,18 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 ### Platform
 
-| Feature                                                  | Status | Test                                         |
-| -------------------------------------------------------- | ------ | -------------------------------------------- |
-| Plugin, tool and block API                               | ✅     | `kit.test`, `LipikitEditor.test`             |
-| Configurable toolbar, presets, shortcuts                 | ✅     | `kit.test`                                   |
-| Design tokens, light/dark/auto, `classNames`, `unstyled` | ✅     | `LipikitEditor.test`; e2e axe, `visual.spec` |
-| Replaceable icons, components and messages (`en`, `bn`)  | ✅     | `LipikitEditor.test`, `kit.test`             |
-| Server sanitizer sharing the editor's content rules      | ✅     | `server.test`                                |
-| `<lipikit-editor>` custom element and CDN bundle         | ✅     | `element.test`; e2e `element.spec`           |
-| One-install `lipikit` package                            | ✅     | `pnpm smoke`                                 |
-| Examples: Vite, Next.js, Vue, plain HTML                 | ✅     | e2e `examples.spec`, `vue.spec`              |
+| Feature                                                                    | Status | Test                                         |
+| -------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| Plugin, tool and block API                                                 | ✅     | `kit.test`, `LipikitEditor.test`             |
+| Configurable toolbar, presets, shortcuts                                   | ✅     | `kit.test`                                   |
+| Options of your own in any ▾ list and the `/` menu; your own media library | ✅     | `kit.test`; e2e `own.spec`                   |
+| Corners by `theme.radius` or a class                                       | ✅     | e2e `the corners follow…`                    |
+| Design tokens, light/dark/auto, `classNames`, `unstyled`                   | ✅     | `LipikitEditor.test`; e2e axe, `visual.spec` |
+| Replaceable icons, components and messages (`en`, `bn`)                    | ✅     | `LipikitEditor.test`, `kit.test`             |
+| Server sanitizer sharing the editor's content rules                        | ✅     | `server.test`                                |
+| `<lipikit-editor>` custom element and CDN bundle                           | ✅     | `element.test`; e2e `element.spec`           |
+| One-install `lipikit` package                                              | ✅     | `pnpm smoke`                                 |
+| Examples: Vite, Next.js, Vue, plain HTML                                   | ✅     | e2e `examples.spec`, `vue.spec`              |
 
 ## 0.2 — editor suite
 

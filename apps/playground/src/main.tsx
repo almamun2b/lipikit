@@ -7,15 +7,22 @@ import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
 import { pages } from '@lipikit/plugin-pages';
 import { trackChanges } from '@lipikit/plugin-track-changes';
-import { LipikitEditor } from '@lipikit/react';
+import {
+  definePlugin,
+  LipikitEditor,
+  type LipikitEditorProps,
+  type LipikitHandle,
+  type OwnToolOption,
+} from '@lipikit/react';
 import '@lipikit/themes/styles.css';
 import 'katex/dist/katex.min.css';
-import { StrictMode, useState } from 'react';
+import { StrictMode, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Y from 'yjs';
 
 import './page.css';
 import './visual-fonts.css';
+import { MediaLibrary, type StoredFile } from './media-library';
 import { sample } from './sample';
 
 // The address bar chooses the setup, so a test can ask for any of them.
@@ -81,23 +88,77 @@ const plugins = query.has('plugins')
       ...(shared ? together : [comments({ user })]),
     ]
   : together;
+// `?own` adds a media library: in the lists of the media tools and as a button of its own.
+const FILES: StoredFile[] = [
+  { id: 'm1', kind: 'image', name: 'Wide picture', src: '/pictures/wide.svg' },
+  { id: 'm2', kind: 'image', name: 'Tall picture', src: '/pictures/tall.svg' },
+  { id: 'm3', kind: 'video', name: 'Clip', src: '/pictures/clip.mp4' },
+  { id: 'm4', kind: 'audio', name: 'Song', src: '/pictures/song.mp3' },
+];
+const fromLibrary = (kind: StoredFile['kind']): OwnToolOption[] => [
+  {
+    id: 'library',
+    label: 'From our media',
+    icon: 'library',
+    keywords: 'media library',
+    slash: true,
+    run: ({ ui }) => ui.openDialog('mediaLibrary', kind),
+  },
+];
+const own: LipikitEditorProps = query.has('own')
+  ? {
+      toolOptions: {
+        image: fromLibrary('image'),
+        video: fromLibrary('video'),
+        audio: fromLibrary('audio'),
+      },
+      dialogs: {
+        mediaLibrary: ({ data, onClose }) => (
+          <MediaLibrary files={FILES} kind={data as StoredFile['kind']} onClose={onClose} />
+        ),
+      },
+      toolbar: 'undo redo | bold italic color | link image video audio | mediaLibrary',
+    }
+  : {};
+if (query.has('own'))
+  plugins.push(
+    definePlugin({
+      name: 'mediaLibrary',
+      tools: [
+        {
+          id: 'mediaLibrary',
+          label: 'Media library',
+          icon: 'library',
+          section: 'insert',
+          run: ({ ui }) => ui.openDialog('mediaLibrary', 'image'),
+        },
+      ],
+    }),
+  );
+// `?upload=save` sends files when the button is pressed, `?upload=none` has nowhere to send them.
+const uploads = query.get('upload');
 const limit = Number(query.get('limit')) || null;
 
 function App() {
   const [html, setHtml] = useState(sample);
+  const [saved, setSaved] = useState('');
+  const ref = useRef<LipikitHandle>(null);
   return (
     <main>
       <LipikitEditor
+        ref={ref}
         label="Body"
         preset={preset}
         plugins={plugins}
         locale={locale}
-        theme={{ mode: theme }}
+        theme={{ mode: theme, ...(query.has('radius') ? { radius: query.get('radius')! } : {}) }}
         value={html}
         onChange={setHtml}
         dir={dir}
         adapters={{
-          media: { upload },
+          ...(uploads === 'none'
+            ? {}
+            : { media: { upload, uploadOn: uploads === 'save' ? 'save' : 'insert' } }),
           // A real site sanitizes here, on its server.
           preview: async (source) => source,
           mentions: {
@@ -107,8 +168,41 @@ function App() {
         }}
         {...(draftKey ? { autosave: { key: draftKey, delay: 200 } } : {})}
         {...(limit ? { content: { limits: { characters: limit } } } : {})}
+        {...own}
         {...(query.has('toolbar') ? { toolbar: query.get('toolbar')! } : {})}
       />
+      {uploads ? (
+        <p>
+          <button
+            type="button"
+            onClick={() =>
+              void ref.current!.uploadPending().then((result) => {
+                setSaved(result.ok ? result.html : `Not saved: ${result.error}`);
+              })
+            }
+          >
+            Save
+          </button>
+          <output data-testid="saved">{saved}</output>
+        </p>
+      ) : null}
+      {query.has('form') ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSaved(String(new FormData(event.currentTarget).get('post')));
+          }}
+        >
+          <LipikitEditor
+            label="Post"
+            name="post"
+            preset="blog"
+            adapters={uploads === 'none' ? {} : { media: { upload, uploadOn: 'save' } }}
+          />
+          <button>Publish</button>
+          <output data-testid="sent">{saved}</output>
+        </form>
+      ) : null}
       <details>
         <summary>HTML</summary>
         <pre data-testid="output">{html}</pre>

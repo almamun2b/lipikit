@@ -1,4 +1,4 @@
-import type { ToolState } from '@lipikit/core';
+import type { ToolOption, ToolState } from '@lipikit/core';
 import type { ReactNode } from 'react';
 
 import { useLipikit } from '../editor/context';
@@ -10,7 +10,7 @@ import { TableGrid } from '../controls/TableGrid';
 import { Icon } from '../icons';
 import { Button } from '../ui/button';
 import { Menu } from '../ui/menu';
-import { Popover } from '../ui/popover';
+import { afterClose, Popover } from '../ui/popover';
 
 import { OptionList } from './OptionList';
 
@@ -35,6 +35,35 @@ export const builtinControls: Readonly<Record<string, ControlRenderer>> = {
 export interface Extras {
   panels: Readonly<Record<string, PanelRenderer>>;
   controls: Readonly<Record<string, ControlRenderer>>;
+}
+
+/** Options of your own under the panel of a tool, such as under its colours. */
+export function PanelOptions({
+  options,
+  close,
+}: {
+  options: readonly ToolOption[] | undefined;
+  close: () => void;
+}) {
+  const { cx } = useLipikit();
+  if (!options?.length) return null;
+  return (
+    <div className={cx('lipikit-panel-options')}>
+      {options.map(({ id, icon, label, disabled, run }) => (
+        <Button
+          key={id}
+          {...(icon ? { icon } : {})}
+          disabled={disabled}
+          onClick={() => {
+            close();
+            afterClose(run);
+          }}
+        >
+          {label}
+        </Button>
+      ))}
+    </div>
+  );
 }
 
 /** One tool of the bar: a button, and behind its ▾ the other ways to use it. */
@@ -86,7 +115,12 @@ export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras
       {button}
       {panel ? (
         <Popover label={more} trigger={arrow} className="lipikit-popover-pad">
-          {panel}
+          {(close) => (
+            <>
+              {panel(close)}
+              <PanelOptions options={tool.panelOptions} close={close} />
+            </>
+          )}
         </Popover>
       ) : (
         <Menu label={more} trigger={arrow}>

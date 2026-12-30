@@ -38,6 +38,7 @@ import type {
   Adapters,
   Block,
   LipikitPlugin,
+  OwnToolOption,
   PluginContext,
   Tool,
   ToolContext,
@@ -88,6 +89,8 @@ export interface LipikitOptions {
   locale?: string;
   /** Your texts, over the built-in ones. */
   messages?: MessageCatalog;
+  /** Options of your own in the ▾ list of a tool, by its name: `{ image: [{ id, label, run }] }`. */
+  toolOptions?: Readonly<Record<string, readonly OwnToolOption[]>>;
   adapters?: Adapters;
   placeholder?: string;
   /**
@@ -177,8 +180,29 @@ export function createKit(options: LipikitOptions = {}): Kit {
   );
   const usualTools = new Set(builtinPlugins.flatMap((plugin) => plugin.tools ?? []));
   const added = new Set([...tools.values()].filter((tool) => !usualTools.has(tool)));
+  const toolOptions = options.toolOptions ?? {};
+  for (const id of Object.keys(toolOptions)) {
+    const tool = tools.get(id);
+    if (!tool) console.warn(`Lipikit: there is no tool "${id}" to add options to.`);
+    else if (tool.control)
+      console.warn(`Lipikit: "${id}" is a field, not a list, and can't take options.`);
+  }
+  const ownBlocks = Object.entries(toolOptions).flatMap(([toolId, own]) =>
+    own
+      .filter(({ slash }) => slash)
+      .map(({ id, label, icon, keywords = '', run }): Block => ({
+        id: `${toolId}-${id}`,
+        label,
+        keywords,
+        icon: icon ?? toolId,
+        run: (tool, range) => {
+          if (range) tool.editor.chain().focus().deleteRange(range).run();
+          run(tool);
+        },
+      })),
+  );
   const blocks = byKey(
-    plugins.flatMap((plugin) => plugin.blocks ?? []),
+    [...plugins.flatMap((plugin) => plugin.blocks ?? []), ...ownBlocks],
     (block) => block.id,
   );
 
@@ -300,7 +324,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
     context,
     toolState: (id, editor) => {
       const tool = tools.get(id);
-      return tool ? resolveTool(tool, context(editor), overrides[id]) : null;
+      return tool ? resolveTool(tool, context(editor), overrides[id], toolOptions[id]) : null;
     },
     toolForKey: (event) =>
       [...tools.values()].find((tool) => {

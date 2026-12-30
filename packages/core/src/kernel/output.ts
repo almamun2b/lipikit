@@ -1,11 +1,22 @@
 import { getHTMLFromFragment, type Editor } from '@tiptap/core';
 import { DOMParser as SchemaParser, Fragment, type Node, type Schema } from '@tiptap/pm/model';
 
-import { cleanDoc, type ContentConfig, type RichDoc } from '../content';
+import { cleanDoc, type ContentConfig, type RichDoc, type RichNode } from '../content';
 
 /** The document as it should be stored: without files that are still on their way. */
 export const storedJSON = (content: ContentConfig, editor: Editor): RichDoc =>
   cleanDoc(content, editor.getJSON() as RichDoc);
+
+/** The whole text for an editor that takes over from this one, with the files that still wait. */
+export function handOver(editor: Editor): RichDoc {
+  const walk = (node: RichNode): RichNode => ({
+    ...node,
+    // The new editor sends them again.
+    ...(node.attrs?.pending ? { attrs: { ...node.attrs, progress: '' } } : {}),
+    ...(node.content ? { content: node.content.map(walk) } : {}),
+  });
+  return walk(editor.getJSON() as RichDoc) as RichDoc;
+}
 
 /**
  * The HTML of each block already written. A block that didn't change is the same object, so

@@ -9,6 +9,7 @@ export {
   type Part,
   type Theme,
 } from './editor/context';
+export { sendFilesFirst } from './editor/files-first';
 export { LipikitContent } from './editor/LipikitContent';
 export { LipikitDraftBanner } from './editor/LipikitDraftBanner';
 export { LipikitEditor, type LipikitEditorProps } from './editor/LipikitEditor';
@@ -34,6 +35,7 @@ export {
   dateTime,
   defineTool,
   definePlugin,
+  insertMedia,
   templates,
   type PresetName,
   type Adapters,
@@ -47,6 +49,9 @@ export {
   type MenuSpec,
   type MediaAdapter,
   type MediaItem,
+  type MediaKind,
+  type NewMedia,
+  type OwnToolOption,
   type RichDoc,
   type Tool,
   type ToolContext,

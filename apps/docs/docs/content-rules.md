@@ -46,6 +46,7 @@ Objects are merged with the defaults key by key; lists replace the default whole
 | `embeds`                           | YouTube, Vimeo                                               |
 | `link.protocols`                   | `http`, `https`, `mailto`, `tel`                             |
 | `media.fileTypes`, `media.maxSize` | common image, video and audio types; 10, 100, 25 MB          |
+| `media.protocols`                  | `https`; addresses of your own site always work              |
 | `limits.documentBytes`             | 2,000,000                                                    |
 | `wordsPerMinute`                   | 220                                                          |
 

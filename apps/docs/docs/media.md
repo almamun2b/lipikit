@@ -4,8 +4,9 @@ description: 'Upload, paste, resize, crop and caption images, video and audio in
 keywords: [image upload editor, crop images, video embed]
 ---
 
-Without adapters, authors add media by web address. Uploads and a media library appear when you
-say how to do them. Lipikit has no storage of its own and holds no keys.
+Authors add pictures, videos and sounds from their device, by web address, by pasting or by
+dropping files. A file shows at once. Give an `upload` function to store it: Lipikit has no storage
+of its own and holds no keys.
 
 ```tsx
 <LipikitEditor
@@ -19,19 +20,24 @@ say how to do them. Lipikit has no storage of its own and holds no keys.
         const saved = await response.json();
         return { src: saved.url, id: saved.id };
       },
-      pick: async (kind) => openMyLibrary(kind), // resolve null when closed
     },
   }}
 />
 ```
 
-- `src` must be an `https` address; others are removed by the sanitizer.
+- `src` is an `https` address or one of your own site, such as `/files/cat.png`. To allow `http` as
+  well, set `content.media.protocols` in the [content rules](./content-rules.md).
 - The message of a thrown `Error` is shown to the author, with a button to try again.
 - `id` is kept on the block as `data-mediaid`.
 - Call `onProgress(0…100)` if you can measure it (with `XMLHttpRequest`, for example).
 
-Files can be chosen, pasted or dropped. Accepted types and sizes come from the
-[content rules](./content-rules.md); check them again on your server.
+Accepted types and sizes come from the content rules; check them again on your server.
+
+## Without an upload function
+
+The file is still shown, with the label **Not uploaded yet**. It lives only in that browser tab, so
+it is never part of the HTML, and `uploadPending()` returns an error instead of dropping it
+unseen.
 
 ## Upload when saving
 
@@ -52,11 +58,82 @@ async function save() {
 
 A file that is not uploaded yet is never part of the HTML from `onChange`.
 
+In a form, an editor with a `name` (and `<lipikit-editor>`) does this by itself: the files are
+stored first, then the form is sent. If one fails, the form is not sent and the author is told why.
+For a form around an editor without a `name`, use `sendFilesFirst(form, () => editor)`.
+
+## Choose what is offered
+
+`sources` sets the ways to add media and their order. The first one is what the button itself does;
+the rest are behind its ▾.
+
+```tsx
+<LipikitEditor adapters={{ media: { upload, sources: ['device'] } }} /> // no web addresses
+<LipikitEditor adapters={{ media: { sources: ['url'] } }} /> // no files of the device
+```
+
+## Your media library
+
+Add an option of your own to the ▾ list with `toolOptions`, open a window of your own with
+`dialogs`, and put the chosen files in with `insertMedia`:
+
+```tsx
+import { Button, Dialog, insertMedia, LipikitEditor, useLipikit } from 'lipikit';
+
+function MediaLibrary({ files, onClose }: { files: MyFile[]; onClose: () => void }) {
+  const { editor } = useLipikit();
+  return (
+    <Dialog title="Media library" size="lg" onClose={onClose}>
+      {files.map((file) => (
+        <Button
+          key={file.id}
+          onClick={() => {
+            onClose();
+            insertMedia(editor, 'image', { src: file.url, id: file.id, alt: file.description });
+          }}
+        >
+          <img src={file.url} alt="" width={120} /> {file.name}
+        </Button>
+      ))}
+    </Dialog>
+  );
+}
+
+<LipikitEditor
+  toolOptions={{
+    image: [
+      {
+        id: 'library',
+        label: 'From our media',
+        icon: 'library',
+        slash: true, // also in the "/" menu
+        run: ({ ui }) => ui.openDialog('mediaLibrary'),
+      },
+    ],
+  }}
+  dialogs={{ mediaLibrary: ({ onClose }) => <MediaLibrary files={files} onClose={onClose} /> }}
+/>;
+```
+
+`insertMedia(editor, kind, file)` takes `image`, `video` or `audio`, and one file or a list. Each
+has a `src`, and may have an `id`, `alt` and `caption`. It returns `false` when the content rules
+don't allow the address. Try it in the [playground](/playground), or see it with search and several
+choices at once in [Storybook](pathname:///storybook/?path=/story/media-library--in-the-list).
+
+If your library already has a window outside the editor, give it as `pick` instead. It adds
+**Choose from media library** to the list, and to the menu over a picture for replacing it:
+
+```tsx
+<LipikitEditor adapters={{ media: { pick: async (kind) => openMyLibrary(kind) } }} />
+```
+
+`pick` resolves to `{ src, id, alt }`, or `null` when the author closed it.
+
 ## Crop and rotate
 
-With an `upload` adapter, a selected picture has a **Crop and rotate** button: quarter turns,
+A selected picture has a **Crop and rotate** button: quarter turns,
 mirroring, and a crop that can be dragged or moved with the arrow keys (`Shift` changes its size),
-free or in a fixed shape. The result is a new file sent through your `upload` adapter; the old
+free or in a fixed shape. The result is a new file added like any other; the old
 file is left where it is, and undo brings it back into the text.
 
 The browser must be allowed to read the old picture, so one from another host needs a CORS header

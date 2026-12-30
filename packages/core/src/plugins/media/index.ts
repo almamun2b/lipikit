@@ -1,25 +1,66 @@
-import type { Range } from '@tiptap/core';
+import type { Editor, Range } from '@tiptap/core';
 
-import type { MediaKind } from '../../content';
+import { isMediaSrc, parseVideoUrl, type MediaKind } from '../../content';
 import { definePlugin } from '../../kernel/define';
-import type { Block, MediaItem, Tool, ToolContext, ToolOption } from '../../kernel/types';
+import type {
+  Adapters,
+  Block,
+  MediaItem,
+  MediaSourceName as Source,
+  Tool,
+  ToolContext,
+  ToolOption,
+} from '../../kernel/types';
 
-import { MEDIA_NODE } from './files';
+import { insertBlocks, MEDIA_NODE } from './files';
 import { mediaFiles } from './extension';
 import { audioFile, mediaImage, mediaVideo, videoEmbed } from './nodes';
 import { MediaResize } from './resize';
 
-const SOURCES = ['device', 'library', 'url'] as const;
-type Source = (typeof SOURCES)[number];
+const SOURCES: readonly Source[] = ['device', 'library', 'url'];
 const KINDS: readonly MediaKind[] = ['image', 'video', 'audio'];
 
-const available = (source: Source, { adapters }: ToolContext) =>
-  source === 'url' || Boolean(adapters.media?.[source === 'device' ? 'upload' : 'pick']);
+/** The ways to add media here, in the order they are offered. */
+export const mediaSources = ({ media }: Adapters): readonly Source[] =>
+  (media?.sources ?? SOURCES).filter((source) => source !== 'library' || media?.pick);
 
-const blockFor = (kind: MediaKind, { id = '', src, alt = '' }: MediaItem) =>
-  kind === 'audio'
-    ? { type: MEDIA_NODE.audio, attrs: { src, title: alt || 'Audio', caption: '' } }
-    : { type: MEDIA_NODE[kind], attrs: { mediaId: id, src, alt, caption: '' } };
+/** What `insertMedia` puts in the text. */
+export interface NewMedia extends MediaItem {
+  /** Shown under the picture or the player. */
+  caption?: string;
+}
+
+/**
+ * Puts files your storage already holds at the cursor, one after the other: what a media library of
+ * your own calls when the author chose. A video may also be a page of YouTube or another provider.
+ * Returns whether anything was put in; an address the content rules don't allow is left out.
+ */
+export function insertMedia(
+  editor: Editor,
+  kind: MediaKind,
+  items: NewMedia | readonly NewMedia[],
+): boolean {
+  const { content } = editor.storage.lipikitMedia;
+  if (!content) return false;
+  const { schema, selection } = editor.state;
+  const nodes = [items].flat().flatMap(({ src, id = '', alt = '', caption = '' }: NewMedia) => {
+    const page = kind === 'video' ? parseVideoUrl(content, src) : null;
+    if (page?.ok && page.kind === 'embed')
+      return schema.nodes.videoEmbed!.create({ src: page.src, title: alt || 'Video', caption });
+    if (!isMediaSrc(content, src)) {
+      console.warn(`Lipikit: "${src}" was not added: the content rules don't allow its address.`);
+      return [];
+    }
+    return schema.nodes[MEDIA_NODE[kind]]!.create(
+      kind === 'audio'
+        ? { src, title: alt || 'Audio', caption }
+        : { mediaId: id, src, alt, caption },
+    );
+  });
+  if (!nodes.length) return false;
+  insertBlocks(editor.view, nodes, selection.to, true);
+  return true;
+}
 
 /** One way to add a picture, a video or a sound. Call it from a press or a key. */
 export function addMedia(context: ToolContext, kind: MediaKind, source: Source, range?: Range) {
@@ -34,7 +75,8 @@ export function addMedia(context: ToolContext, kind: MediaKind, source: Source, 
       ?.pick?.(kind)
       .then((item) => {
         if (!item || editor.isDestroyed) return;
-        editor.chain().focus().insertContent(blockFor(kind, item)).run();
+        if (!insertMedia(editor, kind, item)) ui.notify(context.t('file.address'), 'error');
+        editor.commands.focus();
       })
       .catch((error: unknown) => {
         ui.notify(error instanceof Error ? error.message : context.t('file.failed'), 'error');
@@ -71,7 +113,7 @@ const blocks: Block[] = KINDS.flatMap((kind) =>
     label: `media.${kind}.${source}`,
     keywords: KEYWORDS[kind][source],
     icon: iconOf(kind, source),
-    isAvailable: (context: ToolContext) => available(source, context),
+    isAvailable: ({ adapters }: ToolContext) => mediaSources(adapters).includes(source),
     run: (context: ToolContext, range?: Range) => {
       addMedia(context, kind, source, range);
     },
@@ -80,21 +122,21 @@ const blocks: Block[] = KINDS.flatMap((kind) =>
 
 /** Image, Video or Audio: a press does the nearest way to add one, ▾ has every way. */
 const mediaTool = (kind: MediaKind): Tool => {
-  const first = (context: ToolContext) =>
-    SOURCES.find((source) => available(source, context)) ?? 'url';
+  const first = ({ adapters }: ToolContext) => mediaSources(adapters)[0];
   return {
     id: kind,
     label: `media.${kind}`,
-    barLabel: (context) => context.t(`media.${kind}.${first(context)}`),
+    barLabel: (context) => context.t(`media.${kind}.${first(context) ?? 'device'}`),
     icon: kind,
     group: 'insert',
     section: 'insert',
     optionsLabel: `media.${kind}.more`,
     run: (context) => {
-      addMedia(context, kind, first(context));
+      const source = first(context);
+      if (source) addMedia(context, kind, source);
     },
     options: (context): ToolOption[] =>
-      SOURCES.filter((source) => available(source, context)).map((source) => ({
+      mediaSources(context.adapters).map((source) => ({
         id: `${kind}-${source}`,
         label: context.t(`media.source.${source}`),
         icon: `source-${source}`,

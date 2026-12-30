@@ -71,6 +71,30 @@ element. Use `<template>` when the text must not flash on screen before the edit
 </script>
 ```
 
+`toolOptions` and `insertMedia` work here too, so a library of yours needs no framework:
+
+```html
+<script type="module">
+  import { insertMedia } from 'https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/lipikit-editor.js';
+
+  document.querySelector('lipikit-editor').options = {
+    toolOptions: {
+      image: [
+        {
+          id: 'library',
+          label: 'From our media',
+          icon: 'library',
+          run: async ({ editor }) => {
+            const file = await openMyLibrary(); // a <dialog> of your own
+            if (file) insertMedia(editor, 'image', { src: file.url, alt: file.description });
+          },
+        },
+      ],
+    },
+  };
+</script>
+```
+
 | Member                             |                                               |
 | ---------------------------------- | --------------------------------------------- |
 | `value`                            | the HTML; setting it does not fire `input`    |

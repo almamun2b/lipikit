@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import type { Node } from '@tiptap/pm/model';
 import { Selection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
@@ -26,6 +27,8 @@ export interface FileContext {
   t: Translate;
   files: WaitingFiles;
   notify: (message: string) => void;
+  /** Whether pictures of other pages are fetched and stored; without it they stay where they are. */
+  stores: boolean;
 }
 
 /** Where blocks dropped or pasted at `pos` go: after the block that holds it, or in an empty line. */
@@ -37,6 +40,29 @@ function placeFor(view: EditorView, pos: number): [from: number, to: number] {
   return [empty ? $pos.before(1) : $pos.after(1), $pos.after(1)];
 }
 
+/**
+ * Puts blocks after the one that holds `pos`, or in place of an empty line. With `follow` the
+ * cursor goes on after them.
+ */
+export function insertBlocks(
+  view: EditorView,
+  nodes: readonly Node[],
+  pos: number,
+  follow = false,
+) {
+  const { schema } = view.state;
+  const [from, to] = placeFor(view, pos);
+  const tr = view.state.tr.replaceWith(from, to, nodes);
+  if (follow || from !== to) {
+    const end = nodes.reduce((sum, node) => sum + node.nodeSize, from);
+    // At the end of the text there has to be a line to go on writing.
+    const line = schema.nodes.paragraph;
+    if (end === tr.doc.content.size && line) tr.insert(end, line.create());
+    tr.setSelection(Selection.near(tr.doc.resolve(end)));
+  }
+  view.dispatch(tr.scrollIntoView());
+}
+
 /** Puts one block per file into the document. The files are sent later. */
 export function insertFiles(
   view: EditorView,
@@ -44,6 +70,7 @@ export function insertFiles(
   pos: number,
   context: FileContext,
   kinds: readonly MediaKind[] = KINDS,
+  follow = false,
 ) {
   const { content, t, files, notify } = context;
   const { schema } = view.state;
@@ -62,16 +89,7 @@ export function insertFiles(
     return [type.create({ pending: id, src: files.add(id, file), alt: words, title: words })];
   });
   if (!nodes.length) return false;
-  const [from, to] = placeFor(view, pos);
-  const tr = view.state.tr.replaceWith(from, to, nodes);
-  if (from !== to) {
-    const end = nodes.reduce((sum, node) => sum + node.nodeSize, from);
-    // At the end of the text there has to be a line to go on writing.
-    const line = schema.nodes.paragraph;
-    if (end === tr.doc.content.size && line) tr.insert(end, line.create());
-    tr.setSelection(Selection.near(tr.doc.resolve(end)));
-  }
-  view.dispatch(tr.scrollIntoView());
+  insertBlocks(view, nodes, pos, follow);
   return true;
 }
 
@@ -123,7 +141,7 @@ export function pickFiles(editor: Editor, kind: MediaKind, context: FileContext)
     input.remove();
     if (editor.isDestroyed) return;
     const { view } = editor;
-    insertFiles(view, [...(input.files ?? [])], view.state.selection.to, context, [kind]);
+    insertFiles(view, [...(input.files ?? [])], view.state.selection.to, context, [kind], true);
     view.focus();
   });
   input.addEventListener('cancel', () => {
@@ -171,7 +189,7 @@ const TRACKING = 3; // px: an image this small is a tracking pixel, not content
  * written into the text (`data:`) is a file right away, any other remembers where it is
  * (`source`) and is then fetched. Scripts, styles and metadata are dropped.
  */
-export function cleanPastedHtml(html: string, { files, t }: FileContext) {
+export function cleanPastedHtml(html: string, { files, t, stores }: FileContext) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc
     .querySelectorAll('script, style, meta, link, noscript, iframe, object, embed')
@@ -186,6 +204,7 @@ export function cleanPastedHtml(html: string, { files, t }: FileContext) {
       img.remove();
       continue;
     }
+    if (!stores && !src.startsWith('data:')) continue;
     const figure = doc.createElement('figure');
     figure.dataset.kind = 'mediaImage';
     const id = newId();

@@ -1,12 +1,14 @@
 import {
   connectUi,
   createKit,
+  handOver,
   isPainting,
   storedHTML,
   storedJSON,
   type Adapters,
   type Editor,
   type LipikitOptions,
+  type OwnToolOption,
   type RichDoc,
   type UiBridge,
   type UiFlag,
@@ -25,6 +27,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { createSuggestionStore } from '../suggest/suggestion-store';
 import { SuggestionMenu } from '../suggest/SuggestionMenu';
@@ -37,12 +40,19 @@ import {
   type LipikitContextValue,
 } from './context';
 import type { LipikitRootProps } from './types';
+import { sendFilesFirst } from './files-first';
 import { useAutosave } from './use-autosave';
 import { useFullscreen } from './use-fullscreen';
 
 const SPELLING = 'lipikit:spellcheck';
 const TOAST_MS = 6000;
 const NOTHING = {};
+const RADII: Readonly<Record<string, string>> = {
+  none: '0px',
+  sm: 'var(--lipikit-radius-sm)',
+  md: 'var(--lipikit-radius-md)',
+  lg: 'var(--lipikit-radius-lg)',
+};
 
 function useLatest<T>(value: T): RefObject<T> {
   const ref = useRef(value);
@@ -56,6 +66,7 @@ function useLatest<T>(value: T): RefObject<T> {
  */
 function useKit(options: LipikitOptions) {
   const latest = useLatest(options.adapters);
+  const ownOptions = useLatest(options.toolOptions);
   const has = options.adapters;
   const sources = has?.mentions ? [has.mentions].flat() : [];
   const key = JSON.stringify([
@@ -77,6 +88,8 @@ function useKit(options: LipikitOptions) {
     Boolean(has?.media?.upload),
     Boolean(has?.media?.pick),
     has?.media?.uploadOn,
+    has?.media?.sources,
+    options.toolOptions,
     Boolean(has?.preview),
   ]);
   return useMemo(() => {
@@ -86,6 +99,7 @@ function useKit(options: LipikitOptions) {
         ? {
             media: {
               ...(media.uploadOn ? { uploadOn: media.uploadOn } : {}),
+              ...(media.sources ? { sources: media.sources } : {}),
               ...(media.upload
                 ? { upload: (file, how) => latest.current!.media!.upload!(file, how) }
                 : {}),
@@ -104,7 +118,20 @@ function useKit(options: LipikitOptions) {
           }
         : {}),
     };
-    return createKit({ ...options, adapters });
+    const toolOptions = Object.fromEntries(
+      Object.entries(options.toolOptions ?? {}).map(([id, list]) => {
+        const now = (at: number) => ownOptions.current?.[id]?.[at];
+        return [
+          id,
+          list.map((option, at): OwnToolOption => ({
+            ...option,
+            isDisabled: (context) => now(at)?.isDisabled?.(context) ?? false,
+            run: (context) => now(at)?.run(context),
+          })),
+        ];
+      }),
+    );
+    return createKit({ ...options, adapters, toolOptions });
     // The key stands for every option.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -204,7 +231,7 @@ export function LipikitRoot(props: LipikitRootProps) {
         : {
             content:
               previous.current && !previous.current.isDestroyed
-                ? storedJSON(content, previous.current)
+                ? handOver(previous.current)
                 : (value ?? defaultValue ?? ''),
           },
     // Later values reach the editor through the effect below.
@@ -292,6 +319,22 @@ export function LipikitRoot(props: LipikitRootProps) {
     };
   }, [toast]);
 
+  const named = Boolean(name);
+  useEffect(() => {
+    const form = named ? root?.closest('form') : null;
+    if (!form || !editor) return;
+    return sendFilesFirst(
+      form,
+      () => editor,
+      () => {
+        // The field has to hold the stored addresses before the form reads it.
+        flushSync(() => {
+          setHtml(storedHTML(content, editor));
+        });
+      },
+    );
+  }, [named, root, editor, content]);
+
   useFullscreen(root, flags.fullscreen);
   // A draft brought back into a shared text would be added to what others wrote.
   const autosave = useAutosave(editor, content, storage, kit.shared ? undefined : props.autosave);
@@ -373,9 +416,12 @@ export function LipikitRoot(props: LipikitRootProps) {
       tokenValue,
     ]),
   );
+  const { radius } = theme;
+  if (radius !== undefined) tokens['--lipikit-root-radius'] = RADII[radius] ?? radius;
   // The labels drawn by CSS over a file that is on its way.
   const [before = '', after = ''] = t('media.uploading', { percent: '|' }).split('|');
   const labels = {
+    '--lipikit-label-not-stored': JSON.stringify(t('media.notStored')),
     '--lipikit-label-adding': JSON.stringify(t('media.adding')),
     '--lipikit-label-uploading-before': JSON.stringify(before),
     '--lipikit-label-uploading-after': JSON.stringify(after),

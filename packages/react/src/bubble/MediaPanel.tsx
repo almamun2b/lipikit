@@ -1,4 +1,4 @@
-import { canEditImage, isBusy, selectedMedia } from '@lipikit/core';
+import { canEditImage, isBusy, selectedMedia, mediaSources } from '@lipikit/core';
 import { NodeSelection } from '@tiptap/pm/state';
 
 import { useLipikit } from '../editor/context';
@@ -56,7 +56,7 @@ export function MediaPanel() {
         <MediaSource key={`${pos} ${attr('src')}`} pos={pos} type={type} src={attr('src')} />
       )}
       {type === 'mediaImage' &&
-      kit.adapters.media?.upload &&
+      mediaSources(kit.adapters).includes('device') &&
       !isBusy(node.attrs) &&
       !attr('failed') &&
       canEditImage(attr('src')) ? (

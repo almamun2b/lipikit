@@ -12,6 +12,8 @@ import {
   type ContentConfig,
 } from '../../content';
 
+import { newId } from './waiting-files';
+
 /**
  * `data-<name>` on the element, else what `inner` reads from the element's own markup. Sanitized
  * HTML has lost every `data-*`, so the picture, the video and the caption must be read back from
@@ -90,7 +92,8 @@ const captionOf = (element: HTMLElement) => element.querySelector('figcaption')?
 const transient = (name: string) => ({
   default: '',
   rendered: false,
-  parseHTML: (element: HTMLElement) => element.getAttribute(`data-${name}`) ?? '',
+  // Nothing when it is missing, so what the parse rule gives stands.
+  parseHTML: (element: HTMLElement) => element.getAttribute(`data-${name}`),
 });
 
 /** Only while the file is not stored yet; uploading clears them. */
@@ -130,6 +133,18 @@ function visualNode(name: 'mediaImage' | 'mediaVideo', content: ContentConfig) {
     parseHTML: () => [
       { tag: `figure[data-kind="${name}"]` },
       ...foreign(video ? 'video' : 'img', (src) => isMediaSrc(content, src)),
+      // A picture written into the text itself becomes a file that waits to be stored.
+      ...(video
+        ? []
+        : [
+            {
+              tag: 'img[src^="data:image/"]',
+              getAttrs: (img: HTMLElement) => ({
+                ...{ pending: newId(), source: img.getAttribute('src'), src: '' },
+                alt: img.getAttribute('alt') ?? '',
+              }),
+            },
+          ]),
     ],
     renderHTML: ({ node, HTMLAttributes }) => {
       const { src, alt, caption } = node.attrs as Record<string, string>;

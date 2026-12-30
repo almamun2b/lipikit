@@ -20,6 +20,13 @@ export const isOwnId = (id: string) => made.has(id);
 const onPage = new Set<WaitingFiles>();
 
 /**
+ * Files of an editor that was just closed. Another language or preset makes a new editor, which
+ * takes over the text and asks for them a moment later.
+ */
+const leaving = new Map<string, File>();
+const HANDOVER = 10_000; // ms
+
+/**
  * The added files of one editor that are not stored yet. They are only in this browser tab: their
  * addresses stop working when the page is left. Each block knows its file by the id in `pending`.
  */
@@ -43,7 +50,10 @@ export class WaitingFiles {
       this.add(id, copied.file);
       return this.#files.get(id);
     }
-    return undefined;
+    const left = leaving.get(id);
+    if (!left) return undefined;
+    this.add(id, left);
+    return this.#files.get(id);
   }
 
   /** What the file became once it was sent, so undo or a failed save never sends it again. */
@@ -71,7 +81,9 @@ export class WaitingFiles {
   /** The editor was left: the addresses stop working. */
   close() {
     onPage.delete(this);
-    for (const item of this.#files.values()) {
+    for (const [id, item] of this.#files) {
+      leaving.set(id, item.file);
+      setTimeout(() => leaving.delete(id), HANDOVER);
       URL.revokeObjectURL(item.url);
       item.url = '';
     }

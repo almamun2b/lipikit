@@ -35,8 +35,44 @@ there; `moreMenu={false}` removes the menu.
 | Document  | `find` `source` `preview` `check` `spellcheck` `invisible` `help` `fullscreen`                                     |
 | Table     | See [Tables](#tables)                                                                                              |
 
-`image`, `video` and `audio` offer uploads and your library only when you give those
-[adapters](./media.md), and `preview` appears only with a `preview` adapter.
+`image`, `video` and `audio` add files of the device or a web address; see
+[Images, video and audio](./media.md). `preview` appears only with a `preview` adapter.
+
+## Options of your own
+
+Any tool can hold options of yours in its ▾ list, by the name of the tool. None are there by
+default.
+
+```tsx
+<LipikitEditor
+  toolOptions={{
+    image: [
+      {
+        id: 'library',
+        label: 'From our media',
+        icon: 'library',
+        run: ({ ui }) => ui.openDialog('mediaLibrary'),
+      },
+    ],
+    link: [
+      { id: 'page', label: 'Link to a page', at: 'start', run: ({ editor }) => linkToPage(editor) },
+    ],
+  }}
+/>
+```
+
+| Key                 |                                                                            |
+| ------------------- | -------------------------------------------------------------------------- |
+| `id`                | its name within that tool                                                  |
+| `label`             | the text, or a [message key](./languages.md)                               |
+| `icon`              | an icon of the editor, or one from your [`icons`](./theming.md)            |
+| `at`                | `'start'` or `'end'` (default) of the list                                 |
+| `slash`, `keywords` | `slash: true` also lists it in the `/` menu; `keywords` help to find it    |
+| `isDisabled`        | gets the same context as `run`                                             |
+| `run`               | gets `{ editor, ui, t, … }`; `ui.openDialog(name)` opens a window of yours |
+
+A tool that opens a panel, such as `color`, shows your options under the panel. For a button of its
+own in the bar, write [a tool](./plugins.md#a-button-with-a-window).
 
 ## Menubar
 

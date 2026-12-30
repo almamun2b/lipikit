@@ -6,6 +6,7 @@ import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
 import { pages } from '@lipikit/plugin-pages';
 import { LipikitEditor, type LipikitEditorProps } from '@lipikit/react';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import { useState } from 'react';
@@ -13,12 +14,14 @@ import { useState } from 'react';
 import '@lipikit/themes/styles.css';
 import 'katex/dist/katex.min.css';
 
+import { MediaLibrary } from '../../../playground/src/media-library';
 import { SAMPLE } from '../components/sample';
 
 const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;
 // This page has no model behind it, and says so.
 const demoAnswer = ({ text }: { text: string }) =>
   Promise.resolve(`[Demo: your model's answer goes here] ${text}`);
+const CORNERS = ['lg', 'md', 'sm', 'none'] as const;
 const ADDED = [
   math(),
   markdown(),
@@ -34,25 +37,43 @@ export default function Playground() {
   const [locale, setLocale] = useState('en');
   const [accent, setAccent] = useState('');
   const [toolbar, setToolbar] = useState('');
+  const [radius, setRadius] = useState<(typeof CORNERS)[number]>('lg');
+  const [library, setLibrary] = useState(false);
   const [editable, setEditable] = useState(true);
   const [added, setAdded] = useState(true);
   const [html, setHtml] = useState(SAMPLE);
 
-  const theme: LipikitEditorProps['theme'] = accent
-    ? { tokens: { 'color-accent': accent, 'color-accent-text': accent } }
-    : {};
+  const theme: LipikitEditorProps['theme'] = {
+    radius,
+    ...(accent ? { tokens: { 'color-accent': accent, 'color-accent-text': accent } } : {}),
+  };
+  const files = [
+    { id: '1', kind: 'image' as const, name: 'Logo', src: useBaseUrl('/img/logo.svg') },
+    { id: '2', kind: 'image' as const, name: 'Card', src: useBaseUrl('/img/social-card.png') },
+  ];
+  const themeCode = [
+    ...(radius === 'lg' ? [] : [`radius: '${radius}'`]),
+    ...(accent
+      ? [`tokens: { 'color-accent': '${accent}', 'color-accent-text': '${accent}' }`]
+      : []),
+  ];
   const code = [
     '<LipikitEditor',
     `  preset="${preset}"`,
     ...(toolbar ? [`  toolbar="${toolbar}"`] : []),
     ...(locale === 'en' ? [] : [`  locale="${locale}"`]),
-    ...(accent
-      ? [`  theme={{ tokens: { 'color-accent': '${accent}', 'color-accent-text': '${accent}' } }}`]
-      : []),
+    ...(themeCode.length ? [`  theme={{ ${themeCode.join(', ')} }}`] : []),
     ...(editable ? [] : ['  editable={false}']),
     ...(added
       ? [
           '  plugins={[math(), markdown(), pages(), word(), comments({ user }), ai({ complete }), trackChanges({ user })]}',
+        ]
+      : []),
+    ...(library
+      ? [
+          "  toolOptions={{ image: [{ id: 'library', label: 'From our media', icon: 'library',",
+          "    run: ({ ui }) => ui.openDialog('mediaLibrary') }] }}",
+          '  dialogs={{ mediaLibrary: ({ onClose }) => <MediaLibrary onClose={onClose} /> }}',
         ]
       : []),
     '/>',
@@ -102,6 +123,25 @@ export default function Playground() {
             />
           </label>
           <label>
+            Corners
+            <select
+              value={radius}
+              onChange={(event) => setRadius(event.target.value as typeof radius)}
+            >
+              {CORNERS.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Own media library
+            <input
+              type="checkbox"
+              checked={library}
+              onChange={(event) => setLibrary(event.target.checked)}
+            />
+          </label>
+          <label>
             Plugin packages
             <input
               type="checkbox"
@@ -122,6 +162,26 @@ export default function Playground() {
           preset={preset}
           plugins={added ? ADDED : []}
           {...(toolbar ? { toolbar } : {})}
+          {...(library
+            ? {
+                toolOptions: {
+                  image: [
+                    {
+                      id: 'library',
+                      label: 'From our media',
+                      icon: 'library',
+                      slash: true,
+                      run: ({ ui }) => ui.openDialog('mediaLibrary'),
+                    },
+                  ],
+                },
+                dialogs: {
+                  mediaLibrary: ({ onClose }) => (
+                    <MediaLibrary files={files} kind="image" onClose={onClose} />
+                  ),
+                },
+              }
+            : {})}
           locale={locale}
           theme={theme}
           editable={editable}

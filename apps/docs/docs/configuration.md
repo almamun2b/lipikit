@@ -38,16 +38,17 @@ the exact types.
 
 ## Extending it
 
-| Prop         | What it does                                                  |
-| ------------ | ------------------------------------------------------------- |
-| `plugins`    | [your plugins](./plugins.md); the same name replaces built-in |
-| `exclude`    | built-in plugins to leave out                                 |
-| `extensions` | extra TipTap extensions                                       |
-| `adapters`   | your upload, library, preview, mention and storage services   |
-| `content`    | [content rules](./content-rules.md), shared with the server   |
-| `dialogs`    | your own windows                                              |
-| `controls`   | your own toolbar controls                                     |
-| `panels`     | your own menu panels                                          |
+| Prop          | What it does                                                  |
+| ------------- | ------------------------------------------------------------- |
+| `plugins`     | [your plugins](./plugins.md); the same name replaces built-in |
+| `exclude`     | built-in plugins to leave out                                 |
+| `extensions`  | extra TipTap extensions                                       |
+| `adapters`    | your upload, library, preview, mention and storage services   |
+| `toolOptions` | options of your own in the ▾ list of a tool, by its name      |
+| `content`     | [content rules](./content-rules.md), shared with the server   |
+| `dialogs`     | your own windows                                              |
+| `controls`    | your own toolbar controls                                     |
+| `panels`      | your own menu panels                                          |
 
 ## Look and language
 

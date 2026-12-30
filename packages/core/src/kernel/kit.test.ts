@@ -97,12 +97,49 @@ describe('tools', () => {
     expect(createKit().toolState('preview', editor)).toBeNull();
     const kit = createKit({ adapters: { preview: (html) => Promise.resolve(html) } });
     expect(kit.toolState('preview', make('', kit))).not.toBeNull();
-    // Without upload or a library, a picture can still come from an address.
+    // A library is offered only when there is one.
     expect(
       createKit()
         .toolState('image', editor)
         ?.options?.map((o) => o.id),
-    ).toEqual(['image-url']);
+    ).toEqual(['image-device', 'image-url']);
+  });
+
+  it('puts options of your own in the list of any tool', () => {
+    const run = vi.fn();
+    const own = { id: 'mine', label: 'Mine', icon: 'library', run };
+    const kit = createKit({
+      toolOptions: {
+        image: [own, { ...own, id: 'first', at: 'start', slash: true, keywords: 'extra' }],
+        link: [own],
+        color: [own],
+      },
+    });
+    const editor = make('', kit);
+    const ids = (id: string) => kit.toolState(id, editor)?.options?.map((option) => option.id);
+    expect(ids('image')).toEqual(['own-first', 'image-device', 'image-url', 'own-mine']);
+    // What the button does stays in the list too; under a panel only yours are listed.
+    expect(ids('link')).toEqual(['link', 'own-mine']);
+    expect(kit.toolState('color', editor)?.panelOptions?.map(({ id }) => id)).toEqual(['own-mine']);
+    kit.toolState('image', editor)!.options!.at(-1)!.run();
+    expect(run).toHaveBeenCalledWith(expect.objectContaining({ editor }));
+    expect(kit.blocks.find(({ id }) => id === 'image-first')).toMatchObject({ keywords: 'extra' });
+    expect(kit.blocks.some(({ id }) => id === 'image-mine')).toBe(false);
+  });
+
+  it('says so when options name a tool that can’t take them', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    createKit({ toolOptions: { nothing: [], fontSize: [] } });
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
+  it('offers the ways to add media in your order', () => {
+    const pick = () => Promise.resolve(null);
+    const kit = createKit({ adapters: { media: { pick, sources: ['library', 'url'] } } });
+    const state = kit.toolState('image', make('', kit))!;
+    expect(state.options?.map(({ id }) => id)).toEqual(['image-library', 'image-url']);
+    expect(state.barLabel).toBe('Image from media library');
   });
 
   it('takes a plugin of your own, with its messages', () => {

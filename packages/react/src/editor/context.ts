@@ -37,6 +37,8 @@ export interface Components {
 export interface Theme {
   /** `inherit` (default) follows a `.dark` or `data-theme` around the editor. */
   mode?: 'light' | 'dark' | 'auto' | 'inherit';
+  /** The corners of the editor's frame: a step of the theme, or any CSS length such as `12px`. */
+  radius?: 'none' | 'sm' | 'md' | 'lg' | (string & {});
   /** Semantic tokens without their prefix: `{ 'color-accent': '#e11d48' }`. */
   tokens?: Readonly<Record<string, string>>;
   /** The page backgrounds a custom text colour is checked against. */

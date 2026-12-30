@@ -65,22 +65,53 @@ export const signature = definePlugin({
 If your extension writes its own tags or attributes, also allow them on the server with the
 sanitizer's `extend` option, or they are removed when you clean the HTML.
 
-## Your own windows
+## A button with a window
 
-`ui.openDialog(name, data)` opens a window you give in `dialogs`:
+A button of your own, like the link button: a tool for the bar, and a window you give in `dialogs`.
+`ui.openDialog(name, data)` opens it.
 
 ```tsx
-import { Button, Dialog, LipikitEditor, useLipikit } from 'lipikit';
+import {
+  Button,
+  definePlugin,
+  defineTool,
+  Dialog,
+  Field,
+  LipikitEditor,
+  useLipikit,
+} from 'lipikit';
+import { useState } from 'react';
 
-function Greeting({ onClose }: { onClose: () => void }) {
+const product = definePlugin({
+  name: 'product',
+  tools: [
+    defineTool({
+      id: 'product',
+      label: 'Product',
+      icon: 'product',
+      section: 'insert',
+      run: ({ ui }) => ui.openDialog('product'),
+    }),
+  ],
+});
+
+function ProductWindow({ onClose }: { onClose: () => void }) {
   const { editor } = useLipikit();
+  const [name, setName] = useState('');
   return (
-    <Dialog title="Greeting" onClose={onClose}>
+    <Dialog title="Product" onClose={onClose}>
+      <Field
+        label="Name"
+        data-autofocus=""
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+      />
       <Button
         variant="primary"
+        disabled={!name}
         onClick={() => {
-          editor.commands.insertContent('Hello!');
           onClose();
+          editor.commands.insertContent({ type: 'text', text: name });
         }}
       >
         Insert
@@ -89,9 +120,20 @@ function Greeting({ onClose }: { onClose: () => void }) {
   );
 }
 
-// In a tool: run: ({ ui }) => ui.openDialog('greeting')
-<LipikitEditor dialogs={{ greeting: ({ onClose }) => <Greeting onClose={onClose} /> }} />;
+<LipikitEditor
+  plugins={[product]}
+  toolbar="bold italic | link product"
+  icons={{ product: <ShoppingBag /> }}
+  dialogs={{ product: ({ onClose }) => <ProductWindow onClose={onClose} /> }}
+/>;
 ```
+
+`Dialog`, `Field` and `Button` look like the rest of the editor; use your own components for a
+design of your own. What a user typed is text, so insert it as a text node like above, not as HTML.
+
+To add an option to a button that exists already, use
+[`toolOptions`](./toolbar.md#options-of-your-own). For pictures, see
+[Your media library](./media.md#your-media-library).
 
 ## Panels and controls
 

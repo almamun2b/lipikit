@@ -1,14 +1,23 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { createKit, createLipikitEditor, type Editor, type MediaAdapter } from '../../index';
+import {
+  createKit,
+  createLipikitEditor,
+  handOver,
+  insertMedia,
+  storedHTML,
+  type Editor,
+  type MediaAdapter,
+  type RichDoc,
+} from '../../index';
 
 import { insertFiles } from './files';
 import { WaitingFiles } from './waiting-files';
 
 let editors: Editor[] = [];
-const make = (media: MediaAdapter) => {
-  const kit = createKit({ adapters: { media } });
-  const editor = createLipikitEditor({ kit, element: document.createElement('div') });
+const make = (media?: MediaAdapter, content: string | RichDoc = '') => {
+  const kit = createKit(media ? { adapters: { media } } : {});
+  const editor = createLipikitEditor({ kit, content, element: document.createElement('div') });
   editors.push(editor);
   return { kit, editor };
 };
@@ -90,9 +99,68 @@ describe('uploading a file', () => {
       content: kit.content,
       t: kit.t,
       files: new WaitingFiles(),
+      stores: true,
       notify: (message) => editor.storage.lipikit.bridge.notify(message, 'error'),
     });
     expect(notify).toHaveBeenCalledWith("a.svg: This type of file can't be added.", 'error');
     expect(editor.getHTML()).not.toContain('figure');
+  });
+
+  it('shows a file nobody will store, and never says it was saved', async () => {
+    const { editor, kit } = make();
+    expect(paste(editor, png())).toBe(true);
+    await settle();
+    expect(editor.getHTML()).toContain('blob:');
+    expect(editor.view.dom.hasAttribute('data-no-upload')).toBe(true);
+    expect(storedHTML(kit.content, editor)).not.toContain('blob:');
+    const result = await editor.storage.lipikitMedia.uploadPending();
+    expect(result).toEqual({ ok: false, error: expect.stringContaining('1 file(s)') as string });
+    editor.commands.setContent('<p>x</p>');
+    await settle();
+    expect(await editor.storage.lipikitMedia.uploadPending()).toMatchObject({ ok: true });
+  });
+
+  it('stores a picture written into the text itself', async () => {
+    const upload = vi.fn((file: File) => Promise.resolve({ src: `https://cdn.test/${file.name}` }));
+    const { editor, kit } = make(
+      { upload },
+      '<p>x</p><img src="data:image/png;base64,AAAA" alt="dot">',
+    );
+    await settle();
+    expect(storedHTML(kit.content, editor)).toContain(
+      '<img src="https://cdn.test/dot.png" alt="dot">',
+    );
+  });
+
+  it('hands a waiting file to the editor that takes over', async () => {
+    const upload = () => Promise.resolve({ src: 'https://cdn.test/cat.png' });
+    const first = make({ upload, uploadOn: 'save' });
+    paste(first.editor, png());
+    const text = handOver(first.editor);
+    first.editor.destroy();
+    const next = make({ upload, uploadOn: 'save' }, text);
+    await settle();
+    expect(await next.editor.storage.lipikitMedia.uploadPending()).toMatchObject({ ok: true });
+    expect(storedHTML(next.kit.content, next.editor)).toContain('https://cdn.test/cat.png');
+  });
+
+  it('puts files of a library in, and refuses an address the rules don’t allow', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { editor, kit } = make(undefined, '<p>text</p>');
+    editor.commands.setTextSelection(3);
+    expect(
+      insertMedia(editor, 'image', [
+        { src: '/a.png', alt: 'A', id: '1', caption: 'C' },
+        { src: 'https://a.test/b.png' },
+      ]),
+    ).toBe(true);
+    const html = storedHTML(kit.content, editor);
+    expect(html).toMatch(/^<p>text<\/p><figure[^>]*data-mediaid="1".*<figcaption>C.*b\.png/);
+    expect(insertMedia(editor, 'video', { src: 'https://youtu.be/dQw4w9WgXcQ' })).toBe(true);
+    expect(insertMedia(editor, 'audio', { src: '/a.mp3', alt: 'Song' })).toBe(true);
+    expect(storedHTML(kit.content, editor)).toMatch(/youtube-nocookie.*aria-label="Song"/);
+    for (const src of ['javascript:alert(1)', 'blob:x', 'http://a.test/x.png'])
+      expect(insertMedia(editor, 'image', { src }), src).toBe(false);
+    warn.mockRestore();
   });
 });

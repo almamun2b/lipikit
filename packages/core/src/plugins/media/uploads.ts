@@ -7,7 +7,7 @@ import { findByBlock } from '../../kernel/by-block';
 import type { MediaAdapter, MediaItem } from '../../kernel/types';
 
 import { FILE_NODES } from './element';
-import { fromAddress, isOwnId, type WaitingFiles } from './waiting-files';
+import { fromAddress, fromDataUri, isOwnId, type WaitingFiles } from './waiting-files';
 
 const AT_ONCE = 3;
 /** Longest wait for a picture before it is shown all the same, in ms. */
@@ -44,7 +44,8 @@ export interface UploaderOptions {
   content: ContentConfig;
   t: Translate;
   files: WaitingFiles;
-  upload: NonNullable<MediaAdapter['upload']>;
+  /** Without it files wait for as long as the page is open. */
+  upload: MediaAdapter['upload'];
   /** Others edit the text too: their waiting blocks are theirs to send. */
   shared?: boolean;
 }
@@ -79,7 +80,11 @@ export function createUploader(options: UploaderOptions) {
 
   /** Fetches a picture that was pasted with the text of another page. */
   const load = (id: string, source: string, name: string) => {
-    const job = fromAddress(source, name)
+    const job = (
+      source.startsWith('data:')
+        ? Promise.resolve().then(() => fromDataUri(source, name))
+        : fromAddress(source, name)
+    )
       .then(
         async (file) => {
           const src = files.add(id, file);
@@ -112,7 +117,7 @@ export function createUploader(options: UploaderOptions) {
 
   const send = async (id: string) => {
     const waiting = files.get(id);
-    if (!waiting) return;
+    if (!waiting || !upload) return;
     const kind = mediaKindOf(content, waiting.file);
     patchOne(id, { progress: '0', failed: '' });
     try {
@@ -162,6 +167,8 @@ export function createUploader(options: UploaderOptions) {
   const uploadAll = async (): Promise<UploadPendingResult> => {
     await Promise.all(loading.values());
     scan();
+    const { size } = waitingIds();
+    if (!upload && size) return { ok: false, error: t('file.noUpload', { count: size }) };
     const tried = new Set<string>();
     for (;;) {
       // Again until nothing is left: something can be pasted meanwhile.

@@ -55,7 +55,7 @@ export interface Adapters {
 }
 
 // @public
-export function addMedia(context: ToolContext, kind: MediaKind, source: Source, range?: Range_2): void;
+export function addMedia(context: ToolContext, kind: MediaKind, source: MediaSourceName, range?: Range_2): void;
 
 // @public (undocumented)
 export type AlignSide = (typeof SIDES)[number];
@@ -794,6 +794,7 @@ export const en: {
     readonly 'media.unlocked': "Width and height are free. Press to keep proportions.";
     readonly 'media.originalSize': "Original size";
     readonly 'media.fullWidth': "Full width";
+    readonly 'media.notStored': "Not uploaded yet";
     readonly 'media.adding': "Adding…";
     readonly 'media.uploading': "Uploading {percent}%";
     readonly 'media.couldNotAdd': "Could not add: {reason}";
@@ -827,6 +828,8 @@ export const en: {
     readonly 'file.unreadable': "This picture can't be read.";
     readonly 'file.unreachable': "It cannot be fetched from here.";
     readonly 'file.lost': "The file is no longer there. Add it again.";
+    readonly 'file.noUpload': "{count} file(s) are only in this browser: this site has not set up uploads.";
+    readonly 'file.address': "This address can't be used here.";
     readonly 'file.failed': "The upload didn't work.";
     readonly 'file.closed': "The editor was closed.";
     readonly 'file.unsaved': "{count} file(s) could not be added: {reason}";
@@ -854,8 +857,8 @@ export const en: {
     readonly 'dialog.insert': "Insert";
     readonly 'dialog.apply': "Apply";
     readonly 'dialog.unsaved': "What you changed here is not in the text yet.";
-    readonly 'dialog.keep': "Go on";
-    readonly 'dialog.discard': "Leave it out";
+    readonly 'dialog.keep': "Keep editing";
+    readonly 'dialog.discard': "Discard";
     readonly 'dialog.stop': "Stop";
     readonly 'dialog.again': "Try again";
     readonly 'dialog.replaced': "Opened in place of the old text. Undo brings that back.";
@@ -1027,6 +1030,9 @@ export const foundIn: (state: EditorState) => Found;
 export const FULL_CROP: CropBox;
 
 // @public
+export function handOver(editor: Editor): RichDoc;
+
+// @public
 export function hardToRead(color: string, backgrounds: ThemeBackgrounds): (keyof ThemeBackgrounds)[];
 
 // @public
@@ -1060,6 +1066,9 @@ export interface ImageEdit {
 
 // @public
 export function indentOf(content: ContentConfig, value: unknown): number | null;
+
+// @public
+export function insertMedia(editor: Editor, kind: MediaKind, items: NewMedia | readonly NewMedia[]): boolean;
 
 // @public
 export function insertUrlMedia(content: ContentConfig, editor: Editor, kind: MediaKind, input: UrlMediaValues): UrlError | null;
@@ -1186,6 +1195,7 @@ export interface LipikitOptions {
     shortcuts?: Readonly<Record<string, string | false>>;
     statusBar?: string | boolean;
     toolbar?: ToolbarInput;
+    toolOptions?: Readonly<Record<string, readonly OwnToolOption[]>>;
 }
 
 // @public (undocumented)
@@ -1298,6 +1308,7 @@ export const MEDIA_NODES: string[];
 // @public (undocumented)
 export interface MediaAdapter {
     pick?: (kind: MediaKind) => Promise<MediaItem | null>;
+    sources?: readonly MediaSourceName[];
     upload?: (file: File, options: UploadOptions) => Promise<MediaItem>;
     uploadOn?: 'insert' | 'save';
 }
@@ -1338,8 +1349,15 @@ export function mediaPosition(view: EditorView, figure: Element): number | null;
 // @public
 export function mediaSizeAttrs(width: unknown, height: unknown): Record<string, string>;
 
+// @public
+export type MediaSourceName = 'device' | 'library' | 'url';
+
+// @public
+export const mediaSources: (input: Adapters) => readonly MediaSourceName[];
+
 // @public (undocumented)
 export interface MediaStorage {
+    content: ContentConfig | null;
     pickFiles: (kind: MediaKind) => void;
     replaceFile: (pos: number, file: File, size: {
         width: number;
@@ -1409,6 +1427,11 @@ export function moveBlock(editor: Editor, direction: -1 | 1): boolean;
 // @public
 export function moveIndent(content: ContentConfig, editor: Editor, by: 1 | -1): boolean;
 
+// @public
+export interface NewMedia extends MediaItem {
+    caption?: string;
+}
+
 // @public (undocumented)
 export const NO_EDIT: ImageEdit;
 
@@ -1430,6 +1453,22 @@ export interface OfficeOptions {
 
 // @public
 export const outlinePlugin: LipikitPlugin;
+
+// @public
+export interface OwnToolOption {
+    at?: 'start' | 'end';
+    icon?: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    isDisabled?: (context: ToolContext) => boolean;
+    // (undocumented)
+    keywords?: string;
+    label: string;
+    // (undocumented)
+    run: (context: ToolContext) => void;
+    slash?: boolean;
+}
 
 // @public
 export function parseAudioUrl(input: string): UrlResult<{
@@ -1557,7 +1596,7 @@ export function resizeMedia(state: EditorState, tr: Transaction, pos: number, si
 export function resolveContent(overrides?: DeepPartial<ContentConfig>): ContentConfig;
 
 // @public
-export function resolveTool(tool: Tool, context: ToolContext, shortcut?: string | false | undefined): ToolState | null;
+export function resolveTool(tool: Tool, context: ToolContext, shortcut?: string | false | undefined, own?: readonly OwnToolOption[]): ToolState | null;
 
 // @public (undocumented)
 export interface RichDoc extends RichNode {
@@ -1928,6 +1967,7 @@ export interface ToolState {
     optionsLabel?: string;
     // (undocumented)
     panel?: string;
+    panelOptions?: ToolOption[];
     // (undocumented)
     pinned: boolean;
     // (undocumented)

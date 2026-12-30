@@ -41,6 +41,7 @@ export const Unstyled: Story = {
   // Bare markup is the point: there is nothing of ours to check.
   parameters: { a11y: { test: 'todo' } },
 };
+export const SquareCorners: Story = { args: { theme: { radius: 'none' } } };
 export const OwnColours: Story = {
   args: {
     theme: { tokens: { 'color-accent': '#be123c', 'color-accent-text': '#9f1239' } },

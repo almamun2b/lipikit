@@ -10,10 +10,12 @@ import { definePlugin } from '@lipikit/react';
 import { defineTool } from '@lipikit/react';
 import { Editor } from '@lipikit/react';
 import { Editor as Editor_2 } from '@lipikit/core';
+import { insertMedia } from '@lipikit/react';
 import { LipikitEditorProps } from '@lipikit/react';
 import { LipikitPlugin } from '@lipikit/react';
 import { MediaAdapter } from '@lipikit/react';
 import { MediaItem } from '@lipikit/react';
+import { OwnToolOption } from '@lipikit/react';
 import { Tool } from '@lipikit/react';
 
 export { Adapters }
@@ -28,6 +30,8 @@ export { definePlugin }
 export { defineTool }
 
 export { Editor }
+
+export { insertMedia }
 
 // @public
 export class LipikitEditorElement extends Base {
@@ -48,6 +52,8 @@ export class LipikitEditorElement extends Base {
     get form(): HTMLFormElement | null;
     // (undocumented)
     static formAssociated: boolean;
+    // (undocumented)
+    formAssociatedCallback(form: HTMLFormElement | null): void;
     // (undocumented)
     formDisabledCallback(disabled: boolean): void;
     // (undocumented)
@@ -88,6 +94,8 @@ export { LipikitPlugin }
 export { MediaAdapter }
 
 export { MediaItem }
+
+export { OwnToolOption }
 
 export { Tool }
 

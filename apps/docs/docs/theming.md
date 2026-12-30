@@ -14,6 +14,16 @@ By default the editor follows a `.dark` class or `data-theme` attribute around i
 
 `auto` follows the reader's system setting.
 
+## Corners
+
+```tsx
+<LipikitEditor theme={{ radius: 'none' }} /> // 'none' | 'sm' | 'md' | 'lg' (default)
+<LipikitEditor theme={{ radius: '12px' }} /> // any CSS length
+```
+
+The toolbar and the line under the text follow. A class works too, such as `className="rounded-none"`
+with Tailwind. For the buttons and panels, set the `radius-sm`, `radius-md` and `radius-lg` tokens.
+
 ## Tokens
 
 Every colour, radius, space and font is a CSS custom property starting with `--lipikit-`. Set them

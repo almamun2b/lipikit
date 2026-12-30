@@ -1,6 +1,7 @@
 import type { Editor, Translate } from '@lipikit/core';
 import {
   LipikitEditor,
+  sendFilesFirst,
   useLipikit,
   type LipikitEditorProps,
   type LipikitHandle,
@@ -68,6 +69,7 @@ export class LipikitEditorElement extends Base {
   #disabled = false;
   #ready = false;
   #t: Translate | undefined;
+  #leaveForm: (() => void) | undefined;
 
   constructor() {
     super();
@@ -110,6 +112,17 @@ export class LipikitEditorElement extends Base {
 
   attributeChangedCallback() {
     this.#draw();
+  }
+
+  formAssociatedCallback(form: HTMLFormElement | null) {
+    this.#leaveForm?.();
+    this.#leaveForm = form
+      ? sendFilesFirst(
+          form,
+          () => this.editor,
+          () => this.#report(),
+        )
+      : undefined;
   }
 
   formDisabledCallback(disabled: boolean) {
