@@ -46,7 +46,9 @@ Unlayered CSS of the host page always wins; no `!important`, no ids.
 
 - `data-theme="light|dark"` on the root, or `auto` (follows
   `prefers-color-scheme`), or `inherit` (follows the nearest `.dark` / `[data-theme]`).
-- High contrast follows `forced-colors`.
+- `contrast`: `auto` follows `prefers-contrast`, `more` always gives at least 7:1 and `no-preference` never does. `forced-colors` is
+  respected.
+- `radius` sets the corners with one word or a length.
 - `theme={{ tokens: { 'color-accent': '#e11d48' } }}` sets tokens inline.
 - `unstyled` renders the same markup without Lipikit's classes, so none of its
   styles apply.

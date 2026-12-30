@@ -83,6 +83,7 @@ definePlugin({
   string. A tool is plain data plus functions of a `ToolContext`; it names its
   icon and label by key, so any UI can draw it.
 - **Block**: an insertable block shown in the `/` menu.
+- **Status entry**: an item in the line under the text, drawn as plain DOM.
 - **UI contributions** (dialogs, panels, controls) are named by a tool and drawn
   by the UI from its `dialogs`, `panels` and `controls` props, so `core` stays
   headless.
@@ -102,16 +103,16 @@ defaults ──► preset ──► user options ──► resolved (immutable f
 
 ## Ports and adapters
 
-| Port                              | Used for                           | Without it                     |
-| --------------------------------- | ---------------------------------- | ------------------------------ |
-| `media.upload`                    | files from the device, paste, drop | device files are off           |
-| `media.pick`                      | a media library                    | the library choices are hidden |
-| `mentions`                        | people or things typed after `@`   | `@` is an ordinary character   |
-| `preview`                         | showing text as the site shows it  | the preview tool is not shown  |
-| `storage`                         | per-user preferences               | `localStorage`, guarded        |
-| `comments`, `collaboration`, `ai` | later phases                       | those tools are not shown      |
+| Port           | Used for                          | Without it                                     |
+| -------------- | --------------------------------- | ---------------------------------------------- |
+| `media.upload` | storing files of the device       | files are shown but can't be saved, and say so |
+| `media.pick`   | a media library                   | the library choices are hidden                 |
+| `mentions`     | people or things typed after `@`  | `@` is an ordinary character                   |
+| `preview`      | showing text as the site shows it | the preview tool is not shown                  |
+| `storage`      | per-user preferences              | `localStorage`, guarded                        |
 
-A tool whose port is not configured is **not shown**. Adapters receive an
+A tool whose port is not configured is **not shown**; `media.upload` is the exception above. Comments,
+collaboration and AI take their store, provider or model as an option of their own plugin. Adapters receive an
 `AbortSignal` where work can be cancelled.
 
 ## Data flow
