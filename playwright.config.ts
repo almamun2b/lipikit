@@ -32,11 +32,20 @@ export default defineConfig({
         ]
       : []),
   ],
-  webServer: {
-    // The built app, against the built stylesheets.
-    command: 'pnpm build && pnpm --filter @lipikit/playground preview',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  // Started one after the other: the first one builds everything.
+  webServer: [
+    {
+      // The built app, against the built stylesheets.
+      command: 'pnpm build && pnpm --filter @lipikit/playground preview',
+      url: 'http://localhost:5173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      command: 'pnpm --filter @lipikit/example-next start --port 5174',
+      url: 'http://localhost:5174',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  ],
 });

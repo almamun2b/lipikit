@@ -71,7 +71,7 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | Server sanitizer sharing the editor's content rules      | ✅     | `server.test`                                |
 | `<lipikit-editor>` custom element and CDN bundle         | ✅     | `element.test`; e2e `element.spec`           |
 | One-install `lipikit` package                            | ✅     | `pnpm smoke`                                 |
-| Examples: Vite, Next.js, Vue, plain HTML                 | 🟨     | built in CI; e2e `vue.spec`                  |
+| Examples: Vite, Next.js, Vue, plain HTML                 | ✅     | e2e `examples.spec`, `vue.spec`              |
 
 ## 0.2 — editor suite
 
