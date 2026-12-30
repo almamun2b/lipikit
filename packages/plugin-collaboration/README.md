@@ -15,9 +15,9 @@ import { LipikitEditor } from '@lipikit/react';
 import { WebsocketProvider } from 'y-websocket';
 import * as Y from 'yjs';
 
-const document = new Y.Doc();
-const provider = new WebsocketProvider('wss://your.server', 'room', document);
-const plugins = [collaboration({ document, provider, user: { name: 'Ana' } })];
+const shared = new Y.Doc();
+const provider = new WebsocketProvider('wss://your.server', 'room', shared);
+const plugins = [collaboration({ document: shared, provider, user: { name: 'Ana' } })];
 
 <LipikitEditor plugins={plugins} />;
 ```
