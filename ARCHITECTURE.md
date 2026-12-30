@@ -57,9 +57,10 @@ core/src/
                URL rules, document schema. No DOM, no TipTap. Shared with the server.
   highlight/   the code grammars. No DOM, no TipTap. Shared with the server.
   kernel/      plugin registry, editor factory, config resolution, stored output
+  storage/     autosave, drafts and preferences in the browser
   i18n/        message catalogue and translate()
   plugins/     one folder per feature (feature-first):
-     <feature>/  extension.ts  commands.ts  tools.ts  index.ts  *.test.ts
+     <feature>/  tools.ts  commands.ts  nodes.ts  index.ts  *.test.ts, as it needs them
   presets/     named bundles of plugins + toolbar
   index.ts     the only public entry
 ```

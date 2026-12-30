@@ -21,6 +21,9 @@ export default defineConfig([
     minify: true,
     deps: { alwaysBundle: [/.*/], onlyBundle: false },
     define: { 'process.env.NODE_ENV': '"production"' },
-    copy: [{ from: '../themes/dist/styles.css', rename: 'lipikit-editor.css' }],
+    copy: [
+      { from: '../themes/dist/styles.css', rename: 'lipikit-editor.css' },
+      { from: '../core/NOTICE.md', rename: 'NOTICE.md' },
+    ],
   },
 ]);

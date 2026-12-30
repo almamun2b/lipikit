@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/almamun2b/lipikit/security/advisories/new
+    about: Report it privately, please, never in a public issue.
+  - name: Documentation
+    url: https://almamun2b.github.io/lipikit/docs/faq
+    about: Many questions are answered here.

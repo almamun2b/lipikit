@@ -37,7 +37,9 @@ once.
 | `e2e`               | browser tests                                                        |
 | `etc`               | the public API written down; CI fails when it changes unnoticed      |
 
-Inside `core/src/plugins` and `react/src` there is one folder per feature. To find the code of
+Inside `core/src/plugins` and `react/src` there is one folder per feature or part of the screen, with
+its tests beside it ([why](adr/0005-one-folder-per-feature.md)); `themes/src/editor` has one CSS file
+per part. To find the code of
 something you see, search for its text in `packages/core/src/i18n/en.ts` and then for that key.
 
 ## Commands
@@ -125,7 +127,7 @@ export const stampPlugin = definePlugin({
    changeset, and `pnpm build && pnpm api:update` if an export changed.
 
 A window of fields needs no React: `ui.openDialog('form', …)`, as `packages/plugin-math` does.
-Anything more is a component in `packages/react/src/dialogs`.
+Anything more is a component in `packages/react/src/dialogs`, styled in `packages/themes/src/editor`.
 
 ## Add a plugin package
 
@@ -134,7 +136,8 @@ the smallest complete one, and change:
 
 - `package.json`: name, description, keywords, dependencies. A library that the user's page loads as
   well is a `peerDependency`. The version stays the one all packages share.
-- `src/index.ts`: a function that returns a `LipikitPlugin`, with its own `messages` in `en` and `bn`.
+- `src/index.ts`: a function that returns a `LipikitPlugin`, with its words in `src/messages.ts`, in
+  `en` and `bn`.
   It depends on `@lipikit/core` and never on React.
 - Around it: a limit in `.size-limit.json`, the playground, a docs page with a place in
   `apps/docs/sidebars.ts`, rows in README.md and FEATURES.md, a changeset.
