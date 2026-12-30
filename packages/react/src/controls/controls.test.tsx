@@ -1,7 +1,9 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { setup } from '../test-editor';
+import { part, setup } from '../test-editor';
+
+import { ColorPanel } from './ColorPanel';
 
 describe('controls', () => {
   it('takes a colour typed in any format, and warns when it is hard to read', async () => {
@@ -58,7 +60,7 @@ describe('controls', () => {
     fireEvent.keyDown(input, { key: 'ArrowUp' });
     await waitFor(() => expect(html()).toContain('font-size: 25px'));
     await user.click(screen.getByRole('button', { name: 'Choose a font size' }));
-    await user.click(screen.getByRole('menuitem', { name: /^Default/ }));
+    await user.click(screen.getByRole('menuitemradio', { name: /^Default/ }));
     await waitFor(() => expect(html()).toBe('<p>Hello</p>'));
   });
 
@@ -77,5 +79,15 @@ describe('controls', () => {
     expect(search.getAttribute('aria-activedescendant')).toBe(all[1]!.id);
     await user.keyboard('{Enter}');
     await waitFor(() => expect(html()).toContain('font-family'));
+  });
+  it('says in words that a colour can not be read', async () => {
+    const { user } = await part(() => <ColorPanel use="ink" close={() => undefined} />, {
+      defaultValue: '<p>x</p>',
+    });
+    await user.click(screen.getByRole('button', { name: 'More colours' }));
+    const value = screen.getByRole('textbox', { name: 'Colour value' });
+    await user.clear(value);
+    await user.type(value, 'nope');
+    expect(screen.getByRole('alert').textContent).toMatch(/not a colour.*#/);
   });
 });

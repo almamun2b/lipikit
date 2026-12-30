@@ -604,6 +604,7 @@ export const en: {
     readonly 'status.saving': "Saving…";
     readonly 'status.saved': "Saved";
     readonly 'status.saveFailed': "Not saved";
+    readonly 'status.retry': "Try again";
     readonly 'draft.found': "There is an unsaved draft from {time}.";
     readonly 'draft.restore': "Restore";
     readonly 'draft.discard': "Discard";
@@ -788,6 +789,7 @@ export const en: {
     readonly 'media.library': "Library";
     readonly 'media.alt': "Alt text (description)";
     readonly 'media.altPlaceholder': "Say what the image shows";
+    readonly 'media.decorative': "Decoration only";
     readonly 'media.title': "Title";
     readonly 'media.videoTitle': "Video title for screen readers";
     readonly 'media.audioTitle': "Audio title for screen readers";
@@ -904,7 +906,7 @@ export const en: {
     readonly 'check.goTo': "Go to";
     readonly 'check.goToNamed': "Go to: {title}";
     readonly 'a11y.alt.title': "Picture without alt text (description)";
-    readonly 'a11y.alt.help': "Select the picture and write its alt text: what it shows.";
+    readonly 'a11y.alt.help': "Select the picture and write its alt text: what it shows. Tick “Decoration only” when readers miss nothing without it.";
     readonly 'a11y.videoTitle.title': "Video without a title";
     readonly 'a11y.videoTitle.help': "Select the player and give it a title.";
     readonly 'a11y.audioTitle.title': "Audio without a title";
@@ -927,6 +929,7 @@ export const en: {
     readonly 'color.eyedropper': "Pick a colour from the screen";
     readonly 'color.format': "Colour format";
     readonly 'color.value': "Colour value";
+    readonly 'color.invalid': "This is not a colour. Write it like {example}.";
     readonly 'symbols.recent': "Recent";
     readonly 'symbols.kinds': "Kinds";
     readonly 'symbols.smileys': "Smileys";
@@ -1740,6 +1743,12 @@ export const soundcloud: EmbedProvider;
 export const spotify: EmbedProvider;
 
 // @public
+export const STARTING_COLOR: {
+    readonly ink: "#d9363e";
+    readonly mark: "#ffe08a";
+};
+
+// @public
 export interface StatusEntry {
     mount: (element: HTMLElement, context: ToolContext) => () => void;
     name: string;
@@ -2088,6 +2097,7 @@ export type UrlError = 'url.empty' | 'url.tooLong' | 'url.invalid' | 'url.https'
 export interface UrlMediaValues {
     // (undocumented)
     caption: string;
+    decorative?: boolean;
     text: string;
     // (undocumented)
     url: string;

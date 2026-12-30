@@ -18,6 +18,8 @@ export interface Autosave {
   state: SaveState | null;
   /** An unsaved text from before, waiting for the author to say what to do with it. */
   draft: Draft | null;
+  /** Tries again at once after saving failed. */
+  retry: () => void;
   restore: () => void;
   discard: () => void;
   clear: () => void;
@@ -86,6 +88,7 @@ export function useAutosave(
   const [state, setState] = useState<SaveState>('idle');
   const [draft, setDraft] = useState<Draft | null>(null);
 
+  const flushNow = useRef(() => undefined as void);
   const looked = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (!editor || !store || looked.current === key) return;
@@ -107,6 +110,7 @@ export function useAutosave(
           : { html: storedHTML(content, editor), json: storedJSON(content, editor) },
     });
     const { changed, flush } = saver;
+    flushNow.current = flush;
     editor.on('update', changed);
     window.addEventListener('pagehide', flush);
     window.addEventListener('online', flush);
@@ -125,6 +129,10 @@ export function useAutosave(
   return {
     state: key === undefined ? null : state,
     draft,
+    retry: () => {
+      setState('saving');
+      flushNow.current();
+    },
     restore: () => {
       if (!draft || !editor) return;
       clear();

@@ -56,7 +56,7 @@ const editor = useRef<LipikitHandle>(null);
 
 A moment after the author pauses (`delay`, one second by default), the text is written to the
 browser under `key`, and sent to `save` if you give one. Once `save` succeeds the browser copy
-is let go. If it fails, the copy stays, the status line says **Not saved**, and the text is sent again
+is let go. If it fails, the copy stays, the status line says **Not saved** with a button to try again, and the text is sent again
 after a pause that grows from two seconds to a minute, and as soon as the connection is back. A full
 or blocked browser storage also shows **Not saved**. Without `save`, call `editor.current.clearDraft()` when
 your form has been stored.

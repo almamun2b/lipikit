@@ -4,6 +4,7 @@ import {
   bar,
   begin,
   expectNoSeriousA11yIssues,
+  row,
   settled,
   stored,
   storedNot,
@@ -13,7 +14,7 @@ import {
 
 const insert = async (page: Page, name: string) => {
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
-  await page.getByRole('menuitem', { name, exact: true }).click();
+  await row(page, name).click();
 };
 
 test('the table of contents follows the headings', async ({ page }) => {

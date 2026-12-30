@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 
-import { bar, begin, press, settled, stored, storedIs, test, text } from './helpers';
+import { bar, begin, press, row, settled, stored, storedIs, test, text } from './helpers';
 
 const more = async (page: Page, ...names: string[]) => {
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
-  for (const name of names) await page.getByRole('menuitem', { name, exact: true }).click();
+  for (const name of names) await row(page, name).click();
 };
 
 const all = async (page: Page) => {

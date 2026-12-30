@@ -47,7 +47,7 @@ test('a picture, a video and a sound come from the device, and are stored on sav
 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const saved = page.getByTestId('saved');
-  await expect(saved).toContainText(/<img[^>]*alt="dot"[^]*<video[^]*<audio/);
+  await expect(saved).toContainText(/<img[^>]*alt=""[^]*<video[^]*<audio/);
   await expect(text(page).locator('figure[data-pending]')).toHaveCount(0);
 });
 
@@ -80,7 +80,7 @@ for (const upload of ['save', 'none'])
     }, PIXEL);
     await expect(post.locator('figure[data-pending] img')).toBeVisible();
     await page.getByRole('button', { name: 'Publish' }).click();
-    if (upload === 'save') await expect(page.getByTestId('sent')).toContainText('alt="dot"');
+    if (upload === 'save') await expect(page.getByTestId('sent')).toContainText('src="/uploads/');
     else {
       await expect(page.getByRole('alert')).toContainText('has not set up uploads');
       await expect(page.getByTestId('sent')).toHaveText('');

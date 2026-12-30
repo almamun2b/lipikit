@@ -114,6 +114,15 @@ export function LipikitStatusBar({ items = {} }: { items?: StatusItems }) {
           data-state={autosave.state}
         >
           {t(autosave.state === 'failed' ? 'status.saveFailed' : `status.${autosave.state}`)}
+          {autosave.state === 'failed' ? (
+            <button
+              type="button"
+              className={cx('lipikit-status-step', 'lipikit-status-retry')}
+              onClick={autosave.retry}
+            >
+              {t('status.retry')}
+            </button>
+          ) : null}
         </span>,
       );
   }

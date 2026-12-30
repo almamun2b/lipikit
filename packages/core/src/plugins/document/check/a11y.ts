@@ -50,7 +50,8 @@ const attr = (node: CheckNode, name: string) => {
 
 function mediaIssue(node: CheckNode, pos: number): A11yIssue[] {
   const about = attr(node, 'caption') || (attr(node, 'src').split('/').at(-1) ?? '');
-  if (node.type.name === 'mediaImage' && !attr(node, 'alt')) return [{ pos, rule: 'alt', about }];
+  if (node.type.name === 'mediaImage' && !attr(node, 'alt') && node.attrs.decorative !== true)
+    return [{ pos, rule: 'alt', about }];
   if ((node.type.name === 'videoEmbed' || node.type.name === 'audioFile') && !attr(node, 'title'))
     return [{ pos, rule: node.type.name === 'audioFile' ? 'audioTitle' : 'videoTitle', about }];
   return [];

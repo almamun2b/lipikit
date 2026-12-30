@@ -30,4 +30,5 @@ export { applyCase, CASES, changeCase, type LetterCase } from './change-case';
 export { clearFormat } from './clear-format';
 export * from './commands';
 export { markStyle } from './colors';
+export { STARTING_COLOR } from './colors';
 export { isPainting, togglePainter } from './format-painter';

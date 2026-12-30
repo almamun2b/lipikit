@@ -78,7 +78,7 @@ export function insertFiles(
     if (!type) return [];
     const id = newId();
     const words = file.name.replace(/\.[^.]+$/, '');
-    return [type.create({ pending: id, src: files.add(id, file), alt: words, title: words })];
+    return [type.create({ pending: id, src: files.add(id, file), title: words })];
   });
   if (!nodes.length) return false;
   insertBlocks(view, nodes, pos, follow);

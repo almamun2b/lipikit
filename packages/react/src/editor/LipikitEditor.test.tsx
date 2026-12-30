@@ -248,7 +248,7 @@ describe('<LipikitEditor>', () => {
     });
     select(1, 5);
     await user.click(screen.getByRole('button', { name: 'Insert and more tools' }));
-    await user.click(await screen.findByRole('menuitem', { name: /Italic/ }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: /Italic/ }));
     await waitFor(() => expect(editor().getHTML()).toContain('<em>word</em>'));
   });
 

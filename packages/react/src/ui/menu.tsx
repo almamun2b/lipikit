@@ -191,7 +191,10 @@ export interface MenuItemProps {
   /** A swatch of this colour. */
   color?: string | undefined;
   shortcut?: string | undefined;
+  /** On or off. Leave it out for a row that only does something. */
   active?: boolean | undefined;
+  /** One of several, of which one is on. */
+  choice?: boolean;
   disabled?: boolean | undefined;
   title?: string | undefined;
   /** Set for a row that shows more rows under it. */
@@ -208,6 +211,7 @@ export function MenuItem({
   color,
   shortcut,
   active,
+  choice = false,
   disabled,
   title,
   expanded,
@@ -220,12 +224,13 @@ export function MenuItem({
   return (
     <button
       type="button"
-      role="menuitem"
+      {...(active === undefined || unfolds
+        ? { role: 'menuitem' }
+        : { role: choice ? 'menuitemradio' : 'menuitemcheckbox', 'aria-checked': active })}
       tabIndex={-1}
       {...part('menu-item', inset && 'lipikit-menu-item-inset')}
       disabled={disabled}
       title={title}
-      aria-current={active ? 'true' : undefined}
       data-active={active || undefined}
       {...(unfolds ? { 'aria-expanded': expanded } : {})}
       onClick={() => {
@@ -274,6 +279,15 @@ export function MenuHeading({ children }: { children: ReactNode }) {
   const { cx } = useLipikit();
   return (
     <div role="presentation" className={cx('lipikit-menu-heading')}>
+      {children}
+    </div>
+  );
+}
+
+/** Rows that belong together, such as the choices of one tool. */
+export function MenuGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label}>
       {children}
     </div>
   );

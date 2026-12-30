@@ -60,6 +60,7 @@ export interface Autosave {
     draft: Draft | null;
     // (undocumented)
     restore: () => void;
+    retry: () => void;
     state: SaveState | null;
 }
 
@@ -151,6 +152,7 @@ export function Field(input: FieldProps): JSX.Element;
 // @public (undocumented)
 export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
     before?: ReactNode;
+    beside?: ReactNode;
     // (undocumented)
     error?: string | undefined;
     hideLabel?: boolean;
@@ -362,10 +364,10 @@ export function MenuItem(input: MenuItemProps): JSX.Element;
 
 // @public (undocumented)
 export interface MenuItemProps {
-    // (undocumented)
     active?: boolean | undefined;
     // (undocumented)
     children: ReactNode;
+    choice?: boolean;
     color?: string | undefined;
     // (undocumented)
     disabled?: boolean | undefined;

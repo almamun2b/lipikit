@@ -89,6 +89,11 @@
     font: inherit;
     cursor: pointer;
   }
+  .lipikit-status-retry {
+    margin-inline-start: 4px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .lipikit-status-step:hover {
     background: var(--lipikit-color-hover);
     color: var(--lipikit-color-text);

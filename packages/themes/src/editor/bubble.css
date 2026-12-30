@@ -1,5 +1,7 @@
 @layer lipikit.components {
   .lipikit-bubble-menu {
+    /* Without it the z-index is ignored and the handles of a picture lie over the menu. */
+    position: relative;
     z-index: var(--lipikit-z-popover);
     display: flex;
     align-items: center;

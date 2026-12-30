@@ -1,4 +1,4 @@
-import { act, cleanup, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { memory, setup } from '../test-editor';
@@ -90,5 +90,21 @@ describe('autosave', () => {
     );
     await setup({ locale: 'acme-english-uk', adapters: { storage }, autosave: { key: 'post' } });
     expect(screen.getByText(/unsaved draft/)).toBeDefined();
+  });
+  it('offers to try again when saving failed', async () => {
+    const save = vi.fn().mockRejectedValueOnce(new Error('Offline')).mockResolvedValue(undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { editor, status, user } = await setup({
+      defaultValue: '<p>a</p>',
+      autosave: { key: 'retry', delay: 5, save },
+    });
+    act(() => {
+      editor().commands.insertContent('b');
+    });
+    const failed = await within(status()).findByRole('alert');
+    expect(failed.textContent).toContain('Not saved');
+    await user.click(within(failed).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(status().textContent).toContain('Saved'));
+    expect(save).toHaveBeenCalledTimes(2);
   });
 });

@@ -72,6 +72,8 @@ export function FontSizeControl() {
         }
       >
         <MenuItem
+          active={set === null}
+          choice
           onSelect={() => {
             apply(null);
           }}
@@ -83,6 +85,7 @@ export function FontSizeControl() {
           <MenuItem
             key={size}
             active={set === size}
+            choice
             onSelect={() => {
               apply(size);
             }}

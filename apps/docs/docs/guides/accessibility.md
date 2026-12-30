@@ -15,6 +15,11 @@ The goal is WCAG 2.2 AA.
   is hard to read is pointed out.
 - A high contrast (7:1) follows the reader's system setting, or
   [your choice](../customise/theming.md#high-contrast).
+- In a menu, tools say whether they are on, and choices which one is chosen.
+- The lists behind `/`, `@` and `:` tell the screen reader which row is meant while the focus stays in
+  the text; `Enter` or `Tab` takes it.
+- A picture gets no description from its file name. The author writes one, or ticks **Decoration
+  only**: stored as `data-decorative="true"` with an empty `alt`.
 - The accessibility check tool looks at pictures, headings, links, tables and colours.
 
 Automated checks (axe, in light and dark) run in the browser tests. They do not replace testing

@@ -69,6 +69,7 @@ function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
     delete attribs['data-comment'];
   if ('data-mediaid' in attribs && !/^.{1,200}$/.test(attribs['data-mediaid']!))
     delete attribs['data-mediaid'];
+  if (tag === 'figure' && attribs['data-decorative'] !== 'true') delete attribs['data-decorative'];
   if ('data-indent' in attribs && !indentOf(content, attribs['data-indent']))
     delete attribs['data-indent'];
 
@@ -139,6 +140,7 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
         },
         { name: 'data-align', values: ['left', 'right'] },
         'data-mediaid',
+        { name: 'data-decorative', values: ['true'] },
       ],
       iframe: [
         ...SIZED,

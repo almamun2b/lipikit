@@ -50,7 +50,7 @@ const upload: MediaAdapter['upload'] = async (file, { onProgress, signal }) => {
   });
   if (!response.ok) throw new Error(response.statusText);
   const { id, src } = (await response.json()) as { id: string; src: string };
-  return { id, src, alt: file.name };
+  return { id, src };
 };
 
 const PEOPLE = [

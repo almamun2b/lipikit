@@ -79,6 +79,7 @@ export async function replaceMedia(
       mediaId: file?.id ?? '',
       alt: words,
       title: words,
+      decorative: attrs.decorative === true && !words,
       ...(sameKind ? {} : { width: height ? width : null, height }),
       ...{ pending: '', source: '', name: '', progress: '', failed: '' },
     });
@@ -93,6 +94,8 @@ export interface UrlMediaValues {
   /** The picture's description (alt text), or the player's title. */
   text: string;
   caption: string;
+  /** The picture only decorates, so it needs no description. */
+  decorative?: boolean;
 }
 
 /** Puts media from a web address at the cursor. Returns what is wrong, or null once it is in. */
@@ -100,7 +103,7 @@ export function insertUrlMedia(
   content: ContentConfig,
   editor: Editor,
   kind: MediaKind,
-  { url, text, caption }: UrlMediaValues,
+  { url, text, caption, decorative = false }: UrlMediaValues,
 ): UrlError | null {
   const target = mediaTarget(content, MEDIA_NODE[kind], url);
   if ('error' in target) return target.error;
@@ -109,7 +112,11 @@ export function insertUrlMedia(
   const named =
     type === 'audioFile' || type === 'videoEmbed'
       ? { title: words || (type === 'audioFile' ? 'Audio' : 'Video') }
-      : { mediaId: '', alt: kind === 'image' ? words : '' };
+      : {
+          mediaId: '',
+          alt: kind === 'image' && !decorative ? words : '',
+          ...(kind === 'image' ? { decorative } : {}),
+        };
   const attrs = { src, caption: caption.trim(), ...named };
   editor.chain().focus().insertContent({ type, attrs }).run();
   return null;

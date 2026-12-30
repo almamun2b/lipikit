@@ -57,7 +57,7 @@ test('the align button aligns at once, and its arrow lists every side', async ({
     const drawing = (tool: Locator) => tool.locator('svg').first().innerHTML();
     const icon = await drawing(button);
     await bar(page).getByRole('button', { name: 'Alignment' }).click();
-    const ticked = page.getByRole('menuitem').and(page.locator('[aria-current=true]'));
+    const ticked = page.getByRole('menuitemradio', { checked: true });
     await expect(ticked).toHaveText(new RegExp(`^${side}`));
     expect(await drawing(ticked)).toBe(icon);
     await page.keyboard.press('Escape');

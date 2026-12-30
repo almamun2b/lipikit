@@ -31,6 +31,9 @@ of its own and holds no keys.
   such as `blob:` or `data:`, is refused and the author is told: it would not outlive the page.
 - The message of a thrown `Error` is shown to the author, with a button to try again.
 - `id` is kept on the block as `data-mediaid`.
+- `alt` may be returned too, when your storage holds a description. The name of the file is never used
+  as one: it tells a reader nothing. The author writes the description, or says that the picture only
+  decorates, and the [accessibility check](./accessibility.md) lists what is missing.
 - Call `onProgress(0…100)` if you can measure it (with `XMLHttpRequest`, for example).
 
 Accepted types and sizes come from the content rules; check them again on your server.

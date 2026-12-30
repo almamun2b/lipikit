@@ -78,6 +78,14 @@ const align = {
   },
 };
 
+/** Says nothing a reader would miss: an empty `alt` is then meant, not forgotten. */
+const decorative = {
+  default: false,
+  parseHTML: (element: HTMLElement) => element.dataset.decorative === 'true',
+  renderHTML: (attributes: Record<string, unknown>) =>
+    attributes.decorative === true ? { 'data-decorative': 'true' } : {},
+};
+
 const captionOf = (element: HTMLElement) => element.querySelector('figcaption')?.textContent;
 
 const transient = (name: string) => ({
@@ -117,6 +125,7 @@ function visualNode(name: 'mediaImage' | 'mediaVideo', content: ContentConfig) {
       width: side('width'),
       height: side('height'),
       align,
+      ...(video ? {} : { decorative }),
       ...waiting,
     }),
     parseHTML: () => [

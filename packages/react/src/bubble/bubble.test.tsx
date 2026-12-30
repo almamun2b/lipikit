@@ -1,4 +1,5 @@
-import { act, waitFor } from '@testing-library/react';
+import { checkA11y } from '@lipikit/core';
+import { act, screen, waitFor } from '@testing-library/react';
 import { NodeSelection } from '@tiptap/pm/state';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -102,5 +103,21 @@ describe('controls of the selected block', () => {
     expect(inPart().getByText('Too large')).toBeTruthy();
     await user.click(inPart().getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(inPart().queryByText('Too large')).toBeNull());
+  });
+  it('says that a picture only decorates, which the check then accepts', async () => {
+    const { html, editor, user } = await part(() => <MediaPanel />, {
+      defaultValue: '<figure data-kind="mediaImage"><img src="/a.png" alt="A"></figure><p>x</p>',
+    });
+    act(() => {
+      editor().commands.setNodeSelection(0);
+    });
+    await user.click(await screen.findByRole('checkbox', { name: /Decoration only/ }));
+    expect(html()).toContain('data-decorative="true"');
+    expect(html()).toContain('alt=""');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: /Alt text/ }).disabled).toBe(true);
+    const backgrounds = { light: '#ffffff', dark: '#000000' };
+    expect(checkA11y(editor().state.doc, { backgrounds })).toEqual([]);
+    await user.click(screen.getByRole('checkbox', { name: /Decoration only/ }));
+    expect(checkA11y(editor().state.doc, { backgrounds })).toMatchObject([{ rule: 'alt' }]);
   });
 });

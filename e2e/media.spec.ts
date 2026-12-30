@@ -58,7 +58,7 @@ test('a picture dropped on the text is uploaded and stored', async ({ page }) =>
       clientX: box.x + 5,
       clientY: box.y + 5,
     });
-  await stored(page, /<img[^>]*src="\/uploads\/[^"]+"[^>]*alt="dot"/);
+  await stored(page, /<img[^>]*src="\/uploads\/[^"]+"[^>]*alt=""/);
 });
 
 test('a picked file is uploaded, shown and stored', async ({ page }) => {
@@ -147,4 +147,21 @@ test('a picture is cropped and turned, and uploaded as a new file', async ({ pag
         .evaluate((img: HTMLImageElement) => img.naturalWidth),
     )
     .toBe(15);
+});
+
+test('the menu of a picture lies over its handles', async ({ page }) => {
+  await begin(
+    page,
+    '<figure data-kind="mediaImage"><img src="/pictures/wide.svg" alt="Books" width="240" height="150"></figure><p>End</p>',
+  );
+  await text(page).locator('figure img').click();
+  const menu = page.locator('[data-part="bubble-menu"]:visible');
+  await expect(menu).toBeVisible();
+  expect(
+    await menu.evaluate((element) => {
+      const [grips, place] = [document.querySelector('.lipikit-resize')!, element];
+      const shared = (node: Element) => Number(getComputedStyle(node).zIndex);
+      return getComputedStyle(place).position !== 'static' && shared(place) > shared(grips);
+    }),
+  ).toBe(true);
 });

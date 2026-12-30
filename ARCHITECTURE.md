@@ -132,7 +132,7 @@ convenience.
 
 Published HTML must stay readable across versions: `p.lede`, `div.callout`,
 `figure[data-kind="mediaImage|mediaVideo|videoEmbed|audioFile"]`,
-`figure[data-align]`, `[data-indent]`, `ul[data-type="taskList"]`. Changing any
+`figure[data-align]`, `figure[data-decorative]`, `[data-indent]`, `ul[data-type="taskList"]`. Changing any
 of these is a breaking change and needs a migration note.
 
 ## Public API and versioning

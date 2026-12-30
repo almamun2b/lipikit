@@ -176,7 +176,7 @@ export function ColorPicker({
           hideLabel
           spellCheck={false}
           value={draft ?? formatColor(value, format)}
-          error={invalid ? formatColor('#d9363e', format) : undefined}
+          error={invalid ? t('color.invalid', { example: formatColor(value, format) }) : undefined}
           onChange={(event) => {
             const text = event.target.value;
             const next = parseColor(text);

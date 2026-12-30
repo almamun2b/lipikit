@@ -198,6 +198,15 @@ describe('helpers', () => {
     expect(figure('x'.repeat(300))).not.toContain('data-mediaid');
   });
 
+  it('keeps that a picture only decorates, and no other value of it', () => {
+    const figure = (value: string) =>
+      sanitize(
+        `<figure data-kind="mediaImage" data-decorative="${value}"><img src="/a.png" alt=""></figure>`,
+      );
+    expect(figure('true')).toContain('data-decorative="true"');
+    expect(figure('x')).not.toContain('data-decorative');
+  });
+
   it('gives plain text and a reading time', () => {
     expect(htmlToText('<p>Tom &amp; Jerry</p><p>say  <b>hi</b></p>')).toBe('Tom & Jerry say hi');
     expect(readingMinutes('')).toBe(1);

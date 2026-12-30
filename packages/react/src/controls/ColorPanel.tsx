@@ -3,6 +3,7 @@ import {
   hardToRead,
   isCustomColor,
   markStyle,
+  STARTING_COLOR,
   setHighlight,
   setTextColor,
 } from '@lipikit/core';
@@ -114,7 +115,7 @@ export function ColorPanel({ use, close }: { use: 'ink' | 'mark'; close: () => v
           {more ? (
             <CustomColor
               use={use}
-              start={custom && value ? value : use === 'ink' ? '#d9363e' : '#ffe08a'}
+              start={custom && value ? value : STARTING_COLOR[use]}
               backgrounds={backgrounds}
               onPick={pick}
             />

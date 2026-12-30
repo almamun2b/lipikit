@@ -15,7 +15,7 @@ test('@ lists people and writes the chosen one', async ({ page }) => {
   await expect(people).toBeHidden();
   await stored(page, /<span[^>]*data-id="u2"[^>]*>@Alan Turing<\/span>/);
   await page.keyboard.type('@zzz', { delay: 20 });
-  await expect(people).toContainText('No one found');
+  await expect(page.getByRole('status').filter({ hasText: 'No one found' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(people).toBeHidden();
 });

@@ -57,6 +57,13 @@ export async function settled(page: Page) {
     .toBe(true);
 }
 
+/** A row of an open menu, whether it does something, is on or off, or is one of several. */
+export const row = (page: Page | Locator, name: string | RegExp) =>
+  page
+    .getByRole('menuitem', { name, exact: true })
+    .or(page.getByRole('menuitemcheckbox', { name, exact: true }))
+    .or(page.getByRole('menuitemradio', { name, exact: true }));
+
 export async function press(page: Page, name: string, option?: { list: string; name: string }) {
   const button = bar(page).getByRole('button', { name: option?.list ?? name, exact: true });
   if (await button.count()) {
@@ -64,14 +71,10 @@ export async function press(page: Page, name: string, option?: { list: string; n
     if (!option) return;
   } else {
     await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
-    await page.getByRole('menuitem', { name, exact: true }).click();
+    await row(page, name).click();
     if (!option) return;
   }
-  await page
-    .getByRole('menuitem', { name: option.name, exact: true })
-    .filter({ visible: true })
-    .first()
-    .click();
+  await row(page, option.name).filter({ visible: true }).first().click();
   await expect(text(page)).toBeFocused();
 }
 

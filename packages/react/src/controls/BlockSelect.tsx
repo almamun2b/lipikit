@@ -27,7 +27,13 @@ export function BlockSelect({ tool }: { tool: ToolState }) {
       }
     >
       {options.map((option) => (
-        <MenuItem key={option.id} icon={option.icon} active={option.active} onSelect={option.run}>
+        <MenuItem
+          key={option.id}
+          icon={option.icon}
+          active={option.active}
+          choice
+          onSelect={option.run}
+        >
           <span className={cx('lipikit-menu-split')}>
             <span>{option.label}</span>
             <code className={cx('lipikit-menu-tag')}>{option.sample}</code>

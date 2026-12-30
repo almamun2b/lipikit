@@ -3,9 +3,14 @@ import type { Editor } from '@tiptap/core';
 import { colorOf, fontSizeOf, type ContentConfig } from '../../content';
 import type { ToolContext } from '../../kernel/types';
 
+import { STARTING_COLOR } from './colors';
+
 /** The text colour the button puts on: the last one chosen. */
 export const lastInk = ({ memory, content }: ToolContext) =>
-  memory.get('ink', content.textColors[1]?.value ?? content.textColors[0]?.value ?? '#d9363e');
+  memory.get(
+    'ink',
+    content.textColors[1]?.value ?? content.textColors[0]?.value ?? STARTING_COLOR.ink,
+  );
 /** The highlight the button puts on; null is the site's own. */
 export const lastMark = ({ memory }: ToolContext) => memory.get<string | null>('mark', null);
 

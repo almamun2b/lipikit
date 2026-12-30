@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 
-import { bar, begin, expectNoSeriousA11yIssues, stored, test, text } from './helpers';
+import { bar, begin, expectNoSeriousA11yIssues, row, stored, test, text } from './helpers';
 
 const menu = async (page: Page, ...names: string[]) => {
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
-  for (const name of names) await page.getByRole('menuitem', { name, exact: true }).click();
+  for (const name of names) await row(page, name).click();
 };
 
 // Home and End don't move the cursor in every emulated browser; select-all does everywhere.

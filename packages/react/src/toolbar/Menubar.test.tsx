@@ -26,7 +26,9 @@ describe('the menubar', () => {
     });
     await user.click(within(bar()).getByRole('menuitem', { name: 'Format' }));
     await user.click(
-      within(screen.getByRole('menu', { name: 'Format' })).getByRole('menuitem', { name: /^Bold/ }),
+      within(screen.getByRole('menu', { name: 'Format' })).getByRole('menuitemcheckbox', {
+        name: /^Bold/,
+      }),
     );
     await waitFor(() => expect(editor().getHTML()).toBe('<p><strong>abc</strong></p>'));
   });

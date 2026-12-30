@@ -19,6 +19,7 @@ export function OptionList({
       wideSample={wideSample}
       shortcut={option.shortcut}
       active={option.active}
+      choice
       disabled={option.disabled}
       inset={inset}
       onSelect={option.run}

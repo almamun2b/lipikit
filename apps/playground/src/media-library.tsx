@@ -32,7 +32,10 @@ export function MediaLibrary({
       kind,
       files
         .filter(({ id }) => chosen.includes(id))
-        .map(({ id, src, name }) => ({ id, src, alt: name })),
+        .map(({ id, src, name }) =>
+          // The name of a picture file is no description: the author writes that.
+          kind === 'image' ? { id, src } : { id, src, alt: name },
+        ),
     );
   };
 
