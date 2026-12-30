@@ -10,12 +10,17 @@ import { definePlugin } from '@lipikit/react';
 import { defineTool } from '@lipikit/react';
 import { Editor } from '@lipikit/react';
 import { Editor as Editor_2 } from '@lipikit/core';
+import { Extension } from '@lipikit/core';
 import { insertMedia } from '@lipikit/react';
 import { LipikitEditorProps } from '@lipikit/react';
 import { LipikitPlugin } from '@lipikit/react';
+import { Mark } from '@lipikit/core';
 import { MediaAdapter } from '@lipikit/react';
 import { MediaItem } from '@lipikit/react';
+import { mergeAttributes } from '@lipikit/core';
+import { Node as Node_2 } from '@lipikit/core';
 import { OwnToolOption } from '@lipikit/react';
+import { toHref } from '@lipikit/core';
 import { Tool } from '@lipikit/react';
 
 export { Adapters }
@@ -30,6 +35,8 @@ export { definePlugin }
 export { defineTool }
 
 export { Editor }
+
+export { Extension }
 
 export { insertMedia }
 
@@ -92,11 +99,19 @@ export type LipikitElementOptions = Omit<LipikitEditorProps, 'ref' | 'value' | '
 
 export { LipikitPlugin }
 
+export { Mark }
+
 export { MediaAdapter }
 
 export { MediaItem }
 
+export { mergeAttributes }
+
+export { Node_2 as Node }
+
 export { OwnToolOption }
+
+export { toHref }
 
 export { Tool }
 

@@ -130,6 +130,9 @@ importers:
       '@lipikit/element':
         specifier: workspace:*
         version: link:../../packages/element
+      '@lipikit/example-shared':
+        specifier: workspace:*
+        version: link:../../examples/shared
       '@lipikit/plugin-ai':
         specifier: workspace:*
         version: link:../../packages/plugin-ai
@@ -221,6 +224,9 @@ importers:
       '@fontsource/noto-sans-bengali':
         specifier: ^6.0.0
         version: 6.0.0
+      '@lipikit/example-shared':
+        specifier: workspace:*
+        version: link:../../examples/shared
       '@lipikit/plugin-ai':
         specifier: workspace:*
         version: link:../../packages/plugin-ai
@@ -282,6 +288,9 @@ importers:
 
   apps/storybook:
     dependencies:
+      '@lipikit/example-shared':
+        specifier: workspace:*
+        version: link:../../examples/shared
       '@lipikit/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -317,6 +326,40 @@ importers:
         specifier: ^8.4.6
         version: 8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
 
+  examples/custom-tools:
+    dependencies:
+      '@lipikit/example-shared':
+        specifier: workspace:*
+        version: link:../shared
+      lipikit:
+        specifier: workspace:*
+        version: link:../../packages/lipikit
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
+      '@vitejs/plugin-react':
+        specifier: ^6.4.0
+        version: 6.4.0(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+
   examples/next:
     dependencies:
       lipikit:
@@ -344,6 +387,28 @@ importers:
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
+
+  examples/shared:
+    dependencies:
+      '@lipikit/react':
+        specifier: workspace:*
+        version: link:../../packages/react
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/vite-react:
     dependencies:

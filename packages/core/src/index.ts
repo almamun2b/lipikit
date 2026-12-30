@@ -27,6 +27,8 @@ export * from './plugins/media';
 export * from './plugins/table';
 export * from './plugins/text';
 export * from './presets';
+/** TipTap's own building blocks, so a plugin needs no second copy of TipTap. */
+export { Extension, Mark, mergeAttributes, Node } from '@tiptap/core';
 export type { Editor, Extensions, Range } from '@tiptap/core';
 export * from './plugins/details';
 export * from './plugins/outline';

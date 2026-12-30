@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/noto-sans": "^6.0.1",
     "@fontsource/noto-sans-bengali": "^6.0.0",
+    "@lipikit/example-shared": "workspace:*",
     "@lipikit/plugin-ai": "workspace:*",
     "@lipikit/plugin-collaboration": "workspace:*",
     "@lipikit/plugin-comments": "workspace:*",

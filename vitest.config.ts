@@ -4,7 +4,7 @@ export default defineConfig({
   resolve: { conditions: ['@lipikit/source'] },
   test: {
     environment: 'jsdom',
-    include: ['packages/*/src/**/*.test.{ts,tsx}'],
+    include: ['{packages,examples}/*/src/**/*.test.{ts,tsx}'],
     setupFiles: ['./vitest.setup.ts'],
     coverage: {
       provider: 'v8',

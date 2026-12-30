@@ -13,8 +13,10 @@ import { EditorView } from '@tiptap/pm/view';
 import { Extension } from '@tiptap/core';
 import { Extensions } from '@tiptap/core';
 import { LanguageFn } from 'highlight.js';
-import { Node as Node_2 } from '@tiptap/pm/model';
-import { Node as Node_3 } from '@tiptap/core';
+import { Mark } from '@tiptap/core';
+import { mergeAttributes } from '@tiptap/core';
+import { Node as Node_2 } from '@tiptap/core';
+import { Node as Node_3 } from '@tiptap/pm/model';
 import { Options } from 'lowlight';
 import { Range as Range_2 } from '@tiptap/core';
 import { Root } from 'hast';
@@ -959,6 +961,8 @@ export const en: {
     readonly 'symbols.loading': "Loading…";
 };
 
+export { Extension }
+
 export { Extensions }
 
 // @public
@@ -979,13 +983,13 @@ export interface FileType {
 export function find(editor: Editor, query: FindQuery): void;
 
 // @public
-export const findByBlock: (match: (node: Node_2) => boolean) => (doc: Node_2) => {
-    node: Node_2;
+export const findByBlock: (match: (node: Node_3) => boolean) => (doc: Node_3) => {
+    node: Node_3;
     pos: number;
 }[];
 
 // @public
-export function findMatches(doc: Node_2, query: FindQuery): Match[];
+export function findMatches(doc: Node_3, query: FindQuery): Match[];
 
 // @public (undocumented)
 export interface FindQuery {
@@ -1311,6 +1315,8 @@ export const lowlight: {
     registered: (aliasOrName: string) => boolean;
 };
 
+export { Mark }
+
 // @public (undocumented)
 export const MARK_TYPES: readonly ["bold", "italic", "underline", "strike", "code", "subscript", "superscript", "textStyle", "highlight", "link", "comment", "insertion", "deletion", "formatChange"];
 
@@ -1409,7 +1415,7 @@ export interface MediaStorage {
 export function mediaTarget(content: ContentConfig, type: string, address: string): Target;
 
 // @public
-export const Mention: Node_3<any, any>;
+export const Mention: Node_2<any, any>;
 
 // @public
 export interface MentionItem {
@@ -1445,6 +1451,8 @@ export interface MenuSpec {
     label: string;
 }
 
+export { mergeAttributes }
+
 // @public
 export function mergeDeep<T>(base: T, over: unknown): T;
 
@@ -1473,6 +1481,8 @@ export interface NewMedia extends MediaItem {
 
 // @public (undocumented)
 export const NO_EDIT: ImageEdit;
+
+export { Node_2 as Node }
 
 // @public
 export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile", "details", "detailsSummary", "detailsContent", "anchor", "toc", "footnote", "footnotes", "mention", "inlineMath", "blockMath", "pageBreak"];
@@ -1680,10 +1690,10 @@ export type Section = (typeof SECTIONS)[number];
 export const SECTIONS: readonly ["insert", "text", "paragraph", "tools"];
 
 // @public (undocumented)
-export const selectedMedia: (editor: Editor) => Node_2 | null;
+export const selectedMedia: (editor: Editor) => Node_3 | null;
 
 // @public
-export function selectedNode(editor: Editor, type: 'anchor' | 'footnote'): Node_2 | null;
+export function selectedNode(editor: Editor, type: 'anchor' | 'footnote'): Node_3 | null;
 
 // @public
 export const selectedRanges: (input: Selection_2) => {

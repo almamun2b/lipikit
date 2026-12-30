@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
-import { highlightCode, sanitize, wrapTables } from 'lipikit/server';
+import { highlightCode, publishable, wrapTables } from 'lipikit/server';
 
+import { clean } from './clean';
 import { Editor } from './editor';
 
 // Stands in for your database.
@@ -11,10 +12,12 @@ export const dynamic = 'force-dynamic';
 export default function Page() {
   async function publish(form: FormData) {
     'use server';
-    // What a browser sends is never trusted.
-    saved = sanitize(String(form.get('body')));
+    saved = clean(String(form.get('body')));
     revalidatePath('/');
   }
+
+  // Without unanswered suggestions and the marks of comments, which are for the writers only.
+  const shown = wrapTables(highlightCode(publishable(saved)));
 
   return (
     <main>
@@ -24,10 +27,7 @@ export default function Page() {
         <button type="submit">Publish</button>
       </form>
       <h2>Published</h2>
-      <article
-        className="lipikit-content"
-        dangerouslySetInnerHTML={{ __html: wrapTables(highlightCode(saved)) }}
-      />
+      <article className="lipikit-content" dangerouslySetInnerHTML={{ __html: shown }} />
     </main>
   );
 }

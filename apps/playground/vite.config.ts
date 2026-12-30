@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defaultClientConditions, defineConfig } from 'vite';
 
-import { uploads } from './uploads';
+import { uploads } from '@lipikit/example-shared/uploads';
 
 export default defineConfig({
   plugins: [react(), uploads()],

@@ -23,7 +23,7 @@ import * as Y from 'yjs';
 
 import './page.css';
 import './visual-fonts.css';
-import { MediaLibrary, type StoredFile } from './media-library';
+import { MediaLibrary, type StoredFile } from '@lipikit/example-shared/media-library';
 import { sample } from './sample';
 
 // The address bar chooses the setup, so a test can ask for any of them.

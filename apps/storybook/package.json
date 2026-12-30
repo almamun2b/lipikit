@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@lipikit/example-shared": "workspace:*",
     "@lipikit/react": "workspace:*",
     "@lipikit/themes": "workspace:*",
     "react": "^19.3.1",

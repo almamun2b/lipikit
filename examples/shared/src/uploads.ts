@@ -29,7 +29,7 @@ export function uploads(): Plugin {
     response.end(file.bytes);
   };
   return {
-    name: 'playground-uploads',
+    name: 'example-uploads',
     configureServer: ({ middlewares }) => void middlewares.use('/uploads', route),
     configurePreviewServer: ({ middlewares }) => void middlewares.use('/uploads', route),
   };
