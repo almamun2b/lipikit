@@ -58,6 +58,7 @@ describe('collaboration', () => {
   it('shows cursors when the provider knows who is here, after its text arrived', async () => {
     const doc = new Y.Doc();
     const awareness = new Awareness(doc);
+    const listening = new Set<string>();
     let sync: ((state?: unknown) => void) | undefined;
     const { editor, html } = await open({
       document: doc,
@@ -65,7 +66,11 @@ describe('collaboration', () => {
         awareness,
         synced: false,
         on: (event, callback) => {
+          listening.add(event);
           if (event === 'sync') sync = callback;
+        },
+        off: (event) => {
+          listening.delete(event);
         },
       },
       user: { name: 'Ana', color: '#123456' },
@@ -77,6 +82,8 @@ describe('collaboration', () => {
     await settled();
     expect(html()).toBe('<p>Seed</p>');
     expect(editor.storage.collaborationCaret.users).toHaveLength(1);
+    editor.destroy();
+    expect(listening.size).toBe(0);
     awareness.destroy();
   });
 

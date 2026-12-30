@@ -4,6 +4,7 @@ import { useId, useState, type KeyboardEvent } from 'react';
 import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 import { Button } from '../ui/button';
+import { isEnter } from '../ui/keys';
 import { afterClose, Popover } from '../ui/popover';
 
 import { useDeviceFonts } from './use-fonts';
@@ -69,7 +70,7 @@ function FontList({ value, close }: { value: string; close: () => void }) {
     if (step) {
       event.preventDefault();
       setActive((index + step + rows.length) % Math.max(1, rows.length));
-    } else if (event.key === 'Enter') {
+    } else if (isEnter(event)) {
       event.preventDefault();
       const row = rows[index];
       if (row) pick(row);

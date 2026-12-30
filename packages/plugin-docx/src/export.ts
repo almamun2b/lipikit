@@ -208,7 +208,7 @@ function createWriter(options: DocxOptions) {
       else if (node.type === 'hardBreak') out.push(new TextRun({ break: 1 }));
       else if (node.type === 'mention') {
         const label = text(attrs.label) || text(attrs.id);
-        out.push(run(`${text(attrs.mentionSuggestionChar) || '@'}${label}`, style));
+        out.push(run(`${text(attrs.char) || '@'}${label}`, style));
       } else if (node.type === 'inlineMath')
         out.push(run(text(attrs.latex), { ...style, font: MONO }));
       else if (node.type === 'footnote') {

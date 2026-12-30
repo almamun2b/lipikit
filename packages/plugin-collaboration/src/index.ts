@@ -17,6 +17,7 @@ export interface CollaborationProvider {
   synced?: boolean;
   isSynced?: boolean;
   on?: (event: string, callback: (state?: unknown) => void) => void;
+  off?: (event: string, callback: (state?: unknown) => void) => void;
 }
 
 export interface CollaborationOptions {
@@ -34,6 +35,9 @@ export interface CollaborationOptions {
    */
   initialContent?: Content;
 }
+
+/** What the providers call the moment the text has arrived. */
+const SYNCED = ['synced', 'sync'];
 
 // Cursor colours must be written as #rrggbb.
 const COLORS = ['#b91c1c', '#b93c0a', '#854d0e', '#166534', '#1d4ed8', '#7e22ce', '#be185d'];
@@ -53,8 +57,9 @@ export function collaboration({
   user,
   initialContent,
 }: CollaborationOptions): LipikitPlugin {
-  const Seed = Extension.create({
+  const Seed = Extension.create<object, { stop: () => void }>({
     name: 'collaborationSeed',
+    addStorage: () => ({ stop: () => undefined }),
     onCreate() {
       if (!initialContent) return;
       const { editor } = this;
@@ -69,11 +74,18 @@ export function collaboration({
         });
       };
       if (!provider?.on || provider.synced || provider.isSynced) seed();
-      else
-        for (const event of ['synced', 'sync'])
-          provider.on(event, (state) => {
-            if (state !== false) seed();
-          });
+      else {
+        const arrived = (state?: unknown) => {
+          if (state !== false) seed();
+        };
+        for (const event of SYNCED) provider.on(event, arrived);
+        this.storage.stop = () => {
+          for (const event of SYNCED) provider.off?.(event, arrived);
+        };
+      }
+    },
+    onDestroy() {
+      this.storage.stop();
     },
   });
 

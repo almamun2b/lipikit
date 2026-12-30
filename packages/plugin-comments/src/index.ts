@@ -20,6 +20,11 @@ export interface CommentsOptions {
   store?: CommentStore;
   /** Who is writing. */
   user?: { name: string };
+  /**
+   * Lets people who may only read the text comment on it. `onChange` is then called for the mark
+   * a comment leaves on its words, so save the text as well.
+   */
+  whileReadOnly?: boolean;
 }
 
 const MESSAGES = {
@@ -34,6 +39,8 @@ const MESSAGES = {
     'comments.resolve': 'Resolve',
     'comments.reopen': 'Reopen',
     'comments.delete': 'Delete',
+    'comments.deleteAsk': 'Delete this conversation for everyone?',
+    'comments.keep': 'Keep',
     'comments.close': 'Close comments',
     'comments.none': 'No comments yet. Select some words and add one.',
     'comments.lost': 'The words this was about were removed.',
@@ -52,6 +59,8 @@ const MESSAGES = {
     'comments.resolve': 'মীমাংসা করুন',
     'comments.reopen': 'আবার খুলুন',
     'comments.delete': 'মুছুন',
+    'comments.deleteAsk': 'এই আলোচনা সবার জন্য মুছে ফেলবেন?',
+    'comments.keep': 'রেখে দিন',
     'comments.close': 'মন্তব্য বন্ধ করুন',
     'comments.none': 'এখনো কোনো মন্তব্য নেই। কিছু লেখা সিলেক্ট করে যোগ করুন।',
     'comments.lost': 'যে লেখা নিয়ে এই মন্তব্য, সেটি মুছে ফেলা হয়েছে।',
@@ -61,6 +70,9 @@ const MESSAGES = {
   },
 };
 
+/** An editor narrower than this, in px, has its comments over the text. */
+const ROOM_BESIDE = 640;
+
 const newId = () => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 /** The panel and the threads of one editor. */
@@ -68,6 +80,7 @@ function createController(
   editor: Editor,
   store: CommentStore,
   author: string,
+  canWrite: () => boolean,
   t: Translate,
   locale: string,
 ) {
@@ -87,11 +100,20 @@ function createController(
     editor.view.dispatch(editor.state.tr.setMeta(highlightKey, { open: new Set(ids), active }));
   };
 
+  /** Beside the text where there is room, else over the lower part of it. */
+  const fit = () => {
+    const width = panel.element.parentElement?.clientWidth ?? 0;
+    panel.element.toggleAttribute('data-narrow', width > 0 && width < ROOM_BESIDE);
+  };
+  const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+  sized?.observe(editor.view.dom);
+
   const render = () => {
     if (!open || editor.isDestroyed) return;
     const ranges = rangesOf(editor.state.doc);
     const frame = editor.view.dom.closest('.lipikit-frame') ?? editor.view.dom.parentElement;
     if (frame && panel.element.parentElement !== frame) frame.append(panel.element);
+    fit();
     // In the order of the text.
     const at = (id: string) => ranges.get(id)?.[0]?.from ?? Infinity;
     panel.render({
@@ -99,7 +121,7 @@ function createController(
       active,
       lost: new Set(threads.filter(({ id }) => !ranges.has(id)).map(({ id }) => id)),
       showResolved,
-      canWrite: editor.isEditable,
+      canWrite: canWrite(),
     });
   };
 
@@ -117,14 +139,17 @@ function createController(
     }
   };
 
-  /** Does one thing with the store, then reads it again. */
+  /** Does one thing with the store, then reads it again. Tells whether the store did it. */
   const save = async (work: () => void | Promise<void>) => {
+    let done = true;
     try {
       await work();
     } catch {
+      done = false;
       fail();
     }
     await refresh();
+    return done && !editor.isDestroyed;
   };
 
   const entry = (text: string) => ({
@@ -155,13 +180,13 @@ function createController(
     show,
     reply: (id, text) => void save(() => store.reply(id, entry(text))),
     setResolved: (id, resolved) => void save(() => store.setResolved(id, resolved)),
-    remove: (id) => {
+    remove: async (id) => {
+      if (!(await save(() => store.remove(id)))) return;
       const type = editor.schema.marks.comment!;
       const { tr } = editor.state;
       for (const { from, to } of rangesOf(tr.doc).get(id) ?? [])
         tr.removeMark(from, to, type.create({ id }));
       editor.view.dispatch(tr);
-      void save(() => store.remove(id));
     },
   });
 
@@ -185,8 +210,9 @@ function createController(
     },
     toggleResolved() {
       showResolved = !showResolved;
-      if (!open) open = true;
+      open = true;
       render();
+      highlight();
     },
     /** The cursor moved into words with a thread: it is the one being read. */
     follow() {
@@ -200,32 +226,47 @@ function createController(
         render();
       });
     },
-    add(range: { from: number; to: number }, text: string) {
+    /** Marks the words once the thread is kept, and tells whether it is. */
+    async add(range: { from: number; to: number }, text: string) {
       const id = newId();
-      const type = editor.schema.marks.comment!;
       const quote = editor.state.doc.textBetween(range.from, range.to, ' ').slice(0, 200);
-      editor.view.dispatch(editor.state.tr.addMark(range.from, range.to, type.create({ id })));
+      const thread = { id, quote, resolved: false, comments: [entry(text)] };
+      if (!(await save(() => store.create(thread)))) return false;
+      const type = editor.schema.marks.comment!;
       active = id;
       open = true;
-      void save(() => store.create({ id, quote, resolved: false, comments: [entry(text)] }));
+      editor.view.dispatch(editor.state.tr.addMark(range.from, range.to, type.create({ id })));
+      highlight();
+      render();
+      return true;
     },
     destroy() {
       stop?.();
+      sized?.disconnect();
       panel.element.remove();
     },
   };
 }
 
 /** Comments on the text, listed beside it: `plugins={[comments({ store, user })]}`. */
-export function comments({ store, user }: CommentsOptions = {}): LipikitPlugin {
+export function comments({
+  store,
+  user,
+  whileReadOnly = false,
+}: CommentsOptions = {}): LipikitPlugin {
   // Without a store of yours, one that lasts as long as this plugin.
   const kept = store ?? memoryCommentStore();
   const controllers = new WeakMap<Editor, ReturnType<typeof createController>>();
   const of = ({ editor }: ToolContext) => controllers.get(editor);
+  const canWrite = (editor: Editor) => editor.isEditable || whileReadOnly;
 
-  const add = (context: ToolContext) => {
+  const add = (
+    context: ToolContext,
+    written = '',
+    range: { from: number; to: number } = context.editor.state.selection,
+  ) => {
     const { editor, ui, t } = context;
-    let { from, to } = editor.state.selection;
+    let { from, to } = range;
     if (from === to) return;
     // The words move while the comment is written.
     const follow = ({
@@ -240,18 +281,34 @@ export function comments({ store, user }: CommentsOptions = {}): LipikitPlugin {
     ui.openDialog('form', {
       title: 'comments.add',
       submitLabel: 'comments.save',
-      fields: [{ name: 'text', label: 'comments.text', multiline: true }],
+      fields: [{ name: 'text', label: 'comments.text', multiline: true, value: written }],
       validate: ({ text = '' }: Record<string, string>) =>
         text.trim() ? null : t('comments.empty'),
       onSubmit: ({ text = '' }: Record<string, string>) => {
+        const range = {
+          get from() {
+            return from;
+          },
+          get to() {
+            return to;
+          },
+        };
+        const kept = from < to ? of(context)?.add(range, text.trim()) : undefined;
+        void Promise.resolve(kept).then((saved) => {
+          editor.off('transaction', follow);
+          // What was written is not lost when it could not be kept.
+          if (saved === false && !editor.isDestroyed) add(context, text, range);
+        });
+      },
+      onCancel: () => {
         editor.off('transaction', follow);
-        if (from < to) of(context)?.add({ from, to }, text.trim());
       },
     });
   };
 
   return definePlugin({
     name: 'comments',
+    key: JSON.stringify([user?.name, whileReadOnly]),
     messages: MESSAGES,
     extensions: ({ t, locale }) => [
       CommentMark,
@@ -260,7 +317,10 @@ export function comments({ store, user }: CommentsOptions = {}): LipikitPlugin {
         addProseMirrorPlugins: () => [highlightPlugin()],
         onCreate() {
           const { editor } = this;
-          controllers.set(editor, createController(editor, kept, user?.name ?? '', t, locale));
+          controllers.set(
+            editor,
+            createController(editor, kept, user?.name ?? '', () => canWrite(editor), t, locale),
+          );
         },
         onSelectionUpdate() {
           controllers.get(this.editor)?.follow();
@@ -277,17 +337,21 @@ export function comments({ store, user }: CommentsOptions = {}): LipikitPlugin {
       {
         id: 'comment',
         label: 'comments.add',
+        whileReadOnly,
         icon: 'comment',
         group: 'insert',
         section: 'insert',
         inMenu: true,
         shortcut: 'Mod+Alt+M',
-        isDisabled: ({ editor }) => editor.state.selection.empty || !editor.isEditable,
-        run: add,
+        isDisabled: ({ editor }) => editor.state.selection.empty || !canWrite(editor),
+        run: (context) => {
+          add(context);
+        },
       },
       {
         id: 'comments',
         label: 'comments.title',
+        whileReadOnly,
         icon: 'comments',
         section: 'tools',
         inMenu: true,
@@ -300,7 +364,8 @@ export function comments({ store, user }: CommentsOptions = {}): LipikitPlugin {
       {
         id: 'resolvedComments',
         label: 'comments.showResolved',
-        icon: 'comments',
+        whileReadOnly,
+        icon: 'comments-resolved',
         section: 'tools',
         inMenu: true,
         isActive: (context) => of(context)?.showResolved ?? false,

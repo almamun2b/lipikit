@@ -36,9 +36,9 @@ describe('sanitize', () => {
 
   it('drops javascript:, data: and plain http media', () => {
     const out = sanitize(
-      '<a href="javascript:alert(1)">x</a><a href="data:text/html;base64,AAAA">y</a><img src="data:image/png;base64,AAAA"><img src="http://insecure.test/a.png"><a href="//evil.test">z</a>',
+      '<a href="javascript:alert(1)">x</a><a href="data:text/html;base64,AAAA">y</a><img src="data:image/png;base64,AAAA"><img src="http://insecure.test/a.png"><a href="//evil.test">z</a><a href="/\\evil.test">w</a>',
     );
-    expect(out).not.toMatch(/javascript:|data:|http:\/\/insecure|\/\/evil/);
+    expect(out).not.toMatch(/javascript:|data:|http:\/\/insecure|[/\\]evil/);
   });
 
   it('opens a link in a new window only when the author chose that', () => {

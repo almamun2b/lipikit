@@ -106,9 +106,13 @@ export interface FormField {
   /** A message key, or the text itself. */
   label: string;
   multiline?: boolean;
+  /** A long field of code, such as a formula: in a code font, with its lines as they are. */
+  code?: boolean;
   value?: string;
   /** A line under the field; a message key, or the text itself. */
   hint?: string;
+  /** The value is HTML: it is shown as the editor would show it, and not typed. */
+  html?: boolean;
 }
 
 /** A small window of fields, asked for with `ui.openDialog('form', request)`. */
@@ -118,8 +122,21 @@ export interface FormRequest {
   fields: readonly FormField[];
   /** What is wrong with the values, as a message key or text; nothing when they are fine. */
   validate?: (values: Readonly<Record<string, string>>) => string | null;
+  /**
+   * Brings the values while the window is open, such as the answer of a model as it is written.
+   * The author can stop it, keep what has come and ask again. `signal` is aborted then, and when
+   * the window closes. A rejected promise shows its error.
+   */
+  fill?: (
+    set: (values: Readonly<Record<string, string>>) => void,
+    signal: AbortSignal,
+  ) => Promise<void>;
+  /** What is said while `fill` works; a message key, or the text itself. */
+  fillLabel?: string;
   /** Called once the window has closed and the text has the focus again. */
   onSubmit: (values: Readonly<Record<string, string>>) => void;
+  /** Called when the window closes without being sent. */
+  onCancel?: () => void;
 }
 
 /** What a tool remembers between presses, per editor. */
@@ -193,6 +210,8 @@ export interface Tool {
   inMenu?: boolean;
   /** Stands at the right end of the bar. */
   end?: boolean;
+  /** Also works, and is shown, in an editor whose text can only be read. */
+  whileReadOnly?: boolean;
   run?: (context: ToolContext) => void;
   isActive?: (context: ToolContext) => boolean;
   isDisabled?: (context: ToolContext) => boolean;
@@ -224,6 +243,7 @@ export interface ToolState {
   pinned: boolean;
   late: boolean;
   end: boolean;
+  whileReadOnly: boolean;
   active: boolean | undefined;
   disabled: boolean;
   reason?: string;

@@ -6,14 +6,27 @@ const MAX_URL = 2000;
 const hasControl = (value: string) =>
   [...value].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127);
 
-/** Whether a link may point there: an allowed scheme, a page of this site or an anchor. */
-export function isSafeHref(content: ContentConfig, value: string): boolean {
-  if (value.length > MAX_URL || hasControl(value)) return false;
-  if (value.startsWith('#') || /^\/(?!\/)/.test(value)) return true;
+/**
+ * An address on this site: `/a`, `../a`, `a.html`, `?a`, `#a`. Browsers read `\` as `/`, so
+ * `/\evil.com` is another site, and they drop the spaces before a scheme.
+ */
+const isOwnAddress = (value: string) => /^(?![\s\\]|\/[/\\])[^:/?#]*(?:[/?#]|$)/.test(value);
+
+function isAllowed(protocols: readonly string[], value: string) {
+  if (!value || value.length > MAX_URL || hasControl(value)) return false;
+  if (isOwnAddress(value)) return true;
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(value)?.[1]?.toLowerCase();
-  if (!scheme || !content.link.protocols.includes(scheme)) return false;
+  if (!scheme || !protocols.includes(scheme)) return false;
   return scheme === 'http' || scheme === 'https' ? /^https?:\/\//i.test(value) : true;
 }
+
+/** Whether a link may point there: an allowed scheme, a page of this site or an anchor. */
+export const isSafeHref = (content: ContentConfig, value: string): boolean =>
+  isAllowed(content.link.protocols, value);
+
+/** Whether a picture, a video or a sound may be loaded from there. */
+export const isMediaSrc = (content: ContentConfig, value: string): boolean =>
+  !value.startsWith('#') && isAllowed(content.media.protocols, value);
 
 /**
  * "example.com" is meant as a web address and "name@example.com" as mail; the rest stays as
@@ -21,7 +34,8 @@ export function isSafeHref(content: ContentConfig, value: string): boolean {
  */
 export function toHref(content: ContentConfig, value: string): string {
   const text = value.trim();
-  if (isSafeHref(content, text)) return text;
+  // A bare word is not taken for a page beside this one: it is more often a mistake.
+  if (isSafeHref(content, text) && /^(?:[/#?]|\.\.?\/|[a-z][a-z\d+.-]*:)/i.test(text)) return text;
   const guess = /^[^\s/:@]+@[^\s/:@]+\.[^\s/:@]+$/.test(text)
     ? `mailto:${text}`
     : /^[^\s/:]+\.[^\s:]+$/.test(text)
@@ -101,6 +115,17 @@ export function isEmbedSrc(content: ContentConfig, src: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * The player address of an iframe found in HTML: as it is, or as the provider writes it. Empty for
+ * a frame of any other site.
+ */
+export function toEmbedSrc(content: ContentConfig, src: string): string {
+  const address = src.startsWith('//') ? `https:${src}` : src;
+  if (isEmbedSrc(content, address)) return address;
+  const found = parseVideoUrl(content, address);
+  return found.ok && found.kind === 'embed' ? found.src : '';
 }
 
 const extensionOf = (name: string) => /\.([a-z\d]+)$/i.exec(name)?.[1]?.toLowerCase() ?? '';

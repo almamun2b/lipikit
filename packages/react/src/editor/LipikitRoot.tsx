@@ -28,6 +28,7 @@ import {
 
 import { createSuggestionStore } from '../suggest/suggestion-store';
 import { SuggestionMenu } from '../suggest/SuggestionMenu';
+import { Button } from '../ui/button';
 
 import {
   DEFAULT_BACKGROUNDS,
@@ -184,8 +185,7 @@ export function LipikitRoot(props: LipikitRootProps) {
     role: 'textbox',
     'aria-multiline': 'true',
     'aria-label': label,
-    ...(unstyled ? {} : { class: 'lipikit-content' }),
-    ...(classNames.content ? { class: `lipikit-content ${classNames.content}` } : {}),
+    class: [unstyled ? '' : 'lipikit-content', classNames.content].filter(Boolean).join(' '),
     'data-part': 'content',
     ...(id ? { id } : {}),
     ...(dir ? { dir } : {}),
@@ -282,7 +282,8 @@ export function LipikitRoot(props: LipikitRootProps) {
   }, [editor, valueKey, content, callbacks, kit]);
 
   useEffect(() => {
-    if (!toast) return;
+    // What went wrong stays until it is read.
+    if (!toast || toast.kind === 'error') return;
     const timer = setTimeout(() => {
       setToast(undefined);
     }, TOAST_MS);
@@ -443,7 +444,14 @@ export function LipikitRoot(props: LipikitRootProps) {
               data-kind={toast.kind}
               {...part('toast')}
             >
-              {toast.message}
+              <span>{toast.message}</span>
+              <Button
+                icon="close"
+                label={t('dialog.close')}
+                onClick={() => {
+                  setToast(undefined);
+                }}
+              />
             </div>
           ) : null}
         </LipikitContext.Provider>

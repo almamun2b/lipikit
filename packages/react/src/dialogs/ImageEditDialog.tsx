@@ -38,6 +38,16 @@ const SHAPES = {
 } as const;
 type Shape = keyof typeof SHAPES;
 
+/** The name of a file in its address, also when that has a `%` that means nothing. */
+function nameOf(src: string) {
+  const name = src.split(/[?#]/)[0]!.split('/').pop() ?? '';
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
 type Corner = 'nw' | 'ne' | 'sw' | 'se';
 const CORNERS: readonly Corner[] = ['nw', 'ne', 'sw', 'se'];
 
@@ -186,7 +196,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
   const apply = async () => {
     if (!source || source === 'loading') return;
     setSaving(true);
-    const name = decodeURIComponent(src.split(/[?#]/)[0]!.split('/').pop() ?? '');
+    const name = nameOf(src);
     const size = editedSize(source.image.width, source.image.height, edit);
     const file = await editedFile(source, edit, src.startsWith('blob:') ? '' : name);
     const problem = file
@@ -206,7 +216,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
   const percent = (value: number) => `${value * 100}%`;
 
   return (
-    <Dialog title={t('image.editTitle')} size="lg" onClose={onClose}>
+    <Dialog title={t('image.editTitle')} size="lg" dirty={!unchanged} onClose={onClose}>
       {source === null ? (
         <p className={cx('lipikit-error')} role="alert">
           {t('image.editBlocked')}

@@ -14,7 +14,11 @@ import { atSelection, menuPlace, withGap } from './menu-place';
 import { TableButtons } from './TableButtons';
 
 /** The tools shown over selected text. */
-const TEXT_TOOLS = ['bold', 'italic', 'underline', 'strike', 'code', 'highlight', 'link', 'clear'];
+const TEXT_TOOLS = [
+  ...['bold', 'italic', 'underline', 'strike', 'code', 'highlight', 'link', 'clear'],
+  // Only with the comments plugin.
+  'comment',
+];
 const MENUS = ['text-menu', 'table-menu', 'code-menu', 'media-menu'];
 
 interface Shown {
@@ -88,6 +92,14 @@ export function LipikitBubbleMenus({
     };
   }, [editor, scroller]);
 
+  const chosen = textTools.flatMap((id) => {
+    const state = tool(id);
+    return state && (editor.isEditable || state.whileReadOnly) ? [state] : [];
+  });
+  /** Whether a text that can't be changed has a tool for its words. */
+  const readable = useRef(false);
+  readable.current = chosen.length > 0;
+
   // TipTap sends a transaction whenever one of these changes identity, and every transaction
   // draws this component again: they must stay the same objects.
   const menus = useMemo(() => {
@@ -104,7 +116,7 @@ export function LipikitBubbleMenus({
         getReferencedVirtualElement: () => (editor.isDestroyed ? null : atSelection(editor, 8)),
         options: menuPlace(scroller),
         shouldShow: ({ editor: e, from, to }: Shown) =>
-          e.isEditable &&
+          (e.isEditable || readable.current) &&
           from !== to &&
           !selectedMedia(e) &&
           !inCells(e) &&
@@ -150,20 +162,17 @@ export function LipikitBubbleMenus({
       <BubbleMenu {...menus.text}>
         {menu(
           'lipikit-bubble-text',
-          textTools.map((id) => {
-            const state = tool(id);
-            return state ? (
-              <Button
-                key={id}
-                icon={state.icon}
-                label={state.label}
-                shortcut={state.shortcut}
-                active={id === 'clear' ? undefined : state.active}
-                disabled={state.disabled}
-                onClick={state.run}
-              />
-            ) : null;
-          }),
+          chosen.map((state) => (
+            <Button
+              key={state.id}
+              icon={state.icon}
+              label={state.label}
+              shortcut={state.shortcut}
+              active={state.id === 'clear' ? undefined : state.active}
+              disabled={state.disabled}
+              onClick={state.run}
+            />
+          )),
         )}
       </BubbleMenu>
       <BubbleMenu {...menus.table}>

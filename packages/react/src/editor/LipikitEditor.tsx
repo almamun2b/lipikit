@@ -34,13 +34,11 @@ export function LipikitEditor({
   return (
     <LipikitRoot {...props}>
       {editable ? <LipikitMenubar {...(panels ? { panels } : {})} /> : null}
-      {editable ? (
-        <LipikitToolbar {...(panels ? { panels } : {})} {...(controls ? { controls } : {})} />
-      ) : null}
+      <LipikitToolbar {...(panels ? { panels } : {})} {...(controls ? { controls } : {})} />
       {editable ? <LipikitDraftBanner /> : null}
       <LipikitFindPanel />
       <LipikitContent />
-      {editable && bubbleMenus ? <LipikitBubbleMenus /> : null}
+      {bubbleMenus ? <LipikitBubbleMenus /> : null}
       <LipikitStatusBar {...(statusItems ? { items: statusItems } : {})} />
       {editable ? <LipikitContextMenu {...(panels ? { panels } : {})} /> : null}
       <LipikitDialogs {...(dialogs ? { dialogs } : {})} />

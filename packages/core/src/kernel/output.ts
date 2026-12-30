@@ -1,5 +1,5 @@
 import { getHTMLFromFragment, type Editor } from '@tiptap/core';
-import { Fragment, type Node, type Schema } from '@tiptap/pm/model';
+import { DOMParser as SchemaParser, Fragment, type Node, type Schema } from '@tiptap/pm/model';
 
 import { cleanDoc, type ContentConfig, type RichDoc } from '../content';
 
@@ -36,4 +36,26 @@ export function storedHTML(content: ContentConfig, editor: Editor): string {
     if (html) blocks.push(html);
   });
   return blocks.length === 1 && EMPTY_PARAGRAPH.test(blocks[0]!) ? '' : blocks.join('');
+}
+
+const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html').body;
+
+/**
+ * HTML from outside written again by the rules of this editor: what it doesn't know, such as
+ * scripts and handlers, is not in it, so it is safe to show.
+ */
+export const asEditorHtml = (editor: Editor, html: string): string =>
+  getHTMLFromFragment(
+    SchemaParser.fromSchema(editor.schema).parse(parse(html)).content,
+    editor.schema,
+  );
+
+/** The HTML of a part of the text, with the blocks it lies in only when it holds several. */
+export const htmlBetween = (editor: Editor, from: number, to: number): string =>
+  getHTMLFromFragment(editor.state.doc.slice(from, to).content, editor.schema);
+
+/** Puts HTML in place of a part of the text, read by the rules of this editor. */
+export function replaceWithHtml(editor: Editor, from: number, to: number, html: string) {
+  const slice = SchemaParser.fromSchema(editor.schema).parseSlice(parse(html));
+  editor.view.dispatch(editor.state.tr.replaceRange(from, to, slice).scrollIntoView());
 }

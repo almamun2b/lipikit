@@ -16,6 +16,7 @@ export function SourceDialog({ onClose }: { onClose: () => void }) {
       title={t('tool.source')}
       description={t('source.description')}
       size="lg"
+      dirty={html !== start}
       onClose={onClose}
     >
       <div className={cx('lipikit-form')}>

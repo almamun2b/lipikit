@@ -19,6 +19,7 @@ import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
+import { isEnter } from '../ui/keys';
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -190,7 +191,7 @@ export function ColorPicker({
             onChange(next);
           }}
           onKeyDown={(event) => {
-            if (event.key !== 'Enter') return;
+            if (!isEnter(event)) return;
             event.preventDefault();
             onSubmit();
           }}

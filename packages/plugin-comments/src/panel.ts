@@ -5,7 +5,7 @@ export interface PanelActions {
   show: (id: string) => void;
   reply: (id: string, text: string) => void;
   setResolved: (id: string, resolved: boolean) => void;
-  remove: (id: string) => void;
+  remove: (id: string) => Promise<void>;
 }
 
 export interface PanelState {
@@ -23,6 +23,9 @@ export interface PanelState {
  */
 export function createPanel(t: Translate, locale: string, actions: PanelActions) {
   let made = 0;
+  /** The thread that is asked about before it goes. */
+  let asked = '';
+  let shown = '';
   const element = <K extends keyof HTMLElementTagNameMap>(
     tag: K,
     className: string,
@@ -46,7 +49,7 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
   // Keys typed here are not the editor's.
   root.addEventListener('keydown', (event) => {
     event.stopPropagation();
-    if (event.key === 'Escape') actions.close();
+    if (event.key === 'Escape' && !event.isComposing) actions.close();
   });
 
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -84,6 +87,26 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
     }
 
     const tools = element('div', 'lipikit-comments-actions');
+    if (state.canWrite && asked === thread.id) {
+      const answer = (yes: boolean) => () => {
+        asked = '';
+        if (yes) void actions.remove(thread.id);
+        api.render(state);
+        root.focus();
+      };
+      const question = element('p', 'lipikit-comments-ask', t('comments.deleteAsk'));
+      question.setAttribute('role', 'alert');
+      const keep = button(t('comments.keep'), answer(false));
+      keep.dataset.keep = '';
+      const remove = button(
+        t('comments.delete'),
+        answer(true),
+        'lipikit-comments-button lipikit-comments-danger',
+      );
+      tools.append(keep, remove);
+      item.append(question, tools);
+      return item;
+    }
     if (state.canWrite && !thread.resolved) {
       made += 1;
       const field = element('textarea', 'lipikit-comments-field');
@@ -98,7 +121,7 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
         actions.reply(thread.id, text);
       };
       field.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        if (event.key === 'Enter' && !event.isComposing && (event.ctrlKey || event.metaKey)) {
           event.preventDefault();
           send();
         }
@@ -112,16 +135,22 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
           actions.setResolved(thread.id, !thread.resolved);
         }),
         button(t('comments.delete'), () => {
-          actions.remove(thread.id);
+          asked = thread.id;
+          api.render(state);
+          root.querySelector<HTMLElement>('[data-keep]')?.focus();
         }),
       );
     item.append(tools);
     return item;
   };
 
-  return {
+  const api = {
     element: root,
     render(state: PanelState) {
+      // Asked after every key in the text: drawn again only when something in it changed.
+      const next = JSON.stringify([asked, { ...state, lost: [...state.lost] }]);
+      if (next === shown) return;
+      shown = next;
       // What is being typed, and where, survives the redraw.
       const drafts = new Map(
         [...root.querySelectorAll('textarea')].map((field) => [
@@ -134,12 +163,12 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
       close.setAttribute('aria-label', t('comments.close'));
       head.append(element('h2', 'lipikit-comments-title', t('comments.title')), close);
 
-      const shown = state.threads.filter((thread) => state.showResolved || !thread.resolved);
+      const listed = state.threads.filter((thread) => state.showResolved || !thread.resolved);
       const list = element('ul', 'lipikit-comments-list');
-      list.append(...shown.map((thread) => card(thread, state)));
+      list.append(...listed.map((thread) => card(thread, state)));
       root.replaceChildren(
         head,
-        shown.length ? list : element('p', 'lipikit-comments-none', t('comments.none')),
+        listed.length ? list : element('p', 'lipikit-comments-none', t('comments.none')),
       );
       for (const field of root.querySelectorAll('textarea')) {
         const draft = drafts.get(field.closest('li')!.dataset.thread);
@@ -149,4 +178,5 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
       }
     },
   };
+  return api;
 }

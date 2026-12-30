@@ -27,7 +27,16 @@ import {
 
 describe('links', () => {
   it('allows web, mail, phone, site and anchor addresses', () => {
-    for (const href of ['https://a.com', 'mailto:a@b.co', 'tel:+8801', '/contact', '#top'])
+    for (const href of [
+      'https://a.com',
+      'mailto:a@b.co',
+      'tel:+8801',
+      '/contact',
+      '#top',
+      '../a',
+      'a.html',
+      '?q=1',
+    ])
       expect(isSafeHref(content, href), href).toBe(true);
   });
 
@@ -41,6 +50,10 @@ describe('links', () => {
       'vbscript:x',
       '//evil.example',
       'http:evil',
+      '/\\evil.com',
+      '\\\\evil.com',
+      ' javascript:alert(1)',
+      '',
       'ftp://a.com',
     ])
       expect(isSafeHref(content, href), href).toBe(false);
@@ -50,6 +63,8 @@ describe('links', () => {
     expect(toHref(content, 'example.com')).toBe('https://example.com');
     expect(toHref(content, 'name@example.com')).toBe('mailto:name@example.com');
     expect(toHref(content, 'not an address')).toBe('');
+    expect(toHref(content, 'word')).toBe('');
+    expect(toHref(content, '../about')).toBe('../about');
   });
 
   it('follows the protocols given by the consumer', () => {

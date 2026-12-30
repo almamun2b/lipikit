@@ -156,11 +156,12 @@ export function handleDrop(
   moved: boolean,
   context: FileContext,
 ) {
-  const list = wanted(event.dataTransfer?.files);
+  const list = [...(event.dataTransfer?.files ?? [])];
   if (moved || !list.length) return false;
+  // Also for a file that can't be added: left alone, the browser would open it in place of the page.
   event.preventDefault();
   const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
-  return insertFiles(view, list, at ?? view.state.selection.from, context);
+  return insertFiles(view, list, at ?? view.state.selection.from, context) || true;
 }
 
 const TRACKING = 3; // px: an image this small is a tracking pixel, not content

@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent } from 'react';
 
 import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
+import { isEnter } from '../ui/keys';
 import { Menu, MenuItem } from '../ui/menu';
 
 /**
@@ -27,7 +28,7 @@ export function FontSizeControl() {
     else if (!Number.isNaN(size)) apply(size);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
+    if (isEnter(event)) {
       event.preventDefault();
       commit();
     } else if (event.key === 'Escape') {

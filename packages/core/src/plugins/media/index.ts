@@ -6,7 +6,7 @@ import type { Block, MediaItem, Tool, ToolContext, ToolOption } from '../../kern
 
 import { MEDIA_NODE } from './files';
 import { mediaFiles } from './extension';
-import { AudioFile, MediaImage, MediaVideo, videoEmbed } from './nodes';
+import { audioFile, mediaImage, mediaVideo, videoEmbed } from './nodes';
 import { MediaResize } from './resize';
 
 const SOURCES = ['device', 'library', 'url'] as const;
@@ -108,10 +108,10 @@ const mediaTool = (kind: MediaKind): Tool => {
 export const mediaPlugin = definePlugin({
   name: 'media',
   extensions: (context) => [
-    MediaImage,
-    MediaVideo,
+    mediaImage(context.content),
+    mediaVideo(context.content),
     videoEmbed(context.content),
-    AudioFile,
+    audioFile(context.content),
     MediaResize.configure({ title: context.t('media.resize') }),
     mediaFiles(context),
   ],

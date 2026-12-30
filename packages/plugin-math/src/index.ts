@@ -61,6 +61,7 @@ export function math(options: MathOptions = {}): LipikitPlugin {
           label: 'math.latex',
           hint: 'math.hint',
           multiline: true,
+          code: true,
           value: old?.latex ?? editor.state.doc.textBetween(from, to, ' '),
         },
       ],

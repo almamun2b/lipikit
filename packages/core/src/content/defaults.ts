@@ -99,6 +99,7 @@ export const defaultContent: ContentConfig = {
   embeds: [youtube, vimeo],
   link: { protocols: ['http', 'https', 'mailto', 'tel'] },
   media: {
+    protocols: ['https'],
     fileTypes: FILE_TYPES,
     maxSize: { image: 10 * MB, video: 100 * MB, audio: 25 * MB },
   },

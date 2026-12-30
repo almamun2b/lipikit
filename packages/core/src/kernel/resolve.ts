@@ -28,6 +28,7 @@ export function resolveTool(
     pinned: tool.pinned ?? false,
     late: tool.late ?? false,
     end: tool.end ?? false,
+    whileReadOnly: tool.whileReadOnly ?? false,
     active: tool.isActive?.(context),
     disabled,
     value: tool.value?.(context) ?? null,

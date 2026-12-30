@@ -14,6 +14,7 @@ import { useLipikit } from '../editor/context';
 import { moveWithArrows } from '../ui/arrow-keys';
 import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
+import { isEnter } from '../ui/keys';
 import { afterClose } from '../ui/popover';
 
 /** Special characters or emoji, by group or by search; the chosen one goes at the cursor. */
@@ -79,7 +80,7 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
             setQuery(event.target.value);
           }}
           onKeyDown={(event) => {
-            if (event.key !== 'Enter') return;
+            if (!isEnter(event)) return;
             event.preventDefault();
             const first = items[0];
             if (first) pick(first.char);

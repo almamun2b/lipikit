@@ -101,6 +101,14 @@ describe('Word export', () => {
     expect((await docxToHtml(await blob.arrayBuffer())).replace(/<[^>]+>/g, '')).toBe('kept new');
   });
 
+  it('writes who is mentioned with the sign it was typed with', async () => {
+    const mention = { type: 'mention', attrs: { id: '1', label: 'release', char: '#' } };
+    const file = await read(
+      await toDocx({ type: 'doc', content: [{ type: 'paragraph', content: [mention] }] }),
+    );
+    expect(file.body).toContain('#release');
+  });
+
   it('keeps a picture that can’t be fetched as a link', async () => {
     const file = await read(
       await toDocx(

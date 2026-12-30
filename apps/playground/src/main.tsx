@@ -45,8 +45,14 @@ const PEOPLE = [
   { id: 'u3', label: 'রবীন্দ্রনাথ ঠাকুর' },
 ];
 const draftKey = query.get('autosave');
-/** Stands in for your server and its model. */
-const complete = ({ text }: { text: string }) => Promise.resolve(`Better: ${text}`);
+/** Stands in for your server and its model, which writes word by word. `?ai=slow` takes its time. */
+async function* complete({ text, signal }: { text: string; signal: AbortSignal }) {
+  for (const word of `Better: ${text}`.split(/(?<= )/)) {
+    yield word;
+    await new Promise((done) => setTimeout(done, query.get('ai') === 'slow' ? 1500 : 30));
+    if (signal.aborted) return;
+  }
+}
 
 // `?collab=room` shares the text between the tabs open on that room.
 const room = query.get('collab');

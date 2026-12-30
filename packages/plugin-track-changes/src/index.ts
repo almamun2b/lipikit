@@ -114,6 +114,7 @@ export function trackChanges({
 
   return definePlugin({
     name: 'trackChanges',
+    key: JSON.stringify([user?.name, enabled, canResolve]),
     messages: MESSAGES,
     extensions: () => [
       Insertion,

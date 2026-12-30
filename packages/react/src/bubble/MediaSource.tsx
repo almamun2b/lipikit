@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
+import { isEnter } from '../ui/keys';
 
 export const KIND_OF: Readonly<Record<string, MediaKind>> = {
   mediaImage: 'image',
@@ -62,7 +63,7 @@ export function MediaSource({ pos, type, src }: { pos: number; type: string; src
         }}
         onBlur={() => void change()}
         onKeyDown={(event) => {
-          if (event.key !== 'Enter') return;
+          if (!isEnter(event)) return;
           event.preventDefault();
           void change();
         }}

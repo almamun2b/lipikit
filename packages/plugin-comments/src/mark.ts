@@ -1,3 +1,4 @@
+import { findByBlock } from '@lipikit/core';
 import { Mark } from '@tiptap/core';
 import type { Node } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
@@ -20,10 +21,12 @@ export const CommentMark = Mark.create({
   renderHTML: ({ HTMLAttributes }) => ['span', { class: 'comment', ...HTMLAttributes }, 0],
 });
 
+const commented = findByBlock((node) => node.marks.some(({ type }) => type.name === 'comment'));
+
 /** Where each thread's words are now. */
 export function rangesOf(doc: Node) {
   const ranges = new Map<string, { from: number; to: number }[]>();
-  doc.descendants((node, pos) => {
+  for (const { node, pos } of commented(doc)) {
     for (const mark of node.marks) {
       if (mark.type.name !== 'comment') continue;
       const id = String(mark.attrs.id);
@@ -33,7 +36,7 @@ export function rangesOf(doc: Node) {
       else list.push({ from: pos, to: pos + node.nodeSize });
       ranges.set(id, list);
     }
-  });
+  }
   return ranges;
 }
 

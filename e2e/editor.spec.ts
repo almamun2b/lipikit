@@ -267,6 +267,8 @@ test('special characters and emoji are searched and put at the cursor', async ({
   await caret(page, 'End');
   await press(page, 'Special character');
   await page.getByRole('textbox', { name: 'Search characters' }).fill('taka');
+  // The list is loaded when the window opens.
+  await expect(page.getByRole('status').filter({ hasText: /\d/ })).toBeVisible();
   await page.keyboard.press('Enter');
   await stored(page, '৳');
   await press(page, 'Emoji');

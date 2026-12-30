@@ -123,7 +123,8 @@ export interface DialogProps {
     // (undocumented)
     children: ReactNode;
     // (undocumented)
-    description?: string;
+    description?: string | undefined;
+    dirty?: boolean;
     // (undocumented)
     onClose: () => void;
     // (undocumented)

@@ -20,6 +20,7 @@ export interface CommentsOptions {
     user?: {
         name: string;
     };
+    whileReadOnly?: boolean;
 }
 
 export { CommentStore }

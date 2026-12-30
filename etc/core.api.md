@@ -73,6 +73,9 @@ export function applyLink(editor: Editor, next: LinkValues, at: LinkAt): boolean
 export const ariaKeys: (keys: string, mac?: boolean) => string;
 
 // @public
+export const asEditorHtml: (editor: Editor, html: string) => string;
+
+// @public
 export const at: (input: ToolContext, range?: Range_2) => ChainedCommands;
 
 // @public
@@ -315,6 +318,7 @@ export interface ContentConfig {
     maxIndent: number;
     // (undocumented)
     media: {
+        protocols: readonly string[];
         fileTypes: Readonly<Record<string, FileType>>;
         maxSize: Readonly<Record<MediaKind, number>>;
     };
@@ -448,6 +452,9 @@ export const dirOf: (value: unknown) => TextDir | null;
 
 // @public
 export const documentPlugin: LipikitPlugin;
+
+// @public
+export function downloadFile(file: Blob, name: string): void;
 
 // @public (undocumented)
 export interface Draft {
@@ -846,6 +853,12 @@ export const en: {
     readonly 'dialog.save': "Save";
     readonly 'dialog.insert': "Insert";
     readonly 'dialog.apply': "Apply";
+    readonly 'dialog.unsaved': "What you changed here is not in the text yet.";
+    readonly 'dialog.keep': "Go on";
+    readonly 'dialog.discard': "Leave it out";
+    readonly 'dialog.stop': "Stop";
+    readonly 'dialog.again': "Try again";
+    readonly 'dialog.replaced': "Opened in place of the old text. Undo brings that back.";
     readonly 'find.region': "Find and replace";
     readonly 'find.find': "Find";
     readonly 'find.replaceWith': "Replace with";
@@ -930,6 +943,12 @@ export interface FileType {
 export function find(editor: Editor, query: FindQuery): void;
 
 // @public
+export const findByBlock: (match: (node: Node_2) => boolean) => (doc: Node_2) => {
+    node: Node_2;
+    pos: number;
+}[];
+
+// @public
 export function findMatches(doc: Node_2, query: FindQuery): Match[];
 
 // @public (undocumented)
@@ -965,7 +984,9 @@ export function formatHtml(html: string): string;
 
 // @public (undocumented)
 export interface FormField {
+    code?: boolean;
     hint?: string;
+    html?: boolean;
     label: string;
     // (undocumented)
     multiline?: boolean;
@@ -979,6 +1000,9 @@ export interface FormField {
 export interface FormRequest {
     // (undocumented)
     fields: readonly FormField[];
+    fill?: (set: (values: Readonly<Record<string, string>>) => void, signal: AbortSignal) => Promise<void>;
+    fillLabel?: string;
+    onCancel?: () => void;
     onSubmit: (values: Readonly<Record<string, string>>) => void;
     // (undocumented)
     submitLabel: string;
@@ -1025,6 +1049,9 @@ export interface Hsv {
 export const hsvToHex: (color: Hsv) => string;
 
 // @public
+export const htmlBetween: (editor: Editor, from: number, to: number) => string;
+
+// @public
 export interface ImageEdit {
     crop: CropBox;
     flip: boolean;
@@ -1056,13 +1083,16 @@ export const isMac: () => boolean;
 export const isMedia: (type: string) => boolean;
 
 // @public
+export const isMediaSrc: (content: ContentConfig, value: string) => boolean;
+
+// @public
 export const isOfficeHtml: (html: string) => boolean;
 
 // @public (undocumented)
 export const isPainting: (editor: Editor) => boolean;
 
 // @public
-export function isSafeHref(content: ContentConfig, value: string): boolean;
+export const isSafeHref: (content: ContentConfig, value: string) => boolean;
 
 // @public
 export const keysLabel: (keys: string, mac?: boolean) => string;
@@ -1515,6 +1545,9 @@ export function replaceMatches(editor: Editor, text: string, all?: boolean): num
 export function replaceMedia(content: ContentConfig, editor: Editor, pos: number, address: string, file?: MediaItem): Promise<UrlError | 'url.noPicture' | null>;
 
 // @public
+export function replaceWithHtml(editor: Editor, from: number, to: number, html: string): void;
+
+// @public
 export function resizeMedia(state: EditorState, tr: Transaction, pos: number, size: {
     width: number;
     height: number;
@@ -1761,6 +1794,9 @@ export interface TocItem {
 }
 
 // @public
+export function toEmbedSrc(content: ContentConfig, src: string): string;
+
+// @public
 export function togglePainter(editor: Editor): void;
 
 // @public
@@ -1798,6 +1834,7 @@ export interface Tool {
     section?: Section;
     shortcut?: string;
     value?: (context: ToolContext) => string | number | null;
+    whileReadOnly?: boolean;
 }
 
 // @public
@@ -1903,6 +1940,8 @@ export interface ToolState {
     shortcut?: string;
     // (undocumented)
     value: string | number | null;
+    // (undocumented)
+    whileReadOnly: boolean;
 }
 
 // @public (undocumented)

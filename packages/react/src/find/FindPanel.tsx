@@ -5,6 +5,7 @@ import { useLipikit } from '../editor/context';
 import { useEditorVersion } from '../editor/use-editor-version';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
+import { isEnter } from '../ui/keys';
 
 /** The search line under the toolbar. The matches are coloured in the text as you type. */
 export function LipikitFindPanel() {
@@ -76,7 +77,7 @@ function Panel() {
           return;
         }
         // The panel may lie inside a form, which Enter would send.
-        if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
+        if (!isEnter(event) || !(event.target instanceof HTMLInputElement)) return;
         event.preventDefault();
         if (event.target === ref.current) stepMatch(editor, event.shiftKey ? -1 : 1);
         else replace(false);

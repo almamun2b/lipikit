@@ -175,6 +175,8 @@ export function createKit(options: LipikitOptions = {}): Kit {
   const tools = new Map(
     plugins.flatMap((plugin) => plugin.tools ?? []).map((tool) => [tool.id, tool]),
   );
+  const usualTools = new Set(builtinPlugins.flatMap((plugin) => plugin.tools ?? []));
+  const added = new Set([...tools.values()].filter((tool) => !usualTools.has(tool)));
   const blocks = byKey(
     plugins.flatMap((plugin) => plugin.blocks ?? []),
     (block) => block.id,
@@ -274,7 +276,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
         LipikitCore,
         ...plugins.flatMap((plugin) => plugin.extensions?.(pluginContext) ?? []),
         ...(options.extensions ?? []),
-        shortcutOverrides({ overrides, tools, context }),
+        shortcutOverrides({ overrides, tools, added, context }),
       ],
       (extension) => extension.name,
     );

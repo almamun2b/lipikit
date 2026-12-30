@@ -213,10 +213,10 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
     parseStyleAttributes: false,
     allowedSchemes: [...content.link.protocols],
     allowedSchemesByTag: {
-      img: ['https'],
+      img: [...content.media.protocols],
       iframe: ['https'],
-      video: ['https'],
-      audio: ['https'],
+      video: [...content.media.protocols],
+      audio: [...content.media.protocols],
     },
     // Players come only from the configured providers.
     allowedIframeHostnames: content.embeds.flatMap((provider) => [...provider.hosts]),

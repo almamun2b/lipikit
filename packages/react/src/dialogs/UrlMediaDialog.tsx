@@ -5,6 +5,7 @@ import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
+import { isEnter } from '../ui/keys';
 
 const PLACEHOLDER: Record<MediaKind, string> = {
   image: 'https://example.com/photo.jpg',
@@ -34,7 +35,7 @@ export function UrlMediaDialog({ kind, onClose }: { kind: MediaKind; onClose: ()
   };
   // Not a <form>: one may be around the editor, and Enter must not send it.
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
+    if (!isEnter(event) || !(event.target instanceof HTMLInputElement)) return;
     event.preventDefault();
     submit();
   };

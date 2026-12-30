@@ -567,7 +567,9 @@
   }
   .lipikit-input-box,
   .lipikit-native-select,
-  .lipikit-source {
+  .lipikit-source,
+  .lipikit-textarea,
+  .lipikit-form-html {
     border: 1px solid var(--lipikit-color-border-strong);
     border-radius: var(--lipikit-radius-md);
     background: var(--lipikit-color-surface);
@@ -785,6 +787,32 @@
     resize: vertical;
     white-space: pre;
   }
+  .lipikit-textarea {
+    width: 100%;
+    max-height: 55dvh;
+    padding: var(--lipikit-space-3);
+    font: inherit;
+    font-size: var(--lipikit-text-sm);
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .lipikit-form-html {
+    max-height: 55dvh;
+    min-height: 8rem;
+    overflow: auto;
+    padding: var(--lipikit-space-3);
+  }
+  .lipikit-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+    padding: var(--lipikit-space-3);
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-md);
+    background: var(--lipikit-color-surface-sunken);
+    font-size: var(--lipikit-text-sm);
+  }
   .lipikit-preview {
     height: min(60dvh, 34rem);
     overflow: auto;
@@ -954,6 +982,18 @@
     color: var(--lipikit-color-text);
     font-size: var(--lipikit-text-sm);
   }
+  /* A narrow editor has no room beside its text: the panel lies over the lower part. */
+  .lipikit-frame:has(> .lipikit-comments[data-narrow]) > :not(.lipikit-comments) {
+    margin-inline-end: 0;
+  }
+  .lipikit-comments[data-narrow] {
+    inset-block: auto 0;
+    width: 100%;
+    max-height: 60%;
+    border-block-start: 1px solid var(--lipikit-color-border);
+    border-inline-start: 0;
+    box-shadow: var(--lipikit-shadow-popover);
+  }
   .lipikit-comments-header,
   .lipikit-comments-head,
   .lipikit-comments-actions {
@@ -985,7 +1025,7 @@
     background: var(--lipikit-color-surface);
   }
   .lipikit-comments-thread[aria-current] {
-    border-color: var(--lipikit-color-primary);
+    border-color: var(--lipikit-color-accent);
   }
   .lipikit-comments-quote {
     overflow: hidden;
@@ -1028,6 +1068,10 @@
     color: inherit;
     font: inherit;
     resize: vertical;
+  }
+  .lipikit-comments-ask {
+    margin: 0;
+    font-weight: 600;
   }
   .lipikit-comments-button {
     min-height: 1.75rem;
@@ -1274,7 +1318,11 @@
     width: fit-content;
     max-width: calc(100vw - 2rem);
     margin-inline: auto;
-    padding: var(--lipikit-space-2) var(--lipikit-space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+    padding: var(--lipikit-space-1) var(--lipikit-space-2);
+    padding-inline-start: var(--lipikit-space-4);
   }
   .lipikit-toast[data-kind='error'] {
     border-color: var(--lipikit-color-danger);

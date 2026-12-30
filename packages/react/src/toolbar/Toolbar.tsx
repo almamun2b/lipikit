@@ -177,9 +177,20 @@ export function LipikitToolbar({ panels, controls }: ToolbarProps) {
       }),
     ),
   );
-  const extra = (kit.moreMenu ?? []).flatMap((id) => tool(id) ?? []);
-  if (!rows.length && !extra.length) return null;
-  const list = rows.length ? rows : [[]];
+  const more = (kit.moreMenu ?? []).flatMap((id) => tool(id) ?? []);
+  const writes = editor.isEditable;
+  const reading = writes
+    ? []
+    : [...rows.flatMap((row) => row.map(({ state }) => state)), ...more].filter(
+        ({ whileReadOnly }) => whileReadOnly,
+      );
+  if (writes ? !rows.length && !more.length : !reading.length) return null;
+  const extra = writes ? more : [];
+  const list = !writes
+    ? [reading.map((state) => ({ state, group: 0 }))]
+    : rows.length
+      ? rows
+      : [[]];
   return (
     <div
       ref={ref}
