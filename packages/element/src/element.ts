@@ -76,13 +76,6 @@ export class LipikitEditorElement extends Base {
   constructor() {
     super();
     this.#internals = this.attachInternals?.();
-    // The windows and menus of the editor have fields of their own: what is typed there is not
-    // the value of this element, so their events stop here.
-    const keepInside = (event: Event) => {
-      if (event.target !== this) event.stopImmediatePropagation();
-    };
-    this.addEventListener('input', keepInside);
-    this.addEventListener('change', keepInside);
   }
 
   connectedCallback() {
@@ -212,6 +205,12 @@ export class LipikitEditorElement extends Base {
     this.#defaultValue = this.getAttribute('value') ?? this.#value;
     this.textContent = '';
     this.#box = document.createElement('div');
+    // What is typed in the text or in a window of the editor is not the value of this element. It is
+    // stopped below it: a listener may have been added before the element was defined.
+    for (const type of ['input', 'change'])
+      this.#box.addEventListener(type, (event) => {
+        event.stopPropagation();
+      });
     this.append(this.#box);
     this.#root = createRoot(this.#box);
     this.#draw();

@@ -17,13 +17,23 @@ const youtubeId = (url: URL): string | null => {
   return first && ['embed', 'shorts', 'live', 'v'].includes(first) ? (second ?? null) : null;
 };
 
+/** `90`, `90s` or `1h2m3s`, in seconds. */
+const youtubeStart = (url: URL): number => {
+  const time = url.searchParams.get('start') ?? url.searchParams.get('t') ?? '';
+  const found = /^(?:(\d{1,2})h)?(?:(\d{1,3})m)?(?:(\d{1,5})s?)?$/.exec(time);
+  const [hours, minutes, seconds] = (found ?? []).slice(1).map((part) => Number(part ?? 0));
+  return (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0);
+};
+
 export const youtube: EmbedProvider = {
   name: 'YouTube',
   hosts: ['www.youtube-nocookie.com'],
   parse: (url) => {
     if (!YOUTUBE_HOSTS.has(url.hostname)) return undefined;
     const id = youtubeId(url);
-    return id && YOUTUBE_ID.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    if (!id || !YOUTUBE_ID.test(id)) return null;
+    const start = youtubeStart(url);
+    return `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ''}`;
   },
 };
 

@@ -88,6 +88,20 @@ describe('web addresses of media', () => {
     });
   });
 
+  it.each([
+    ['https://youtu.be/dQw4w9WgXcQ?t=90', '?start=90'],
+    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1h2m3s', '?start=3723'],
+    ['https://www.youtube.com/embed/dQw4w9WgXcQ?start=5&autoplay=1', '?start=5'],
+    ['https://youtu.be/dQw4w9WgXcQ?t=soon', ''],
+    ['https://youtu.be/dQw4w9WgXcQ?t=', ''],
+  ])('starts %s where it was shared from', (address, start) => {
+    expect(parseVideoUrl(content, address)).toEqual({
+      ok: true,
+      kind: 'embed',
+      src: `https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ${start}`,
+    });
+  });
+
   it('says why an address is refused', () => {
     expect(parseVideoUrl(content, 'https://youtube.com/')).toEqual({
       ok: false,

@@ -119,12 +119,13 @@ describe('comments', () => {
     const { editor, panel, notify, press, store } = all;
     await comment(all, 'About these');
     editor.commands.setContent('<p>New</p>');
-    expect(panel()!.textContent).toContain('were removed');
+    await vi.waitFor(() => expect(panel()?.textContent).toContain('were removed'));
 
     store.setResolved = () => Promise.reject(new Error('offline'));
     press('Resolve');
-    await settled();
-    expect(notify).toHaveBeenCalledWith('The comment could not be saved.', 'error');
+    await vi.waitFor(() =>
+      expect(notify).toHaveBeenCalledWith('The comment could not be saved.', 'error'),
+    );
   });
 
   it('leaves no mark for a comment that could not be kept, and gives its words back', async () => {

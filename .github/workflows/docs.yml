@@ -37,7 +37,7 @@ jobs:
         with:
           path: apps/docs/build
 
-  # Needs GitHub Pages with "GitHub Actions" as its source: see CONTRIBUTING.md.
+  # Needs GitHub Pages with "GitHub Actions" as its source: see docs/RELEASE.md.
   deploy:
     name: Publish to GitHub Pages
     needs: build

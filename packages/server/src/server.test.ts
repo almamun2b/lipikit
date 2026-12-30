@@ -69,7 +69,11 @@ describe('sanitize', () => {
   });
 
   it('keeps a configured player and fixes how it is sandboxed', () => {
-    for (const src of [YT, 'https://player.vimeo.com/video/76979871?h=abcdef1234']) {
+    for (const src of [
+      YT,
+      `${YT}?start=90`,
+      'https://player.vimeo.com/video/76979871?h=abcdef1234',
+    ]) {
       const out = sanitize(
         `<figure data-kind="videoEmbed"><iframe src="${src}" allow="camera; microphone" sandbox="allow-top-navigation" onload="x()"></iframe></figure>`,
       );

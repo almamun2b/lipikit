@@ -8,11 +8,10 @@ features. It has no UI and does not depend on React.
 > [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
 
 ```ts
-import { createKit, defineTool } from '@lipikit/core';
-import { Editor } from '@tiptap/core';
+import { createKit, createLipikitEditor } from '@lipikit/core';
 
 const kit = createKit({ preset: 'blog', locale: 'bn' });
-const editor = new Editor({ element, extensions: kit.extensions });
+const editor = createLipikitEditor({ kit, element, content: '<p>Hello</p>' });
 kit.toolState('bold', editor)?.run();
 ```
 
