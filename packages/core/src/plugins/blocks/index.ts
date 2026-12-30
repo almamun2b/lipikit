@@ -1,5 +1,4 @@
 import type { Range } from '@tiptap/core';
-import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight';
 import { TextAlign } from '@tiptap/extension-text-align';
 
 import { definePlugin } from '../../kernel/define';
@@ -9,7 +8,7 @@ import { currentSide, selectedMedia, setAlign, type TextSide } from './align';
 import { MediaAlign } from './align';
 import { BackspaceToText } from './backspace';
 import { blockFormat, BlockFormat, moveIndent, setDirection, setLineHeight } from './block-format';
-import { lowlight } from '../../highlight';
+import { LipikitCodeBlock } from './code-block';
 import { moveBlock } from './move-block';
 import { Callout, Lede } from './nodes';
 
@@ -236,8 +235,7 @@ const blockTool = (block: string, extra: Partial<Tool>): Tool => ({
 export const blocksPlugin = definePlugin({
   name: 'blocks',
   extensions: ({ content }) => [
-    // Without a language nothing is guessed, matching the published page.
-    CodeBlockLowlight.configure({ lowlight, defaultLanguage: 'plaintext' }),
+    LipikitCodeBlock,
     TextAlign.configure({ types: ['heading', 'paragraph', 'lede'] }),
     Lede,
     Callout,

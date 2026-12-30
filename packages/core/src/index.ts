@@ -18,7 +18,7 @@ export * from './plugins/behaviour';
 export * from './plugins/blocks';
 export * from './plugins/date-time';
 export { Mention } from './plugins/mention';
-export { lowlight } from './highlight';
+export { lowlight } from './highlight/lowlight';
 export * from './plugins/document';
 export * from './plugins/link';
 export * from './plugins/lists';
