@@ -55,11 +55,14 @@ const editor = useRef<LipikitHandle>(null);
 
 A moment after the author pauses (`delay`, one second by default), the text is written to the
 browser under `key`, and sent to `save` if you give one. Once `save` succeeds the browser copy
-is let go; if it fails, the copy stays. Without `save`, call `editor.current.clearDraft()` when
+is let go. If it fails, the copy stays, the status line says **Not saved**, and the text is sent again
+after a pause that grows from two seconds to a minute, and as soon as the connection is back. A full
+or blocked browser storage also shows **Not saved**. Without `save`, call `editor.current.clearDraft()` when
 your form has been stored.
 
 When the page is opened again with a draft that differs from the text, a line above the editor
-offers **Restore** and **Discard**. Until the author chooses, the old draft is not written over.
+offers **Restore** and **Discard**. Until the author chooses, saving goes on and the new draft is kept
+beside the old one, so neither is lost.
 
 Drafts live in `localStorage`, or in the `storage` adapter you give. Use one key per document
 and per user, and don't use drafts for text that must not stay on the device.

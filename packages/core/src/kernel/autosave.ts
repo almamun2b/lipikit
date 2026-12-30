@@ -13,6 +13,9 @@ export interface AutosaveOptions {
   delay?: number;
 }
 
+const FIRST_WAIT = 2000;
+const LONGEST_WAIT = 60_000;
+
 interface Text {
   html: string;
   json: RichDoc;
@@ -21,7 +24,7 @@ interface Text {
 export interface Autosaver {
   /** The text has changed. */
   changed: () => void;
-  /** Saves what waits now, as when the page is being closed. */
+  /** Saves what waits now, also what failed before, as when the page is being closed. */
   flush: () => void;
   /** Saves what waits and stops. */
   dispose: () => void;
@@ -42,6 +45,8 @@ export function createAutosaver({
   let dirty = false;
   /** One save at a time, so an older text can't arrive after a newer one. */
   let sending = false;
+  let stopped = false;
+  let wait = FIRST_WAIT;
 
   const run = () => {
     clearTimeout(timer);
@@ -49,28 +54,39 @@ export function createAutosaver({
     if (!dirty) return;
     const text = read();
     if (!text) return;
-    store.write(text);
+    const kept = store.write(text);
     if (!save) {
-      dirty = false;
-      onState?.('saved');
+      dirty = !kept;
+      onState?.(kept ? 'saved' : 'failed');
       return;
     }
     if (sending) return;
     dirty = false;
     sending = true;
-    void save(text.html, text.json)
+    let failed = false;
+    // Inside the promise, so one that throws at once is caught as well.
+    void Promise.resolve()
+      .then(() => save(text.html, text.json))
       .then(() => {
+        wait = FIRST_WAIT;
         if (dirty) return;
         store.clear();
         onState?.('saved');
       })
       .catch((error: unknown) => {
         console.warn('Lipikit: saving failed.', error);
+        failed = true;
         onState?.('failed');
       })
       .finally(() => {
         sending = false;
-        if (dirty && timer === undefined) run();
+        if (failed) {
+          const newer = dirty;
+          dirty = true;
+          if (stopped || (newer && timer !== undefined)) return;
+          timer = setTimeout(run, wait);
+          wait = Math.min(wait * 2, LONGEST_WAIT);
+        } else if (dirty && timer === undefined) run();
       });
   };
 
@@ -83,6 +99,7 @@ export function createAutosaver({
     },
     flush: run,
     dispose: () => {
+      stopped = true;
       run();
       clearTimeout(timer);
     },

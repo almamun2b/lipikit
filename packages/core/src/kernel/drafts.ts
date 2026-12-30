@@ -4,14 +4,16 @@ import type { Adapters } from './types';
 
 export interface Draft {
   html: string;
-  json: RichDoc;
+  /** Missing when the browser had no room for both. */
+  json?: RichDoc;
   /** When it was written, in milliseconds. */
   at: number;
 }
 
 export interface DraftStore {
   read: () => Draft | null;
-  write: (draft: Omit<Draft, 'at'>) => void;
+  /** Whether it was kept: the storage can be full or blocked. */
+  write: (draft: Omit<Draft, 'at'>) => boolean;
   clear: () => void;
 }
 
@@ -24,12 +26,8 @@ const fallback: NonNullable<Adapters['storage']> = {
     }
   },
   set: (key, value) => {
-    try {
-      if (value) localStorage.setItem(key, value);
-      else localStorage.removeItem(key);
-    } catch {
-      // Full or blocked: the text is still in the editor.
-    }
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
   },
 };
 
@@ -41,6 +39,14 @@ export function createDraftStore(
 ): DraftStore {
   const { get, set } = storage ?? fallback;
   const name = `lipikit-draft:${key}`;
+  const kept = (value: string) => {
+    try {
+      set(name, value);
+      return true;
+    } catch {
+      return false;
+    }
+  };
   return {
     read: () => {
       try {
@@ -48,7 +54,7 @@ export function createDraftStore(
         return draft &&
           typeof draft.html === 'string' &&
           typeof draft.at === 'number' &&
-          draft.json?.type === 'doc'
+          (draft.json === undefined || draft.json.type === 'doc')
           ? (draft as Draft)
           : null;
       } catch {
@@ -56,10 +62,13 @@ export function createDraftStore(
       }
     },
     write: (draft) => {
-      set(name, JSON.stringify({ ...draft, at: now() }));
+      const at = now();
+      return (
+        kept(JSON.stringify({ ...draft, at })) || kept(JSON.stringify({ html: draft.html, at }))
+      );
     },
     clear: () => {
-      set(name, '');
+      kept('');
     },
   };
 }
