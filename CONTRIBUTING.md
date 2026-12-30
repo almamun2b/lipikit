@@ -58,7 +58,8 @@ needs a `description` of its own. `node apps/docs/scripts/images.mjs` draws the 
 1. Create the free npm organisation `lipikit`.
 2. Give the packages their first version and publish them once by hand, so they
    exist on npm: `pnpm release:version`, commit, then
-   `pnpm build && pnpm -r publish --access public`.
+   `pnpm build && pnpm -r publish --access public`. `release:version` also takes the
+   "not published yet" notes out of the READMEs and the site.
 3. For each package on npmjs.com: **Settings → Trusted Publisher → GitHub
    Actions**, repository `almamun2b/lipikit`, workflow `release.yml`. A new
    entry must be used within two days, or npm lets it expire.

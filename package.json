@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:guard": "node --test scripts/check-attribution.test.mjs",
+    "test:guard": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test",
     "check:packages": "turbo run check:package",
     "size": "size-limit",
@@ -31,7 +31,7 @@
     "docs:check": "node scripts/check-seo.mjs",
     "storybook": "turbo run dev --filter=@lipikit/storybook",
     "changeset": "changeset",
-    "release:version": "changeset version && pnpm install --lockfile-only",
+    "release:version": "changeset version && node scripts/drop-development-notes.mjs && pnpm install --lockfile-only",
     "release:publish": "turbo run build && changeset publish",
     "prepare": "husky"
   },
