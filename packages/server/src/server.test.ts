@@ -6,6 +6,7 @@ import {
   createSanitizer,
   highlightCode,
   htmlToText,
+  publishable,
   readingMinutes,
   resizeMedia,
   sanitize,
@@ -283,5 +284,34 @@ describe('long documents', () => {
     const { html, headings } = withHeadingIds('<h2>One</h2><h2 id="one">Other</h2>');
     expect(headings.map((heading) => heading.id)).toEqual(['one-2', 'one']);
     expect(html).toBe('<h2 id="one-2">One</h2><h2 id="one">Other</h2>');
+  });
+});
+
+describe('publishable', () => {
+  const by = 'data-change="c1" data-author="Ana" data-date="2026-01-01"';
+
+  it('takes out removed words, names and comments, and keeps everything else', () => {
+    const html = sanitize(
+      `<p>Our <del ${by}>secret <strong>old</strong> </del><ins ${by}>new <em>plan</em></ins> ` +
+        `<span class="comment" data-comment="c-9">stays</span> ` +
+        `<span class="format-change" ${by} data-before="[]"><strong>bold</strong></span>.</p>`,
+    );
+    expect(html).toContain('Ana');
+    expect(publishable(html)).toBe('<p>Our new <em>plan</em> stays <strong>bold</strong>.</p>');
+  });
+
+  it('leaves a text without them exactly as it is', () => {
+    const html = sanitize(
+      '<p>a <del>b</del> &lt;del data-change="x"&gt; <span style="color:#ff0000">c</span></p><ul><li><p>d</p></li></ul>',
+    );
+    expect(publishable(html)).toBe(html);
+  });
+
+  it('copes with changes inside each other', () => {
+    expect(
+      publishable(
+        `<p><ins ${by}>a<del ${by}>b<span class="mention" data-type="mention">@c</span></del>d</ins></p>`,
+      ),
+    ).toBe('<p>ad</p>');
   });
 });

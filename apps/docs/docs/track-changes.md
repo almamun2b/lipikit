@@ -46,8 +46,10 @@ not tracked either.
 ## In the saved text
 
 Changes are stored as `<ins data-change>` and `<del data-change>`, which the
-[sanitizer](./saving-and-showing.md) keeps. **Accept or reject them before publishing**, or publish
-the accepted reading of the saved JSON:
+[sanitizer](./saving-and-showing.md) keeps, so the removed words are in the HTML. **Accept or reject
+them before publishing**, pass the HTML through
+[`publishable`](./saving-and-showing.md#before-it-is-public), or publish the accepted reading of the
+saved JSON:
 
 ```ts
 import { acceptedDoc, originalDoc } from '@lipikit/plugin-track-changes';

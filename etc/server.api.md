@@ -34,6 +34,9 @@ export function highlightCode(html: string): string;
 export function htmlToText(html: string): string;
 
 // @public
+export function publishable(html: string): string;
+
+// @public
 export function readingMinutes(text: string, wordsPerMinute?: number): number;
 
 // @public

@@ -33,6 +33,19 @@ const sanitize = createSanitizer({
 });
 ```
 
+## Before it is public
+
+The saved text of an editor with [suggestions](./track-changes.md) or [comments](./comments.md) also
+holds the removed words, the names of their authors and the comment marks. `publishable` gives the
+text without them: suggestions as if they were accepted, commented words as ordinary text.
+
+```ts
+import { publishable } from 'lipikit/server';
+
+const stored = sanitize(request.body.html); // keep this one for editing
+const shown = publishable(stored); // send this one to readers
+```
+
 ## Show it
 
 ```tsx
@@ -47,6 +60,7 @@ const body = wrapTables(highlightCode(html));
 
 | Helper                          | What it does                                              |
 | ------------------------------- | --------------------------------------------------------- |
+| `publishable(html)`             | leaves out suggestions, their authors and comment marks   |
 | `highlightCode(html)`           | colours code blocks as the editor does                    |
 | `withHeadingIds(html, options)` | gives headings ids and lists them for a table of contents |
 | `wrapTables(html, label)`       | lets a wide table scroll on a phone                       |

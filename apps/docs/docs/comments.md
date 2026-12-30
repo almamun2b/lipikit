@@ -71,5 +71,6 @@ only a text that differs in its comment marks.
 
 The commented words are stored as `<span class="comment" data-comment="…">`. The
 [sanitizer](./saving-and-showing.md) keeps them, so the threads still point at their words when the
-text is edited again. Published pages show them as ordinary text. Save the text after a comment is
+text is edited again. Published pages show them as ordinary text;
+[`publishable`](./saving-and-showing.md#before-it-is-public) takes the marks out. Save the text after a comment is
 added, so that its mark is kept.

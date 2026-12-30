@@ -89,3 +89,40 @@ export function wrapTables(html: string, label = 'Table'): string {
     )
     .replace(/<\/table>/g, '</table></div>');
 }
+
+const MARKUP = /<(\/?)(ins|del|span)\b([^>]*)>/g;
+const ATTRIBUTES = /\s(?:data-(?:change|author|date|before|comment)|class)="[^"]*"/g;
+
+/**
+ * The text for readers: suggested changes as if they were accepted, and no trace of the comments.
+ * Without this, a page made from a text under review shows removed words and who wrote what to
+ * anyone who looks at its source.
+ */
+export function publishable(html: string): string {
+  let out = '';
+  let from = 0;
+  /** For each open element of these names, whether its own tags stay. */
+  const open: { keep: boolean; removed: boolean }[] = [];
+  let removed = 0;
+  for (const match of html.matchAll(MARKUP)) {
+    const [tag, slash, name, attributes = ''] = match;
+    if (!removed) out += html.slice(from, match.index);
+    from = match.index + tag.length;
+    if (slash) {
+      const last = open.pop() ?? { keep: true, removed: false };
+      if (last.removed) removed -= 1;
+      else if (last.keep && !removed) out += tag;
+      continue;
+    }
+    const change = attributes.includes(' data-change="');
+    const review = change || attributes.includes(' data-comment="');
+    // What is left belongs to something else on the same element.
+    const rest = review ? attributes.replace(ATTRIBUTES, '') : attributes;
+    const gone = change && name === 'del';
+    const keep = !review || (name === 'span' && rest.trim() !== '');
+    open.push({ keep, removed: gone });
+    if (gone) removed += 1;
+    else if (keep && !removed) out += `<${name}${rest}>`;
+  }
+  return out + html.slice(from);
+}
