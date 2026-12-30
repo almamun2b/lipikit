@@ -183,4 +183,34 @@ describe('comments', () => {
     expect(tool({ whileReadOnly: true })).toMatchObject({ disabled: false, whileReadOnly: true });
     await settled();
   });
+
+  it('gives a reply back when it could not be kept, and sends it once', async () => {
+    const all = await setup();
+    const { store, panel, press } = all;
+    await comment(all, 'First');
+    const { reply } = store;
+    const failing = vi.fn(() => Promise.reject(new Error('offline')));
+    store.reply = failing;
+    panel()!.querySelector('textarea')!.value = 'Long answer';
+    press('Send');
+    press('Send');
+    await settled();
+    expect(failing).toHaveBeenCalledOnce();
+    expect(panel()!.querySelector('textarea')!.value).toBe('Long answer');
+    store.reply = reply;
+    press('Send');
+    await settled();
+    expect(panel()!.querySelector('textarea')!.value).toBe('');
+    expect((await store.list())[0]!.comments).toHaveLength(2);
+  });
+
+  it('keeps the window open when the words were removed meanwhile', async () => {
+    const { editor, run, openDialog } = await setup();
+    editor.commands.setTextSelection({ from: 6, to: 11 });
+    run('comment');
+    const [, request] = openDialog.mock.calls.at(-1) as [string, FormRequest];
+    expect(request.validate!({ text: 'Why?' })).toBeNull();
+    editor.commands.deleteRange({ from: 5, to: 11 });
+    expect(request.validate!({ text: 'Why?' })).toContain('were removed');
+  });
 });

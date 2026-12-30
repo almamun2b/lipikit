@@ -1,9 +1,10 @@
-import type { CommentThread, Translate } from '@lipikit/core';
+import { dateFormat, type CommentThread, type Translate } from '@lipikit/core';
 
 export interface PanelActions {
   close: () => void;
   show: (id: string) => void;
-  reply: (id: string, text: string) => void;
+  /** Whether the reply was kept. */
+  reply: (id: string, text: string) => Promise<boolean>;
   setResolved: (id: string, resolved: boolean) => void;
   remove: (id: string) => Promise<void>;
 }
@@ -24,6 +25,8 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
   let made = 0;
   let asked = '';
   let shown = '';
+  /** The threads with a reply on its way. */
+  const sending = new Set<string>();
   const element = <K extends keyof HTMLElementTagNameMap>(
     tag: K,
     className: string,
@@ -49,11 +52,16 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
     if (event.key === 'Escape' && !event.isComposing) actions.close();
   });
 
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  const dates = dateFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const when = (iso: string) => {
     const date = new Date(iso);
     return Number.isNaN(date.getTime()) ? '' : dates.format(date);
   };
+
+  const fieldOf = (id: string) =>
+    [...root.querySelectorAll('textarea')].find(
+      (field) => field.closest('li')?.dataset.thread === id,
+    );
 
   const card = (thread: CommentThread, state: PanelState) => {
     const item = element('li', 'lipikit-comments-thread');
@@ -113,9 +121,14 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
       field.setAttribute('aria-label', t('comments.reply'));
       const send = () => {
         const text = field.value.trim();
-        if (!text) return;
-        field.value = '';
-        actions.reply(thread.id, text);
+        if (!text || sending.has(thread.id)) return;
+        sending.add(thread.id);
+        void actions.reply(thread.id, text).then((kept) => {
+          sending.delete(thread.id);
+          // The list has been drawn again by now, and more may have been typed.
+          const now = fieldOf(thread.id);
+          if (kept && now?.value.trim() === text) now.value = '';
+        });
       };
       field.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' && !event.isComposing && (event.ctrlKey || event.metaKey)) {

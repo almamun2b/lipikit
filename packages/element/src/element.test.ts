@@ -142,4 +142,36 @@ describe('<lipikit-editor>', () => {
     });
     await waitFor(() => expect(change).toHaveBeenCalledTimes(1));
   });
+
+  it('sets no text of its own when it opens or is set up again', async () => {
+    const upload = vi.fn(() => new Promise<never>(() => undefined));
+    const { element } = await place('<lipikit-editor><p>Hello</p></lipikit-editor>', (made) => {
+      made.options = { adapters: { media: { upload, uploadOn: 'save' } } };
+    });
+    act(() => {
+      const { schema, state, view } = element.editor!;
+      const picture = schema.nodes.mediaImage!.create({
+        src: 'blob:x',
+        pending: 'up-1',
+        name: 'a.png',
+      });
+      view.dispatch(state.tr.insert(0, picture));
+    });
+    const before = element.editor;
+    act(() => element.setAttribute('locale', 'bn'));
+    await waitFor(() => expect(element.editor).not.toBe(before));
+    expect(element.editor!.getHTML()).toContain('data-pending="up-1"');
+  });
+
+  it('takes a value given while the editor is being made', async () => {
+    const holder = document.createElement('div');
+    holder.innerHTML = '<lipikit-editor><p>Hello</p></lipikit-editor>';
+    const element = holder.querySelector('lipikit-editor')!;
+    act(() => {
+      document.body.append(holder);
+      element.value = '<p>Later</p>';
+    });
+    await waitFor(() => expect(textOf(element)).toBe('Later'));
+    expect(element.value).toBe('<p>Later</p>');
+  });
 });

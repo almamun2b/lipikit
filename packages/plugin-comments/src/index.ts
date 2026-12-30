@@ -34,6 +34,8 @@ const MESSAGES = {
     'comments.text': 'Your comment',
     'comments.save': 'Add comment',
     'comments.empty': 'Write the comment first.',
+    'comments.gone':
+      'The words you commented on were removed. Copy your comment if you still need it.',
     'comments.reply': 'Reply',
     'comments.send': 'Send',
     'comments.resolve': 'Resolve',
@@ -54,6 +56,8 @@ const MESSAGES = {
     'comments.text': 'আপনার মন্তব্য',
     'comments.save': 'মন্তব্য যোগ করুন',
     'comments.empty': 'আগে মন্তব্যটি লিখুন।',
+    'comments.gone':
+      'যে লেখা নিয়ে মন্তব্য করছিলেন, সেটি মুছে ফেলা হয়েছে। দরকার হলে মন্তব্যটি কপি করে রাখুন।',
     'comments.reply': 'উত্তর',
     'comments.send': 'পাঠান',
     'comments.resolve': 'মীমাংসা করুন',
@@ -173,7 +177,7 @@ function createController(
   const panel = createPanel(t, locale, {
     close,
     show,
-    reply: (id, text) => void save(() => store.reply(id, entry(text))),
+    reply: (id, text) => save(() => store.reply(id, entry(text))),
     setResolved: (id, resolved) => void save(() => store.setResolved(id, resolved)),
     remove: async (id) => {
       if (!(await save(() => store.remove(id)))) return;
@@ -281,7 +285,7 @@ export function comments({
       submitLabel: 'comments.save',
       fields: [{ name: 'text', label: 'comments.text', multiline: true, value: written }],
       validate: ({ text = '' }: Record<string, string>) =>
-        text.trim() ? null : t('comments.empty'),
+        text.trim() ? (from < to ? null : t('comments.gone')) : t('comments.empty'),
       onSubmit: ({ text = '' }: Record<string, string>) => {
         const range = {
           get from() {

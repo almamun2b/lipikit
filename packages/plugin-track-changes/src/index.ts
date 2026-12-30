@@ -1,4 +1,10 @@
-import { definePlugin, type LipikitPlugin, type Tool, type ToolContext } from '@lipikit/core';
+import {
+  dateFormat,
+  definePlugin,
+  type LipikitPlugin,
+  type Tool,
+  type ToolContext,
+} from '@lipikit/core';
 import { Extension, type Editor } from '@tiptap/core';
 import { Plugin, TextSelection } from '@tiptap/pm/state';
 
@@ -85,9 +91,7 @@ export function trackChanges({
         author: change.author || t('track.anonymous'),
         date: Number.isNaN(date.getTime())
           ? ''
-          : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-              date,
-            ),
+          : dateFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date),
       }),
       'info',
     );

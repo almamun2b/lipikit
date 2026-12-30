@@ -1,3 +1,4 @@
+import { dateFormat } from '../../i18n';
 import { definePlugin } from '../../kernel/define';
 
 export const DATE_FORMATS: readonly Intl.DateTimeFormatOptions[] = [
@@ -31,7 +32,7 @@ export const dateTime = ({ formats = DATE_FORMATS }: DateTimeOptions = {}) =>
         options: ({ editor, locale }) => {
           const now = new Date();
           return formats.map((format, i) => {
-            const text = new Intl.DateTimeFormat(locale, format).format(now);
+            const text = dateFormat(locale, format).format(now);
             return {
               id: String(i),
               label: text,

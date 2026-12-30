@@ -68,6 +68,8 @@ export class LipikitEditorElement extends Base {
   #committed = '';
   #disabled = false;
   #ready = false;
+  /** A value that came while there was no editor to take it. */
+  #late = false;
   #t: Translate | undefined;
   #leaveForm: (() => void) | undefined;
 
@@ -151,7 +153,8 @@ export class LipikitEditorElement extends Base {
     // cursor and hide the change from the "change" event.
     if (this.#ready && text === this.value) return;
     this.#value = text;
-    if (this.#ready) this.#handle.current?.setContent(text);
+    if (this.#ready && this.editor) this.#handle.current!.setContent(text);
+    else this.#late = true;
     this.#report();
     this.#committed = this.value;
   }
@@ -211,6 +214,7 @@ export class LipikitEditorElement extends Base {
       });
     this.append(this.#box);
     this.#root = createRoot(this.#box);
+    this.#late = false;
     this.#draw();
   }
 
@@ -276,8 +280,8 @@ export class LipikitEditorElement extends Base {
           defaultValue: this.#value ?? '',
           onReady: (editor) => {
             this.#ready = true;
-            // A value may have come while the editor was being made.
-            this.#handle.current?.setContent(this.#value ?? '');
+            if (this.#late) this.#handle.current?.setContent(this.#value ?? '');
+            this.#late = false;
             this.#committed = this.value;
             this.#report();
             props.onReady?.(editor);

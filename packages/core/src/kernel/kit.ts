@@ -147,10 +147,12 @@ export interface Kit {
   /** A tool as it is now; null when it is unknown or can't exist here. */
   toolState: (id: string, editor: Editor) => ToolState | null;
   /** The tool a key press belongs to, for keys that no extension handles. */
-  toolForKey: (event: KeyPress) => Tool | undefined;
+  /** The tool behind a key; in a text that may only be read, just the ones that change nothing. */
+  toolForKey: (event: KeyPress, editable?: boolean) => Tool | undefined;
 }
 
-const UI_KEYS = ['link', 'find', 'fullscreen', 'clear', 'help'];
+const READING_KEYS = ['find', 'fullscreen', 'help'];
+const UI_KEYS = [...READING_KEYS, 'link', 'clear'];
 
 const byKey = <T>(items: readonly T[], key: (item: T) => string) => [
   ...new Map(items.map((item) => [key(item), item])).values(),
@@ -331,10 +333,11 @@ export function createKit(options: LipikitOptions = {}): Kit {
       const tool = tools.get(id);
       return tool ? resolveTool(tool, context(editor), overrides[id], toolOptions[id]) : null;
     },
-    toolForKey: (event) =>
+    toolForKey: (event, editable = true) =>
       [...tools.values()].find((tool) => {
         const keys = shortcutOf(tool.id);
-        return UI_KEYS.includes(tool.id) && keys ? matchesShortcut(event, keys) : false;
+        const known = editable ? UI_KEYS : READING_KEYS;
+        return known.includes(tool.id) && keys ? matchesShortcut(event, keys) : false;
       }),
   };
 }

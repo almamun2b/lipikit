@@ -1,5 +1,5 @@
-import type { Editor } from '@lipikit/core';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { replaceMatches, type Editor } from '@lipikit/core';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -128,6 +128,50 @@ describe('autosave', () => {
     });
     expect(storage.values.get('lipikit-draft:post')).toBe('');
   });
+
+  it('goes on saving while the author has not decided about the old draft, and keeps both', async () => {
+    const storage = memory();
+    const old = JSON.stringify({
+      html: '<p>old draft</p>',
+      json: {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'old draft' }] }],
+      },
+      at: 5,
+    });
+    storage.set('lipikit-draft:post', old);
+    const save = vi.fn(() => Promise.reject(new Error('offline')));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const props = {
+      defaultValue: '<p>first</p>',
+      adapters: { storage },
+      autosave: { key: 'post', delay: 10, save },
+    };
+    const { editor, user } = await setup(props);
+    act(() => {
+      editor().commands.insertContentAt(6, ' new');
+    });
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(storage.values.get('lipikit-draft:post')).toBe(old);
+    cleanup();
+
+    await setup(props);
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(screen.getByText(/unsaved draft/)).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Restore' }));
+    expect(screen.queryByText(/unsaved draft/)).toBeNull();
+    expect(document.querySelector('[data-part="content"]')!.textContent).toBe('old draft');
+  });
+
+  it('shows a draft in a language with a name of your own', async () => {
+    const storage = memory();
+    storage.set(
+      'lipikit-draft:post',
+      JSON.stringify({ html: '<p>x</p>', json: { type: 'doc', content: [] }, at: 5 }),
+    );
+    await setup({ locale: 'acme-english-uk', adapters: { storage }, autosave: { key: 'post' } });
+    expect(screen.getByText(/unsaved draft/)).toBeDefined();
+  });
 });
 
 describe('the warning before leaving', () => {
@@ -213,5 +257,42 @@ describe('the menubar', () => {
       within(screen.getByRole('menu', { name: 'Format' })).getByRole('menuitem', { name: /^Bold/ }),
     );
     await waitFor(() => expect(editor().getHTML()).toBe('<p><strong>abc</strong></p>'));
+  });
+});
+
+describe('a text that may only be read', () => {
+  it('can be searched and never changed, by button or by key', async () => {
+    const { user, ref, container } = await setup({
+      editable: false,
+      defaultValue: '<p>one two</p>',
+    });
+    const content = container.querySelector<HTMLElement>('[data-part="content"]')!;
+    content.focus();
+    act(() => {
+      ref.current!.editor!.commands.setTextSelection({ from: 1, to: 4 });
+    });
+    fireEvent.keyDown(content, { key: 'k', code: 'KeyK', ctrlKey: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(content, { key: 'f', code: 'KeyF', ctrlKey: true });
+    const search = await screen.findByRole('search');
+    await user.type(within(search).getAllByRole('textbox')[0]!, 'one');
+    expect(within(search).queryByRole('button', { name: 'Replace' })).toBeNull();
+    expect(replaceMatches(ref.current!.editor!, 'x', true)).toBe(0);
+    expect(ref.current!.getHTML()).toBe('<p>one two</p>');
+  });
+});
+
+describe('a shared text', () => {
+  it('is never replaced from outside', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const shared = { name: 'together', shared: true };
+    const { ref } = await setup({ plugins: [shared], toolbar: 'bold' });
+    act(() => {
+      ref.current!.editor!.commands.insertContent('theirs');
+      ref.current!.setContent('');
+    });
+    expect(ref.current!.getHTML()).toBe('<p>theirs</p>');
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

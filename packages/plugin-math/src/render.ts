@@ -1,5 +1,10 @@
 import katex, { type KatexOptions } from 'katex';
 
+/**
+ * A formula comes with the text, so from anyone: without a limit, `\\rule` can cover the whole page.
+ */
+export const SAFE: KatexOptions = { throwOnError: false, maxSize: 20 };
+
 const FORMULA = /<(span|div)\b([^>]*\sdata-type="(inline|block)-math"[^>]*)><\/\1>/g;
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
@@ -15,7 +20,7 @@ export function renderMath(html: string, options: KatexOptions = {}) {
     const latex = /\sdata-latex="([^"]*)"/.exec(attributes)?.[1];
     if (latex === undefined) return whole;
     const drawn = katex.renderToString(decode(latex), {
-      throwOnError: false,
+      ...SAFE,
       ...options,
       displayMode: kind === 'block',
     });

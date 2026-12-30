@@ -410,6 +410,9 @@ export const dailymotion: EmbedProvider;
 export const DATE_FORMATS: readonly Intl.DateTimeFormatOptions[];
 
 // @public
+export function dateFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat;
+
+// @public
 export const dateTime: (input?: DateTimeOptions) => LipikitPlugin;
 
 // @public (undocumented)
@@ -461,8 +464,7 @@ export interface Draft {
     at: number;
     // (undocumented)
     html: string;
-    // (undocumented)
-    json: RichDoc;
+    json?: RichDoc;
 }
 
 // @public (undocumented)
@@ -471,8 +473,7 @@ export interface DraftStore {
     clear: () => void;
     // (undocumented)
     read: () => Draft | null;
-    // (undocumented)
-    write: (draft: Omit<Draft, 'at'>) => void;
+    write: (draft: Omit<Draft, 'at'>) => boolean;
 }
 
 // @public
@@ -1137,7 +1138,7 @@ export interface Kit {
     t: Translate;
     // (undocumented)
     toolbar: ToolbarLayout;
-    toolForKey: (event: KeyPress) => Tool | undefined;
+    toolForKey: (event: KeyPress, editable?: boolean) => Tool | undefined;
     // (undocumented)
     tools: ReadonlyMap<string, Tool>;
     toolState: (id: string, editor: Editor) => ToolState | null;
@@ -1482,15 +1483,15 @@ export interface OwnToolOption {
 }
 
 // @public
-export function parseAudioUrl(input: string): UrlResult<{
+export function parseAudioUrl(input: string, content?: ContentConfig): UrlResult<{
     src: string;
 }>;
 
 // @public
 export function parseColor(text: string): string | null;
 
-// @public (undocumented)
-export function parseImageUrl(input: string): UrlResult<{
+// @public
+export function parseImageUrl(input: string, content?: ContentConfig): UrlResult<{
     src: string;
 }>;
 

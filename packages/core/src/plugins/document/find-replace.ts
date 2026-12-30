@@ -84,6 +84,7 @@ export function stepMatch(editor: Editor, by: 1 | -1) {
 
 /** Replaces the current match, or all of them as one step to undo. */
 export function replaceMatches(editor: Editor, text: string, all = false) {
+  if (!editor.isEditable) return 0;
   const { state, view } = editor;
   const { matches, current, query } = foundIn(state);
   const one = matches[current];

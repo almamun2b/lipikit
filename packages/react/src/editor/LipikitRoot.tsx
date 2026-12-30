@@ -387,6 +387,12 @@ export function LipikitRoot(props: LipikitRootProps) {
       getHTML: () => (editor ? storedHTML(content, editor) : ''),
       getJSON: () => (editor ? storedJSON(content, editor) : null),
       setContent: (next: string | RichDoc) => {
+        if (kit.shared) {
+          console.warn(
+            'Lipikit: a shared text is changed in its shared document, not from outside.',
+          );
+          return;
+        }
         editor?.commands.setContent(next, { emitUpdate: false });
         if (editor) setHtml(storedHTML(content, editor));
         markSaved();
@@ -404,7 +410,7 @@ export function LipikitRoot(props: LipikitRootProps) {
         return result.ok ? { ok: true, html: storedHTML(content, editor) } : result;
       },
     }),
-    [editor, content, t, clearDraft, markSaved],
+    [editor, content, kit, t, clearDraft, markSaved],
   );
 
   const toggleFullscreen = () => {
@@ -450,7 +456,7 @@ export function LipikitRoot(props: LipikitRootProps) {
       first?.focus();
       return;
     }
-    const found = kit.toolForKey(event.nativeEvent);
+    const found = kit.toolForKey(event.nativeEvent, editor.isEditable);
     if (!found) return;
     const state = kit.toolState(found.id, editor);
     if (!state) return;

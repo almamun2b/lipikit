@@ -3,6 +3,8 @@ import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
 import { NodeSelection } from '@tiptap/pm/state';
 import katex, { type KatexOptions } from 'katex';
 
+import { SAFE } from './render';
+
 export { renderMath } from './render';
 
 export interface MathOptions {
@@ -45,7 +47,7 @@ function selected({ editor }: ToolContext, kind: Kind) {
  * `katex/dist/katex.min.css` on pages that show them.
  */
 export function math(options: MathOptions = {}): LipikitPlugin {
-  const settings: KatexOptions = { throwOnError: false, ...options.katex };
+  const settings: KatexOptions = { ...SAFE, ...options.katex };
 
   const open = (context: ToolContext, kind: Kind, old = selected(context, kind)) => {
     const { editor, t, ui } = context;
