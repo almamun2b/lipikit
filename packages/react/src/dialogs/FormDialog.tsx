@@ -16,7 +16,6 @@ import { Field } from '../ui/field';
 import { isEnter } from '../ui/keys';
 import { afterClose } from '../ui/popover';
 
-/** The window a tool or plugin asks for with `ui.openDialog('form', request)`. */
 export function FormDialog({ request, onClose }: { request: FormRequest; onClose: () => void }) {
   const { t, cx } = useLipikit();
   const [start] = useState(() =>
@@ -74,7 +73,6 @@ export function FormDialog({ request, onClose }: { request: FormRequest; onClose
     onClose();
     afterClose(() => request.onSubmit(values));
   };
-  // Enter sends a single line; in a longer field it starts a line, and Ctrl or ⌘ sends.
   const onKeyDown = (event: KeyboardEvent) => {
     const { target } = event;
     const sends =
@@ -161,7 +159,6 @@ function Input({
   const id = useId();
   const box = useRef<HTMLElement>(null);
   const focus = first ? { 'data-autofocus': '' } : {};
-  // What is being written stays in sight.
   useEffect(() => {
     if (readOnly && box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [readOnly, value]);

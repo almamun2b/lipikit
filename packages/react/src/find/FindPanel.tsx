@@ -20,7 +20,6 @@ function Panel() {
   const [query, setQuery] = useState<FindQuery>(() => {
     const { doc, selection } = editor.state;
     const { $from, $to, from, to } = selection;
-    // The selected words are what one usually looks for.
     return {
       text: $from.sameParent($to) ? doc.textBetween(from, to) : '',
       matchCase: false,

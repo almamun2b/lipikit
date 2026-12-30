@@ -13,7 +13,6 @@ export const KIND_OF: Readonly<Record<string, MediaKind>> = {
   audioFile: 'audio',
 };
 
-/** Where the selected picture or player comes from: type another address, or choose another file. */
 export function MediaSource({ pos, type, src }: { pos: number; type: string; src: string }) {
   const { editor, kit, t, cx } = useLipikit();
   const kind = KIND_OF[type] ?? 'video';
@@ -33,7 +32,6 @@ export function MediaSource({ pos, type, src }: { pos: number; type: string; src
   const change = async () => {
     if (loading || text.trim() === saved) return;
     if (!text.trim()) {
-      // Emptied and left: the file stays, so its address comes back.
       setText(saved);
       setError(undefined);
       return;

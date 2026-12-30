@@ -65,7 +65,6 @@ export function insertMedia(
 /** One way to add a picture, a video or a sound. Call it from a press or a key. */
 export function addMedia(context: ToolContext, kind: MediaKind, source: Source, range?: Range) {
   const { editor, adapters, ui } = context;
-  // Removes the typed "/…", if there is one, before anything opens.
   const chain = editor.chain().focus();
   (range ? chain.deleteRange(range) : chain).run();
   if (source === 'device') editor.storage.lipikitMedia.pickFiles(kind);
@@ -120,7 +119,6 @@ const blocks: Block[] = KINDS.flatMap((kind) =>
   })),
 );
 
-/** Image, Video or Audio: a press does the nearest way to add one, ▾ has every way. */
 const mediaTool = (kind: MediaKind): Tool => {
   const first = ({ adapters }: ToolContext) => mediaSources(adapters)[0];
   return {

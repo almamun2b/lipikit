@@ -29,7 +29,6 @@ test('a two-way binding in Vue follows the text and keeps the cursor', async ({ 
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('abc');
   await page.keyboard.press('ArrowLeft');
-  // Typed one by one: a replaced text would throw the cursor to the end after the first.
   await page.keyboard.type('XY');
   await expect(field).toHaveText('abXYc');
   await expect(page.getByTestId('body')).toHaveText('<p>abXYc</p>');

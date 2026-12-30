@@ -39,7 +39,6 @@ declare module '@tiptap/core' {
   }
 }
 
-/** Files of the device: the file window, paste, drop and the uploads. */
 export const mediaFiles = ({ content, t, adapters, context, shared }: PluginContext) => {
   const upload = adapters.media?.upload;
   const eager = Boolean(upload) && (adapters.media?.uploadOn ?? 'insert') === 'insert';

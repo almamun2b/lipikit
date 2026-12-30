@@ -4,10 +4,8 @@ import type { Node } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
-/** The words a thread is about, carrying its id. Threads may overlap. */
 export const CommentMark = Mark.create({
   name: 'comment',
-  // Typing at its end is not part of what was commented on.
   inclusive: false,
   excludes: '',
   addAttributes: () => ({
@@ -23,7 +21,6 @@ export const CommentMark = Mark.create({
 
 const commented = findByBlock((node) => node.marks.some(({ type }) => type.name === 'comment'));
 
-/** Where each thread's words are now. */
 export function rangesOf(doc: Node) {
   const ranges = new Map<string, { from: number; to: number }[]>();
   for (const { node, pos } of commented(doc)) {
@@ -47,7 +44,6 @@ export interface Highlight {
 
 export const highlightKey = new PluginKey<Highlight>('lipikitComments');
 
-/** Colours the words of open threads, and more those of the thread being read. */
 export const highlightPlugin = () =>
   new Plugin<Highlight>({
     key: highlightKey,

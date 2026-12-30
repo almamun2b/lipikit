@@ -11,7 +11,6 @@ export const storedJSON = (content: ContentConfig, editor: Editor): RichDoc =>
 export function handOver(editor: Editor): RichDoc {
   const walk = (node: RichNode): RichNode => ({
     ...node,
-    // The new editor sends them again.
     ...(node.attrs?.pending ? { attrs: { ...node.attrs, progress: '' } } : {}),
     ...(node.content ? { content: node.content.map(walk) } : {}),
   });

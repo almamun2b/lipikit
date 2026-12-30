@@ -10,7 +10,6 @@ import { FILE_NODES } from './element';
 import { fromAddress, fromDataUri, isOwnId, type WaitingFiles } from './waiting-files';
 
 const AT_ONCE = 3;
-/** Longest wait for a picture before it is shown all the same, in ms. */
 const PATIENCE = 5000;
 
 export type UploadPendingResult = { ok: true; html: string } | { ok: false; error: string };
@@ -44,7 +43,6 @@ export interface UploaderOptions {
   content: ContentConfig;
   t: Translate;
   files: WaitingFiles;
-  /** Without it files wait for as long as the page is open. */
   upload: MediaAdapter['upload'];
   /** Others edit the text too: their waiting blocks are theirs to send. */
   shared?: boolean;
@@ -55,14 +53,12 @@ const waitingBlocks = findByBlock(
   (node) => FILE_NODES.includes(node.type.name) && Boolean(text(node, 'pending')),
 );
 
-/** Keeps the blocks whose file is not stored yet in step with their files, and sends them. */
 export function createUploader(options: UploaderOptions) {
   const { editor, content, t, files, upload, shared = false } = options;
   const loading = new Map<string, Promise<void>>();
   const sending = new Map<string, Promise<void>>();
   const abort = new AbortController();
 
-  /** Changes every waiting block that `change` has something for, in one step that undo skips. */
   const patch = (change: (id: string, node: Node) => Attrs | null) => {
     if (editor.isDestroyed) return;
     const { tr } = editor.state;
@@ -78,7 +74,6 @@ export function createUploader(options: UploaderOptions) {
     patch((other) => (other === id ? attrs : null));
   };
 
-  /** Fetches a picture that was pasted with the text of another page. */
   const load = (id: string, source: string, name: string) => {
     const job = (
       source.startsWith('data:')
@@ -100,7 +95,6 @@ export function createUploader(options: UploaderOptions) {
     loading.set(id, job);
   };
 
-  /** Brings the blocks in line with their files, however they got here. */
   const scan = () => {
     patch((id, node) => {
       const media = files.stored(id);
@@ -147,7 +141,6 @@ export function createUploader(options: UploaderOptions) {
     return job;
   };
 
-  /** The waiting blocks, as `pending id -> why it failed, or ""`. */
   const waitingIds = () => {
     const ids = new Map<string, string>();
     patch((id, node) => {
@@ -157,13 +150,11 @@ export function createUploader(options: UploaderOptions) {
     return ids;
   };
 
-  /** Sends what has a file and hasn't failed: what `uploadOn: 'insert'` does after every change. */
   const sendNew = () => {
     for (const [id, failed] of waitingIds())
       if (!failed && !sending.has(id) && files.get(id)) void sendOnce(id);
   };
 
-  /** Sends everything still waiting, a few at a time, and gives the text with the new addresses. */
   const uploadAll = async (): Promise<UploadPendingResult> => {
     await Promise.all(loading.values());
     scan();

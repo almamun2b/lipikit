@@ -16,7 +16,6 @@ import { afterClose } from '../ui/popover';
 
 import { ColorPicker } from './ColorPicker';
 
-/** `"a: b; c: d"` as React wants it. */
 const styleOf = (css: string): CSSProperties =>
   Object.fromEntries(
     css

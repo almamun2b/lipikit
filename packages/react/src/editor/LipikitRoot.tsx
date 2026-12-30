@@ -186,7 +186,6 @@ export function LipikitRoot(props: LipikitRootProps) {
   const toggle = useCallback(
     (flag: UiFlag) => {
       const next = { ...flagsRef.current, [flag]: !flagsRef.current[flag] };
-      // The focus mode is a full screen without the bars, and ends with it.
       if (flag === 'focus') next.fullscreen = next.focus;
       else if (flag === 'fullscreen') next.focus = false;
       flagsRef.current = next;
@@ -206,7 +205,6 @@ export function LipikitRoot(props: LipikitRootProps) {
     [openDialog, notify, toggle],
   );
 
-  // A new editor (another locale or preset) takes over the text of the old one.
   const previous = useRef<Editor | null>(null);
   /** What the last `onChange` said, so it coming back as `value` changes nothing. */
   const emitted = useRef<string | null>(null);
@@ -229,7 +227,6 @@ export function LipikitRoot(props: LipikitRootProps) {
     ...(props['aria-describedby'] ? { 'aria-describedby': props['aria-describedby'] } : {}),
   });
 
-  // What a new editor starts with, worked out once for each: not after every key.
   const initial = useMemo(
     () =>
       // A shared text comes from the shared document, never from here.
@@ -300,7 +297,6 @@ export function LipikitRoot(props: LipikitRootProps) {
       editor.setEditable(editable, false);
   }, [editor, editable]);
 
-  /** The text came from outside, so there is nothing of the author's to lose. */
   const replaced = useRef(() => undefined as void);
   const valueKey = typeof value === 'object' ? JSON.stringify(value) : value;
   useEffect(() => {
@@ -319,7 +315,6 @@ export function LipikitRoot(props: LipikitRootProps) {
   }, [editor, valueKey, content, callbacks, kit]);
 
   useEffect(() => {
-    // What went wrong stays until it is read.
     if (!toast || toast.kind === 'error') return;
     const timer = setTimeout(() => {
       setToast(undefined);
@@ -434,7 +429,6 @@ export function LipikitRoot(props: LipikitRootProps) {
   const onEscape = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Escape' || !flags.fullscreen || !editor || isPainting(editor)) return;
     const { target, currentTarget } = event;
-    // What is open on top of the text closes first.
     const busy =
       (target instanceof Element && target.closest('dialog, [role="search"]')) ||
       currentTarget.querySelector(
@@ -448,7 +442,6 @@ export function LipikitRoot(props: LipikitRootProps) {
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || !editor) return;
-    // A window on top has keys of its own.
     if (event.target instanceof Element && event.target.closest('dialog')) return;
     if (event.altKey && event.key === 'F10') {
       const bar = event.currentTarget.querySelector('[data-part="toolbar"]');
@@ -463,7 +456,6 @@ export function LipikitRoot(props: LipikitRootProps) {
     if (!state) return;
     event.preventDefault();
     const search = event.currentTarget.querySelector<HTMLElement>('[role="search"] input');
-    // The find key goes to the open panel; it doesn't close it.
     if (found.id === 'find' && search) search.focus();
     else if (!state.disabled) state.run();
   };
@@ -485,7 +477,6 @@ export function LipikitRoot(props: LipikitRootProps) {
   );
   const { radius } = theme;
   if (radius !== undefined) tokens['--lipikit-root-radius'] = RADII[radius] ?? radius;
-  // The labels drawn by CSS over a file that is on its way.
   const [before = '', after = ''] = t('media.uploading', { percent: '|' }).split('|');
   const labels = {
     '--lipikit-label-not-stored': JSON.stringify(t('media.notStored')),

@@ -36,7 +36,6 @@ export interface KeyPress {
   altKey: boolean;
 }
 
-/** The key by its letter, also on a keyboard of another script. */
 function keyOf(event: KeyPress) {
   if (/^Key[A-Z]$/.test(event.code) && !/^[!-~]$/.test(event.key))
     return event.code.slice(3).toLowerCase();

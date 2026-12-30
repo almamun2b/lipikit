@@ -150,10 +150,8 @@ export interface Kit {
   toolForKey: (event: KeyPress) => Tool | undefined;
 }
 
-/** Tools whose keys the UI handles, because they act on the UI and not on the text. */
 const UI_KEYS = ['link', 'find', 'fullscreen', 'clear', 'help'];
 
-/** Later entries with the same key replace earlier ones, in the earlier one's place. */
 const byKey = <T>(items: readonly T[], key: (item: T) => string) => [
   ...new Map(items.map((item) => [key(item), item])).values(),
 ];
@@ -226,7 +224,6 @@ export function createKit(options: LipikitOptions = {}): Kit {
 
   const placed = new Set(toolIds(toolbar));
   const usual = options.toolbar === undefined ? preset.moreMenu : '';
-  // Tools that ask for it, such as those of added plugins, join the preset's `+` menu.
   const named = new Set(usual.split(/\s+/));
   const joining = usual
     ? [...tools.values()].filter(({ id, inMenu }) => inMenu && !named.has(id))
@@ -249,7 +246,6 @@ export function createKit(options: LipikitOptions = {}): Kit {
     if (options.statusBar === false) return '';
     let line = preset.statusBar;
     if (typeof options.statusBar === 'string') line = options.statusBar;
-    // A limit is no use when the author can't see how near it is.
     else if (content.limits.characters !== null) line += ' characters';
     const named = new Set(line.split(/\s+/));
     return [line, ...statusEntries.map(({ name }) => name).filter((name) => !named.has(name))]
@@ -257,7 +253,6 @@ export function createKit(options: LipikitOptions = {}): Kit {
       .trim();
   })();
 
-  // Your own menus are checked; the usual ones may name tools you left out.
   const groupsOf = (items: string, usual: boolean) =>
     items
       .split('|')
@@ -339,7 +334,6 @@ export function createKit(options: LipikitOptions = {}): Kit {
     toolForKey: (event) =>
       [...tools.values()].find((tool) => {
         const keys = shortcutOf(tool.id);
-        // An overridden key of a text tool is bound inside the editor.
         return UI_KEYS.includes(tool.id) && keys ? matchesShortcut(event, keys) : false;
       }),
   };

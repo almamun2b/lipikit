@@ -15,7 +15,6 @@ import { Field } from '../ui/field';
 type Side = 'width' | 'height';
 type Size = Record<Side, number>;
 
-/** The size on screen: what a block without a size of its own has. */
 function useShownSize(pos: number, saved: string) {
   const { editor } = useLipikit();
   const [shown, setShown] = useState<Size | null>(null);
@@ -35,7 +34,6 @@ function useShownSize(pos: number, saved: string) {
   return shown;
 }
 
-/** Width and height, locked together or free. An audio player has a width only. */
 export function MediaSizeFields({
   pos,
   width,
@@ -49,9 +47,7 @@ export function MediaSizeFields({
 }) {
   const { editor, t, cx } = useLipikit();
   const shown = useShownSize(pos, `${width}x${height}`);
-  // Kept with the editor, because dragging a side follows it too.
   const locked = editor.storage.mediaResize.locked;
-  // Every newly selected block starts with its proportions kept.
   useEffect(() => {
     lockProportions(editor, true);
   }, [editor]);
@@ -81,7 +77,6 @@ export function MediaSizeFields({
       ...(locked && !audio ? { [other]: sideFor(side, value, ratio.current) } : {}),
     });
   };
-  // Half-typed text stays; once a grip is dragged, the new size takes its place.
   const shownText = (side: Side) => {
     const typed = draft?.side === side ? draft.text : null;
     const value = mediaPixels(typed);

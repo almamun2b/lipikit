@@ -4,7 +4,6 @@ import { useLipikit } from '../editor/context';
 import { openLink } from '../editor/open-link';
 import { Button } from '../ui/button';
 
-/** Where the link at the cursor goes, and what can be done with it. */
 export function LinkCard() {
   const { editor, kit, t, cx, openDialog, notify } = useLipikit();
   const { href } = linkAtCursor(editor);

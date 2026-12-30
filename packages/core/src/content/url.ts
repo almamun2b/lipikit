@@ -56,7 +56,6 @@ export type UrlError =
 
 export type UrlResult<T> = ({ ok: true } & T) | { ok: false; error: UrlError };
 
-/** A web address that must be https; a missing scheme is read as https. */
 function parseHttps(input: string): UrlResult<{ url: URL }> {
   const text = input.trim();
   if (!text) return { ok: false, error: 'url.empty' };

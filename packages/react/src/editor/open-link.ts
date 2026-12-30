@@ -1,6 +1,5 @@
 import type { Editor } from '@lipikit/core';
 
-/** Follows a link of the text: a new tab, or the place itself for `#name`. */
 export function openLink(editor: Editor, href: string) {
   if (href.startsWith('#')) {
     let name = href.slice(1);

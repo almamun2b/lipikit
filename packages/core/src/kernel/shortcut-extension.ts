@@ -6,15 +6,10 @@ import type { Tool, ToolContext } from './types';
 export interface ShortcutOptions {
   overrides: Readonly<Record<string, string | false>>;
   tools: ReadonlyMap<string, Tool>;
-  /** Tools of added plugins. The built-in ones have their keys in their TipTap extensions. */
   added: ReadonlySet<Tool>;
   context: (editor: Editor) => ToolContext;
 }
 
-/**
- * Binds the keys of added tools, and applies the consumer's keys: the new key runs the tool, and
- * the tool's own key does nothing any more.
- */
 export const shortcutOverrides = ({ overrides, tools, added, context }: ShortcutOptions) =>
   Extension.create({
     name: 'lipikitShortcuts',

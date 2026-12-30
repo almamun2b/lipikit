@@ -17,7 +17,6 @@ export function createTranslator(locale: string, catalogs: readonly MessageCatal
   const language = locale.split('-')[0] ?? locale;
   const order = [...new Set([locale, language, 'en'])];
   const merged: Record<string, string> = {};
-  // Least wanted first, so what is better overwrites it.
   for (const name of [...order].reverse())
     for (const catalog of catalogs) Object.assign(merged, catalog[name]);
   return (key, params) => fill(merged[key] ?? key, params);

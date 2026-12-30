@@ -73,7 +73,6 @@ export function collaboration({
         setTimeout(() => {
           if (editor.isDestroyed || written.get(`seeded:${field}`) || !editor.isEmpty) return;
           written.set(`seeded:${field}`, true);
-          // Not a step of yours to take back.
           editor.chain().setMeta('addToHistory', false).setContent(initialContent).run();
         });
       };

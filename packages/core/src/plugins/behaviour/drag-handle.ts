@@ -17,7 +17,6 @@ function blockAt(view: EditorView, { target, clientY }: MouseEvent): Block | nul
   let at: number | undefined;
   if (dom) at = view.posAtDOM(dom, 0);
   else {
-    // Beside the text: whatever is on the same line.
     const { left, width } = view.dom.getBoundingClientRect();
     at = view.posAtCoords({ left: left + width / 2, top: clientY })?.pos;
   }
@@ -30,10 +29,6 @@ function blockAt(view: EditorView, { target, clientY }: MouseEvent): Block | nul
   return clientY >= box.top && clientY <= box.bottom ? { pos, dom: block } : null;
 }
 
-/**
- * Hands the block to ProseMirror's own drag and drop, which moves it and draws the drop line.
- * This is for the mouse only; the move tools do the same from the keyboard.
- */
 function startDrag(view: EditorView, block: Block, event: DragEvent) {
   if (!event.dataTransfer) return;
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, block.pos)));
@@ -73,10 +68,8 @@ function handleView(view: EditorView, title: string) {
     handle.hidden = false;
     handle.style.top = `${block.dom.getBoundingClientRect().top - host.getBoundingClientRect().top}px`;
   };
-  // The handle lies over the editor's start padding; moving between the two keeps it.
   const leave = (event: MouseEvent) => {
     const to = event.relatedTarget;
-    // The pointer arrives on the grip's icon, which is inside the handle.
     if (!(to instanceof Node && (handle.contains(to) || view.dom.contains(to)))) hide();
   };
   view.dom.addEventListener('mousemove', follow);

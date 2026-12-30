@@ -9,7 +9,6 @@ import type { LipikitHandle } from './types';
 
 afterEach(cleanup);
 
-/** The editor is made after the first draw. */
 const ready = (container: HTMLElement) =>
   waitFor(() => expect(container.querySelector('[data-part="content"]')).not.toBeNull());
 const textbox = () => screen.getByRole('textbox', { name: 'Text editor' });

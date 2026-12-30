@@ -2,7 +2,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { bar, begin, panel, test, text } from './helpers';
 
-// How the editor looks. A wanted change: `pnpm test:e2e -g looks --update-snapshots`.
 test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || isMobile, 'one engine');
 
 const ARTICLE =
@@ -18,7 +17,6 @@ async function open(page: Page, query = '') {
   await page.setViewportSize({ width: 1100, height: 900 });
   await begin(page, ARTICLE, `?visual${query}`);
   await page.evaluate(() => document.fonts.ready);
-  // No caret or menu over the text: only the editor itself.
   await text(page).evaluate((element) => (element as HTMLElement).blur());
   await page.mouse.move(0, 0);
 }

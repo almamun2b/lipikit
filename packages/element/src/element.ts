@@ -36,7 +36,6 @@ const ATTRIBUTES = [
   'warn-on-leave',
 ] as const;
 
-/** Hands the translator of the editor to the element, which lives outside React. */
 function Words({ take }: { take: (t: Translate) => void }) {
   const { t } = useLipikit();
   useEffect(() => {
@@ -64,7 +63,6 @@ export class LipikitEditorElement extends Base {
   #box: HTMLDivElement | null = null;
   #handle = createRef<LipikitHandle>();
   #options: LipikitElementOptions = {};
-  /** The text before the editor exists, and after it is gone. */
   #value: string | null = null;
   #defaultValue = '';
   #committed = '';
@@ -246,7 +244,6 @@ export class LipikitEditorElement extends Base {
       contextMenu: this.hasAttribute('contextmenu-tools')
         ? this.#flag('contextmenu-tools', true)
         : undefined,
-      // The browser draft; a `save` function comes through `options.autosave`.
       autosave: text('autosave') ? { ...options.autosave, key: text('autosave')! } : undefined,
       bubbleMenus: this.hasAttribute('bubble-menus') ? this.#flag('bubble-menus', true) : undefined,
     };
@@ -260,7 +257,6 @@ export class LipikitEditorElement extends Base {
     };
   }
 
-  /** `statusbar="false"` hides the line; any other text names what is on it. */
   #statusBar() {
     const value = this.getAttribute('statusbar');
     if (value === null || value === '' || value === 'true')
@@ -312,7 +308,6 @@ export class LipikitEditorElement extends Base {
     this.#report();
   };
 
-  /** Tells the form what the value is and whether it will do. */
   #report() {
     const internals = this.#internals;
     if (!internals?.setFormValue) return;

@@ -10,10 +10,6 @@ export interface StoredFile {
   src: string;
 }
 
-/**
- * A media library of your own: this one lists what it is given, yours asks your server. It is
- * drawn with the editor's window, field and buttons, but any markup will do.
- */
 export function MediaLibrary({
   files,
   kind,

@@ -3,7 +3,6 @@ import { keysLabel } from '@lipikit/core';
 import { useLipikit } from '../editor/context';
 import { Dialog } from '../ui/dialog';
 
-/** Every key the editor answers to, with what it does. */
 export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   const { kit, t, cx, tool } = useLipikit();
   const rows: [string, string][] = [...kit.tools.keys()].flatMap((id) => {

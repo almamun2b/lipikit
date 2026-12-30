@@ -8,7 +8,6 @@ if (typeof document !== 'undefined') {
   document.elementFromPoint ??= () => null;
 }
 
-// jsdom has no layout, so it has nothing to scroll.
 if (typeof Element !== 'undefined') Element.prototype.scrollIntoView = () => undefined;
 
 // Node's own can't read the files of jsdom.

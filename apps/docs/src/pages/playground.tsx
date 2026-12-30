@@ -18,7 +18,6 @@ import { MediaLibrary } from '../../../playground/src/media-library';
 import { SAMPLE } from '../components/sample';
 
 const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;
-// This page has no model behind it, and says so.
 const demoAnswer = ({ text }: { text: string }) =>
   Promise.resolve(`[Demo: your model's answer goes here] ${text}`);
 const CORNERS = ['lg', 'md', 'sm', 'none'] as const;

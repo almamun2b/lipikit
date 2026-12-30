@@ -50,7 +50,6 @@ const MESSAGES = {
   },
 };
 
-/** What this editor can hold, so nothing is read into a form it would then drop. */
 const reading = (editor: Editor) => ({
   math: 'inlineMath' in editor.schema.nodes,
   footnotes: 'footnote' in editor.schema.nodes,

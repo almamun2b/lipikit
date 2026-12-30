@@ -17,7 +17,6 @@ import { Field } from '../ui/field';
 import { isEnter } from '../ui/keys';
 import { afterClose } from '../ui/popover';
 
-/** Special characters or emoji, by group or by search; the chosen one goes at the cursor. */
 export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () => void }) {
   const { kit, editor, t, cx } = useLipikit();
   const { storage } = kit.adapters;
@@ -55,7 +54,6 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
   ];
   const open = lists.find(({ name }) => name === group) ?? lists[0];
   const items = !groups ? [] : searching ? searchSymbols(groups, query) : (open?.items ?? []);
-  // One stop for Tab; the arrows walk from there.
   const current = items.some(({ char }) => char === at) ? at : items[0]?.char;
   const pick = (char: string) => {
     rememberSymbol(storage, kind, char);
@@ -121,7 +119,6 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
           <p className={cx('lipikit-symbols', 'lipikit-hint')}>{t('symbols.loading')}</p>
         ) : (
           <div
-            // From the top again for each list.
             key={searching ? 'search' : open?.name}
             role="group"
             aria-label={searching ? title : (open?.name ?? title)}

@@ -5,8 +5,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { expectNoSeriousA11yIssues, test } from './helpers';
 
-// The bundle a page takes from a CDN, as it is published, in a plain HTML form.
-
 const CDN = fileURLToPath(new URL('../packages/element/dist/cdn/', import.meta.url));
 
 const PAGE = `<!doctype html>

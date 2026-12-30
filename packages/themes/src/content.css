@@ -76,7 +76,6 @@
   :where(.lipikit-content) li > p {
     margin: 0;
   }
-  /* Paragraphs moved in by the author, in smaller steps on a phone. */
   :where(.lipikit-content) [data-indent] {
     margin-inline-start: calc(var(--lipikit-steps) * clamp(1rem, 4vw, 2.5rem));
   }
@@ -210,7 +209,6 @@
     margin-block-start: 0.45em;
   }
 
-  /* Where a printed page ends. */
   :where(.lipikit-content) .page-break {
     height: 0;
     border-block-start: 2px dashed var(--lipikit-color-border-strong);
@@ -250,7 +248,6 @@
   :where(.lipikit-content) table > :last-child > tr:last-child > * {
     border-block-end-width: 0;
   }
-  /* Cells in the corners follow the frame's curve. */
   :where(.lipikit-content) table > :nth-child(1 of thead, tbody) > tr:first-child > :first-child {
     border-start-start-radius: calc(var(--lipikit-radius-lg) - 1px);
   }
@@ -318,7 +315,6 @@
     margin-block-end: var(--lipikit-space-2);
   }
 
-  /* The list of headings, and the notes at the end. */
   :where(.lipikit-content) nav.toc {
     padding: var(--lipikit-space-3) var(--lipikit-space-4);
     border-inline-start: 3px solid var(--lipikit-color-accent);
@@ -357,7 +353,6 @@
     content: ']';
   }
 
-  /* Pictures, videos and players, with their captions. */
   :where(.lipikit-content) figure {
     margin: 1.6em 0;
   }

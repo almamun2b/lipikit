@@ -60,7 +60,6 @@ function stretch(doc: Node, { id, type, ranges }: Change) {
   return only ? [{ from, to, mark }] : ranges;
 }
 
-/** Accepts or rejects the changes, in one step that undo takes back. */
 export function resolve(state: EditorState, changes: readonly Change[], accept: boolean) {
   const tr: Transaction = state.tr.setMeta(trackKey, true);
   const { schema } = state;

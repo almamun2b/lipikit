@@ -24,7 +24,6 @@ function setup(content = '<p>The quick fox</p>', enabled = true) {
   connectUi(editor, { ...headlessBridge(), notify });
   editors.push(editor);
   const run = (id: string) => kit.toolState(id, editor)!.run();
-  // The stored HTML without who and when, which differ every time.
   const html = () =>
     storedHTML(kit.content, editor).replace(/ data-(?:change|author|date)="[^"]*"/g, '');
   const press = (key: string) => {
@@ -86,7 +85,6 @@ describe('tracked changes', () => {
     expect(html()).toBe('<p>So. The <del>quick</del><ins>slow</ins> fox</p>');
     run('rejectAllChanges');
     expect(html()).toBe('<p>So. The quick fox</p>');
-    // Undo brings the suggestions back.
     editor.commands.undo();
     expect(html()).toContain('<del>quick</del>');
     run('acceptAllChanges');
@@ -154,7 +152,6 @@ describe('tracked changes', () => {
   it('takes pasted paragraphs out again without leaving a break', () => {
     const { editor, html, run } = setup('<p>abgh</p>');
     editor.commands.setTextSelection(3);
-    // jsdom has no clipboard events of its own.
     vi.stubGlobal('ClipboardEvent', class extends Event {});
     editor.view.pasteHTML('<p>cd</p><p>ef</p>');
     vi.unstubAllGlobals();

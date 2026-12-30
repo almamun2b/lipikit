@@ -85,7 +85,6 @@ export function LipikitMenubar({ panels }: { panels?: Readonly<Record<string, Pa
       .map((group) =>
         group.flatMap((id) => {
           const state = tool(id);
-          // A field of the bar, such as the font size, has no row in a menu.
           return state && (state.control === 'button' || state.options) ? [state] : [];
         }),
       )
@@ -101,7 +100,6 @@ export function LipikitMenubar({ panels }: { panels?: Readonly<Record<string, Pa
     if (!andOpen) buttons.current[next]?.focus();
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // Keys pressed inside an open menu are that menu's.
     if (!(event.target instanceof HTMLButtonElement)) return;
     const from = buttons.current.indexOf(event.target);
     if (from < 0) return;

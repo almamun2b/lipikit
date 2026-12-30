@@ -13,7 +13,6 @@ export interface NoteItem {
   note: string;
 }
 
-/** Headings keep the id the table of contents links to, or one they arrived with. */
 export const HeadingId = Extension.create({
   name: 'headingId',
   addGlobalAttributes: () => [
@@ -32,7 +31,6 @@ export const HeadingId = Extension.create({
   ],
 });
 
-/** A place in the text that a link can point to with `#name`. */
 export const Anchor = Node.create({
   name: 'anchor',
   group: 'inline',
@@ -53,7 +51,6 @@ export const Anchor = Node.create({
   renderHTML: ({ node }) => ['span', { class: 'anchor', id: String(node.attrs.name) }],
 });
 
-/** The list of headings. It is rewritten as they change. */
 export const TableOfContents = (label: string) =>
   Node.create({
     name: 'toc',
@@ -91,7 +88,6 @@ export const TableOfContents = (label: string) =>
     ],
   });
 
-/** The mark in the text that points to a note at the end. */
 export const Footnote = Node.create({
   name: 'footnote',
   group: 'inline',
@@ -134,7 +130,6 @@ export const Footnote = Node.create({
   },
 });
 
-/** The notes themselves, made from the marks in the text. */
 export const Footnotes = (label: string, back: string) =>
   Node.create({
     name: 'footnotes',

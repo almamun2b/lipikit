@@ -3,7 +3,6 @@ import type { OwnToolOption, Tool, ToolContext, ToolOption, ToolState } from './
 const read = <T>(value: T | ((context: ToolContext) => T), context: ToolContext) =>
   typeof value === 'function' ? (value as (context: ToolContext) => T)(context) : value;
 
-/** The choices of a tool with yours among them. */
 function withOwn(tool: Tool, context: ToolContext, own: readonly OwnToolOption[]) {
   const usual = tool.options?.(context);
   if (!own.length) return usual;
@@ -20,7 +19,6 @@ function withOwn(tool: Tool, context: ToolContext, own: readonly OwnToolOption[]
           run(context);
         },
       }));
-  // What the button itself does stays in reach where only the list is shown, as in the `+` menu.
   const itself: ToolOption[] =
     usual || tool.panel || !tool.run
       ? []
@@ -72,7 +70,6 @@ export function resolveTool(
     ...(disabled && tool.disabledReason ? { reason: t(tool.disabledReason) } : {}),
     ...(options ? { options } : {}),
     ...(tool.panel && own.length && list ? { panelOptions: list } : {}),
-    // What ▾ is called: the list of choices, or the panel.
     ...(options || tool.optionsLabel ? { optionsLabel: t(tool.optionsLabel ?? tool.label) } : {}),
     ...(color ? { color } : {}),
     run: () => tool.run?.(context),

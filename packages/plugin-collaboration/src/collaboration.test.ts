@@ -12,7 +12,6 @@ afterEach(() => {
 
 const settled = () => new Promise((done) => setTimeout(done, 20));
 
-/** Two documents that pass every change to each other. */
 function pair() {
   const a = new Y.Doc();
   const b = new Y.Doc();

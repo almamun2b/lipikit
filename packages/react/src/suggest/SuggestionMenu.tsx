@@ -6,7 +6,6 @@ import { Icon } from '../icons';
 
 import type { SuggestionStore } from './suggestion-store';
 
-/** The `/`, `@` and `:` lists. The cursor stays in the text, so keys come from the editor. */
 export function SuggestionMenu({ store }: { store: SuggestionStore }) {
   const { part, cx } = useLipikit();
   const state = useSyncExternalStore(store.subscribe, store.get, () => null);

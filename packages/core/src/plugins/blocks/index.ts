@@ -116,7 +116,6 @@ const SIDES = [
   { side: 'right', key: 'R' },
   { side: 'justify', key: 'J' },
 ] as const;
-/** Where the button moves a block whose usual side was the last one chosen. */
 const SPARE = { left: 'center', right: 'center', center: 'left' } as const;
 
 /**
@@ -129,7 +128,6 @@ function alignPlan(context: ToolContext) {
   const usual = media ? 'center' : blockFormat(content, editor.state).rtl ? 'right' : 'left';
   const current = currentSide(editor) ?? usual;
   const side = memory.get<TextSide>('side', 'center');
-  // The last side chosen, unless this block is there already or can't go there.
   const other = side === usual || (media && side === 'justify');
   const next: TextSide = current !== usual ? usual : other ? SPARE[usual] : side;
   return { media, usual, current, next };

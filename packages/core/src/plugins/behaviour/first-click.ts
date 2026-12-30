@@ -2,7 +2,6 @@ import { Extension } from '@tiptap/core';
 import { Plugin, Selection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
-/** Puts the cursor in the text nearest to the pointer, without a scroll. */
 function comeTo(view: EditorView, event: MouseEvent) {
   const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
   if (!at) return;

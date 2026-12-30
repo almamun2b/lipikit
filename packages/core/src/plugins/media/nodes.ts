@@ -29,7 +29,6 @@ const plain = (name: string, inner?: (element: HTMLElement) => string | null | u
   },
 });
 
-/** The picture, video or player of a media block; the block itself when it is a bare `<img>`. */
 const mediaOf = (element: HTMLElement) =>
   element.matches('img, video, iframe')
     ? element
@@ -41,10 +40,6 @@ const find = (element: HTMLElement, tag: string) =>
 const srcOf = (media: Element | null) =>
   media?.getAttribute('src') ?? media?.querySelector('source')?.getAttribute('src') ?? '';
 
-/**
- * The one picture, video or player a `<figure>` of another editor holds. None when there is more in
- * it, such as a table or a second picture: then its parts are read one by one.
- */
 function onlyMedia(figure: HTMLElement) {
   if (figure.dataset.kind) return null;
   const [media, ...more] = figure.querySelectorAll<HTMLElement>('img, video, iframe, audio');
@@ -54,7 +49,6 @@ function onlyMedia(figure: HTMLElement) {
   return words && !media.contains(figure) && media.textContent.trim() !== words ? null : media;
 }
 
-/** Reads a bare `<tag>`, or the figure of another editor around one, whose address is allowed. */
 const foreign = (tag: string, allowed: (src: string) => boolean) => [
   {
     tag: 'figure',
@@ -69,14 +63,12 @@ const foreign = (tag: string, allowed: (src: string) => boolean) => [
   },
 ];
 
-/** One side of the size the author gave the block; written out with the media itself. */
 const side = (name: 'width' | 'height') => ({
   default: null,
   rendered: false,
   parseHTML: (element: HTMLElement) => mediaPixels(mediaOf(element)?.getAttribute(name)),
 });
 
-/** Left or right; none is the middle, where media sits by itself. */
 const align = {
   default: null,
   parseHTML: (element: HTMLElement) => mediaAlign(element.dataset.align),
@@ -88,7 +80,6 @@ const align = {
 
 const captionOf = (element: HTMLElement) => element.querySelector('figcaption')?.textContent;
 
-/** Read from pasted HTML but written out only by the node itself, while it has a value. */
 const transient = (name: string) => ({
   default: '',
   rendered: false,
@@ -96,11 +87,9 @@ const transient = (name: string) => ({
   parseHTML: (element: HTMLElement) => element.getAttribute(`data-${name}`),
 });
 
-/** Only while the file is not stored yet; uploading clears them. */
 const waiting = {
   pending: transient('pending'),
   source: transient('source'),
-  // The file's own name, when the page it came from tells it.
   name: transient('name'),
   progress: transient('progress'),
   failed: transient('failed'),
@@ -133,7 +122,6 @@ function visualNode(name: 'mediaImage' | 'mediaVideo', content: ContentConfig) {
     parseHTML: () => [
       { tag: `figure[data-kind="${name}"]` },
       ...foreign(video ? 'video' : 'img', (src) => isMediaSrc(content, src)),
-      // A picture written into the text itself becomes a file that waits to be stored.
       ...(video
         ? []
         : [
@@ -240,7 +228,6 @@ const audioAttr = (name: 'src' | 'title' | 'caption') => ({
   },
 });
 
-/** A sound played by the browser's own player. `title` is the player's accessible name. */
 export const audioFile = (content: ContentConfig) =>
   Node.create({
     name: 'audioFile',
@@ -251,7 +238,6 @@ export const audioFile = (content: ContentConfig) =>
       src: audioAttr('src'),
       title: audioAttr('title'),
       caption: audioAttr('caption'),
-      // Only a width: how tall a player is, is up to the browser.
       width: {
         default: null,
         rendered: false,

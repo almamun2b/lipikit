@@ -2,8 +2,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { bar, begin, expectNoSeriousA11yIssues, stored, test, text } from './helpers';
 
-// The plugins that are added by name: formulas and Markdown.
-
 const insert = async (page: Page, name: string) => {
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
   await page.getByRole('menuitem', { name, exact: true }).click();

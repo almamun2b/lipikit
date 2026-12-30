@@ -81,7 +81,6 @@
     cursor: copy;
   }
 
-  /* A file that is on its way, or could not be stored. */
   :where([data-lipikit]) .ProseMirror figure:is([data-source], [data-progress], [data-failed]) {
     position: relative;
   }
@@ -117,7 +116,6 @@
     color: var(--lipikit-color-danger-contrast);
   }
 
-  /* A file that nobody will store: said quietly, in a corner. */
   :where([data-lipikit]) .ProseMirror[data-no-upload] figure[data-pending] {
     position: relative;
   }
@@ -280,7 +278,6 @@
     white-space: nowrap;
   }
 
-  /* Hidden characters, when the author asks to see them. */
   :where([data-lipikit]) .tiptap-invisible-character {
     width: 0;
     height: 0;
@@ -312,7 +309,6 @@
     pointer-events: none;
   }
 
-  /* Dragging the edge of a table column. */
   :where([data-lipikit]) .ProseMirror .tableWrapper {
     overflow-x: auto;
   }
@@ -336,7 +332,6 @@
     outline-offset: -2px;
   }
 
-  /* A collapsible section while it is written. */
   :where([data-lipikit]) .ProseMirror div[data-type='details'] {
     display: flex;
     gap: var(--lipikit-space-2);

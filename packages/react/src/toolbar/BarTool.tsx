@@ -37,7 +37,6 @@ export interface Extras {
   controls: Readonly<Record<string, ControlRenderer>>;
 }
 
-/** Options of your own under the panel of a tool, such as under its colours. */
 export function PanelOptions({
   options,
   close,
@@ -66,7 +65,6 @@ export function PanelOptions({
   );
 }
 
-/** One tool of the bar: a button, and behind its ▾ the other ways to use it. */
 export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras) {
   const { part, cx } = useLipikit();
   const control = controls[tool.control];

@@ -8,7 +8,6 @@ import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { afterClose } from '../ui/popover';
 
-/** Selects the block or puts the cursor in the words, and scrolls to it. */
 function goTo(editor: Editor, pos: number) {
   const { state, view } = editor;
   const node = state.doc.nodeAt(pos);
@@ -22,7 +21,6 @@ function goTo(editor: Editor, pos: number) {
   (at instanceof Element ? at : at.parentElement)?.scrollIntoView({ block: 'center' });
 }
 
-/** What would keep someone from reading the text, each with the way to it. */
 export function CheckDialog({ onClose }: { onClose: () => void }) {
   const { editor, t, cx, backgrounds } = useLipikit();
   const [issues] = useState(() => checkA11y(editor.state.doc, { backgrounds }));

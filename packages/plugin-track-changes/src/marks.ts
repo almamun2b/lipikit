@@ -1,6 +1,5 @@
 import { Mark } from '@tiptap/core';
 
-/** Who made a change, and when. */
 const attributes = () => ({
   id: {
     default: '',
@@ -22,7 +21,6 @@ const attributes = () => ({
 const change = (name: string, tag: string) =>
   Mark.create({
     name,
-    // What is typed next to a change is a change of its own.
     inclusive: false,
     addAttributes: attributes,
     // Before the strike mark, which would otherwise take every `<del>`.
@@ -33,7 +31,6 @@ const change = (name: string, tag: string) =>
 export const Insertion = change('insertion', 'ins');
 export const Deletion = change('deletion', 'del');
 
-/** Text whose formatting was changed, remembering what it was. */
 export const FormatChange = Mark.create({
   name: 'formatChange',
   inclusive: false,

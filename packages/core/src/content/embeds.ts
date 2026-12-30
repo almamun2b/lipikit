@@ -17,7 +17,6 @@ const youtubeId = (url: URL): string | null => {
   return first && ['embed', 'shorts', 'live', 'v'].includes(first) ? (second ?? null) : null;
 };
 
-/** `90`, `90s` or `1h2m3s`, in seconds. */
 const youtubeStart = (url: URL): number => {
   const time = url.searchParams.get('start') ?? url.searchParams.get('t') ?? '';
   const found = /^(?:(\d{1,2})h)?(?:(\d{1,3})m)?(?:(\d{1,5})s?)?$/.exec(time);
@@ -52,8 +51,6 @@ export const vimeo: EmbedProvider = {
     return `https://player.vimeo.com/video/${id}${key && HEX.test(key) ? `?h=${key}` : ''}`;
   },
 };
-
-// The players below are yours to add: `embeds: [youtube, vimeo, loom]`, on the page and the server.
 
 const parts = (url: URL) => url.pathname.split('/').filter(Boolean);
 const host = (url: URL) => url.hostname.replace(/^www\./, '');
@@ -98,7 +95,6 @@ export const spotify: EmbedProvider = {
   hosts: ['open.spotify.com'],
   parse: (url) => {
     if (url.hostname !== 'open.spotify.com') return undefined;
-    // A link may carry the language, or be a player's address already.
     const path = parts(url).filter((part) => part !== 'embed' && !part.startsWith('intl-'));
     const [kind, id] = path;
     return kind && SPOTIFY.includes(kind) && id && /^[a-z\d]{22}$/i.test(id)

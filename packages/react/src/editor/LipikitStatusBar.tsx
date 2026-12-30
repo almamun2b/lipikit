@@ -8,10 +8,8 @@ import { useEditorVersion } from './use-editor-version';
 export type StatusItems = Readonly<Record<string, () => ReactNode>>;
 
 const COUNTS = new Set(['words', 'characters', 'readingTime']);
-/** From this share of the limit on, the count warns. */
 const NEAR = 0.9;
 
-/** The blocks around the cursor; each selects its block. */
 function ElementPath() {
   const { editor, t, cx } = useLipikit();
   return (
@@ -37,7 +35,6 @@ function ElementPath() {
   );
 }
 
-/** What a plugin draws itself. */
 function PluginEntry({ entry }: { entry: StatusEntry }) {
   const { editor, kit, cx } = useLipikit();
   const ref = useRef<HTMLSpanElement>(null);

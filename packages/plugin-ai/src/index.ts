@@ -149,7 +149,6 @@ const MESSAGES = {
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Plain text as the editor reads it: one line stays in its line, more become paragraphs. */
 function textToHtml(text: string) {
   const parts = text.trim().split(/\n{2,}/);
   const lines = parts.map((part) => escape(part).replace(/\n/g, '<br>'));
@@ -159,7 +158,6 @@ function textToHtml(text: string) {
 const KEEP_TAGS =
   'The text is HTML. Answer with HTML only, and keep its tags, attributes, links and pictures.';
 
-/** Models like to put HTML in a fence. */
 const unfenced = (answer: string) =>
   answer
     .trim()
@@ -195,12 +193,10 @@ export function ai({
       return chosen.text ? chosen : null;
     }
     const { parent } = $from;
-    // An empty line is where something new is written.
     if (append || (html && parent.content.size)) return place(0, doc.content.size);
     return parent.isTextblock ? place($from.start(), $from.end()) : null;
   };
 
-  /** Puts the accepted answer in its place. */
   const put = (editor: Editor, { from, to }: Place, answer: string, append: boolean) => {
     const written = html ? unfenced(answer) : toHtml(answer);
     editor.commands.focus();

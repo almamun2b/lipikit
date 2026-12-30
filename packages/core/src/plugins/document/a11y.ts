@@ -40,7 +40,6 @@ export interface A11yOptions {
   pageHasTitle?: boolean;
 }
 
-/** Link text that says nothing when it is read on its own. */
 const VAGUE =
   /^(?:click here|here|this|link|read more|more|learn more|see more|this link|এখানে|এখানে ক্লিক করুন|ক্লিক করুন|আরও পড়ুন|আরো পড়ুন|বিস্তারিত|লিংক)[\s.!:।]*$/i;
 

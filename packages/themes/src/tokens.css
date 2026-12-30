@@ -7,7 +7,6 @@
 @layer lipikit.tokens {
   /* Not again on the text of an editor: it takes the tokens set on that editor. */
   :where(.lipikit-root, .lipikit-content:not([data-lipikit] *), [data-lipikit]) {
-    /* Primitive */
     --lipikit-violet-300: #c4b5fd;
     --lipikit-violet-600: #7c3aed;
     --lipikit-violet-700: #6d28d9;
@@ -126,7 +125,6 @@
     }
   }
 
-  /* The theme: chosen on the editor, or taken from the page around it. */
   :where(.dark, [data-theme='dark']) :where(.lipikit-content, [data-theme='inherit']) {
     color-scheme: dark;
   }

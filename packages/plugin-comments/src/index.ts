@@ -70,12 +70,10 @@ const MESSAGES = {
   },
 };
 
-/** An editor narrower than this, in px, has its comments over the text. */
 const ROOM_BESIDE = 640;
 
 const newId = () => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-/** The panel and the threads of one editor. */
 function createController(
   editor: Editor,
   store: CommentStore,
@@ -100,7 +98,6 @@ function createController(
     editor.view.dispatch(editor.state.tr.setMeta(highlightKey, { open: new Set(ids), active }));
   };
 
-  /** Beside the text where there is room, else over the lower part of it. */
   const fit = () => {
     const width = panel.element.parentElement?.clientWidth ?? 0;
     panel.element.toggleAttribute('data-narrow', width > 0 && width < ROOM_BESIDE);
@@ -114,7 +111,6 @@ function createController(
     const frame = editor.view.dom.closest('.lipikit-frame') ?? editor.view.dom.parentElement;
     if (frame && panel.element.parentElement !== frame) frame.append(panel.element);
     fit();
-    // In the order of the text.
     const at = (id: string) => ranges.get(id)?.[0]?.from ?? Infinity;
     panel.render({
       threads: [...threads].sort((a, b) => at(a.id) - at(b.id)),
@@ -139,7 +135,6 @@ function createController(
     }
   };
 
-  /** Does one thing with the store, then reads it again. Tells whether the store did it. */
   const save = async (work: () => void | Promise<void>) => {
     let done = true;
     try {
@@ -214,7 +209,6 @@ function createController(
       render();
       highlight();
     },
-    /** The cursor moved into words with a thread: it is the one being read. */
     follow() {
       const mark = editor.state.selection.$from.marks().find(({ type }) => type.name === 'comment');
       const id = mark ? String(mark.attrs.id) : '';
@@ -226,7 +220,6 @@ function createController(
         render();
       });
     },
-    /** Marks the words once the thread is kept, and tells whether it is. */
     async add(range: { from: number; to: number }, text: string) {
       const id = newId();
       const quote = editor.state.doc.textBetween(range.from, range.to, ' ').slice(0, 200);
@@ -254,7 +247,6 @@ export function comments({
   user,
   whileReadOnly = false,
 }: CommentsOptions = {}): LipikitPlugin {
-  // Without a store of yours, one that lasts as long as this plugin.
   const kept = store ?? memoryCommentStore();
   const controllers = new WeakMap<Editor, ReturnType<typeof createController>>();
   const of = ({ editor }: ToolContext) => controllers.get(editor);
@@ -296,7 +288,6 @@ export function comments({
         const kept = from < to ? of(context)?.add(range, text.trim()) : undefined;
         void Promise.resolve(kept).then((saved) => {
           editor.off('transaction', follow);
-          // What was written is not lost when it could not be kept.
           if (saved === false && !editor.isDestroyed) add(context, text, range);
         });
       },

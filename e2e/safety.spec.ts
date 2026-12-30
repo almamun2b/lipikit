@@ -2,8 +2,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { bar, begin, press, settled, stored, storedIs, test, text } from './helpers';
 
-// What was written is not lost by a slip of the hand.
-
 const more = async (page: Page, ...names: string[]) => {
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
   for (const name of names) await page.getByRole('menuitem', { name, exact: true }).click();
@@ -119,7 +117,6 @@ test('a dropped file that can’t be added never opens in place of the page', as
       return event.defaultPrevented;
     });
   expect(prevented).toBe(true);
-  // What went wrong stays until it is closed.
   const alert = page.getByRole('alert').filter({ hasText: 'a.pdf' });
   await expect(alert).toBeVisible();
   await alert.getByRole('button', { name: 'Close' }).click();

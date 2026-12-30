@@ -82,7 +82,6 @@ export function Menu({
     [onOpenChange],
   );
   const { refs, floatingStyles, context } = usePlacement(open, setOpen, placement);
-  // The trigger may have a ref of its own.
   const reference = useMergeRefs([refs.setReference, trigger.props.ref]);
   const listRef = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -133,7 +132,6 @@ export function Menu({
       onSideArrow(event.key === onward ? 1 : -1);
       return;
     }
-    // In a menubar Tab closes the menu and goes back to its name.
     if (onSideArrow && event.key === 'Tab') {
       event.preventDefault();
       setOpen(false);

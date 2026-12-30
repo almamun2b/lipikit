@@ -18,7 +18,6 @@ function trailingEmpty(block: ProseNode): { size: number; closing: number } | nu
     chain.push(line);
   }
   if (line.content.size > 0) return null;
-  // Climb while the parent would be left with nothing but this line.
   let top = chain.length - 1;
   while (top > 0 && chain[top - 1]?.childCount === 1) top -= 1;
   return { size: (chain[top] ?? line).nodeSize, closing: top };

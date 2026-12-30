@@ -1,6 +1,5 @@
 import { mergeAttributes, Node } from '@tiptap/core';
 
-/** A standfirst: the paragraph that introduces a text. */
 export const Lede = Node.create({
   name: 'lede',
   group: 'block',

@@ -14,10 +14,8 @@ import { MediaPanel } from './MediaPanel';
 import { atSelection, menuPlace, withGap } from './menu-place';
 import { TableButtons } from './TableButtons';
 
-/** The tools shown over selected text. */
 const TEXT_TOOLS = [
   ...['bold', 'italic', 'underline', 'strike', 'code', 'highlight', 'link', 'clear'],
-  // Only with the comments plugin.
   'comment',
 ];
 const MENUS = ['link-menu', 'text-menu', 'table-menu', 'code-menu', 'media-menu'];
@@ -39,7 +37,6 @@ const mediaBox = (editor: Editor) => {
   return figure instanceof Element ? figure.querySelector('img, video, iframe, audio') : null;
 };
 
-/** The table the cursor is in. */
 const tableAt = (editor: Editor) => {
   const { node } = editor.view.domAtPos(editor.state.selection.from);
   const element = node instanceof Element ? node : node.parentElement;
@@ -71,7 +68,6 @@ export function LipikitBubbleMenus({
       editor.off('focus', enter);
     };
   }, [editor]);
-  // The menus follow the text's own window; the page can scroll as well.
   useEffect(() => {
     if (!scroller) return;
     let frame = 0;
@@ -97,7 +93,6 @@ export function LipikitBubbleMenus({
     const state = tool(id);
     return state && (editor.isEditable || state.whileReadOnly) ? [state] : [];
   });
-  /** Whether a text that can't be changed has a tool for its words. */
   const readable = useRef(false);
   readable.current = chosen.length > 0;
 
@@ -134,7 +129,6 @@ export function LipikitBubbleMenus({
       table: {
         ...shared,
         pluginKey: 'table-menu',
-        // On the table's top edge, so it never hides what is in the cells.
         getReferencedVirtualElement: () => (editor.isDestroyed ? null : around(tableAt(editor), 6)),
         options: menuPlace(scroller, 'top-end'),
         shouldShow: ({ editor: e, from, to }: Shown) =>
@@ -151,7 +145,6 @@ export function LipikitBubbleMenus({
       media: {
         ...shared,
         pluginKey: 'media-menu',
-        // Clear of the handles that size it.
         getReferencedVirtualElement: () =>
           editor.isDestroyed ? null : around(mediaBox(editor), 14, 14),
         options: menuPlace(scroller, 'top', true),

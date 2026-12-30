@@ -54,7 +54,6 @@ async function comment(setupResult: Awaited<ReturnType<typeof setup>>, text: str
   editor.commands.setTextSelection({ from: 6, to: 11 });
   run('comment');
   const [, request] = openDialog.mock.calls.at(-1) as [string, FormRequest];
-  // Words written before the comment is saved move it along.
   editor.commands.insertContentAt(1, 'And ');
   request.onSubmit({ text });
   await settled();
@@ -75,7 +74,6 @@ describe('comments', () => {
     expect(html()).toBe(stored);
     expect(sanitize(stored)).toBe(stored);
     expect(validateDocument(kit.content, editor.getJSON())).toEqual([]);
-    // Shown as text, not as HTML.
     expect(panel()!.querySelector('.lipikit-comments-text')!.textContent).toBe('Why <b>these</b>?');
     expect(panel()!.querySelector('b')).toBeNull();
     expect(editor.view.dom.querySelector('.comment-open')).not.toBeNull();

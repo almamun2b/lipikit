@@ -30,7 +30,6 @@ export function linkAtCursor(editor: Editor): LinkAt {
           type,
         )
       : undefined;
-  // Words selected around a link belong to it too.
   const from = Math.min(range?.from ?? selection.from, selection.from);
   const to = Math.max(range?.to ?? selection.to, selection.to);
   const plain =
@@ -66,7 +65,6 @@ export function applyLink(editor: Editor, next: LinkValues, at: LinkAt) {
       if (!type) return false;
       let to = at.to;
       if (!at.fixedText && text !== at.text) {
-        // New words take the look of the ones they replace.
         const marks =
           at.from === at.to
             ? tr.doc.resolve(at.from).marks()

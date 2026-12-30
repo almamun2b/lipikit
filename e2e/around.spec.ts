@@ -13,8 +13,6 @@ import {
   text,
 } from './helpers';
 
-// What stands around the text: the link card, focus mode, an editor in place, contrast, leaving.
-
 const LINKED = '<p>See <a href="https://example.com/page">this page</a> now.</p>';
 
 test('a link shows where it goes, and is copied, changed and removed', async ({

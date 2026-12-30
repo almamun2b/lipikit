@@ -95,13 +95,12 @@ const BULLETS: Record<string, string> = { disc: '•', circle: '○', square: '�
 const DEPTH_BULLETS = ['disc', 'circle', 'square'];
 
 const MONO = 'Courier New';
-const STEP = 720; // Half an inch: one level of indent.
+const STEP = 720;
 const PX_PER_MM = 96 / 25.4;
 
 type Block = Paragraph | Table;
 
 interface Scope {
-  /** Levels of indent from lists, quotes and the like. */
   depth: number;
   style?: string;
   list?: { reference: string; level: number };
@@ -145,7 +144,6 @@ function createWriter(options: DocxOptions) {
       else if (type === 'highlight') {
         const fill = color(attrs.color) ?? PALETTE['mark-yellow']!;
         style.shading = shading(fill);
-        // A dark colour of one's own needs white text, as on the page.
         if (textOn(fill) === '#ffffff') style.color ??= 'FFFFFF';
       } else if (type === 'textStyle') {
         const ink = color(attrs.color);
@@ -179,7 +177,6 @@ function createWriter(options: DocxOptions) {
     };
     const run = (value: string, style: IRunOptions = {}, marks: readonly RichMark[] = []) => {
       const options = { ...style, text: value, ...(rtl ? { rightToLeft: true } : {}) };
-      // A tracked change of the editor is a tracked change in Word.
       const change = marks.find(({ type }) => type === 'deletion' || type === 'insertion');
       if (!change) return new TextRun(options);
       changes += 1;
@@ -308,7 +305,6 @@ function createWriter(options: DocxOptions) {
     const out: Block[] = [];
     for (const item of children(node)) {
       const [first, ...rest] = children(item);
-      // The number goes on the item's first line; what follows is only moved in.
       if (first) out.push(...(await block(first, { ...scope, list: { reference, level } })));
       for (const child of rest)
         out.push(

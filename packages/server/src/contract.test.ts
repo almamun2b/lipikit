@@ -45,7 +45,6 @@ describe('what the editor writes', () => {
     const first = written(DOCUMENT);
     const stored = sanitize(first.html);
     expect(written(stored).doc).toEqual(first.doc);
-    // And cleaning what was stored changes nothing.
     expect(sanitize(stored)).toBe(stored);
     expect(sanitize(written(stored).html)).toBe(stored);
   });

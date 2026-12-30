@@ -11,7 +11,6 @@ afterEach(() => {
   });
 });
 
-/** Puts the markup on the page and waits for the editor inside it. */
 async function place(markup: string, before?: (element: LipikitEditorElement) => void) {
   const holder = document.createElement('div');
   holder.innerHTML = markup;
@@ -126,7 +125,6 @@ describe('<lipikit-editor>', () => {
     const { element, holder } = await place('<lipikit-editor><p>One</p></lipikit-editor>');
     const change = vi.fn();
     holder.addEventListener('change', change);
-    // What `:value="text"` with `@input="text = $event.target.value"` does.
     holder.addEventListener('input', () => {
       const same = element.value;
       element.value = same;

@@ -15,7 +15,6 @@ import { MoreMenu } from './MoreMenu';
 import { splitRow, type BarItem } from './split';
 import { useToolbarKeys } from './use-toolbar-keys';
 
-/** Below this the block select shrinks and the font controls move into the `+` menu. */
 const COMPACT_BELOW = 420;
 const COMPACT_HIDDEN = ['fontFamily', 'fontSize'];
 
@@ -48,9 +47,7 @@ function ToolbarRow({
   controls,
 }: {
   tools: RowTool[];
-  /** Tools listed in `+` whatever the width. */
   extra: ToolState[];
-  /** Only the last row has the `+` button. */
   last: boolean;
 } & Required<ToolbarProps>) {
   const { part, cx, kit } = useLipikit();
@@ -124,7 +121,6 @@ function ToolbarRow({
   const { shown } = splitRow(items, measured);
   const visible = tools.filter((tool) => shown.has(tool.state.id));
   const hidden = tools.filter((tool) => !shown.has(tool.state.id)).map((tool) => tool.state);
-  // A phone has no room for the tools of the right end: they are in `+`.
   const ordered = [
     ...tools.filter((tool) => !tool.state.end),
     ...tools.filter((tool) => tool.state.end),

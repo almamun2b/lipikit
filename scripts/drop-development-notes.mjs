@@ -5,7 +5,6 @@ import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 
-/** A quoted or boxed note, with the blank line after it. */
 const RULES = [
   [/^> \*\*In development:\*\*.*\n(?:>.*\n)*\n/m, ''],
   [

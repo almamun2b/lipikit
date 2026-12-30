@@ -9,7 +9,6 @@ import { afterClose, Popover } from '../ui/popover';
 
 import { useDeviceFonts } from './use-fonts';
 
-/** The font at the cursor, and a searchable list of the fonts there are. */
 export function FontFamilyControl() {
   const { kit, editor, t, cx } = useLipikit();
   const current = fontOf(kit.content, editor.getAttributes('textStyle').fontFamily);

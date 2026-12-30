@@ -35,7 +35,6 @@ const flagTool = (
   ...extra,
 });
 
-/** A picture or video is being fetched or sent. */
 const busy = findByBlock((node) => isBusy(node.attrs));
 const isUploading: NonNullable<Tool['isDisabled']> = ({ editor }) =>
   busy(editor.state.doc).length > 0;

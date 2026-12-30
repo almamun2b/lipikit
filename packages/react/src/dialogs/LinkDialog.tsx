@@ -8,7 +8,6 @@ import { Field } from '../ui/field';
 import { isEnter } from '../ui/keys';
 import { afterClose } from '../ui/popover';
 
-/** Address, words, title and window of the link at the cursor, or of a new one. */
 export function LinkDialog({ onClose }: { onClose: () => void }) {
   const { editor, kit, t, cx } = useLipikit();
   const address = useRef<HTMLInputElement>(null);

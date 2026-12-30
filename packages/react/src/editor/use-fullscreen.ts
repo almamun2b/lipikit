@@ -1,9 +1,5 @@
 import { useEffect } from 'react';
 
-/**
- * Lays the editor over the whole page. It uses the top layer where the browser has one, keeps
- * the focus inside, and stops the page behind from scrolling.
- */
 export function useFullscreen(element: HTMLElement | null, on: boolean) {
   useEffect(() => {
     if (!element || !on) return;

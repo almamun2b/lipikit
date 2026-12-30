@@ -5,7 +5,6 @@ import type { EditorView } from '@tiptap/pm/view';
 
 import { isStyling } from './styling';
 
-/** What was picked up; `block` goes on a paragraph only when all of it is selected. */
 interface Paint {
   marks: readonly Mark[];
   block: Record<string, unknown>;
@@ -47,10 +46,6 @@ function applyPaint(view: EditorView) {
   view.dispatch(tr.setMeta(key, 'off'));
 }
 
-/**
- * Copies the look of one piece of text to the next one selected, by mouse or with Shift and the
- * arrow keys. Esc cancels.
- */
 export const FormatPainter = Extension.create({
   name: 'formatPainter',
   priority: 1000,

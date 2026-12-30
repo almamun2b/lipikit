@@ -42,7 +42,6 @@ function setup(options: AiOptions, content = '<p>bad words here</p>') {
   };
 }
 
-/** Does what the window does while it is open: collects what the plugin writes in it. */
 async function answerOf(request: FormRequest, signal = new AbortController().signal) {
   const seen: string[] = [];
   let error = '';
@@ -58,7 +57,6 @@ describe('the AI assistant', () => {
     const { editor, pick, dialog, html } = setup({ complete });
     editor.commands.setTextSelection({ from: 1, to: 10 });
     pick('improve');
-    // Written meanwhile, before the selection.
     editor.commands.insertContentAt(1, 'So ');
     expect((await answerOf(dialog())).answer).toBe('good <words>');
     expect(complete.mock.calls[0]).toMatchObject([{ text: 'bad words' }]);

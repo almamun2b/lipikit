@@ -4,7 +4,6 @@ import type { CollaborationProvider } from './index';
 
 type Connection = 'connected' | 'connecting' | 'disconnected';
 
-/** How many people are drawn before the rest becomes a number. */
 const SHOWN = 5;
 
 interface Awareness {
@@ -23,7 +22,6 @@ const readStatus = (state: unknown): Connection | null => {
     : null;
 };
 
-/** Who is writing, and whether their changes arrive: `people` in the line under the text. */
 export const people = (provider: CollaborationProvider): StatusEntry => ({
   name: 'people',
   mount: (element, { t }) => {

@@ -20,7 +20,6 @@ const STYLES = [
   'u => u',
 ];
 
-// Footnotes arrive as links to a list at the end; the editor keeps each note at its mark.
 function footnotesOf(doc: Document) {
   const links = doc.querySelectorAll('sup > a[href^="#footnote-"], sup > a[href^="#endnote-"]');
   for (const link of links) {
@@ -51,7 +50,6 @@ function pageBreaksOf(doc: Document) {
   }
 }
 
-// Paragraphs that start with a box, as the export writes a checklist, are one again.
 function checklistsOf(doc: Document) {
   let list: Element | null = null;
   for (const paragraph of doc.querySelectorAll('p')) {

@@ -35,7 +35,6 @@ export default defineConfig({
   // Started one after the other: the first one builds everything.
   webServer: [
     {
-      // The built app, against the built stylesheets.
       command: 'pnpm build && pnpm --filter @lipikit/playground preview',
       url: 'http://localhost:5173',
       reuseExistingServer: !process.env.CI,

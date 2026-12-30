@@ -106,7 +106,6 @@ describe('autosave', () => {
     type('<p>2</p>');
     await vi.advanceTimersByTimeAsync(100);
     expect(sent).toEqual(['<p>1</p>']);
-    // What is not on the server yet is in the browser.
     expect(store.read()?.html).toBe('<p>2</p>');
     finish();
     await vi.advanceTimersByTimeAsync(0);

@@ -13,7 +13,6 @@ const PLACEHOLDER: Record<MediaKind, string> = {
   audio: 'https://example.com/episode.mp3',
 };
 
-/** A picture, video or sound that is already on the web. */
 export function UrlMediaDialog({ kind, onClose }: { kind: MediaKind; onClose: () => void }) {
   const { editor, kit, t, cx } = useLipikit();
   const address = useRef<HTMLInputElement>(null);

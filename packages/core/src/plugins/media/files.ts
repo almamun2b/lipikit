@@ -27,11 +27,9 @@ export interface FileContext {
   t: Translate;
   files: WaitingFiles;
   notify: (message: string) => void;
-  /** Whether pictures of other pages are fetched and stored; without it they stay where they are. */
   stores: boolean;
 }
 
-/** Where blocks dropped or pasted at `pos` go: after the block that holds it, or in an empty line. */
 function placeFor(view: EditorView, pos: number): [from: number, to: number] {
   const $pos = view.state.doc.resolve(pos);
   if (!$pos.depth) return [pos, pos];
@@ -40,10 +38,6 @@ function placeFor(view: EditorView, pos: number): [from: number, to: number] {
   return [empty ? $pos.before(1) : $pos.after(1), $pos.after(1)];
 }
 
-/**
- * Puts blocks after the one that holds `pos`, or in place of an empty line. With `follow` the
- * cursor goes on after them.
- */
 export function insertBlocks(
   view: EditorView,
   nodes: readonly Node[],
@@ -55,7 +49,6 @@ export function insertBlocks(
   const tr = view.state.tr.replaceWith(from, to, nodes);
   if (follow || from !== to) {
     const end = nodes.reduce((sum, node) => sum + node.nodeSize, from);
-    // At the end of the text there has to be a line to go on writing.
     const line = schema.nodes.paragraph;
     if (end === tr.doc.content.size && line) tr.insert(end, line.create());
     tr.setSelection(Selection.near(tr.doc.resolve(end)));
@@ -63,7 +56,6 @@ export function insertBlocks(
   view.dispatch(tr.scrollIntoView());
 }
 
-/** Puts one block per file into the document. The files are sent later. */
 export function insertFiles(
   view: EditorView,
   list: File[],
@@ -85,7 +77,6 @@ export function insertFiles(
     if (!type) return [];
     const id = newId();
     const words = file.name.replace(/\.[^.]+$/, '');
-    // A picture and a video have an alt text, a sound has a title.
     return [type.create({ pending: id, src: files.add(id, file), alt: words, title: words })];
   });
   if (!nodes.length) return false;
@@ -93,10 +84,6 @@ export function insertFiles(
   return true;
 }
 
-/**
- * Sends `file` in place of the one of the picture at `pos`, as one step to undo. The caption, side
- * and shown width stay; the height follows the new shape. Returns what is wrong, or null.
- */
 export function replaceWithFile(
   view: EditorView,
   pos: number,
@@ -167,7 +154,6 @@ export function handlePaste(view: EditorView, event: ClipboardEvent, context: Fi
   return insertFiles(view, list, view.state.selection.to, context);
 }
 
-/** Files from the desktop become blocks where they land. */
 export function handleDrop(
   view: EditorView,
   event: DragEvent,
@@ -197,7 +183,7 @@ export function cleanPastedHtml(html: string, { files, t, stores }: FileContext)
       el.remove();
     });
   for (const img of doc.querySelectorAll('img')) {
-    if (img.closest('figure[data-kind]')) continue; // our own block, copied inside the editor
+    if (img.closest('figure[data-kind]')) continue;
     const src = img.currentSrc !== '' ? img.currentSrc : (img.getAttribute('src') ?? '');
     const small = [img.width, img.height].some((n) => n > 0 && n <= TRACKING);
     if (!src || small) {

@@ -1,22 +1,16 @@
 export interface BarItem {
   id: string;
-  /** Width in px, gap not counted. */
   width: number;
-  /** Items of one group sit together; a divider stands between groups. */
   group: number;
   pinned?: boolean;
-  /** Gets a place only when the others have theirs. */
   late?: boolean;
-  /** Stands at the right end. */
   end?: boolean;
 }
 
 export interface Room {
   available: number;
-  /** Space between two items. */
   gap: number;
   divider: number;
-  /** Width of the `+` button; 0 when there is none. */
   more: number;
 }
 

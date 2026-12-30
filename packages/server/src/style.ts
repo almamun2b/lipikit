@@ -14,7 +14,6 @@ import {
 
 export type Attribs = Record<string, string>;
 
-/** The declarations of a `style` attribute, by property. */
 function declarations(style: string | undefined): Map<string, string> {
   const out = new Map<string, string>();
   for (const part of (style ?? '').split(';')) {
@@ -53,7 +52,6 @@ export function styleOf(content: ContentConfig, tag: string, attribs: Attribs): 
   } else if (tag === 'mark') {
     const background = colorOf(content, 'mark', given.get('background-color'));
     keep('background-color', background);
-    // Black or white over a colour of the author's own; the site's colours bring their own.
     if (background && isCustomColor(background)) keep('color', textOn(background));
   } else if (tag === 'img' || tag === 'video' || tag === 'iframe') {
     return mediaSizeAttrs(attribs.width, attribs.height).style ?? '';

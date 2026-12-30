@@ -2,8 +2,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { bar, expectNoSeriousA11yIssues, press, settled, stored, test, text } from './helpers';
 
-// Files of the device without any setup, and functions of your own.
-
 const PIXEL =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpBtwAAAABJRU5ErkJggg==';
 
@@ -20,7 +18,6 @@ const begin = async (page: Page, query: string, html = '<p></p>') => {
   await settled(page);
 };
 
-/** The ▾ of a tool in the bar, or its row in the `+` menu. */
 const openList = async (page: Page, name: string, arrow: string) => {
   const button = bar(page).getByRole('button', { name: arrow, exact: true });
   if (await button.count()) await button.click();

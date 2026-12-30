@@ -37,7 +37,6 @@ document.documentElement.dataset.theme = theme;
 // Screenshots are compared in one bundled font, so they don't depend on the machine's.
 if (query.has('visual')) document.documentElement.dataset.visual = '';
 
-/** Stands in for a server: keeps the file in the browser and reports progress. */
 const upload = (file: File, { onProgress }: { onProgress: (percent: number) => void }) =>
   new Promise<{ src: string; alt: string }>((resolve) => {
     onProgress(50);
@@ -52,7 +51,6 @@ const PEOPLE = [
   { id: 'u3', label: 'রবীন্দ্রনাথ ঠাকুর' },
 ];
 const draftKey = query.get('autosave');
-/** Stands in for your server and its model, which writes word by word. `?ai=slow` takes its time. */
 async function* complete({ text, signal }: { text: string; signal: AbortSignal }) {
   for (const word of `Better: ${text}`.split(/(?<= )/)) {
     yield word;
@@ -61,7 +59,6 @@ async function* complete({ text, signal }: { text: string; signal: AbortSignal }
   }
 }
 
-// `?collab=room` shares the text between the tabs open on that room.
 const room = query.get('collab');
 const shared = room ? new Y.Doc() : null;
 const user = { name: query.get('user') ?? 'Guest' };
@@ -88,7 +85,6 @@ const plugins = query.has('plugins')
       ...(shared ? together : [comments({ user })]),
     ]
   : together;
-// `?own` adds a media library: in the lists of the media tools and as a button of its own.
 const FILES: StoredFile[] = [
   { id: 'm1', kind: 'image', name: 'Wide picture', src: '/pictures/wide.svg' },
   { id: 'm2', kind: 'image', name: 'Tall picture', src: '/pictures/tall.svg' },
@@ -135,7 +131,6 @@ if (query.has('own'))
       ],
     }),
   );
-// `?upload=save` sends files when the button is pressed, `?upload=none` has nowhere to send them.
 const uploads = query.get('upload');
 const limit = Number(query.get('limit')) || null;
 

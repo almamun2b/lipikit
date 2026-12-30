@@ -38,7 +38,6 @@ export function LipikitEditor({
       <LipikitToolbar {...(panels ? { panels } : {})} {...(controls ? { controls } : {})} />
     </>
   );
-  // An editor in place has no line under it unless it is asked for.
   const statusBar = props.inline ? Boolean(props.statusBar) : true;
   return (
     <LipikitRoot {...props}>

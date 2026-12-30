@@ -5,8 +5,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { test } from './helpers';
 
-// The example apps, as they are built. Vue has its own file, `vue.spec.ts`.
-
 const ROOT = join(import.meta.dirname, '..');
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
@@ -14,7 +12,6 @@ const TYPES: Record<string, string> = {
   '.css': 'text/css',
 };
 
-/** Serves a folder of built files at an address of its own. */
 const serve = (page: Page, host: string, folder: string) =>
   page.route(`http://${host}/**`, (route) => {
     const path = join(folder, new URL(route.request().url()).pathname);

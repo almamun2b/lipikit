@@ -11,7 +11,6 @@ export default defineConfig({
       include: ['packages/*/src/**/*.{ts,tsx}'],
       exclude: ['**/*.test.{ts,tsx}', '**/index.ts'],
       reporter: ['text', 'lcov'],
-      // A floor, raised as tests are added. Pointer interactions are covered by the e2e tests.
       thresholds: { statements: 70, branches: 55, functions: 70, lines: 70 },
     },
   },

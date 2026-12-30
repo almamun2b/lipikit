@@ -8,7 +8,6 @@ import { Field } from '../ui/field';
 import { isEnter } from '../ui/keys';
 import { afterClose } from '../ui/popover';
 
-/** The words of a footnote, or the name of an anchor: the selected one, or a new one. */
 export function NoteDialog({
   kind,
   onClose,

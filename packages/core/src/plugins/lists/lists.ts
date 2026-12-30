@@ -5,7 +5,6 @@ import type { EditorState } from '@tiptap/pm/state';
 
 import { listStyleOf, type ContentConfig, type ListKind } from '../../content';
 
-/** The style of a list, stored as CSS so the published page shows the same. */
 const styleOfList = (content: ContentConfig, kind: ListKind) => ({
   default: null,
   parseHTML: (element: HTMLElement) =>
@@ -39,13 +38,11 @@ const LISTS = ['bulletList', 'orderedList', 'taskList'];
 
 interface ListAt {
   pos: number;
-  /** How many lists it lies in. */
   level: number;
   kind: string;
   type: string | null;
 }
 
-/** The innermost list around a position. */
 function listAt($pos: ResolvedPos): ListAt | null {
   let found: ListAt | null = null;
   for (let depth = $pos.depth; depth > 0; depth -= 1) {
@@ -63,7 +60,6 @@ function listAt($pos: ResolvedPos): ListAt | null {
   return found;
 }
 
-/** What the lists of each level look like when no style was chosen. */
 const PLAIN_BULLETS = ['disc', 'circle', 'square'] as const;
 
 /** The kind and the style of the list the cursor is in. */

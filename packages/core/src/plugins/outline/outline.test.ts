@@ -78,7 +78,6 @@ describe('footnotes', () => {
     expect(html()).toContain('<p>new <a');
     editor.commands.setNodeSelection(3);
     editor.commands.deleteSelection();
-    // The empty line after the list stays, as after any block at the end.
     expect(html()).toBe('<p>ab</p><p></p>');
   });
 
@@ -107,7 +106,6 @@ describe('collapsible sections', () => {
     const { editor, html } = setup('<p>hidden words</p>');
     expect(wrapInDetails(editor, 'Summary')).toBe(true);
     expect(html()).toBe(
-      // A block at the end always has a line after it to go on writing in.
       '<details open=""><summary>Summary</summary><div data-type="detailsContent"><p>hidden words</p></div></details><p></p>',
     );
     const { from, to } = editor.state.selection;

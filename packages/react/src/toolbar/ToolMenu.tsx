@@ -8,7 +8,6 @@ import { Popover } from '../ui/popover';
 import { PanelOptions, type PanelRenderer } from './BarTool';
 import { OptionList } from './OptionList';
 
-/** One tool as a menu row. A tool with choices unfolds them right under it. */
 export function ToolRow({
   tool,
   hasPanel,
@@ -40,7 +39,6 @@ export function ToolRow({
     <>
       <MenuItem
         icon={tool.icon}
-        // Its button may be of no use here while one of its choices is.
         disabled={options.every((option) => option.disabled)}
         expanded={unfolded}
         onSelect={() => {
@@ -54,9 +52,6 @@ export function ToolRow({
   );
 }
 
-/**
- * A menu of tools. The colours or table size of a tool in it open in its place, beside `anchor`.
- */
 export function ToolMenu({
   panels,
   anchor,

@@ -11,7 +11,6 @@ export interface PanelActions {
 export interface PanelState {
   threads: readonly CommentThread[];
   active: string;
-  /** Threads whose words are no longer in the text. */
   lost: ReadonlySet<string>;
   showResolved: boolean;
   canWrite: boolean;
@@ -23,7 +22,6 @@ export interface PanelState {
  */
 export function createPanel(t: Translate, locale: string, actions: PanelActions) {
   let made = 0;
-  /** The thread that is asked about before it goes. */
   let asked = '';
   let shown = '';
   const element = <K extends keyof HTMLElementTagNameMap>(
@@ -46,7 +44,6 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
   const root = element('aside', 'lipikit-comments');
   root.setAttribute('aria-label', t('comments.title'));
   root.tabIndex = -1;
-  // Keys typed here are not the editor's.
   root.addEventListener('keydown', (event) => {
     event.stopPropagation();
     if (event.key === 'Escape' && !event.isComposing) actions.close();
@@ -151,7 +148,6 @@ export function createPanel(t: Translate, locale: string, actions: PanelActions)
       const next = JSON.stringify([asked, { ...state, lost: [...state.lost] }]);
       if (next === shown) return;
       shown = next;
-      // What is being typed, and where, survives the redraw.
       const drafts = new Map(
         [...root.querySelectorAll('textarea')].map((field) => [
           field.closest('li')!.dataset.thread,

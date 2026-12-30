@@ -27,7 +27,6 @@ export const outlinePlugin = definePlugin({
               handleDoubleClickOn: (view, _pos, node, at, event) => {
                 const name = node.type.name;
                 if (name !== 'footnote' && name !== 'anchor') return false;
-                // Instead of the browser selecting the word beside it.
                 event.preventDefault();
                 view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, at)));
                 context(editor).ui.openDialog(name);

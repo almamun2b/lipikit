@@ -21,7 +21,6 @@ function setup(content = '<p></p>') {
   return { kit, editor, html: () => storedHTML(kit.content, editor) };
 }
 
-// A 1×1 PNG.
 const PNG = Uint8Array.from(
   atob(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==',
@@ -97,7 +96,6 @@ describe('Word export', () => {
     expect(body).toMatch(/<w:del [^>]*w:author="Ana"/);
     expect(body).toMatch(/<w:delText[^>]*>old</);
     expect(body).toMatch(/<w:ins [^>]*w:author="Ana"/);
-    // Opened again, it reads as accepted.
     expect((await docxToHtml(await blob.arrayBuffer())).replace(/<[^>]+>/g, '')).toBe('kept new');
   });
 

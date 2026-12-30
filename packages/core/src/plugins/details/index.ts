@@ -30,7 +30,6 @@ export function wrapInDetails(editor: Editor, summary: string) {
 export const detailsPlugin = definePlugin({
   name: 'details',
   extensions: ({ t }) => [
-    // Whether it is open is stored: the reader sees it as the author left it.
     Details.configure({
       persist: true,
       openWithoutDelay: true,

@@ -10,7 +10,6 @@ import type { Editor } from '@lipikit/core';
 export function sendFilesFirst(
   form: HTMLFormElement,
   getEditor: () => Editor | null | undefined,
-  /** Runs when the files are stored, before the form is sent. */
   onStored?: () => void,
 ): () => void {
   let state: 'idle' | 'storing' | 'sending' = 'idle';

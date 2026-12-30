@@ -16,9 +16,6 @@ import {
   text,
 } from './helpers';
 
-// Every tool of the editor: what it does to the HTML, from the toolbar or the + menu (whichever
-// the width leaves it in) and by keyboard.
-
 const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1000;
 const all = (page: Page) => caret(page, 'ControlOrMeta+a');
 
@@ -55,7 +52,6 @@ test('the align button aligns at once, and its arrow lists every side', async ({
   test.skip(!wide(page), 'it is in the + menu');
   await begin(page, '<p>Hello world</p>');
   const button = bar(page).getByRole('button', { name: /^(Align|Justify).*Press/ });
-  // Its icon is the side ticked in the list.
   const shows = async (side: string) => {
     await expect(button).toHaveAccessibleName(new RegExp(`^${side}\\.`));
     const drawing = (tool: Locator) => tool.locator('svg').first().innerHTML();
@@ -73,7 +69,6 @@ test('the align button aligns at once, and its arrow lists every side', async ({
   await button.click();
   await storedNot(page, 'text-align: center');
   await shows('Align left');
-  // A press goes to the side that was chosen last.
   await press(page, 'Align', { list: 'Alignment', name: 'Justify' });
   await shows('Justify');
   await button.click();
@@ -91,7 +86,6 @@ test('lists take their bullets and numbers, each level its own', async ({ page }
   await page.keyboard.type('Two');
   await page.keyboard.press('Tab');
   await stored(page, /<ol[^>]*><li><p>One<\/p><ol/);
-  // Only the inner list changes.
   await press(page, 'Numbered list', { list: 'Number styles', name: 'Bengali numbers' });
   await stored(page, /lower-roman[^>]*><li><p>One<\/p><ol[^>]*bengali/);
   await page.keyboard.press('Shift+Tab');
@@ -177,7 +171,6 @@ test('a link gets its words, title and window', async ({ page }) => {
   await expect(dialog).toBeHidden();
   await stored(page, '<a href="https://example.com">Here:</a>Read our');
 
-  // Again on the same link: everything is filled in.
   await caret(page, 'ArrowLeft');
   await press(page, 'Link');
   const change = page.getByRole('dialog', { name: 'Change the link' });
@@ -234,7 +227,6 @@ test('a picture is changed by its link, and keeps its place', async ({ page }) =
   await stored(page, 'width="240"');
   await stored(page, 'data-align="left"');
   await stored(page, '<figcaption>Note</figcaption>');
-  // As tall as the new picture asks for, not cropped to the old shape.
   const shape = await picture.evaluate((image: HTMLImageElement) => [
     image.naturalWidth / image.naturalHeight,
     image.width / image.height,
@@ -242,7 +234,6 @@ test('a picture is changed by its link, and keeps its place', async ({ page }) =
   expect(shape[0]).toBeCloseTo(shape[1] ?? 0, 1);
   await expect(link).toHaveValue(/tall/);
 
-  // From a field of the menu, one press on the picture selects it again.
   await page.getByRole('textbox', { name: 'Caption' }).fill('New note');
   await picture.click();
   await expect(text(page)).toBeFocused();
@@ -267,7 +258,6 @@ test('special characters and emoji are searched and put at the cursor', async ({
   await caret(page, 'End');
   await press(page, 'Special character');
   await page.getByRole('textbox', { name: 'Search characters' }).fill('taka');
-  // The list is loaded when the window opens.
   await expect(page.getByRole('status').filter({ hasText: /\d/ })).toBeVisible();
   await page.keyboard.press('Enter');
   await stored(page, '৳');
@@ -380,7 +370,6 @@ test('the accessibility check finds problems and goes to them', async ({ page })
   await stored(page, '<h4>Not Too deep</h4>');
 });
 
-/** Puts HTML on the clipboard of a paste, as another page would. */
 const paste = (page: Page, html: string) =>
   text(page).evaluate((element, value) => {
     const clipboardData = new DataTransfer();
@@ -402,7 +391,6 @@ test('colours of another page are left behind when pasted', async ({ page, brows
 
 const PICTURE = '/pictures/wide.svg';
 const LINES = '<p>A line of the article.</p>'.repeat(30);
-/** Scrolls the text, so that `target` starts this far below its top edge. */
 const bring = (target: Locator, below: number) =>
   target.evaluate((element, room) => {
     const box = element.closest('[data-part="scroller"]');
@@ -411,7 +399,6 @@ const bring = (target: Locator, below: number) =>
     box.scrollTop += top - box.getBoundingClientRect().top - room;
   }, below);
 
-/** The menu lies inside what is in view of the text: no bar and no edge cuts it. */
 async function inside(page: Page, menu: Locator, what: string) {
   await expect(menu, what).toBeVisible();
   await expect
@@ -471,7 +458,6 @@ test('the menu of a big block stays inside the text, wherever it is scrolled', a
       });
       await bring(element, below);
       const at = `${what} at ${String(below)}`;
-      // A press on the part of the block that is in view.
       const box = await element.boundingBox();
       const view = await scroller(page).boundingBox();
       if (!box || !view) throw new Error('Nothing to press.');
@@ -481,7 +467,6 @@ test('the menu of a big block stays inside the text, wherever it is scrolled', a
       await page.mouse.click(box.x + Math.min(60, box.width / 3), top + (bottom - top) * 0.7);
       await inside(page, menuOf(field.first()), at);
     }
-    // It goes away with its block, and comes back with it.
     await bring(element, 2500);
     await expect(field.first()).toBeHidden();
     await bring(element, 10);
@@ -491,7 +476,6 @@ test('the menu of a big block stays inside the text, wherever it is scrolled', a
 
 test('the menu of a small picture never hides it', async ({ page }) => {
   test.skip(!wide(page), 'no room beside it');
-  // Too little text for a menu above or below the picture.
   await begin(
     page,
     `<figure data-kind="mediaImage" data-align="left"><img src="${PICTURE}" alt="Books" width="240" height="150"></figure><p>End</p>`,
@@ -510,7 +494,6 @@ test('a click on a picture leaves the text where it is', async ({ page }) => {
     `<p>Start</p><figure data-kind="mediaImage"><img src="${PICTURE}" alt="Books" width="300" height="200"></figure>${LINES}${LINES}`,
   );
   await caret(page, 'ControlOrMeta+End');
-  // The cursor is at the end, and the focus somewhere else, as after a save.
   await text(page).evaluate((element) => {
     element.blur();
     getSelection()?.removeAllRanges();
@@ -544,11 +527,9 @@ test('a long article is pasted without a jump to its end', async ({ page, browse
   await settled(page);
   expect(await top()).toBe(0);
   expect(await page.evaluate(() => scrollY)).toBe(pageTop);
-  // The cursor is at its end, and typing goes on there.
   await page.keyboard.type(' The end');
   await stored(page, 'A pasted line. The end</p>');
   expect(await top()).toBeGreaterThan(1000);
-  // Something short is followed, as always.
   await paste(page, '<p>Short</p>');
   await settled(page);
   await expect(text(page).getByText('Short')).toBeInViewport();
@@ -601,7 +582,6 @@ test('the toolbar is one tab stop, and its arrows follow the writing direction',
     await page.evaluate((dir) => (document.documentElement.dir = dir), direction);
     const [onward, back] =
       direction === 'ltr' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
-    // Back from the text, as a keyboard user gets there.
     await text(page).focus();
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Home');
@@ -610,7 +590,6 @@ test('the toolbar is one tab stop, and its arrows follow the writing direction',
     expect(await focused()).not.toBe(start);
     await page.keyboard.press(back);
     expect(await focused()).toBe(start);
-    // Every control, the size field among them, is walked with arrows and left with one Tab.
     await page.keyboard.press('Tab');
     await expect(text(page)).toBeFocused();
   }

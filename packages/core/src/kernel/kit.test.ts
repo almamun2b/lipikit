@@ -57,7 +57,6 @@ describe('presets', () => {
 
   it('the full preset reaches every tool', () => {
     const kit = createKit({ preset: 'full' });
-    // The menubar is optional and holds what only makes sense in a place, such as table tools.
     const menus = createKit({ preset: 'full', menubar: true }).menubar;
     const reached = new Set([
       ...kit.toolbar.flat(2),
@@ -97,7 +96,6 @@ describe('tools', () => {
     expect(createKit().toolState('preview', editor)).toBeNull();
     const kit = createKit({ adapters: { preview: (html) => Promise.resolve(html) } });
     expect(kit.toolState('preview', make('', kit))).not.toBeNull();
-    // A library is offered only when there is one.
     expect(
       createKit()
         .toolState('image', editor)
@@ -118,7 +116,6 @@ describe('tools', () => {
     const editor = make('', kit);
     const ids = (id: string) => kit.toolState(id, editor)?.options?.map((option) => option.id);
     expect(ids('image')).toEqual(['own-first', 'image-device', 'image-url', 'own-mine']);
-    // What the button does stays in the list too; under a panel only yours are listed.
     expect(ids('link')).toEqual(['link', 'own-mine']);
     expect(kit.toolState('color', editor)?.panelOptions?.map(({ id }) => id)).toEqual(['own-mine']);
     kit.toolState('image', editor)!.options!.at(-1)!.run();

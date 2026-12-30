@@ -29,7 +29,6 @@ const config: Config = {
       tagName: 'link',
       attributes: { rel: 'apple-touch-icon', href: `${baseUrl}img/apple-touch-icon.png` },
     },
-    // What the project is, for search engines.
     {
       tagName: 'script',
       attributes: { type: 'application/ld+json' },
@@ -114,7 +113,6 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // The picture shown when a page is shared.
     image: 'img/social-card.png',
     metadata: [
       { name: 'keywords', content: KEYWORDS.join(', ') },

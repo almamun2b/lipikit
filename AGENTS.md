@@ -63,6 +63,10 @@ A change is not done until `pnpm verify` passes.
 7. Public API changes need a changeset and documentation.
 8. Never commit secrets, and never put an API key in a package.
 9. A test is never skipped or weakened to make a change pass.
+10. Few comments. Write one for what a public export is for (`/** … */`), and for a
+    reason someone would break the code without: security, a browser's oddity, an
+    order that matters. Never one that repeats the code, names a section or tells
+    what was changed. A clear name comes first.
 
 ## Review checklist
 

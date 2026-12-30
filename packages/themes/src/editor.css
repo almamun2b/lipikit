@@ -57,7 +57,6 @@
     min-height: var(--lipikit-editor-min-height, 16rem);
   }
 
-  /* Full screen. */
   .lipikit-root[data-fullscreen] {
     position: fixed;
     inset: 0;
@@ -97,7 +96,6 @@
     color: var(--lipikit-color-text-muted);
   }
 
-  /* An editor in place. */
   .lipikit-root[data-inline] {
     border: 0;
     border-radius: var(--lipikit-radius-sm);
@@ -133,7 +131,6 @@
     border: 0;
   }
 
-  /* Toolbar: one line per row; what doesn't fit is in the + menu. */
   .lipikit-toolbar {
     position: sticky;
     top: var(--lipikit-toolbar-offset, 0px);
@@ -171,7 +168,6 @@
     flex: 1;
   }
 
-  /* Buttons. */
   .lipikit-button,
   .lipikit-arrow,
   .lipikit-size-arrow {
@@ -270,7 +266,6 @@
     width: 100%;
   }
 
-  /* The font and block selects, and the size field. */
   .lipikit-select,
   .lipikit-size {
     display: inline-flex;
@@ -330,7 +325,6 @@
     height: 100%;
   }
 
-  /* Panels that open over the editor. */
   .lipikit-popover,
   .lipikit-menu,
   .lipikit-suggestion-menu,
@@ -489,7 +483,6 @@
     padding: var(--lipikit-space-2);
   }
 
-  /* Colours. */
   .lipikit-colors {
     display: grid;
     gap: var(--lipikit-space-2);
@@ -575,7 +568,6 @@
     padding: 2px 8px;
   }
 
-  /* Table size. */
   .lipikit-table-grid {
     display: grid;
     grid-template-columns: repeat(10, 16px);
@@ -598,7 +590,6 @@
     gap: var(--lipikit-space-2);
   }
 
-  /* Forms. */
   .lipikit-form {
     display: grid;
     gap: var(--lipikit-space-3);
@@ -716,7 +707,6 @@
     color: var(--lipikit-color-accent-text);
   }
 
-  /* Windows. */
   .lipikit-dialog {
     z-index: var(--lipikit-z-dialog);
     width: min(28rem, calc(100vw - 2rem));
@@ -757,7 +747,6 @@
     font-size: var(--lipikit-text-md);
     font-weight: 600;
   }
-  /* Cropping a picture: the box over it is what is kept. */
   .lipikit-crop-tools {
     flex-wrap: wrap;
   }
@@ -785,7 +774,6 @@
     position: absolute;
     border: 2px solid #fff;
     outline: 1px solid var(--lipikit-color-accent);
-    /* Everything that will be cut off is dimmed. */
     box-shadow: 0 0 0 100vmax rgb(10 6 20 / 0.55);
     cursor: move;
   }
@@ -910,7 +898,6 @@
     background: transparent;
     font-size: 1.15rem;
   }
-  /* A space and other characters that can't be seen are named instead. */
   .lipikit-root .lipikit-symbol[data-text] {
     font-size: 0.65em;
   }
@@ -943,7 +930,6 @@
     font-weight: 600;
   }
 
-  /* Find and replace. */
   .lipikit-find-panel {
     display: grid;
     gap: 6px;
@@ -968,7 +954,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* The text. */
   .lipikit-scroller {
     max-height: var(--lipikit-editor-max-height, 70vh);
     overflow-y: auto;
@@ -983,7 +968,6 @@
     outline: none;
   }
 
-  /* Tracked changes (the track changes plugin). */
   .lipikit-content ins[data-change] {
     background: color-mix(in srgb, var(--lipikit-mark-green) 55%, transparent);
     text-decoration: underline;
@@ -1001,7 +985,6 @@
     box-shadow: inset 3px 0 0 var(--lipikit-ink-green);
   }
 
-  /* Comments (the comments plugin): the words, and the list beside the text. */
   .lipikit-content .comment-open {
     background: color-mix(in srgb, var(--lipikit-mark-yellow) 55%, transparent);
     border-block-end: 2px solid var(--lipikit-ink-yellow);
@@ -1132,7 +1115,6 @@
     cursor: pointer;
   }
 
-  /* Other people's cursors (the collaboration plugin); each has a colour of its own. */
   .lipikit-content .collaboration-carets__caret {
     position: relative;
     margin-inline: -1px;
@@ -1154,7 +1136,6 @@
     user-select: none;
   }
 
-  /* Page view (the pages plugin): the text on a sheet of paper, with a line where pages end. */
   .lipikit-scroller:has(.lipikit-content[data-page-view]) {
     background: var(--lipikit-color-surface-sunken);
   }
@@ -1195,7 +1176,6 @@
     font-size: var(--lipikit-text-xs);
   }
 
-  /* Menus over the text. */
   .lipikit-bubble-menu {
     z-index: var(--lipikit-z-popover);
     display: flex;
@@ -1239,7 +1219,6 @@
     gap: var(--lipikit-space-2);
   }
 
-  /* Status line and notices. */
   .lipikit-status-bar {
     display: flex;
     flex-wrap: wrap;
@@ -1446,7 +1425,6 @@
     border-color: var(--lipikit-color-danger);
   }
 
-  /* Fingers need larger targets. */
   @media (pointer: coarse) {
     .lipikit-root {
       --lipikit-button-size: 44px;

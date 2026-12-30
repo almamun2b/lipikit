@@ -23,7 +23,6 @@ const make = (media?: MediaAdapter, content: string | RichDoc = '') => {
 };
 
 beforeAll(() => {
-  // A picture that has "loaded" at once.
   vi.stubGlobal(
     'Image',
     class {
@@ -41,7 +40,6 @@ afterEach(() => {
   editors = [];
 });
 
-/** Pastes a file the way the clipboard does. */
 const paste = (editor: Editor, file: File) => {
   const data = { files: [file], getData: () => '' };
   const event = Object.assign(new Event('paste'), {

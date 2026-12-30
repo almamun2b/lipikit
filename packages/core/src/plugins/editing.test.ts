@@ -44,7 +44,6 @@ afterEach(() => {
   editors = [];
 });
 
-/** What a published page holds: no `data-*` bookkeeping of the editor. */
 const STORED = [
   '<h1>Title</h1>',
   '<p class="lede">Intro</p>',
@@ -192,7 +191,6 @@ describe('blocks', () => {
     const editor = make('<p>a</p><h2>b</h2>');
     editor.commands.setTextSelection(4);
     editor.commands.keyboardShortcut('Backspace');
-    // The empty line at the end is always there to go on writing in.
     expect(editor.getHTML()).toBe('<p>a</p><p>b</p><p></p>');
   });
 

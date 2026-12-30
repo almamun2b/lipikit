@@ -21,9 +21,10 @@ export function printPage(html: string, options: PrintOptions = {}, from: Docume
   const styles = [...from.querySelectorAll('link[rel="stylesheet"], style')]
     .map(styleOf)
     .join('\n');
-  const body = (options.render?.(html) ?? html)
-    // Closed sections would print as their headings only.
-    .replace(/<details(?![^>]*\sopen)/g, '<details open');
+  const body = (options.render?.(html) ?? html).replace(
+    /<details(?![^>]*\sopen)/g,
+    '<details open',
+  );
   return [
     `<!doctype html><html lang="${escape(from.documentElement.lang || 'en')}" data-theme="light">`,
     `<head><meta charset="utf-8"><base href="${escape(from.baseURI)}">`,

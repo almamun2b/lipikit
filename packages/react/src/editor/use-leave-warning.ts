@@ -1,7 +1,6 @@
 import { storedHTML, type ContentConfig, type Editor } from '@lipikit/core';
 import { useCallback, useEffect, useRef } from 'react';
 
-/** Asks before the page is left with changes that `markSaved` was not called for. */
 export function useLeaveWarning(editor: Editor | null, content: ContentConfig, on: boolean) {
   const saved = useRef<string | null>(null);
   const markSaved = useCallback(() => {

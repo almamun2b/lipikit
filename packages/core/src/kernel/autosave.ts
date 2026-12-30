@@ -34,7 +34,6 @@ export function createAutosaver({
   delay = 1000,
   onState,
 }: Omit<AutosaveOptions, 'key'> & {
-  /** The text now, or null when there is no editor any more. */
   read: () => Text | null;
   store: DraftStore;
   onState?: (state: SaveState) => void;
@@ -66,7 +65,6 @@ export function createAutosaver({
         onState?.('saved');
       })
       .catch((error: unknown) => {
-        // The draft stays, and the next change tries again.
         console.warn('Lipikit: saving failed.', error);
         onState?.('failed');
       })

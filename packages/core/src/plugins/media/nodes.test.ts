@@ -10,7 +10,6 @@ afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy();
 });
 
-/** What the editor keeps of `content`. */
 function kept(content: string | RichDoc, options: LipikitOptions = {}) {
   const kit = createKit(options);
   const editor = createLipikitEditor({ kit, content, element: document.createElement('div') });

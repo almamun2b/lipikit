@@ -38,14 +38,12 @@ async function full(props: LipikitEditorProps) {
   return { ...view, ...it };
 }
 
-/** Draws again after every change of the text, as the menus do. */
 function Live({ children }: { children: () => ReactNode }) {
   const { editor } = useLipikit();
   useEditorVersion(editor);
   return children();
 }
 
-/** One part of the editor, without the menu that would hold it. */
 async function part(draw: () => ReactNode, props: Omit<LipikitRootProps, 'children'>) {
   const it = handle();
   const view = render(
@@ -100,7 +98,6 @@ describe('windows', () => {
     expect(first!.getAttribute('aria-pressed')).toBe('false');
     const list = within(dialog).getByRole('group', { name: second!.textContent! });
     const squares = within(list).getAllByRole('button');
-    // One stop for Tab.
     expect(squares.filter((square) => square.tabIndex === 0)).toHaveLength(1);
     act(() => squares[0]!.focus());
     await user.keyboard('{ArrowRight}');
@@ -161,7 +158,6 @@ describe('controls', () => {
     );
     await user.clear(value);
     await user.type(value, '#101010');
-    // Typing stays in the field.
     expect(document.activeElement).toBe(value);
     expect(screen.getByText(/hard to read/i).textContent).toContain('dark');
     await user.keyboard('{Enter}');
@@ -250,7 +246,6 @@ describe('controls of the selected block', () => {
       editor().commands.setTextSelection(1);
     });
     const select = inPart().getByRole<HTMLSelectElement>('combobox', { name: 'Code language' });
-    // One it doesn't know stays listed.
     expect(select.value).toBe('cobol');
     await user.selectOptions(select, 'javascript');
     await waitFor(() => expect(html()).toContain('language-javascript'));
@@ -276,7 +271,6 @@ describe('controls of the selected block', () => {
     await waitFor(() => expect(html()).toContain('<figcaption>Note</figcaption>'));
     expect(html()).toContain('alt="ABC"');
 
-    // Locked: the other side follows.
     await user.clear(field('Width in pixels'));
     await user.type(field('Width in pixels'), '300');
     await waitFor(() => expect(html()).toContain('height="150"'));
@@ -288,7 +282,6 @@ describe('controls of the selected block', () => {
     await user.click(inPart().getByRole('button', { name: 'Original size' }));
     await waitFor(() => expect(html()).not.toContain('width='));
 
-    // Emptied and left, the address comes back.
     await user.clear(field('Image link'));
     await user.tab();
     expect((field('Image link') as HTMLInputElement).value).toBe('/a.png');

@@ -33,7 +33,6 @@ const MESSAGES = {
   },
 };
 
-/** The formula that is selected, if one of this kind is. */
 function selected({ editor }: ToolContext, kind: Kind) {
   const { selection } = editor.state;
   return selection instanceof NodeSelection && selection.node.type.name === kind
@@ -112,7 +111,6 @@ export function math(options: MathOptions = {}): LipikitPlugin {
           })
           .configure({
             katexOptions: { ...settings, displayMode: kind === 'blockMath' },
-            // A click on a formula changes it, while the text can be changed.
             onClick: (node, pos) => {
               if (owner?.editor.isEditable)
                 open(owner, kind, { latex: String(node.attrs.latex), pos });

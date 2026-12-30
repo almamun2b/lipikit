@@ -6,10 +6,6 @@ import { Icon } from '../icons';
 import { isEnter } from '../ui/keys';
 import { Menu, MenuItem } from '../ui/menu';
 
-/**
- * Type a size and press Enter, step with the arrow keys, or pick a preset. It always shows the
- * size at the cursor; "Default" takes the set size off again.
- */
 export function FontSizeControl() {
   const { kit, editor, t, cx } = useLipikit();
   const { content } = kit;
@@ -27,7 +23,6 @@ export function FontSizeControl() {
     if (!draft.trim()) apply(null);
     else if (!Number.isNaN(size)) apply(size);
   };
-  /** What text without a size of its own is drawn in. */
   const base = () =>
     Math.round(Number.parseFloat(getComputedStyle(editor.view.dom).fontSize)) || 16;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

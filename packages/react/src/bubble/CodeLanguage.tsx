@@ -1,6 +1,5 @@
 import { useLipikit } from '../editor/context';
 
-/** Which language the code block under the cursor is coloured as. */
 export function CodeLanguage() {
   const { editor, kit, t, cx } = useLipikit();
   const value = String(editor.getAttributes('codeBlock').language ?? '');
@@ -24,7 +23,6 @@ export function CodeLanguage() {
           {language.label}
         </option>
       ))}
-      {/* A language of a pasted or older text stays as it is. */}
       {value && !known ? <option value={value}>{value}</option> : null}
     </select>
   );

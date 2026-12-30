@@ -13,7 +13,6 @@ import {
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
 
-/** The parts live inside an editor: it gives them their words, icons and tokens. */
 const Frame = ({ children }: { children: ReactNode }) => (
   <LipikitRoot label="Parts">
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', padding: '1rem' }}>

@@ -13,13 +13,11 @@ const SMALLEST = 40;
 declare module '@tiptap/core' {
   interface Storage {
     mediaResize: {
-      /** Width and height change together. The size fields and the grips share it. */
       locked: boolean;
     };
   }
 }
 
-/** A frame around the media with a grip on each corner and side. */
 function createFrame(title: string) {
   const frame = document.createElement('div');
   frame.className = 'lipikit-resize';
@@ -87,7 +85,6 @@ function resizeView(view: EditorView, isLocked: () => boolean, title: string) {
     frame.style.top = `${box.top - origin.top}px`;
     frame.style.width = `${box.width}px`;
     frame.style.height = `${box.height}px`;
-    // On something small the side grips would cover the corners.
     frame.dataset.narrow = String(box.width < 72);
     frame.dataset.low = String(box.height < 72);
   };
@@ -142,7 +139,6 @@ function resizeView(view: EditorView, isLocked: () => boolean, title: string) {
     const before = element.style.cssText;
     const { width, height } = element.getBoundingClientRect();
     const how = {
-      // The lock belongs to the block whose menu shows it.
       locked: !audio && (at !== selected() || isLocked()),
       centred: !node?.attrs.align,
       most: element.parentElement?.clientWidth ?? width,
@@ -200,7 +196,6 @@ function resizeView(view: EditorView, isLocked: () => boolean, title: string) {
   frame.addEventListener('pointerdown', press);
 
   return {
-    // An edit or a new selection can move, redraw or remove the block.
     update: () => {
       if (!dragging) show(selected());
     },
@@ -213,7 +208,6 @@ function resizeView(view: EditorView, isLocked: () => boolean, title: string) {
   };
 }
 
-/** Resizes pictures, videos and players by dragging a corner or a side. */
 export const MediaResize = Extension.create<{ title: string }>({
   name: 'mediaResize',
   addOptions: () => ({ title: 'Drag to resize' }),

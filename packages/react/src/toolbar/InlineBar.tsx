@@ -6,7 +6,6 @@ import { useLipikit } from '../editor/context';
 /** Long enough for the focus to pass from a window back to the text, in ms. */
 const LEAVING = 120;
 
-/** The bar of an inline editor: over the text, and only while the editor is in use. */
 export function InlineBar({ children }: { children: ReactNode }) {
   const { rootElement, fullscreen, cx } = useLipikit();
   const [open, setOpen] = useState(false);
@@ -19,7 +18,6 @@ export function InlineBar({ children }: { children: ReactNode }) {
     middleware: [
       offset(8),
       flip({ padding: 8, crossAxis: false, fallbackStrategy: 'initialPlacement' }),
-      // Stays in view while a long text is scrolled.
       shift({ padding: 8, crossAxis: true }),
       size({
         padding: 8,

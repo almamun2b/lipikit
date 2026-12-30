@@ -2,7 +2,6 @@ import { FontFamily } from '@tiptap/extension-text-style';
 
 import { fontOf, type ContentConfig } from '../../content';
 
-/** Only fonts the content rules allow: one pasted from another page is left behind. */
 export const fontFamily = (content: ContentConfig) =>
   FontFamily.extend({
     addGlobalAttributes() {
