@@ -112,6 +112,21 @@ test('a block is dragged by its grip to another place', async ({ page, isMobile 
   await storedIs(page, '<p>Third</p><p>First</p><p>Second</p>');
 });
 
+test('the grip is where the line begins, also from right to left', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'the grip is for the mouse');
+  for (const [query, side] of [
+    ['', 'left'],
+    ['?dir=rtl', 'right'],
+  ] as const) {
+    await begin(page, '<p>First</p>', query);
+    await text(page).locator('p').first().hover();
+    const grip = (await page.locator('[data-part="drag-handle"]').boundingBox())!;
+    const line = (await text(page).boundingBox())!;
+    const middle = grip.x + grip.width / 2 - line.x;
+    expect(side === 'left' ? middle : line.width - middle, side).toBeLessThan(24);
+  }
+});
+
 test('spell check can be turned off, and stays off', async ({ page }) => {
   await begin(page, '<p>Hello</p>');
   await expect(text(page)).toHaveAttribute('spellcheck', 'true');

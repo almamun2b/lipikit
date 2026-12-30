@@ -245,7 +245,7 @@
 
   :where([data-lipikit]) .lipikit-drag-handle {
     position: absolute;
-    left: 2px;
+    inset-inline-start: 2px;
     display: grid;
     place-items: center;
     width: 16px;

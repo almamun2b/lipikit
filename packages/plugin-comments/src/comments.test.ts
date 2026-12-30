@@ -21,7 +21,11 @@ afterEach(() => {
 
 const settled = () => new Promise((done) => setTimeout(done, 20));
 
-async function setup(store: CommentStore = memoryCommentStore(), content = '<p>Some words</p>') {
+async function setup(
+  store: CommentStore = memoryCommentStore(),
+  content = '<p>Some words</p>',
+  ready = true,
+) {
   const openDialog = vi.fn();
   const notify = vi.fn();
   const kit = createKit({ plugins: [comments({ store, user: { name: 'Ana' } })] });
@@ -30,7 +34,7 @@ async function setup(store: CommentStore = memoryCommentStore(), content = '<p>S
   const editor = createLipikitEditor({ kit, content, element });
   connectUi(editor, { ...headlessBridge(), openDialog, notify });
   editors.push(editor);
-  await settled();
+  if (ready) await settled();
   const run = (id: string) => kit.toolState(id, editor)!.run();
   const panel = () => document.querySelector('.lipikit-comments');
   const press = (label: string) => {
@@ -112,10 +116,18 @@ describe('comments', () => {
     expect(panel()).toBeNull();
   });
 
+  it('keeps a comment made before the editor says it is ready', async () => {
+    const all = await setup(undefined, undefined, false);
+    await comment(all, 'Early');
+    expect(await all.store.list()).toHaveLength(1);
+    expect(all.panel()).not.toBeNull();
+  });
+
   it('says when the words of a thread are gone, or the store fails', async () => {
     const all = await setup();
     const { editor, panel, notify, press, store } = all;
     await comment(all, 'About these');
+    expect(panel()).not.toBeNull();
     editor.commands.setContent('<p>New</p>');
     await vi.waitFor(() => expect(panel()?.textContent).toContain('were removed'));
 

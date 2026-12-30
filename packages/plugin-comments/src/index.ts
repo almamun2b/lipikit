@@ -248,8 +248,14 @@ export function comments({
   whileReadOnly = false,
 }: CommentsOptions = {}): LipikitPlugin {
   const kept = store ?? memoryCommentStore();
+  const makers = new WeakMap<Editor, () => ReturnType<typeof createController>>();
   const controllers = new WeakMap<Editor, ReturnType<typeof createController>>();
-  const of = ({ editor }: ToolContext) => controllers.get(editor);
+  // Made when first needed: `create` comes a moment after the editor can already be used.
+  const of = ({ editor }: Pick<ToolContext, 'editor'>) => {
+    const made = controllers.get(editor) ?? makers.get(editor)?.();
+    if (made) controllers.set(editor, made);
+    return made;
+  };
   const canWrite = (editor: Editor) => editor.isEditable || whileReadOnly;
 
   const add = (
@@ -306,12 +312,14 @@ export function comments({
       Extension.create({
         name: 'commentThreads',
         addProseMirrorPlugins: () => [highlightPlugin()],
-        onCreate() {
+        onBeforeCreate() {
           const { editor } = this;
-          controllers.set(
-            editor,
+          makers.set(editor, () =>
             createController(editor, kept, user?.name ?? '', () => canWrite(editor), t, locale),
           );
+        },
+        onCreate() {
+          of(this);
         },
         onSelectionUpdate() {
           controllers.get(this.editor)?.follow();
