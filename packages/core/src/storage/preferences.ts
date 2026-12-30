@@ -1,4 +1,4 @@
-import type { Adapters } from './types';
+import type { Adapters } from '../kernel/types';
 
 /** A per-user preference: kept by your `storage` adapter, else in this browser. */
 export function readPreference(storage: Adapters['storage'], key: string): string | null {

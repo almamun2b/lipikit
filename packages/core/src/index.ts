@@ -1,15 +1,15 @@
 export * from './content';
-export * from './kernel/autosave';
+export * from './storage/autosave';
 export { findByBlock } from './kernel/by-block';
 export { downloadFile } from './kernel/download';
 export * from './i18n';
 export * from './kernel/context';
 export * from './kernel/define';
-export * from './kernel/drafts';
+export * from './storage/drafts';
 export * from './kernel/kit';
 export * from './kernel/output';
 export * from './kernel/counts';
-export * from './kernel/preferences';
+export * from './storage/preferences';
 export * from './kernel/resolve';
 export { ariaKeys, isMac, keysLabel, matchesShortcut } from './kernel/shortcuts';
 export * from './kernel/toolbar';

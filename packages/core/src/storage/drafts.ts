@@ -1,6 +1,6 @@
 import type { RichDoc } from '../content';
 
-import type { Adapters } from './types';
+import type { Adapters } from '../kernel/types';
 
 export interface Draft {
   html: string;

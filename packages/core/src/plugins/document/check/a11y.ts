@@ -1,4 +1,4 @@
-import { hardToRead, type ThemeBackgrounds } from '../../content';
+import { hardToRead, type ThemeBackgrounds } from '../../../content';
 
 /** The part of an editor document the check reads. */
 export interface CheckNode {

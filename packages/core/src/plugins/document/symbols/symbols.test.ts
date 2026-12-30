@@ -16,6 +16,13 @@ describe('characters and emoji', () => {
     expect(codeOf('৳')).toBe('U+09F3');
   });
 
+  it('finds symbols by their words', async () => {
+    const groups = await loadSymbols.characters();
+    expect(searchSymbols(groups, 'euro').map((item) => item.char)).toContain('€');
+    expect(codeOf('€')).toBe('U+20AC');
+    expect((await loadSymbols.emoji()).length).toBeGreaterThan(5);
+  });
+
   it('remembers the ones used lately, newest first and once', () => {
     rememberSymbol(undefined, 'emoji', 'a');
     rememberSymbol(undefined, 'emoji', 'b');
