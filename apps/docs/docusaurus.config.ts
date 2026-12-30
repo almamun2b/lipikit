@@ -2,6 +2,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 import { themes } from 'prism-react-renderer';
 
+import { codeFromFile } from './code-from-file.ts';
 import { DESCRIPTION, KEYWORDS, REPO, SITE, TITLE } from './seo.ts';
 
 const url = process.env.DOCS_URL ?? 'https://almamun2b.github.io';
@@ -63,6 +64,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
+          beforeDefaultRemarkPlugins: [codeFromFile],
           editUrl: `${REPO}/edit/main/apps/docs/`,
           showLastUpdateTime: true,
         },

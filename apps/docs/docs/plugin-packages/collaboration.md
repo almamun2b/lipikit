@@ -22,9 +22,9 @@ import { WebsocketProvider } from 'y-websocket';
 import * as Y from 'yjs';
 
 function connect(room: string, name: string) {
-  const document = new Y.Doc();
-  const provider = new WebsocketProvider('wss://your.server', room, document);
-  return [collaboration({ document, provider, user: { name } })];
+  const shared = new Y.Doc();
+  const provider = new WebsocketProvider('wss://your.server', room, shared);
+  return [collaboration({ document: shared, provider, user: { name } })];
 }
 
 export function Write() {
@@ -68,7 +68,7 @@ provider reports it, whether you are connected. Place it yourself with `people` 
 ```ts
 import { tabsProvider } from '@lipikit/plugin-collaboration/tabs';
 
-const provider = tabsProvider(document, 'demo');
+const provider = tabsProvider(shared, 'demo');
 ```
 
 It shares the document between tabs of one browser.
@@ -79,5 +79,5 @@ It shares the document between tabs of one browser.
 import { sharedCommentStore } from '@lipikit/plugin-collaboration';
 import { comments } from '@lipikit/plugin-comments';
 
-comments({ store: sharedCommentStore(document), user: { name: 'Ana' } });
+comments({ store: sharedCommentStore(shared), user: { name: 'Ana' } });
 ```

@@ -91,6 +91,7 @@ export function useTextEditor(
       editable,
       autofocus: autoFocus,
       immediatelyRender: false,
+      injectCSS: false,
       shouldRerenderOnTransaction: false,
       editorProps: { attributes: attributes() },
       onUpdate: ({ editor: current }) => {

@@ -34,6 +34,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:coverage
       - run: pnpm build
+      - run: pnpm docs:samples
       - run: pnpm check:packages
       - run: pnpm api:check
       - run: pnpm size

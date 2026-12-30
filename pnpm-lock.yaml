@@ -206,6 +206,9 @@ importers:
       docusaurus-plugin-typedoc:
         specifier: ^1.4.3
         version: 1.4.3(typedoc-plugin-markdown@4.14.2(typedoc@0.28.20(typescript@6.0.3)))(typedoc@0.28.20(typescript@6.0.3))
+      lipikit:
+        specifier: workspace:*
+        version: link:../../packages/lipikit
       typedoc:
         specifier: ^0.28.20
         version: 0.28.20(typescript@6.0.3)

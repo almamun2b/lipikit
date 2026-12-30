@@ -41,4 +41,7 @@ export default function Page() {
 }
 ```
 
+[`examples/next`](https://github.com/almamun2b/lipikit/tree/main/examples/next) is a whole app: it also has an upload
+route, a block of its own and the rule for that block on the server.
+
 For pages that only show text, import the small `lipikit/content.css` instead of the editor styles.

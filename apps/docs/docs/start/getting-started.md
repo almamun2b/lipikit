@@ -49,5 +49,7 @@ A preset is a ready-made toolbar. All presets read and write the same documents.
 
 - [Build your own toolbar](../customise/toolbar.md)
 - [Match your brand](../customise/theming.md)
+- [Add a button of your own](../customise/recipes.md)
+- [Coming from TinyMCE?](./from-tinymce.md)
 - [Clean the HTML on your server](../guides/saving-and-showing.md) — always do this before you show text
   that came from a browser.

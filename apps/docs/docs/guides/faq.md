@@ -28,6 +28,10 @@ in a layer, or narrow them so they skip `.lipikit-root`.
 The editor and the sanitizer need the same `content` object, and markup from your own extensions
 needs the sanitizer's `extend` option.
 
+### Something doesn't work
+
+See [Troubleshooting](./troubleshooting.md).
+
 ### Where do I report a bug or a security problem?
 
 Bugs: [GitHub issues](https://github.com/almamun2b/lipikit/issues). Security problems: see

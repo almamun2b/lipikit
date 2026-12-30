@@ -10,6 +10,8 @@ Clean the HTML on your server before you store or show it. A request can carry a
 the editor would have written.
 :::
 
+The whole picture, with a Content Security Policy and uploads, is in [Security](./security.md).
+
 ## Clean it
 
 ```ts

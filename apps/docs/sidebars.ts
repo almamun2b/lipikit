@@ -5,6 +5,7 @@ const sidebars: SidebarsConfig = {
     'start/introduction',
     'start/getting-started',
     'start/features',
+    'start/from-tinymce',
     {
       type: 'category',
       label: 'Frameworks',
@@ -22,6 +23,8 @@ const sidebars: SidebarsConfig = {
         'customise/content-rules',
         'customise/languages',
         'customise/plugins',
+        'customise/recipes',
+        'customise/build-a-feature',
       ],
     },
     {
@@ -45,10 +48,12 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         'guides/saving-and-showing',
+        'guides/security',
         'guides/media',
         'guides/writing-tools',
         'guides/long-documents',
         'guides/accessibility',
+        'guides/troubleshooting',
         'guides/faq',
       ],
     },

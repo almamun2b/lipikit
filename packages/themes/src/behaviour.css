@@ -15,8 +15,21 @@
     outline: none;
     font-variant-ligatures: none;
   }
-  :where([data-lipikit]) .ProseMirror pre {
+  :where([data-lipikit]) .ProseMirror :where([contenteditable='false']) {
+    white-space: normal;
+  }
+  :where([data-lipikit])
+    .ProseMirror
+    :where([contenteditable='false'] [contenteditable='true'], pre) {
     white-space: pre-wrap;
+  }
+  /* ProseMirror puts these beside a block so the cursor can stand there. */
+  :where([data-lipikit]) img.ProseMirror-separator {
+    display: inline !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
   }
   :where([data-lipikit]) .ProseMirror-hideselection ::selection {
     background: transparent;

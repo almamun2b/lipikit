@@ -5,7 +5,9 @@ description: 'Write your own tools, buttons, windows and TipTap extensions for t
 keywords: [editor plugins, custom toolbar button, TipTap extension]
 ---
 
-Every built-in feature is a plugin, written with the same API as yours.
+Every built-in feature is a plugin, written with the same API as yours. This page explains the parts. To
+copy something that works, see the [recipes](./recipes.md); to build a whole block step by step, see
+[Build your own feature](./build-a-feature.md).
 
 ## A tool
 
@@ -41,10 +43,10 @@ built-in one replaces it.
 
 ## A plugin
 
-A plugin can bring TipTap extensions, tools, blocks for the `/` menu and messages:
+A plugin can bring TipTap extensions, tools, blocks for the `/` menu and messages. `Node`, `Mark`,
+`Extension` and `mergeAttributes` come from `lipikit/core`:
 
 ```ts
-import { Node } from '@tiptap/core';
 import { definePlugin } from 'lipikit';
 
 export const signature = definePlugin({
@@ -57,11 +59,18 @@ export const signature = definePlugin({
       label: 'block.signature',
       keywords: 'sign name',
       icon: 'link',
-      run: ({ editor }) => editor.commands.insertContent('<p>— </p>'),
+      run: ({ editor }, range) => {
+        // `range` is the typed "/signature". Without this it would stay in the text.
+        const chain = editor.chain().focus();
+        if (range) chain.deleteRange(range);
+        chain.insertContent({ type: 'signature' }).run();
+      },
     },
   ],
 });
 ```
+
+A message `node.<name>` is what the status line calls your block, here `node.signature`.
 
 If your extension writes its own tags or attributes, also allow them on the server with the
 sanitizer's `extend` option, or they are removed when you clean the HTML.
@@ -135,6 +144,52 @@ design of your own. What a user typed is text, so insert it as a text node like 
 To add an option to a button that exists already, use
 [`toolOptions`](./toolbar.md#options-of-your-own). For pictures, see
 [Your media library](../guides/media.md#your-media-library).
+
+## Selected cells
+
+With several cells of a table selected, `selection.from` and `to` hold only one of them. `selectedRanges` from
+`lipikit/core` gives every part, so your command changes all cells:
+
+```ts
+import { defineTool } from 'lipikit';
+import { selectedRanges } from 'lipikit/core';
+
+const shout = defineTool({
+  id: 'shout',
+  label: 'Shout',
+  icon: 'case',
+  run: ({ editor }) => {
+    const { tr, selection, doc, schema } = editor.state;
+    // From the end, so earlier places stay right.
+    for (const { from, to } of [...selectedRanges(selection)].reverse()) {
+      const text = doc.textBetween(from, to);
+      if (text) tr.replaceWith(from, to, schema.text(text.toUpperCase()));
+    }
+    editor.view.dispatch(tr);
+  },
+});
+```
+
+For dates, `dateFormat(locale, options)` from `lipikit/core` works like `Intl.DateTimeFormat`, and doesn't fail
+on a language name of your own.
+
+## Options of a plugin
+
+Make a plugin with a function when it has options. A new editor is made only when the names of the plugins
+change, or their `key`. Put in `key` what the extensions depend on:
+
+```ts
+import { definePlugin } from 'lipikit';
+
+export const rating = ({ stars = 5 } = {}) =>
+  definePlugin({
+    name: 'rating',
+    key: String(stars),
+    extensions: () => [ratingNode(stars)],
+  });
+```
+
+Leave out what may change while someone writes, such as a file name: a new editor forgets the undo history.
 
 ## Something in the line under the text
 

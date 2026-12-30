@@ -350,7 +350,8 @@ export interface CreateEditorOptions extends Partial<Omit<EditorOptions, 'extens
 export function createLipikitEditor({ kit = createKit(), ...options }: CreateEditorOptions = {}) {
   // Content given to a shared text would be added to it again by everyone who opens it.
   if (kit.shared) delete options.content;
-  return new Editor({ ...options, extensions: kit.createExtensions() });
+  // `behaviour.css` has these styles. TipTap's own copy would win over it, black cursor and all.
+  return new Editor({ injectCSS: false, ...options, extensions: kit.createExtensions() });
 }
 
 export { toKeymap };

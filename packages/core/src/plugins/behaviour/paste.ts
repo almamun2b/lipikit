@@ -2,6 +2,8 @@ import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
+import { inlineStyle } from '../../kernel/inline-style';
+
 import { cleanOfficeHtml, isOfficeHtml } from './office';
 
 const FOREIGN = ['color', 'background', 'background-color', 'line-height'];
@@ -14,7 +16,8 @@ export function dropForeignStyles(html: string) {
   if (html.includes('data-pm-slice')) return html;
   const doc = new DOMParser().parseFromString(html, 'text/html');
   for (const element of doc.querySelectorAll<HTMLElement>('[style]')) {
-    for (const name of FOREIGN) element.style.removeProperty(name);
+    const style = inlineStyle(element);
+    for (const name of FOREIGN) style.removeProperty(name);
     if (!element.getAttribute('style')) element.removeAttribute('style');
   }
   return doc.body.innerHTML;

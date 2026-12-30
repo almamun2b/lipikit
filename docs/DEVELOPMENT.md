@@ -48,6 +48,7 @@ something you see, search for its text in `packages/core/src/i18n/en.ts` and the
 | ------------------------------------ | --------------------------------------------------------------------- |
 | `pnpm dev`                           | the playground                                                        |
 | `pnpm test`, `pnpm test:watch`       | unit and component tests (Vitest)                                     |
+| `pnpm docs:samples`                  | type-checks the code in the guides and READMEs                        |
 | `pnpm bench`                         | how long one letter takes in a long text (build the playground first) |
 | `pnpm test:e2e`                      | browser tests (Playwright)                                            |
 | `pnpm build`                         | all packages, apps and examples; unchanged ones come from a cache     |
