@@ -1714,6 +1714,12 @@ export interface Template {
 // @public
 export const templates: (items: readonly Template[]) => LipikitPlugin;
 
+// @public
+export function textCounts(editor: Editor): {
+    words: number;
+    characters: number;
+};
+
 // @public (undocumented)
 export type TextDir = 'ltr' | 'rtl';
 

@@ -117,8 +117,8 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 ## 0.5 → 1.0
 
-| Feature                                                                  | Status | Proven by                         |
-| ------------------------------------------------------------------------ | ------ | --------------------------------- |
-| Track changes: suggest, accept, reject (`@lipikit/plugin-track-changes`) | ✅     | `track.test`; e2e `together.spec` |
-| Performance with very long documents                                     | ⬜     |                                   |
-| Stable API (1.0)                                                         | ⬜     |                                   |
+| Feature                                                                   | Status | Proven by                                                                |
+| ------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------ |
+| Track changes: suggest, accept, reject (`@lipikit/plugin-track-changes`)  | ✅     | `track.test`; e2e `together.spec`                                        |
+| Typing stays quick in long documents (work is done for the changed block) | ✅     | `counts.test`, `output.test`; timed by hand in Chromium, 2000 paragraphs |
+| Stable API (1.0)                                                          | ⬜     |                                                                          |

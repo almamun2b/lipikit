@@ -2,6 +2,7 @@ import type { Node } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state';
 
 import { slugOf, uniqueId } from '../../content';
+import { findByBlock } from '../../kernel/by-block';
 
 import type { NoteItem, TocItem } from './nodes';
 
@@ -10,6 +11,9 @@ interface Found {
   node: Node;
 }
 
+const NAMES = new Set(['heading', 'toc', 'footnote', 'footnotes']);
+const made = findByBlock((node) => NAMES.has(node.type.name));
+
 const collect = (doc: Node) => {
   const found: Record<'heading' | 'toc' | 'footnote' | 'footnotes', Found[]> = {
     heading: [],
@@ -17,10 +21,7 @@ const collect = (doc: Node) => {
     footnote: [],
     footnotes: [],
   };
-  doc.descendants((node, pos) => {
-    const list = found[node.type.name as keyof typeof found] as Found[] | undefined;
-    list?.push({ node, pos });
-  });
+  for (const each of made(doc)) found[each.node.type.name as keyof typeof found].push(each);
   return found;
 };
 

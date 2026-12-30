@@ -195,18 +195,27 @@ export function LipikitRoot(props: LipikitRootProps) {
     ...(props['aria-describedby'] ? { 'aria-describedby': props['aria-describedby'] } : {}),
   });
 
-  const editor = useEditor(
-    {
-      extensions,
+  // What a new editor starts with, worked out once for each: not after every key.
+  const initial = useMemo(
+    () =>
       // A shared text comes from the shared document, never from here.
-      ...(kit.shared
+      kit.shared
         ? {}
         : {
             content:
               previous.current && !previous.current.isDestroyed
                 ? storedJSON(content, previous.current)
                 : (value ?? defaultValue ?? ''),
-          }),
+          },
+    // Later values reach the editor through the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [kit],
+  );
+
+  const editor = useEditor(
+    {
+      extensions,
+      ...initial,
       editable,
       autofocus: autoFocus,
       immediatelyRender: false,

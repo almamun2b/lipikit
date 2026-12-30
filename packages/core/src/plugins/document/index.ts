@@ -1,3 +1,4 @@
+import { findByBlock } from '../../kernel/by-block';
 import { definePlugin } from '../../kernel/define';
 import type { Tool, UiFlag } from '../../kernel/types';
 import { isBusy } from '../media/element';
@@ -35,14 +36,9 @@ const flagTool = (
 });
 
 /** A picture or video is being fetched or sent. */
-const isUploading: NonNullable<Tool['isDisabled']> = ({ editor }) => {
-  let found = false;
-  editor.state.doc.descendants((node) => {
-    if (isBusy(node.attrs)) found = true;
-    return !found && !node.isTextblock;
-  });
-  return found;
-};
+const busy = findByBlock((node) => isBusy(node.attrs));
+const isUploading: NonNullable<Tool['isDisabled']> = ({ editor }) =>
+  busy(editor.state.doc).length > 0;
 
 /** Tools for the whole document rather than a piece of it. */
 export const documentPlugin = definePlugin({

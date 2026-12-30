@@ -6,6 +6,7 @@ export * from './kernel/define';
 export * from './kernel/drafts';
 export * from './kernel/kit';
 export * from './kernel/output';
+export * from './kernel/counts';
 export * from './kernel/preferences';
 export * from './kernel/resolve';
 export { ariaKeys, isMac, keysLabel, matchesShortcut } from './kernel/shortcuts';

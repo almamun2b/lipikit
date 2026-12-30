@@ -3,6 +3,7 @@ import type { Node } from '@tiptap/pm/model';
 
 import { mediaKindOf, type ContentConfig } from '../../content';
 import type { Translate } from '../../i18n/translate';
+import { findByBlock } from '../../kernel/by-block';
 import type { MediaAdapter, MediaItem } from '../../kernel/types';
 
 import { FILE_NODES } from './element';
@@ -48,6 +49,11 @@ export interface UploaderOptions {
   shared?: boolean;
 }
 
+/** The blocks with a file on its way. Looked for after every change, so block by block. */
+const waitingBlocks = findByBlock(
+  (node) => FILE_NODES.includes(node.type.name) && Boolean(text(node, 'pending')),
+);
+
 /** Keeps the blocks whose file is not stored yet in step with their files, and sends them. */
 export function createUploader(options: UploaderOptions) {
   const { editor, content, t, files, upload, shared = false } = options;
@@ -59,12 +65,12 @@ export function createUploader(options: UploaderOptions) {
   const patch = (change: (id: string, node: Node) => Attrs | null) => {
     if (editor.isDestroyed) return;
     const { tr } = editor.state;
-    editor.state.doc.descendants((node, pos) => {
-      const id = FILE_NODES.includes(node.type.name) ? text(node, 'pending') : '';
-      if (!id || (shared && !isOwnId(id))) return;
+    for (const { node, pos } of waitingBlocks(editor.state.doc)) {
+      const id = text(node, 'pending');
+      if (shared && !isOwnId(id)) continue;
       for (const [name, value] of Object.entries(change(id, node) ?? {}))
         if (name in node.attrs && node.attrs[name] !== value) tr.setNodeAttribute(pos, name, value);
-    });
+    }
     if (tr.docChanged) editor.view.dispatch(tr.setMeta('addToHistory', false));
   };
   const patchOne = (id: string, attrs: Attrs) => {

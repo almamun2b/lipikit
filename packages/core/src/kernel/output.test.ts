@@ -53,4 +53,15 @@ describe('stored output', () => {
     });
     expect(storedHTML(kit.content, editor)).toBe('<p>big</p>');
   });
+
+  it('writes the whole text after a change to one part of it', () => {
+    const editor = editorWith('<h2>Title</h2><p>one</p><p>two</p>');
+    const first = storedHTML(kit.content, editor);
+    editor.commands.insertContentAt(8, 'a ');
+    expect(storedHTML(kit.content, editor)).toBe(first.replace('<p>one', '<p>a one'));
+    editor.commands.undo();
+    expect(storedHTML(kit.content, editor)).toBe(first);
+    editor.commands.setContent('<p style="text-align: center"></p>');
+    expect(storedHTML(kit.content, editor)).toBe('');
+  });
 });

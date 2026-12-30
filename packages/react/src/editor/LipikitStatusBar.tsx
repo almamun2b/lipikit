@@ -1,4 +1,4 @@
-import { elementPath, isPainting } from '@lipikit/core';
+import { elementPath, isPainting, textCounts } from '@lipikit/core';
 import { Fragment, type ReactNode } from 'react';
 
 import { useLipikit } from './context';
@@ -43,8 +43,7 @@ export function LipikitStatusBar({ items = {} }: { items?: StatusItems }) {
   useEditorVersion(editor);
   const names = kit.statusBar.split(/\s+/).filter(Boolean);
   if (!names.length) return null;
-  const words = editor.storage.characterCount.words() as number;
-  const characters = editor.storage.characterCount.characters() as number;
+  const { words, characters } = textCounts(editor);
   const limit = kit.content.limits.characters;
 
   const count = (name: string): ReactNode => {
