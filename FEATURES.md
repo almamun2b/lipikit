@@ -58,6 +58,7 @@ its name begins with.
 | Paste and drop files; upload now or on save                              | ✅     | paste, on save: `uploads.test`; drop: e2e                              |
 | Resize (corners, sides, fields, lock), align, caption, alt text, replace | ✅     | `bubble.test`; e2e `a picture is sized…`                               |
 | A picture can be marked as decoration only                               | ✅     | `bubble.test`, server tests; accessibility check                       |
+| Three uploads at a time; cancelled when the block is removed             | ✅     | `uploads.test`                                                         |
 | Image crop, rotate and mirror                                            | ✅     | `image-edit.test`; e2e `a picture is cropped…`                         |
 
 ## Long documents
@@ -133,4 +134,6 @@ its name begins with.
 | `<lipikit-editor>` custom element and CDN bundle                           | ✅     | `element.test`; e2e `element.spec`           |
 | One-install `lipikit` package                                              | ✅     | `pnpm smoke`                                 |
 | Examples: Vite, Next.js, Vue, plain HTML                                   | ✅     | e2e `examples.spec`, `vue.spec`              |
+| Recipes for your own tools, windows and blocks (`examples/custom-tools`)   | ✅     | `product-card.test`; e2e `custom-tools.spec` |
+| Works under a policy that forbids inline styles (CSP)                      | ✅     | e2e `security-policy.spec`                   |
 | Stable API (1.0)                                                           | ⬜     |                                              |
