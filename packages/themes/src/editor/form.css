@@ -1,0 +1,118 @@
+@layer lipikit.components {
+  .lipikit-form {
+    display: grid;
+    gap: var(--lipikit-space-3);
+    min-width: 0;
+  }
+  .lipikit-field {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+  }
+  .lipikit-label {
+    font-weight: 500;
+  }
+  .lipikit-input-box,
+  .lipikit-native-select,
+  .lipikit-source,
+  .lipikit-textarea,
+  .lipikit-form-html {
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-md);
+    background: var(--lipikit-color-surface);
+  }
+  .lipikit-input-box {
+    display: flex;
+    align-items: center;
+  }
+  .lipikit-input-box:focus-within {
+    border-color: var(--lipikit-color-accent);
+    box-shadow: 0 0 0 3px var(--lipikit-color-selection);
+  }
+  .lipikit-input-box:has([aria-invalid='true']) {
+    border-color: var(--lipikit-color-danger);
+  }
+  .lipikit-input-before {
+    padding-inline-start: 8px;
+    color: var(--lipikit-color-text-muted);
+    font-size: var(--lipikit-text-xs);
+  }
+  .lipikit-root .lipikit-input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    outline: none;
+  }
+  .lipikit-native-select {
+    height: 32px;
+    max-width: 100%;
+    padding-inline: 8px;
+  }
+  .lipikit-native-select option {
+    background: var(--lipikit-color-surface);
+    color: var(--lipikit-color-text);
+  }
+  .lipikit-hint {
+    color: var(--lipikit-color-text-muted);
+    font-size: var(--lipikit-text-xs);
+  }
+  .lipikit-error {
+    color: var(--lipikit-color-danger);
+    font-size: var(--lipikit-text-xs);
+  }
+  .lipikit-warning {
+    color: var(--lipikit-color-warning);
+  }
+  .lipikit-success {
+    color: var(--lipikit-color-success);
+  }
+  .lipikit-center {
+    justify-items: center;
+    text-align: center;
+  }
+  .lipikit-row {
+    display: flex;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+    min-width: 0;
+  }
+  .lipikit-row-top {
+    align-items: flex-start;
+  }
+  .lipikit-row-between {
+    justify-content: space-between;
+  }
+  .lipikit-choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lipikit-space-4);
+  }
+  .lipikit-choices legend {
+    float: inline-start;
+    margin-inline-end: var(--lipikit-space-4);
+  }
+  .lipikit-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .lipikit-choice input {
+    accent-color: var(--lipikit-color-accent);
+  }
+  .lipikit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+  }
+  .lipikit-link {
+    color: var(--lipikit-color-accent-text);
+  }
+}

@@ -1,0 +1,124 @@
+@layer lipikit.components {
+  .lipikit-frame:has(> .lipikit-comments) > :not(.lipikit-comments) {
+    margin-inline-end: var(--lipikit-comments-width, 18rem);
+  }
+  .lipikit-comments {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: var(--lipikit-z-popover);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lipikit-space-2);
+    width: var(--lipikit-comments-width, 18rem);
+    max-width: 100%;
+    overflow-y: auto;
+    padding: var(--lipikit-space-3);
+    border-inline-start: 1px solid var(--lipikit-color-border);
+    background: var(--lipikit-color-surface-sunken);
+    color: var(--lipikit-color-text);
+    font-size: var(--lipikit-text-sm);
+  }
+  /* A narrow editor has no room beside its text: the panel lies over the lower part. */
+  .lipikit-frame:has(> .lipikit-comments[data-narrow]) > :not(.lipikit-comments) {
+    margin-inline-end: 0;
+  }
+  .lipikit-comments[data-narrow] {
+    inset-block: auto 0;
+    width: 100%;
+    max-height: 60%;
+    border-block-start: 1px solid var(--lipikit-color-border);
+    border-inline-start: 0;
+    box-shadow: var(--lipikit-shadow-popover);
+  }
+  .lipikit-comments-header,
+  .lipikit-comments-head,
+  .lipikit-comments-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+    margin: 0;
+  }
+  .lipikit-comments-header {
+    justify-content: space-between;
+  }
+  .lipikit-comments-title {
+    margin: 0;
+    font-size: var(--lipikit-text-sm);
+  }
+  .lipikit-comments-list {
+    display: grid;
+    gap: var(--lipikit-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lipikit-comments-thread {
+    display: grid;
+    gap: var(--lipikit-space-2);
+    padding: var(--lipikit-space-2);
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-md, 8px);
+    background: var(--lipikit-color-surface);
+  }
+  .lipikit-comments-thread[aria-current] {
+    border-color: var(--lipikit-color-accent);
+  }
+  .lipikit-comments-quote {
+    overflow: hidden;
+    padding: 0 0 0 var(--lipikit-space-2);
+    border: 0;
+    border-inline-start: 3px solid var(--lipikit-ink-yellow);
+    background: none;
+    color: var(--lipikit-color-text-muted);
+    font: inherit;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .lipikit-comments-when,
+  .lipikit-comments-lost,
+  .lipikit-comments-none {
+    color: var(--lipikit-color-text-muted);
+    font-size: var(--lipikit-text-xs);
+  }
+  .lipikit-comments-lost,
+  .lipikit-comments-none,
+  .lipikit-comments-text {
+    margin: 0;
+  }
+  .lipikit-comments-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .lipikit-comments-actions {
+    flex-wrap: wrap;
+  }
+  .lipikit-comments-field {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--lipikit-space-1) var(--lipikit-space-2);
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-sm, 6px);
+    background: var(--lipikit-color-surface);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+  }
+  .lipikit-comments-ask {
+    margin: 0;
+    font-weight: 600;
+  }
+  .lipikit-comments-button {
+    min-height: 1.75rem;
+    padding: 0 var(--lipikit-space-2);
+    border: 1px solid var(--lipikit-color-border);
+    border-radius: var(--lipikit-radius-sm, 6px);
+    background: var(--lipikit-color-surface);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+}

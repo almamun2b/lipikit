@@ -1,0 +1,112 @@
+@layer lipikit.components {
+  .lipikit-pad {
+    padding: var(--lipikit-space-2);
+  }
+
+  .lipikit-colors {
+    display: grid;
+    gap: var(--lipikit-space-2);
+    width: 13rem;
+  }
+  .lipikit-swatches {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .lipikit-swatch {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-sm);
+    background: var(--lipikit-color-surface);
+    font-weight: 700;
+  }
+  .lipikit-root .lipikit-swatch[aria-pressed='true'] {
+    outline: 2px solid var(--lipikit-color-accent);
+    outline-offset: 1px;
+  }
+  .lipikit-swatch-theme {
+    background: var(--lipikit-color-selection);
+  }
+  .lipikit-custom-color {
+    display: grid;
+    gap: var(--lipikit-space-2);
+  }
+  .lipikit-color-area {
+    position: relative;
+    height: 7rem;
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-md);
+    background:
+      linear-gradient(to top, #000, transparent),
+      linear-gradient(to right, #fff, hsl(var(--lipikit-hue, 0) 100% 50%));
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .lipikit-color-thumb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    translate: -50% 50%;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.6);
+    pointer-events: none;
+  }
+  .lipikit-hue {
+    flex: 1;
+    min-width: 0;
+    height: 14px;
+    margin: 0;
+    appearance: none;
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: 7px;
+    background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+    cursor: pointer;
+  }
+  .lipikit-hue::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.6);
+  }
+  .lipikit-hue::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.6);
+  }
+  .lipikit-color-sample {
+    border-radius: var(--lipikit-radius-sm);
+    padding: 2px 8px;
+  }
+
+  .lipikit-table-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 16px);
+    gap: 3px;
+  }
+  .lipikit-table-cell {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: 3px;
+    background: transparent;
+  }
+  .lipikit-table-cell[data-active] {
+    border-color: var(--lipikit-color-accent);
+    background: var(--lipikit-color-selection);
+  }
+  .lipikit-table-picker {
+    display: grid;
+    gap: var(--lipikit-space-2);
+  }
+}

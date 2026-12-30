@@ -1,0 +1,25 @@
+@layer lipikit.components {
+  .lipikit-find-panel {
+    display: grid;
+    gap: 6px;
+    padding: 6px 8px;
+    border-block-end: 1px solid var(--lipikit-color-border);
+    background: var(--lipikit-color-surface-sunken);
+  }
+  .lipikit-find-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .lipikit-find-row .lipikit-field {
+    flex: 1 1 10rem;
+    max-width: 20rem;
+  }
+  .lipikit-find-status {
+    min-width: 4.5rem;
+    color: var(--lipikit-color-text-muted);
+    font-size: var(--lipikit-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+}

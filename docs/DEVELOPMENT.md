@@ -165,7 +165,7 @@ have; `LIPIKIT_ALL_BROWSERS=1` adds the others (`pnpm exec playwright install` b
   `.editor.state.selection` the selection.
 - **Something disappears on save or load.** Look at the content rules first
   (`packages/core/src/content`), then at the sanitizer. The editor and the server read the same rules.
-- **It works in the editor and not on the site.** `editor.css` styles the editor, `content.css` the
+- **It works in the editor and not on the site.** The files in `themes/src/editor` style the editor, `content.css` the
   published text. Something shown in both is in both.
 - **It works in `pnpm dev` and not in an app.** `dev` reads the source and an app reads `dist`: run
   `pnpm build`, then `pnpm smoke`.

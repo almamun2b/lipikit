@@ -1,0 +1,22 @@
+@layer lipikit.components {
+  .lipikit-content .collaboration-carets__caret {
+    position: relative;
+    margin-inline: -1px;
+    border-inline: 1px solid;
+    pointer-events: none;
+    word-break: normal;
+  }
+  .lipikit-content .collaboration-carets__label {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: -1px;
+    padding: 0 var(--lipikit-space-1);
+    border-radius: 3px 3px 3px 0;
+    color: #fff;
+    font-size: var(--lipikit-text-xs);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    user-select: none;
+  }
+}

@@ -1,0 +1,133 @@
+/*
+ * The editor's own look. Sizes and colours come from the tokens; every rule is in the
+ * lipikit.components layer, so any CSS of yours wins without !important.
+ */
+@layer lipikit.components {
+  .lipikit-root {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--lipikit-root-border, var(--lipikit-color-border-strong));
+    border-radius: var(--lipikit-root-radius, var(--lipikit-radius-lg));
+    background: var(--lipikit-color-surface);
+    color: var(--lipikit-color-text);
+    font-family: var(--lipikit-font-ui);
+    font-size: var(--lipikit-text-sm);
+    line-height: 1.5;
+    text-align: start;
+  }
+  .lipikit-root :where(*, *::before, *::after) {
+    box-sizing: border-box;
+  }
+  .lipikit-root[data-invalid] {
+    border-color: var(--lipikit-color-danger);
+  }
+  .lipikit-root:focus-within {
+    border-color: color-mix(
+      in srgb,
+      var(--lipikit-color-accent) 70%,
+      var(--lipikit-color-border-strong)
+    );
+  }
+  /* The resets are for the editor's own controls, never for the text inside it. */
+  .lipikit-root :where(button, input, select, textarea):where(:not(.lipikit-content *)) {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: normal;
+  }
+  .lipikit-root :where(button):where(:not(.lipikit-content *)) {
+    cursor: pointer;
+  }
+  .lipikit-root
+    :where(button:disabled, input:disabled, select:disabled):where(:not(.lipikit-content *)) {
+    cursor: default;
+    opacity: 0.45;
+  }
+  .lipikit-root :where(button, input, select, textarea, a):focus-visible {
+    outline: 2px solid var(--lipikit-color-focus);
+    outline-offset: -2px;
+  }
+  .lipikit-root :where(h2, p, ul, fieldset, legend):where(:not(.lipikit-content *)) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .lipikit-fallback {
+    min-height: var(--lipikit-editor-min-height, 16rem);
+  }
+
+  .lipikit-root[data-fullscreen] {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+  .lipikit-root[data-fullscreen] .lipikit-frame {
+    flex: 1;
+    min-height: 0;
+  }
+  .lipikit-root[data-fullscreen] .lipikit-scroller {
+    height: 100%;
+    max-height: none;
+  }
+  .lipikit-root[data-fullscreen] .lipikit-content {
+    max-width: 54rem;
+    margin-inline: auto;
+  }
+
+  .lipikit-root[data-focus-mode] .lipikit-content {
+    max-width: 44rem;
+    padding-block: 12vh 40vh;
+  }
+  .lipikit-root > .lipikit-focus-leave {
+    position: absolute;
+    inset-block-start: var(--lipikit-space-3);
+    inset-inline-end: var(--lipikit-space-3);
+    z-index: var(--lipikit-z-toolbar);
+    color: var(--lipikit-color-text-muted);
+  }
+
+  .lipikit-root[data-inline] {
+    border: 0;
+    border-radius: var(--lipikit-radius-sm);
+    background: transparent;
+    outline-offset: 6px;
+  }
+  .lipikit-root[data-inline]:hover {
+    outline: 1px dashed var(--lipikit-color-border-strong);
+  }
+  .lipikit-root[data-inline]:focus-within {
+    outline: 1px solid var(--lipikit-color-accent);
+  }
+  .lipikit-root[data-inline] .lipikit-scroller {
+    max-height: none;
+    overflow: visible;
+  }
+  .lipikit-root[data-inline] .lipikit-content {
+    min-height: 0;
+    padding: 0;
+  }
+  .lipikit-root[data-inline] .lipikit-drag-handle {
+    inset-inline-start: -26px;
+  }
+  .lipikit-inline-bar {
+    z-index: var(--lipikit-z-toolbar);
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-md);
+    background: var(--lipikit-color-surface);
+    box-shadow: var(--lipikit-shadow-popover);
+  }
+  .lipikit-inline-bar .lipikit-toolbar {
+    position: static;
+    border: 0;
+  }
+}

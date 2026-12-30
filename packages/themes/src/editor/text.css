@@ -1,0 +1,40 @@
+@layer lipikit.components {
+  .lipikit-scroller {
+    max-height: var(--lipikit-editor-max-height, 70vh);
+    overflow-y: auto;
+    overflow-anchor: none;
+  }
+  .lipikit-root .lipikit-content {
+    min-height: var(--lipikit-editor-min-height, 16rem);
+    padding: var(--lipikit-space-3) var(--lipikit-space-5);
+    font-size: var(--lipikit-content-size, 1rem);
+  }
+  .lipikit-root .lipikit-content:focus-visible {
+    outline: none;
+  }
+
+  .lipikit-content ins[data-change] {
+    background: color-mix(in srgb, var(--lipikit-mark-green) 55%, transparent);
+    text-decoration: underline;
+    text-decoration-color: var(--lipikit-ink-green);
+  }
+  .lipikit-content del[data-change] {
+    background: color-mix(in srgb, var(--lipikit-mark-red) 55%, transparent);
+    text-decoration: line-through;
+    text-decoration-color: var(--lipikit-ink-red);
+  }
+  .lipikit-content .format-change {
+    border-block-end: 2px dotted var(--lipikit-ink-blue);
+  }
+  .lipikit-root .lipikit-content[data-suggesting] {
+    box-shadow: inset 3px 0 0 var(--lipikit-ink-green);
+  }
+
+  .lipikit-content .comment-open {
+    background: color-mix(in srgb, var(--lipikit-mark-yellow) 55%, transparent);
+    border-block-end: 2px solid var(--lipikit-ink-yellow);
+  }
+  .lipikit-content .comment-active {
+    background: var(--lipikit-mark-yellow);
+  }
+}
