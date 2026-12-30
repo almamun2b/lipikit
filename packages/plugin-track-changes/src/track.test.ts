@@ -181,4 +181,18 @@ describe('tracked changes', () => {
     run('clear');
     expect(html()).toBe('<p>new<ins>er</ins></p>');
   });
+  it('brings back only a style the editor could have written', () => {
+    const before = JSON.stringify([
+      { type: 'textStyle', attrs: { color: 'red; background: url(https://evil.example/x)' } },
+      { type: 'link', attrs: { href: 'javascript:alert(1)' } },
+      { type: 'italic' },
+    ]).replace(/"/g, '&quot;');
+    const { editor, run } = setup(
+      `<p><span class="format-change" data-change="c" data-author="A" data-date="" data-before="${before}"><strong>word</strong></span></p>`,
+    );
+    editor.commands.selectAll();
+    run('rejectAllChanges');
+    expect(JSON.stringify(editor.getJSON())).not.toMatch(/evil|javascript/);
+    expect(editor.getHTML()).toBe('<p><em>word</em></p>');
+  });
 });

@@ -123,4 +123,16 @@ describe('markdown', () => {
       '<div data-type="block-math" data-latex="x"></div>',
     );
   });
+  it('writes odd names, addresses and tables so that they are read back', () => {
+    const picture = htmlToMarkdown(
+      '<figure data-kind="mediaImage"><img src="/a (1).png" alt="a ] b"><figcaption>2 * 3 * 4</figcaption></figure>',
+    );
+    expect(picture).toBe('![a \\] b](/a%20\\(1\\).png)\n*2 \\* 3 \\* 4*');
+    const html = markdownToHtml(picture);
+    expect(html).toContain('src="/a%20(1).png"');
+    expect(html).toContain('alt="a ] b"');
+    expect(
+      htmlToMarkdown('<table><tr><td colspan="0">a</td><td colspan="x">b</td></tr></table>'),
+    ).toContain('| a | b |');
+  });
 });

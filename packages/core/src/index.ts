@@ -8,6 +8,7 @@ export * from './kernel/define';
 export * from './storage/drafts';
 export * from './kernel/kit';
 export * from './kernel/output';
+export { selectedRanges } from './kernel/ranges';
 export * from './kernel/counts';
 export * from './storage/preferences';
 export * from './kernel/resolve';

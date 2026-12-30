@@ -263,4 +263,12 @@ describe('<LipikitEditor>', () => {
     await user.click(await screen.findByRole('button', { name: 'Yellow' }));
     await waitFor(() => expect(editor().getHTML()).toContain('<mark'));
   });
+  it('takes null for no text, at first and later', async () => {
+    const { rerender, ref, editor } = await setup({ value: null });
+    expect(editor().isEmpty).toBe(true);
+    rerender(<LipikitEditor ref={ref} value="<p>two</p>" />);
+    await waitFor(() => expect(editor().getText()).toBe('two'));
+    rerender(<LipikitEditor ref={ref} value={null} />);
+    await waitFor(() => expect(editor().isEmpty).toBe(true));
+  });
 });

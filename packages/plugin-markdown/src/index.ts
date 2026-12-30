@@ -48,6 +48,7 @@ function openFile(context: ToolContext) {
     file.text().then(
       (text) => {
         const { editor, ui, t } = context;
+        if (editor.isDestroyed) return;
         const replaces = !editor.isEmpty;
         editor.commands.selectAll();
         insertMarkdown(editor, text);
@@ -108,6 +109,7 @@ export function markdown({
 
   return definePlugin({
     name: 'markdown',
+    key: String(paste),
     messages,
     extensions: () => (paste ? [PasteMarkdown] : []),
     tools: [

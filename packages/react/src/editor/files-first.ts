@@ -21,7 +21,11 @@ export function sendFilesFirst(
     event.stopImmediatePropagation();
     if (state === 'storing') return;
     state = 'storing';
-    void editor.storage.lipikitMedia.uploadPending().then((result) => {
+    const stored = editor.storage.lipikitMedia.uploadPending().catch((error: unknown) => ({
+      ok: false as const,
+      error: error instanceof Error ? error.message : String(error),
+    }));
+    void stored.then((result) => {
       state = 'idle';
       if (!result.ok) {
         editor.storage.lipikit.bridge.notify(result.error, 'error');

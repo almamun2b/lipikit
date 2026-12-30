@@ -2,6 +2,8 @@ import { keysLabel } from '@lipikit/core';
 
 export const messages = {
   en: {
+    'node.inlineMath': 'Formula',
+    'node.blockMath': 'Formula on its own line',
     'math.inline': 'Formula',
     'math.block': 'Formula on its own line',
     'math.add': 'Add formula',
@@ -11,6 +13,8 @@ export const messages = {
     'math.empty': 'Write a formula first.',
   },
   bn: {
+    'node.inlineMath': 'সূত্র',
+    'node.blockMath': 'আলাদা লাইনে সূত্র',
     'math.inline': 'সূত্র',
     'math.block': 'আলাদা লাইনে সূত্র',
     'math.add': 'সূত্র যোগ করুন',

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { bn, en } from '../../../i18n';
+
 import { codeOf, loadSymbols, recentSymbols, rememberSymbol, searchSymbols } from '.';
 
 afterEach(() => {
@@ -50,5 +52,12 @@ describe('characters and emoji', () => {
     expect(() => {
       rememberSymbol(broken, 'emoji', 'x');
     }).not.toThrow();
+  });
+  it('names every kind in both languages', async () => {
+    for (const load of Object.values(loadSymbols))
+      for (const { name } of await load()) {
+        expect(en[name as keyof typeof en], name).toBeTruthy();
+        expect(bn[name as keyof typeof bn], name).toBeTruthy();
+      }
   });
 });

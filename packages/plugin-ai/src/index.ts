@@ -1,6 +1,7 @@
 import {
   definePlugin,
   htmlBetween,
+  selectedRanges,
   replaceWithHtml,
   type FormRequest,
   type LipikitPlugin,
@@ -57,6 +58,9 @@ function textToHtml(text: string) {
 const KEEP_TAGS =
   'The text is HTML. Answer with HTML only, and keep its tags, attributes, links and pictures.';
 
+/** Words, or a mark around words: they go on in the line. */
+const STARTS_INLINE = /^(?!<)|^<(?:a|b|br|code|del|em|i|ins|mark|s|small|span|strong|sub|sup|u)\b/i;
+
 const unfenced = (answer: string) =>
   answer
     .trim()
@@ -100,7 +104,7 @@ export function ai({
     const written = html ? unfenced(answer) : toHtml(answer);
     editor.commands.focus();
     // Paragraphs added after the words go after their block, not into its last line.
-    if (append && (html || /^<(?!br|span|strong|em|a )/.test(written))) {
+    if (append && (html || !STARTS_INLINE.test(written))) {
       const $to = editor.state.doc.resolve(to);
       const after = $to.depth ? $to.after(1) : to;
       replaceWithHtml(editor, after, after, written);
@@ -124,6 +128,11 @@ export function ai({
     { append = false, anew = false }: { append?: boolean | undefined; anew?: boolean } = {},
   ) => {
     const { editor, ui, t } = context;
+    // An answer is one text: put in place of several cells it would take the table apart.
+    if (selectedRanges(editor.state.selection).length > 1) {
+      ui.notify(t('ai.cells'), 'info');
+      return;
+    }
     const place = placeOf(editor, append);
     if (!place || (!place.text && !anew)) {
       ui.notify(t(editor.isEmpty ? 'ai.empty' : 'ai.place'), 'info');

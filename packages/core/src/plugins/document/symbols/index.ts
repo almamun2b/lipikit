@@ -12,6 +12,7 @@ export interface SymbolItem {
 }
 
 export interface SymbolGroup {
+  /** A message key, such as `symbols.arrows`. */
   name: string;
   items: SymbolItem[];
 }

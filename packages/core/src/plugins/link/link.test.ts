@@ -20,4 +20,14 @@ describe('links', () => {
       newWindow: true,
     });
   });
+  it('leaves the words alone when a mention is among them', () => {
+    const editor = make(
+      '<p>ask <span data-type="mention" data-id="1" data-label="Ana">@Ana</span> now</p>',
+    );
+    editor.commands.setTextSelection({ from: 1, to: 9 });
+    const at = linkAtCursor(editor);
+    expect(at.fixedText).toBe(true);
+    applyLink(editor, { ...at, href: 'https://a.com', text: 'other words' }, at);
+    expect(editor.getHTML()).toContain('@Ana');
+  });
 });

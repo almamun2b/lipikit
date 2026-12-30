@@ -1,6 +1,6 @@
 [
   {
-    "name": "Smileys",
+    "name": "symbols.smileys",
     "items": [
       ["😀", "grinning face", "cheerful cheery grin happy laugh nice smile smiling teeth"],
       [
@@ -375,7 +375,7 @@
     ]
   },
   {
-    "name": "People",
+    "name": "symbols.people",
     "items": [
       [
         "👋",
@@ -979,7 +979,7 @@
     ]
   },
   {
-    "name": "Animals and nature",
+    "name": "symbols.nature",
     "items": [
       ["🐵", "monkey face", "animal banana"],
       ["🐒", "monkey", "animal banana"],
@@ -1149,7 +1149,7 @@
     ]
   },
   {
-    "name": "Food and drink",
+    "name": "symbols.food",
     "items": [
       ["🍇", "grapes", "Dionysus fruit grape"],
       ["🍈", "melon", "cantaloupe fruit"],
@@ -1294,7 +1294,7 @@
     ]
   },
   {
-    "name": "Travel and places",
+    "name": "symbols.travel",
     "items": [
       ["🌍", "globe showing Europe-Africa", "Africa Europe earth world"],
       ["🌎", "globe showing Americas", "earth world"],
@@ -1529,7 +1529,7 @@
     ]
   },
   {
-    "name": "Activities",
+    "name": "symbols.activities",
     "items": [
       ["🎃", "jack-o-lantern", "celebration halloween jack lantern pumpkin"],
       ["🎄", "Christmas tree", "celebration"],
@@ -1623,7 +1623,7 @@
     ]
   },
   {
-    "name": "Objects",
+    "name": "symbols.objects",
     "items": [
       ["👓", "glasses", "clothing eye eyeglasses eyewear"],
       ["🕶️", "sunglasses", "dark eye eyewear glasses"],
@@ -1913,7 +1913,7 @@
     ]
   },
   {
-    "name": "Symbols",
+    "name": "symbols.symbols",
     "items": [
       ["🏧", "ATM sign", "automated bank cash money teller"],
       ["🚮", "litter in bin sign", "litterbin"],
@@ -2149,7 +2149,7 @@
     ]
   },
   {
-    "name": "Flags",
+    "name": "symbols.flags",
     "items": [
       ["🏁", "chequered flag", "checkered finish flags game race racing sport win"],
       ["🚩", "triangular flag", "construction golf post"],

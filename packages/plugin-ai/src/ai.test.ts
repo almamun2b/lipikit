@@ -6,6 +6,7 @@ import {
   storedHTML,
   type FormRequest,
 } from '@lipikit/core';
+import { CellSelection } from '@tiptap/pm/tables';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ai, textStream, type AiOptions } from './index';
@@ -159,5 +160,29 @@ describe('the AI assistant', () => {
       new KeyboardEvent('keydown', { key: 'j', ctrlKey: true, bubbles: true, cancelable: true }),
     );
     expect(openDialog).toHaveBeenCalledOnce();
+  });
+  it('adds words that begin with a mark to the last line, not after it', () => {
+    const { pick, dialog, html } = setup(
+      { complete: () => Promise.resolve(''), toHtml: () => '<b>More</b> words' },
+      '<p>Start</p>',
+    );
+    pick('continue');
+    void dialog().onSubmit({ answer: 'x' });
+    expect(html()).toBe('<p>Start <strong>More</strong> words</p>');
+  });
+
+  it('leaves a table whole when several cells are selected, and says why', () => {
+    const { editor, pick, openDialog, notify, html } = setup(
+      { complete: () => Promise.resolve('x') },
+      '<table><tbody><tr><td><p>a</p></td><td><p>b</p></td></tr></tbody></table><p>c</p>',
+    );
+    const before = html();
+    editor.view.dispatch(
+      editor.state.tr.setSelection(CellSelection.create(editor.state.doc, 2, 7)),
+    );
+    pick('improve');
+    expect(openDialog).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('one cell'), 'info');
+    expect(html()).toBe(before);
   });
 });

@@ -78,4 +78,14 @@ describe('windows', () => {
     await user.type(address!, 'https://example.com/dot.png{Enter}');
     await waitFor(() => expect(html()).toContain('src="https://example.com/dot.png"'));
   });
+  it('previews the text as it is stored', async () => {
+    const seen: string[] = [];
+    const preview = (html: string) => {
+      seen.push(html);
+      return Promise.resolve(html);
+    };
+    const { user } = await setup({ toolbar: 'preview', adapters: { preview } });
+    await user.click(screen.getByRole('button', { name: 'Preview' }));
+    await waitFor(() => expect(seen).toEqual(['']));
+  });
 });

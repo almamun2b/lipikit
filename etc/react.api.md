@@ -327,7 +327,7 @@ export interface LipikitRootProps extends LipikitOptions {
     // (undocumented)
     theme?: Theme;
     unstyled?: boolean;
-    value?: string | RichDoc;
+    value?: string | RichDoc | null;
     warnOnLeave?: boolean;
 }
 
@@ -448,8 +448,7 @@ export { PresetName }
 export { RichDoc }
 
 // @public
-export function sendFilesFirst(form: HTMLFormElement, getEditor: () => Editor | null | undefined,
-onStored?: () => void): () => void;
+export function sendFilesFirst(form: HTMLFormElement, getEditor: () => Editor | null | undefined, onStored?: () => void): () => void;
 
 // @public
 export function splitRow(items: readonly BarItem[], input: Room): {

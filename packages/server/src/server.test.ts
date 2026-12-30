@@ -187,10 +187,31 @@ describe('sanitize', () => {
 });
 
 describe('helpers', () => {
+  it('keeps slanted and struck words written the old way, and the id of a stored file', () => {
+    expect(sanitize('<p><i>a</i> <strike>b</strike></p>')).toBe('<p><em>a</em> <s>b</s></p>');
+    const figure = (id: string) =>
+      sanitize(
+        `<figure data-kind="mediaImage" data-mediaid="${id}"><img src="/a.png" alt=""></figure>`,
+      );
+    expect(figure('file-42')).toContain('data-mediaid="file-42"');
+    expect(figure('')).not.toContain('data-mediaid');
+    expect(figure('x'.repeat(300))).not.toContain('data-mediaid');
+  });
+
   it('gives plain text and a reading time', () => {
     expect(htmlToText('<p>Tom &amp; Jerry</p><p>say  <b>hi</b></p>')).toBe('Tom & Jerry say hi');
     expect(readingMinutes('')).toBe(1);
     expect(readingMinutes(Array(660).fill('word').join(' '))).toBe(3);
+    // As the editor counts: a page begun is a page to read.
+    expect(readingMinutes(Array(230).fill('word').join(' '))).toBe(2);
+    expect(htmlToText('<details><summary>More</summary><p>text</p></details>')).toBe('More text');
+  });
+
+  it('finds a picture whose address holds an ampersand', () => {
+    const html = sanitize('<p>x</p><img src="/a.png?w=1&amp;h=2" width="600" height="400">');
+    expect(resizeMedia(html, '/a.png?w=1&h=2', { width: 800, height: 800 })).toContain(
+      'height="600"',
+    );
   });
 
   it('follows the new shape of a replaced picture and keeps its width', () => {

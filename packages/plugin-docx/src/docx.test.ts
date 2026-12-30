@@ -153,4 +153,11 @@ describe('Word import', () => {
     expect(html()).toContain('data-note="N"');
     expect(html()).not.toContain('old');
   });
+  it('does nothing when the editor was closed while the file was read', async () => {
+    const { editor, kit } = setup(CONTENT);
+    const file = await toDocx(editor.getJSON() as never, kit.content as never);
+    const reading = openDocx(editor, file);
+    editor.destroy();
+    await expect(reading).resolves.toBeUndefined();
+  });
 });

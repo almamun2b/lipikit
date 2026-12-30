@@ -117,11 +117,13 @@ export function collaboration({
   });
 }
 
+type Comment = CommentThread['comments'][number];
+
 const threadOf = (id: string, shared: Y.Map<unknown>): CommentThread => ({
   id,
   quote: String(shared.get('quote') ?? ''),
   resolved: Boolean(shared.get('resolved')),
-  comments: (shared.get('comments') as Y.Array<CommentThread['comments'][number]>).toArray(),
+  comments: (shared.get('comments') as Y.Array<Comment> | undefined)?.toArray() ?? [],
 });
 
 /**
@@ -131,7 +133,11 @@ const threadOf = (id: string, shared: Y.Map<unknown>): CommentThread => ({
 export function sharedCommentStore(document: Y.Doc, field = 'comments'): CommentStore {
   const threads = document.getMap<Y.Map<unknown>>(field);
   return {
-    list: () => [...threads.entries()].map(([id, thread]) => threadOf(id, thread)),
+    // Anyone who shares the document can write in it.
+    list: () =>
+      [...threads.entries()].flatMap(([id, thread]) =>
+        thread instanceof Y.Map ? [threadOf(id, thread)] : [],
+      ),
     create: ({ id, quote, resolved, comments }) => {
       const thread = new Y.Map<unknown>();
       thread.set('quote', quote);

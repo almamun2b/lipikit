@@ -3,7 +3,7 @@ import type { Tool, ToolContext, ToolOption } from '../../kernel/types';
 import { currentSide, selectedMedia, setAlign, type TextSide } from './align';
 import { blockFormat, moveIndent, setDirection, setLineHeight } from './block-format';
 import { currentTextBlock } from './blocks';
-import { moveBlock } from './move-block';
+import { canMoveBlock, moveBlock } from './move-block';
 
 const blockSelect: Tool = {
   id: 'block',
@@ -128,6 +128,7 @@ const moveTool = (id: 'up' | 'down', by: -1 | 1): Tool => ({
   group: 'more',
   section: 'paragraph',
   late: true,
+  isDisabled: ({ editor }) => !canMoveBlock(editor, by),
   run: ({ editor }) => moveBlock(editor, by),
 });
 

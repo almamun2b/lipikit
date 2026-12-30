@@ -112,6 +112,7 @@ export function pages(options: PagesOptions = {}): LipikitPlugin {
 
   return definePlugin({
     name: 'pages',
+    key: JSON.stringify(options),
     messages,
     extensions: ({ t }) => [
       PageBreak,

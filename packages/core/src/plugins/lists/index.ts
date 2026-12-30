@@ -5,14 +5,9 @@ import { definePlugin } from '../../kernel/define';
 import type { Tool } from '../../kernel/types';
 import { at } from '../blocks';
 
-import { bullets, currentList, numbers, setListStyle } from './lists';
+import { bullets, currentList, numbers, setListStyle, toggleList } from './lists';
 
-const listTool = (
-  kind: ListKind,
-  icon: string,
-  shortcut: string,
-  toggle: 'toggleBulletList' | 'toggleOrderedList',
-): Tool => ({
+const listTool = (kind: ListKind, icon: string, shortcut: string): Tool => ({
   id: kind,
   label: `block.${kind}`,
   icon,
@@ -20,7 +15,7 @@ const listTool = (
   section: 'paragraph',
   shortcut,
   isActive: ({ editor }) => currentList(editor.state).list === kind,
-  run: ({ editor }) => editor.chain().focus()[toggle]().run(),
+  run: ({ editor }) => toggleList(editor, kind),
   optionsLabel: `tool.${kind}.styles`,
   options: ({ editor, content, t }) => {
     const now = currentList(editor.state);
@@ -68,8 +63,8 @@ export const listsPlugin = definePlugin({
     },
   ],
   tools: [
-    listTool('bulletList', 'bullet-list', 'Mod+Shift+8', 'toggleBulletList'),
-    listTool('orderedList', 'ordered-list', 'Mod+Shift+7', 'toggleOrderedList'),
+    listTool('bulletList', 'bullet-list', 'Mod+Shift+8'),
+    listTool('orderedList', 'ordered-list', 'Mod+Shift+7'),
     {
       id: 'taskList',
       label: 'block.taskList',
@@ -79,7 +74,7 @@ export const listsPlugin = definePlugin({
       late: true,
       shortcut: 'Mod+Shift+9',
       isActive: ({ editor }) => currentList(editor.state).list === 'taskList',
-      run: ({ editor }) => editor.chain().focus().toggleTaskList().run(),
+      run: ({ editor }) => toggleList(editor, 'taskList'),
     },
   ],
 });

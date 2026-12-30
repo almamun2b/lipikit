@@ -27,7 +27,7 @@ function ElementPath() {
             className={cx('lipikit-status-step')}
             onClick={() => editor.chain().focus().setNodeSelection(step.pos).run()}
           >
-            {t(step.label)}
+            {t(step.label) === step.label ? step.type : t(step.label)}
           </button>
         </Fragment>
       ))}

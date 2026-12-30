@@ -80,6 +80,7 @@ export function math(options: MathOptions = {}): LipikitPlugin {
 
   return definePlugin({
     name: 'math',
+    key: JSON.stringify(options.katex ?? {}),
     messages,
     extensions: ({ context }) => {
       // The extensions report a click with no editor, so each kind remembers its own.

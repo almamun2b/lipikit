@@ -1,6 +1,7 @@
 import { Extension, type Editor } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
 
+import { selectedRanges } from '../../kernel/ranges';
 import { isMedia } from '../media/element';
 
 export const SIDES = ['left', 'center', 'right'] as const;
@@ -32,11 +33,11 @@ export function setAlign(editor: Editor, side: TextSide) {
     .setTextAlign(side)
     .command(({ tr }) => {
       if (side === 'justify') return true;
-      const { from, to } = tr.selection;
-      tr.doc.nodesBetween(from, to, (node, pos) => {
-        if (isMedia(node.type.name))
-          tr.setNodeAttribute(pos, 'align', side === 'center' ? null : side);
-      });
+      for (const { from, to } of selectedRanges(tr.selection))
+        tr.doc.nodesBetween(from, to, (node, pos) => {
+          if (isMedia(node.type.name))
+            tr.setNodeAttribute(pos, 'align', side === 'center' ? null : side);
+        });
       return true;
     })
     .run();

@@ -18,6 +18,7 @@ import { Node as Node_3 } from '@tiptap/core';
 import { Options } from 'lowlight';
 import { Range as Range_2 } from '@tiptap/core';
 import { Root } from 'hast';
+import { Selection as Selection_2 } from '@tiptap/pm/state';
 import { Transaction } from '@tiptap/pm/state';
 
 // @public (undocumented)
@@ -610,6 +611,10 @@ export const en: {
     readonly 'node.row': "Row";
     readonly 'node.cell': "Cell";
     readonly 'node.headerCell': "Header cell";
+    readonly 'node.detailsSummary': "Section title";
+    readonly 'node.detailsContent': "Section text";
+    readonly 'node.footnotes': "Footnotes";
+    readonly 'node.mention': "Mention";
     readonly 'mention.list': "Mentions";
     readonly 'mention.noMatch': "No one found";
     readonly 'tool.date': "Date and time";
@@ -924,6 +929,22 @@ export const en: {
     readonly 'color.value': "Colour value";
     readonly 'symbols.recent': "Recent";
     readonly 'symbols.kinds': "Kinds";
+    readonly 'symbols.smileys': "Smileys";
+    readonly 'symbols.people': "People";
+    readonly 'symbols.nature': "Animals and nature";
+    readonly 'symbols.food': "Food and drink";
+    readonly 'symbols.travel': "Travel and places";
+    readonly 'symbols.activities': "Activities";
+    readonly 'symbols.objects': "Objects";
+    readonly 'symbols.symbols': "Symbols";
+    readonly 'symbols.flags': "Flags";
+    readonly 'symbols.punctuation': "Punctuation";
+    readonly 'symbols.currency': "Currency";
+    readonly 'symbols.maths': "Maths";
+    readonly 'symbols.arrows': "Arrows";
+    readonly 'symbols.greek': "Greek";
+    readonly 'symbols.latin': "Latin";
+    readonly 'symbols.spaces': "Spaces";
     readonly 'symbols.failed': "The list could not be loaded. Check your connection and open it again.";
     readonly 'symbols.hint': "Press one to choose it.";
     readonly 'symbols.search.characters': "Search characters";
@@ -1143,6 +1164,9 @@ export interface Kit {
     tools: ReadonlyMap<string, Tool>;
     toolState: (id: string, editor: Editor) => ToolState | null;
 }
+
+// @public (undocumented)
+export const labelKey: (type: string) => string;
 
 // @public
 export const lastInk: (input: ToolContext) => string;
@@ -1659,6 +1683,12 @@ export const selectedMedia: (editor: Editor) => Node_2 | null;
 export function selectedNode(editor: Editor, type: 'anchor' | 'footnote'): Node_2 | null;
 
 // @public
+export const selectedRanges: (input: Selection_2) => {
+    from: number;
+    to: number;
+}[];
+
+// @public
 export function setAlign(editor: Editor, side: TextSide): boolean;
 
 // @public (undocumented)
@@ -1767,7 +1797,6 @@ export const swatchesOf: (content: ContentConfig, use: ColorUse) => readonly Col
 export interface SymbolGroup {
     // (undocumented)
     items: SymbolItem[];
-    // (undocumented)
     name: string;
 }
 
