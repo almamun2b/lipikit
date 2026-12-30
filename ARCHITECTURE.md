@@ -29,8 +29,8 @@ this file first (with an ADR when the decision is significant).
 | `lipikit`          | the above            | `npm i lipikit`: `.`, `/element`, `/server`, `/core`, `/styles.css`                 |
 
 Heavy or optional features ship as their own packages: `plugin-markdown`, `plugin-math`,
-`plugin-pages`, `plugin-docx`, `plugin-comments`, `plugin-collaboration` and `plugin-ai` now,
-`plugin-track-changes` when it arrives. A plugin package depends on core, never on React. A plugin
+`plugin-pages`, `plugin-docx`, `plugin-comments`, `plugin-track-changes`, `plugin-collaboration`
+and `plugin-ai`. A plugin package depends on core, never on React. A plugin
 that lets others change the text while it is edited says `shared: true`: history is then its own,
 content is never set from outside, and uploads started elsewhere are left alone. An empty
 placeholder package is never published.

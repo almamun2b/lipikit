@@ -6,6 +6,7 @@ import { word } from '@lipikit/plugin-docx';
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
 import { pages } from '@lipikit/plugin-pages';
+import { trackChanges } from '@lipikit/plugin-track-changes';
 import { LipikitEditor } from '@lipikit/react';
 import '@lipikit/themes/styles.css';
 import 'katex/dist/katex.min.css';
@@ -70,6 +71,7 @@ const plugins = query.has('plugins')
       pages({ footer: '{page} / {pages}' }),
       word(),
       ai({ complete }),
+      trackChanges({ user }),
       ...(shared ? together : [comments({ user })]),
     ]
   : together;

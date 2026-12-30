@@ -95,6 +95,7 @@ const config: Config = {
           'plugin-comments',
           'plugin-collaboration',
           'plugin-ai',
+          'plugin-track-changes',
         ].map((name) => `../../packages/${name}/src/index.ts`),
         tsconfig: './typedoc.tsconfig.json',
         out: 'docs/api',

@@ -5,6 +5,7 @@ import {
   Bookmark,
   BorderStyle,
   convertMillimetersToTwip,
+  DeletedTextRun,
   Document,
   ExternalHyperlink,
   Footer,
@@ -12,6 +13,7 @@ import {
   Header,
   HeadingLevel,
   ImageRun,
+  InsertedTextRun,
   InternalHyperlink,
   LevelFormat,
   Packer,
@@ -114,6 +116,7 @@ function createWriter(options: DocxOptions) {
   const room = (page.width - page.margin.left - page.margin.right) * PX_PER_MM;
   const numbering: { reference: string; levels: ILevelsOptions[] }[] = [];
   const footnotes: Record<string, { children: Paragraph[] }> = {};
+  let changes = 0;
 
   const color = (value: unknown) => {
     const written = text(value);
@@ -162,7 +165,7 @@ function createWriter(options: DocxOptions) {
   const inline = (nodes: readonly RichNode[], rtl: boolean): ParagraphChild[] => {
     const out: ParagraphChild[] = [];
     // The runs of one link are gathered, so it is one link in the file too.
-    const link = { href: '', runs: [] as TextRun[] };
+    const link = { href: '', runs: [] as ParagraphChild[] };
     const closeLink = () => {
       const { href, runs } = link;
       if (!href) return;
@@ -174,8 +177,21 @@ function createWriter(options: DocxOptions) {
       link.href = '';
       link.runs = [];
     };
-    const run = (value: string, style: IRunOptions = {}) =>
-      new TextRun({ ...style, text: value, ...(rtl ? { rightToLeft: true } : {}) });
+    const run = (value: string, style: IRunOptions = {}, marks: readonly RichMark[] = []) => {
+      const options = { ...style, text: value, ...(rtl ? { rightToLeft: true } : {}) };
+      // A tracked change of the editor is a tracked change in Word.
+      const change = marks.find(({ type }) => type === 'deletion' || type === 'insertion');
+      if (!change) return new TextRun(options);
+      changes += 1;
+      const by = {
+        id: changes,
+        author: text(change.attrs?.author) || 'Unknown',
+        date: text(change.attrs?.date) || new Date(0).toISOString(),
+      };
+      return change.type === 'deletion'
+        ? new DeletedTextRun({ ...options, ...by })
+        : new InsertedTextRun({ ...options, ...by });
+    };
 
     for (const node of nodes) {
       const attrs = node.attrs ?? {};
@@ -184,11 +200,11 @@ function createWriter(options: DocxOptions) {
       if (node.type === 'text' && href) {
         if (link.href !== href) closeLink();
         link.href = href;
-        link.runs.push(run(node.text ?? '', { ...style, style: 'Hyperlink' }));
+        link.runs.push(run(node.text ?? '', { ...style, style: 'Hyperlink' }, node.marks));
         continue;
       }
       closeLink();
-      if (node.type === 'text') out.push(run(node.text ?? '', style));
+      if (node.type === 'text') out.push(run(node.text ?? '', style, node.marks));
       else if (node.type === 'hardBreak') out.push(new TextRun({ break: 1 }));
       else if (node.type === 'mention') {
         const label = text(attrs.label) || text(attrs.id);

@@ -24,6 +24,7 @@ for (const name of [
   'plugin-comments',
   'plugin-collaboration',
   'plugin-ai',
+  'plugin-track-changes',
 ]) {
   // Without this a missing report would be written and pass.
   if (!update && !existsSync(join(root, 'etc', `${name}.api.md`))) {

@@ -21,6 +21,7 @@
     "@lipikit/plugin-markdown": "workspace:*",
     "@lipikit/plugin-math": "workspace:*",
     "@lipikit/plugin-pages": "workspace:*",
+    "@lipikit/plugin-track-changes": "workspace:*",
     "@lipikit/react": "workspace:*",
     "@lipikit/server": "workspace:*",
     "@lipikit/themes": "workspace:*",

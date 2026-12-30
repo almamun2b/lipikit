@@ -146,6 +146,9 @@ importers:
       '@lipikit/plugin-pages':
         specifier: workspace:*
         version: link:../../packages/plugin-pages
+      '@lipikit/plugin-track-changes':
+        specifier: workspace:*
+        version: link:../../packages/plugin-track-changes
       '@lipikit/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -234,6 +237,9 @@ importers:
       '@lipikit/plugin-pages':
         specifier: workspace:*
         version: link:../../packages/plugin-pages
+      '@lipikit/plugin-track-changes':
+        specifier: workspace:*
+        version: link:../../packages/plugin-track-changes
       '@lipikit/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -619,6 +625,22 @@ importers:
         version: 0.18.10
 
   packages/plugin-pages:
+    dependencies:
+      '@lipikit/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tiptap/core':
+        specifier: 3.35.3
+        version: 3.35.3(@tiptap/pm@3.35.3)
+      '@tiptap/pm':
+        specifier: 3.35.3
+        version: 3.35.3
+    devDependencies:
+      '@lipikit/server':
+        specifier: workspace:*
+        version: link:../server
+
+  packages/plugin-track-changes:
     dependencies:
       '@lipikit/core':
         specifier: workspace:*

@@ -3,6 +3,8 @@ import type { Mark } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
+import { isStyling } from './styling';
+
 /** What was picked up; `block` goes on a paragraph only when all of it is selected. */
 interface Paint {
   marks: readonly Mark[];
@@ -21,7 +23,7 @@ export function togglePainter(editor: Editor) {
   const { $from, empty } = state.selection;
   const marks = empty ? $from.marks() : state.doc.nodeAt($from.pos)?.marks;
   const paint: Paint = {
-    marks: (marks ?? []).filter((mark) => mark.type.name !== 'link'),
+    marks: (marks ?? []).filter((mark) => isStyling(mark.type.name)),
     block: Object.fromEntries(BLOCK.map((name) => [name, $from.parent.attrs[name] ?? null])),
   };
   view.dispatch(state.tr.setMeta(key, isPainting(editor) ? 'off' : paint));
@@ -34,7 +36,7 @@ function applyPaint(view: EditorView) {
   if (!paint || empty) return;
   const { tr, schema } = view.state;
   for (const mark of Object.values(schema.marks))
-    if (mark.name !== 'link') tr.removeMark(from, to, mark);
+    if (isStyling(mark.name)) tr.removeMark(from, to, mark);
   for (const mark of paint.marks) tr.addMark(from, to, mark);
   tr.doc.nodesBetween(from, to, (node, pos) => {
     if (!node.isTextblock) return;

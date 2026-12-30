@@ -19,6 +19,8 @@ export default tseslint.config(
       '**/dist/**',
       '**/build/**',
       '**/coverage/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
       '**/.turbo/**',
       '**/.docusaurus/**',
       '**/storybook-static/**',

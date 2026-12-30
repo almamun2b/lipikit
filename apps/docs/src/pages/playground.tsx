@@ -1,6 +1,7 @@
 import { ai } from '@lipikit/plugin-ai';
 import { comments } from '@lipikit/plugin-comments';
 import { word } from '@lipikit/plugin-docx';
+import { trackChanges } from '@lipikit/plugin-track-changes';
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
 import { pages } from '@lipikit/plugin-pages';
@@ -25,6 +26,7 @@ const ADDED = [
   word(),
   comments({ user: { name: 'You' } }),
   ai({ complete: demoAnswer }),
+  trackChanges({ user: { name: 'You' } }),
 ];
 
 export default function Playground() {
@@ -49,7 +51,9 @@ export default function Playground() {
       : []),
     ...(editable ? [] : ['  editable={false}']),
     ...(added
-      ? ['  plugins={[math(), markdown(), pages(), word(), comments({ user }), ai({ complete })]}']
+      ? [
+          '  plugins={[math(), markdown(), pages(), word(), comments({ user }), ai({ complete }), trackChanges({ user })]}',
+        ]
       : []),
     '/>',
   ].join('\n');

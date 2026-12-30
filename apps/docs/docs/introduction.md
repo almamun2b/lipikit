@@ -41,9 +41,6 @@ A text editor for a comment box, a blog, or a whole document, from one package:
 | `@lipikit/plugin-pages`         | page view, printing and PDF                         |
 | `@lipikit/plugin-docx`          | Word files in and out                               |
 | `@lipikit/plugin-comments`      | comments and review                                 |
+| `@lipikit/plugin-track-changes` | suggestions to accept or reject                     |
 | `@lipikit/plugin-collaboration` | writing together with Yjs                           |
 | `@lipikit/plugin-ai`            | AI writing assistant                                |
-
-## Planned
-
-Track changes. It does not exist yet.

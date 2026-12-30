@@ -117,4 +117,8 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 
 ## 0.5 → 1.0
 
-⬜ Track changes · performance · API stabilisation
+| Feature                                                                  | Status | Proven by                         |
+| ------------------------------------------------------------------------ | ------ | --------------------------------- |
+| Track changes: suggest, accept, reject (`@lipikit/plugin-track-changes`) | ✅     | `track.test`; e2e `together.spec` |
+| Performance with very long documents                                     | ⬜     |                                   |
+| Stable API (1.0)                                                         | ⬜     |                                   |

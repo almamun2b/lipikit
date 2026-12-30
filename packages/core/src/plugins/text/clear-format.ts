@@ -1,5 +1,7 @@
 import type { Editor } from '@tiptap/core';
 
+import { isStyling } from './styling';
+
 /**
  * Takes the styling off the selected text and its blocks. What it is stays: a link stays a
  * link, a heading a heading, a list a list. With nothing selected it clears the whole block
@@ -15,7 +17,7 @@ export function clearFormat(editor: Editor) {
         ? [$from.start(), $from.end()]
         : [tr.selection.from, tr.selection.to];
       for (const mark of Object.values(state.schema.marks))
-        if (mark.name !== 'link') tr.removeMark(from, to, mark);
+        if (isStyling(mark.name)) tr.removeMark(from, to, mark);
       tr.setStoredMarks([]);
       tr.doc.nodesBetween(from, to, (node, pos) => {
         if (!node.isTextblock) return;

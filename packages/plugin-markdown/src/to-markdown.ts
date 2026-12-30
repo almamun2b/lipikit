@@ -62,6 +62,11 @@ export function htmlToMarkdown(html: string) {
     filter: ['s', 'del'],
     replacement: (content) => `~~${content}~~`,
   });
+  // Words whose removal is only suggested are left out: the export reads as if accepted.
+  service.addRule('suggestedRemoval', {
+    filter: (node) => node.nodeName === 'DEL' && node.hasAttribute('data-change'),
+    replacement: () => '',
+  });
   service.addRule('callout', {
     filter: (node) => node.nodeName === 'DIV' && has(node, 'callout'),
     replacement: (content) => `\n\n${content.trim().replace(/^/gm, '> ')}\n\n`,

@@ -57,6 +57,7 @@ import 'lipikit/styles.css';
 | [`@lipikit/plugin-pages`](packages/plugin-pages)                 | page view, printing and PDF               |
 | [`@lipikit/plugin-docx`](packages/plugin-docx)                   | Word files in and out                     |
 | [`@lipikit/plugin-comments`](packages/plugin-comments)           | comments and review                       |
+| [`@lipikit/plugin-track-changes`](packages/plugin-track-changes) | suggestions to accept or reject           |
 | [`@lipikit/plugin-collaboration`](packages/plugin-collaboration) | writing together with Yjs                 |
 | [`@lipikit/plugin-ai`](packages/plugin-ai)                       | AI writing assistant                      |
 

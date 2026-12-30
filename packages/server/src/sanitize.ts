@@ -23,12 +23,15 @@ const TAGS = [
   ...['blockquote', 'ul', 'ol', 'li', 'a', 'img', 'span', 'div', 'input', 'label'],
   ...['table', 'thead', 'tbody', 'tr', 'th', 'td', 'colgroup', 'col'],
   ...['figure', 'figcaption', 'iframe', 'video', 'audio'],
-  ...['details', 'summary', 'nav', 'section'],
+  ...['details', 'summary', 'nav', 'section', 'ins', 'del'],
 ];
 
 /** Tags whose `style` is rebuilt from the content rules. */
 const STYLED = /^(?:p|h[1-6]|ul|ol|span|mark|img|video|iframe|audio|th|td|col)$/;
 const PLAYERS = ['iframe', 'video', 'audio'];
+
+/** Who made a tracked change, and when. */
+const CHANGE = ['data-change', 'data-author', 'data-date'];
 
 const SIZED = ['src', 'controls', 'preload', 'width', 'height', 'style'];
 const BLOCK = ['style', 'dir', 'data-indent'];
@@ -165,7 +168,12 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
         'data-char',
         // Where a comment thread of the comments plugin hangs.
         'data-comment',
+        // A change of formatting waiting to be accepted.
+        ...CHANGE,
+        'data-before',
       ],
+      ins: CHANGE,
+      del: CHANGE,
       mark: ['style'],
       p: ['class', ...BLOCK],
       ...Object.fromEntries(headings.map((tag) => [tag, [...BLOCK, 'id']])),
@@ -193,7 +201,7 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
     },
     allowedClasses: {
       code: [/^language-[\w-]+$/],
-      span: [/^hljs-[\w-]+$/, 'mention', 'anchor', 'comment'],
+      span: [/^hljs-[\w-]+$/, 'mention', 'anchor', 'comment', 'format-change'],
       a: ['footnote-back'],
       nav: ['toc'],
       section: ['footnotes'],

@@ -907,6 +907,24 @@
     outline: none;
   }
 
+  /* Tracked changes (the track changes plugin). */
+  .lipikit-content ins[data-change] {
+    background: color-mix(in srgb, var(--lipikit-mark-green) 55%, transparent);
+    text-decoration: underline;
+    text-decoration-color: var(--lipikit-ink-green);
+  }
+  .lipikit-content del[data-change] {
+    background: color-mix(in srgb, var(--lipikit-mark-red) 55%, transparent);
+    text-decoration: line-through;
+    text-decoration-color: var(--lipikit-ink-red);
+  }
+  .lipikit-content .format-change {
+    border-block-end: 2px dotted var(--lipikit-ink-blue);
+  }
+  .lipikit-root .lipikit-content[data-suggesting] {
+    box-shadow: inset 3px 0 0 var(--lipikit-ink-green);
+  }
+
   /* Comments (the comments plugin): the words, and the list beside the text. */
   .lipikit-content .comment-open {
     background: color-mix(in srgb, var(--lipikit-mark-yellow) 55%, transparent);

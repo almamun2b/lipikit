@@ -21,7 +21,16 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Plugin packages',
       collapsed: false,
-      items: ['comments', 'collaboration', 'ai', 'word', 'pages', 'markdown', 'math'],
+      items: [
+        'comments',
+        'track-changes',
+        'collaboration',
+        'ai',
+        'word',
+        'pages',
+        'markdown',
+        'math',
+      ],
     },
     {
       type: 'category',

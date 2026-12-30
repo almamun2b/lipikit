@@ -1233,7 +1233,7 @@ export const lowlight: {
 };
 
 // @public (undocumented)
-export const MARK_TYPES: readonly ["bold", "italic", "underline", "strike", "code", "subscript", "superscript", "textStyle", "highlight", "link", "comment"];
+export const MARK_TYPES: readonly ["bold", "italic", "underline", "strike", "code", "subscript", "superscript", "textStyle", "highlight", "link", "comment", "insertion", "deletion", "formatChange"];
 
 // @public
 export const markStyle: (color: string) => string;

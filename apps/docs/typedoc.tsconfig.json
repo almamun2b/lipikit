@@ -11,7 +11,8 @@
     "../../packages/plugin-docx/src",
     "../../packages/plugin-comments/src",
     "../../packages/plugin-collaboration/src",
-    "../../packages/plugin-ai/src"
+    "../../packages/plugin-ai/src",
+    "../../packages/plugin-track-changes/src"
   ],
   "exclude": ["../../packages/*/src/**/*.test.ts", "../../packages/*/src/**/*.test.tsx"]
 }

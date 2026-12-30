@@ -69,3 +69,23 @@ test('two people write one text and see each other', async ({ page, context }) =
   await stored(page, '<p>Bo: Written together by Ana</p>');
   await other.close();
 });
+
+test('suggested changes are typed, shown and accepted', async ({ page }) => {
+  await begin(page, '<p>The quick fox</p>', '?plugins');
+  await text(page).locator('p').click();
+  await menu(page, 'Suggest changes');
+  await text(page)
+    .locator('p')
+    .click({ position: { x: 1, y: 8 } });
+  await page.keyboard.type('So. ');
+  await stored(page, />So\. <\/ins>The quick fox<\/p>/);
+
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('Delete');
+  await stored(page, />The<\/del> quick fox<\/p>/);
+  await expectNoSeriousA11yIssues(page, 'suggestions');
+
+  await menu(page, 'Accept all changes');
+  await stored(page, '<p>So.  quick fox</p>');
+});

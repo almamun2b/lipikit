@@ -91,5 +91,11 @@
     "path": "packages/plugin-ai/dist/index.js",
     "ignore": ["@lipikit/core", "@tiptap/core", "@tiptap/pm"],
     "limit": "3 kB"
+  },
+  {
+    "name": "plugin-track-changes, its own code",
+    "path": "packages/plugin-track-changes/dist/index.js",
+    "ignore": ["@lipikit/core", "@tiptap/core", "@tiptap/pm"],
+    "limit": "4 kB"
   }
 ]

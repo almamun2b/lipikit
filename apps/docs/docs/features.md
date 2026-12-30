@@ -41,6 +41,7 @@ the test behind each one.
 - [Pages](./pages.md): page breaks, page view, printing and PDF.
 - [Word documents](./word.md): open and download `.docx`.
 - [Comments](./comments.md) and review threads.
+- [Track changes](./track-changes.md): suggest, accept and reject.
 - [Real-time collaboration](./collaboration.md) with Yjs.
 - [AI writing assistant](./ai.md) with your own model.
 
@@ -60,7 +61,3 @@ the test behind each one.
 
 - [A server sanitizer](./saving-and-showing.md) that follows the editor's rules.
 - [Keyboard and screen reader support](./accessibility.md) and an accessibility checker.
-
-## Planned
-
-Track changes. It does not exist yet.

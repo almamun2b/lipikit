@@ -78,6 +78,29 @@ describe('Word export', () => {
     expect(file.files.some((name) => name.startsWith('word/media/'))).toBe(true);
   });
 
+  it('keeps suggested changes as Word’s own tracked changes', async () => {
+    const by = { author: 'Ana', date: '2026-01-02T03:04:05Z' };
+    const blob = await toDocx({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'kept ' },
+            { type: 'text', text: 'old', marks: [{ type: 'deletion', attrs: by }] },
+            { type: 'text', text: 'new', marks: [{ type: 'insertion', attrs: by }] },
+          ],
+        },
+      ],
+    });
+    const { body } = await read(blob);
+    expect(body).toMatch(/<w:del [^>]*w:author="Ana"/);
+    expect(body).toMatch(/<w:delText[^>]*>old</);
+    expect(body).toMatch(/<w:ins [^>]*w:author="Ana"/);
+    // Opened again, it reads as accepted.
+    expect((await docxToHtml(await blob.arrayBuffer())).replace(/<[^>]+>/g, '')).toBe('kept new');
+  });
+
   it('keeps a picture that can’t be fetched as a link', async () => {
     const file = await read(
       await toDocx(
