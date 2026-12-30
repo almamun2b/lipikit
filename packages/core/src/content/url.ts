@@ -56,7 +56,11 @@ export type UrlError =
 
 export type UrlResult<T> = ({ ok: true } & T) | { ok: false; error: UrlError };
 
-function parseHttps(input: string): UrlResult<{ url: URL }> {
+/** A file on this site, such as `/uploads/a.png`: kept as it is written. */
+const isOwnFile = (text: string) =>
+  /^\.{0,2}\//.test(text) && !/\s/.test(text) && isOwnAddress(text);
+
+function parseAddress(input: string, content?: ContentConfig): UrlResult<{ url: URL }> {
   const text = input.trim();
   if (!text) return { ok: false, error: 'url.empty' };
   if (text.length > MAX_URL) return { ok: false, error: 'url.tooLong' };
@@ -66,11 +70,17 @@ function parseHttps(input: string): UrlResult<{ url: URL }> {
   } catch {
     return { ok: false, error: 'url.invalid' };
   }
-  return url.protocol === 'https:' ? { ok: true, url } : { ok: false, error: 'url.https' };
+  const protocols = content?.media.protocols ?? ['https'];
+  return /^https?:$/.test(url.protocol) && protocols.includes(url.protocol.slice(0, -1))
+    ? { ok: true, url }
+    : { ok: false, error: 'url.https' };
 }
 
-export function parseImageUrl(input: string): UrlResult<{ src: string }> {
-  const parsed = parseHttps(input);
+/** With the content rules, also an address of this site and any scheme they allow. */
+export function parseImageUrl(input: string, content?: ContentConfig): UrlResult<{ src: string }> {
+  const own = input.trim();
+  if (content && isOwnFile(own)) return { ok: true, src: own };
+  const parsed = parseAddress(input, content);
   return parsed.ok ? { ok: true, src: parsed.url.href } : parsed;
 }
 
@@ -82,7 +92,9 @@ export function parseVideoUrl(
   content: ContentConfig,
   input: string,
 ): UrlResult<{ kind: 'embed' | 'file'; src: string }> {
-  const parsed = parseHttps(input);
+  const own = input.trim();
+  if (isOwnFile(own)) return { ok: true, kind: 'file', src: own };
+  const parsed = parseAddress(input, content);
   if (!parsed.ok) return parsed;
   for (const provider of content.embeds) {
     const src = provider.parse(parsed.url);
@@ -94,9 +106,11 @@ export function parseVideoUrl(
     : { ok: false, error: 'url.video' };
 }
 
-/** Only a direct https link to an audio file: it plays in the browser's own player. */
-export function parseAudioUrl(input: string): UrlResult<{ src: string }> {
-  const parsed = parseHttps(input);
+/** Only a direct link to an audio file: it plays in the browser's own player. */
+export function parseAudioUrl(input: string, content?: ContentConfig): UrlResult<{ src: string }> {
+  const own = input.trim();
+  if (content && isOwnFile(own)) return { ok: true, src: own };
+  const parsed = parseAddress(input, content);
   if (!parsed.ok) return parsed;
   return AUDIO_FILE.test(parsed.url.pathname)
     ? { ok: true, src: parsed.url.href }

@@ -1,7 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import type { Node } from '@tiptap/pm/model';
 
-import { mediaKindOf, type ContentConfig } from '../../content';
+import { isMediaSrc, mediaKindOf, type ContentConfig } from '../../content';
 import type { Translate } from '../../i18n/translate';
 import { findByBlock } from '../../kernel/by-block';
 import type { MediaAdapter, MediaItem } from '../../kernel/types';
@@ -122,6 +122,7 @@ export function createUploader(options: UploaderOptions) {
           patchOne(id, { progress: String(Math.round(percent)) });
         },
       });
+      if (!isMediaSrc(content, media.src)) throw new Error(t('file.address'));
       if (kind === 'image') await loaded(media.src);
       files.keep(id, media);
       patchOne(id, nowStored(media));

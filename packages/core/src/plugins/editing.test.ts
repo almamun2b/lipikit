@@ -224,6 +224,25 @@ describe('find and replace', () => {
 });
 
 describe('media from a web address', () => {
+  it('takes an address of the same site as it is, and http when the rules say so', () => {
+    const local = make('<p>x</p>');
+    for (const [kind, url] of [
+      ['image', '/uploads/a.png'],
+      ['video', '/uploads/a.mp4'],
+      ['audio', '/uploads/a.mp3'],
+    ] as const)
+      expect(insertUrlMedia(kit.content, local, kind, { url, text: 'a', caption: '' })).toBeNull();
+    expect(local.getHTML()).toMatch(
+      /src="\/uploads\/a.png".*src="\/uploads\/a.mp4".*src="\/uploads\/a.mp3"/,
+    );
+    const { content } = createKit({ content: { media: { protocols: ['http', 'https'] } } });
+    const url = 'http://a.test/x.png';
+    expect(insertUrlMedia(content, local, 'image', { url, text: 'a', caption: '' })).toBeNull();
+    expect(insertUrlMedia(kit.content, local, 'image', { url, text: 'a', caption: '' })).toBe(
+      'url.https',
+    );
+  });
+
   it('inserts and says what is wrong', () => {
     const editor = make('<p></p>');
     expect(

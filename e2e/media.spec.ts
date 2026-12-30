@@ -58,7 +58,7 @@ test('a picture dropped on the text is uploaded and stored', async ({ page }) =>
       clientX: box.x + 5,
       clientY: box.y + 5,
     });
-  await stored(page, /<img[^>]*src="blob:[^"]+"[^>]*alt="dot"/);
+  await stored(page, /<img[^>]*src="\/uploads\/[^"]+"[^>]*alt="dot"/);
 });
 
 test('a picked file is uploaded, shown and stored', async ({ page }) => {
@@ -79,7 +79,7 @@ test('a picked file is uploaded, shown and stored', async ({ page }) => {
     buffer: Buffer.from(PIXEL, 'base64'),
   });
   await expect(text(page).locator('figure img')).toBeVisible();
-  await stored(page, /<img[^>]*src="blob:/);
+  await stored(page, /<img[^>]*src="\/uploads\//);
 });
 
 test('a picture is sized by dragging a corner, keeping its shape', async ({ page, isMobile }) => {
@@ -138,7 +138,7 @@ test('a picture is cropped and turned, and uploaded as a new file', async ({ pag
   await dialog.getByRole('button', { name: 'Apply' }).click();
   await expect(dialog).toBeHidden();
 
-  await stored(page, /<img[^>]*src="blob:[^"]+"[^>]*width="40" height="40"/);
+  await stored(page, /<img[^>]*src="\/uploads\/[^"]+"[^>]*width="40" height="40"/);
   await stored(page, 'alt="Ink"');
   await expect
     .poll(() =>

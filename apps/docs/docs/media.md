@@ -26,7 +26,8 @@ of its own and holds no keys.
 ```
 
 - `src` is an `https` address or one of your own site, such as `/files/cat.png`. To allow `http` as
-  well, set `content.media.protocols` in the [content rules](./content-rules.md).
+  well, set `content.media.protocols` in the [content rules](./content-rules.md). Any other address,
+  such as `blob:` or `data:`, is refused and the author is told: it would not outlive the page.
 - The message of a thrown `Error` is shown to the author, with a button to try again.
 - `id` is kept on the block as `data-mediaid`.
 - Call `onProgress(0…100)` if you can measure it (with `XMLHttpRequest`, for example).

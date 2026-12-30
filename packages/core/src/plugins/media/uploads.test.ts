@@ -51,6 +51,8 @@ const paste = (editor: Editor, file: File) => {
   });
 };
 
+/** jsdom has no `ClipboardEvent`. */
+const pasted = () => new Event('paste') as ClipboardEvent;
 const png = () => new File(['x'], 'cat.png', { type: 'image/png' });
 const settle = () => new Promise((done) => setTimeout(done, 10));
 
@@ -160,5 +162,26 @@ describe('uploading a file', () => {
     for (const src of ['javascript:alert(1)', 'blob:x', 'http://a.test/x.png'])
       expect(insertMedia(editor, 'image', { src }), src).toBe(false);
     warn.mockRestore();
+  });
+
+  it('keeps a player that is cut and pasted, and drops the frame of any other site', () => {
+    const player = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ';
+    const { editor, kit } = make(undefined, `<iframe src="${player}"></iframe>`);
+    const copied = editor.getHTML();
+    editor.commands.setContent('');
+    editor.view.pasteHTML(copied, pasted());
+    expect(storedHTML(kit.content, editor)).toContain(`src="${player}"`);
+    editor.commands.setContent('');
+    editor.view.pasteHTML('<p>a</p><iframe src="https://evil.test/x"></iframe>', pasted());
+    expect(storedHTML(kit.content, editor)).not.toContain('iframe');
+  });
+
+  it('says so when the upload gives an address the rules don’t allow', async () => {
+    const { editor, kit } = make({ upload: () => Promise.resolve({ src: 'http://a.test/x.png' }) });
+    paste(editor, png());
+    await settle();
+    expect(editor.getHTML()).toContain('data-failed="This address');
+    expect(storedHTML(kit.content, editor)).not.toContain('http://a.test');
+    expect(await editor.storage.lipikitMedia.uploadPending()).toMatchObject({ ok: false });
   });
 });
