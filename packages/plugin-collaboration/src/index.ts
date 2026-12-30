@@ -9,6 +9,8 @@ import { Collaboration } from '@tiptap/extension-collaboration';
 import { CollaborationCaret } from '@tiptap/extension-collaboration-caret';
 import * as Y from 'yjs';
 
+import { people } from './people';
+
 /** The part of a Yjs provider (y-websocket, Hocuspocus, y-webrtc, …) that is used. */
 export interface CollaborationProvider {
   /** Who is here and where their cursors are. */
@@ -16,6 +18,8 @@ export interface CollaborationProvider {
   /** Whether the text has arrived from the others. */
   synced?: boolean;
   isSynced?: boolean;
+  /** `connected`, `connecting` or `disconnected`; also said by its `status` event. */
+  status?: unknown;
   on?: (event: string, callback: (state?: unknown) => void) => void;
   off?: (event: string, callback: (state?: unknown) => void) => void;
 }
@@ -93,6 +97,23 @@ export function collaboration({
     name: 'collaboration',
     key: `${document.guid}:${document.clientID}:${field}`,
     shared: true,
+    ...(provider ? { status: [people(provider)] } : {}),
+    messages: {
+      en: {
+        'collab.here': 'People here',
+        'collab.you': '{name} (you)',
+        'collab.connected': 'Connected',
+        'collab.connecting': 'Connecting…',
+        'collab.disconnected': 'Offline: your changes are sent when you are back',
+      },
+      bn: {
+        'collab.here': 'এখানে যারা আছেন',
+        'collab.you': '{name} (আপনি)',
+        'collab.connected': 'সংযুক্ত',
+        'collab.connecting': 'সংযোগ হচ্ছে…',
+        'collab.disconnected': 'অফলাইন: সংযোগ ফিরলে আপনার বদল পাঠানো হবে',
+      },
+    },
     extensions: () => [
       Collaboration.configure({ document, field }),
       ...(provider?.awareness

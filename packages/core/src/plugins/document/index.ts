@@ -55,6 +55,7 @@ export const documentPlugin = definePlugin({
       ({ ui }) => (ui.isOn('fullscreen') ? 'minimize' : 'maximize'),
       { end: true, shortcut: 'Mod+Shift+F' },
     ),
+    flagTool('focus', 'focus', 'focus'),
     flagTool('find', 'find', 'find', { shortcut: 'Mod+F' }),
     dialogTool('source', 'source', 'source', {
       isDisabled: isUploading,

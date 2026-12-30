@@ -165,10 +165,11 @@ function ToolbarRow({
 
 /** The tools named by the `toolbar` option, one row per entry. */
 export function LipikitToolbar({ panels, controls }: ToolbarProps) {
-  const { editor, kit, t, part, label, tool } = useLipikit();
+  const { editor, kit, t, part, label, tool, focusMode } = useLipikit();
   useEditorVersion(editor);
   const ref = useRef<HTMLDivElement>(null);
-  const onKeyDown = useToolbarKeys(ref);
+  const onKeyDown = useToolbarKeys(ref, () => editor.commands.focus());
+  if (focusMode) return null;
   const rows = kit.toolbar.map((groups) =>
     groups.flatMap((ids, group) =>
       ids.flatMap((id) => {

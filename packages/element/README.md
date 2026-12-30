@@ -46,10 +46,11 @@ editor.addEventListener('input', () => console.log(editor.value));
 | `label`, `placeholder`, `dir`, `lang`   | the text field                                     |
 | `name`, `value`, `required`, `readonly` | as on a `<textarea>`                               |
 | `statusbar`, `bubble-menus`             | `"false"` hides them                               |
+| `inline`, `warn-on-leave`               | edits in place; asks before leaving unsaved text   |
 | `unstyled`                              | no Lipikit classes                                 |
 
 Properties: `value`, `options` (everything `<LipikitEditor>` takes), `editor`. Methods: `focus()`,
-`uploadPending()`. Events: `input`, `change`, `lipikit-ready`.
+`uploadPending()`, `markSaved()`. Events: `input`, `change`, `lipikit-ready`.
 
 ## License
 

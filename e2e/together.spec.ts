@@ -60,6 +60,10 @@ test('two people write one text and see each other', async ({ page, context }) =
   await page.keyboard.type(' by Ana');
   await expect(text(other)).toContainText('Written together by Ana');
   await expect(other.locator('.collaboration-carets__label')).toHaveText('Ana');
+  const here = other.getByRole('list', { name: 'People here' });
+  await expect(here.getByRole('listitem')).toHaveCount(2);
+  await expect(here.getByTitle('Bo (you)')).toBeVisible();
+  await expectNoSeriousA11yIssues(other, 'people');
 
   // At the very start of the line.
   await text(other)

@@ -3,6 +3,7 @@ import {
   createKit,
   handOver,
   isPainting,
+  isSafeHref,
   storedHTML,
   storedJSON,
   type Adapters,
@@ -41,6 +42,8 @@ import {
 } from './context';
 import type { LipikitRootProps } from './types';
 import { sendFilesFirst } from './files-first';
+import { openLink } from './open-link';
+import { useLeaveWarning } from './use-leave-warning';
 import { useAutosave } from './use-autosave';
 import { useFullscreen } from './use-fullscreen';
 
@@ -173,6 +176,7 @@ export function LipikitRoot(props: LipikitRootProps) {
   const { storage } = kit.adapters;
   const [flags, setFlags] = useState<Record<UiFlag, boolean>>(() => ({
     find: false,
+    focus: false,
     fullscreen: false,
     spellcheck: readPreference(storage, SPELLING) !== 'off',
   }));
@@ -182,6 +186,9 @@ export function LipikitRoot(props: LipikitRootProps) {
   const toggle = useCallback(
     (flag: UiFlag) => {
       const next = { ...flagsRef.current, [flag]: !flagsRef.current[flag] };
+      // The focus mode is a full screen without the bars, and ends with it.
+      if (flag === 'focus') next.fullscreen = next.focus;
+      else if (flag === 'fullscreen') next.focus = false;
       flagsRef.current = next;
       if (flag === 'spellcheck') writePreference(storage, SPELLING, next.spellcheck ? 'on' : 'off');
       setFlags(next);
@@ -293,6 +300,8 @@ export function LipikitRoot(props: LipikitRootProps) {
       editor.setEditable(editable, false);
   }, [editor, editable]);
 
+  /** The text came from outside, so there is nothing of the author's to lose. */
+  const replaced = useRef(() => undefined as void);
   const valueKey = typeof value === 'object' ? JSON.stringify(value) : value;
   useEffect(() => {
     if (!editor || editor.isDestroyed || valueKey === undefined || kit.shared) return;
@@ -306,6 +315,7 @@ export function LipikitRoot(props: LipikitRootProps) {
     emitted.current = valueKey;
     editor.commands.setContent(next, { emitUpdate: false });
     setHtml(storedHTML(content, editor));
+    replaced.current();
   }, [editor, valueKey, content, callbacks, kit]);
 
   useEffect(() => {
@@ -336,9 +346,43 @@ export function LipikitRoot(props: LipikitRootProps) {
   }, [named, root, editor, content]);
 
   useFullscreen(root, flags.fullscreen);
+  useEffect(() => {
+    if (!editor || !editable) return;
+    const element = editor.view.dom;
+    const follow = (event: MouseEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || !(event.target instanceof Element)) return;
+      const href = event.target.closest('a[href]')?.getAttribute('href');
+      if (!href || !isSafeHref(content, href)) return;
+      event.preventDefault();
+      openLink(editor, href);
+    };
+    element.addEventListener('click', follow);
+    return () => {
+      element.removeEventListener('click', follow);
+    };
+  }, [editor, editable, content]);
   // A draft brought back into a shared text would be added to what others wrote.
   const autosave = useAutosave(editor, content, storage, kit.shared ? undefined : props.autosave);
   const clearDraft = useLatest(autosave.clear);
+  const markSaved = useLeaveWarning(editor, content, props.warnOnLeave ?? false);
+  useEffect(() => {
+    replaced.current = markSaved;
+  }, [markSaved]);
+  const stored = autosave.state === 'saved' && Boolean(props.autosave?.save);
+  useEffect(() => {
+    if (stored) markSaved();
+  }, [stored, markSaved]);
+  useEffect(() => {
+    if (!props.warnOnLeave) return;
+    // On the window, after the page had its say: one that sends the text itself calls `markSaved`.
+    const sent = (event: SubmitEvent) => {
+      if (!event.defaultPrevented && event.target === root?.closest('form')) markSaved();
+    };
+    window.addEventListener('submit', sent);
+    return () => {
+      window.removeEventListener('submit', sent);
+    };
+  }, [root, props.warnOnLeave, markSaved]);
 
   useImperativeHandle(
     ref,
@@ -350,9 +394,14 @@ export function LipikitRoot(props: LipikitRootProps) {
       setContent: (next: string | RichDoc) => {
         editor?.commands.setContent(next, { emitUpdate: false });
         if (editor) setHtml(storedHTML(content, editor));
+        markSaved();
       },
       clearDraft: () => {
         clearDraft.current();
+      },
+      markSaved: () => {
+        clearDraft.current();
+        markSaved();
       },
       uploadPending: async () => {
         if (!editor) return { ok: false, error: t('file.closed') };
@@ -360,7 +409,7 @@ export function LipikitRoot(props: LipikitRootProps) {
         return result.ok ? { ok: true, html: storedHTML(content, editor) } : result;
       },
     }),
-    [editor, content, t, clearDraft],
+    [editor, content, t, clearDraft, markSaved],
   );
 
   const toggleFullscreen = () => {
@@ -369,6 +418,17 @@ export function LipikitRoot(props: LipikitRootProps) {
       if (editor && !editor.isDestroyed) editor.commands.focus();
     });
   };
+
+  useEffect(() => {
+    if (!flags.focus || !editor) return;
+    // The button that was pressed is gone, and the focus with it.
+    const frame = requestAnimationFrame(() => {
+      if (!editor.isDestroyed) editor.commands.focus();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [flags.focus, editor]);
 
   // On the way down: the editor itself uses up every Escape it gets.
   const onEscape = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -390,6 +450,13 @@ export function LipikitRoot(props: LipikitRootProps) {
     if (event.defaultPrevented || !editor) return;
     // A window on top has keys of its own.
     if (event.target instanceof Element && event.target.closest('dialog')) return;
+    if (event.altKey && event.key === 'F10') {
+      const bar = event.currentTarget.querySelector('[data-part="toolbar"]');
+      const first = bar?.querySelector<HTMLElement>('[tabindex="0"]');
+      if (first) event.preventDefault();
+      first?.focus();
+      return;
+    }
     const found = kit.toolForKey(event.nativeEvent);
     if (!found) return;
     const state = kit.toolState(found.id, editor);
@@ -453,6 +520,7 @@ export function LipikitRoot(props: LipikitRootProps) {
         },
         finding: flags.find,
         fullscreen: flags.fullscreen,
+        focusMode: flags.focus,
         toggleFind: () => {
           toggle('find');
         },
@@ -469,6 +537,9 @@ export function LipikitRoot(props: LipikitRootProps) {
       data-lipikit=""
       data-theme={theme.mode ?? 'inherit'}
       data-fullscreen={flags.fullscreen || undefined}
+      data-focus-mode={flags.focus || undefined}
+      data-inline={(props.inline && !flags.fullscreen) || undefined}
+      data-contrast={theme.contrast ?? 'auto'}
       data-invalid={invalid || undefined}
       data-readonly={!editable || undefined}
       aria-busy={editor ? undefined : true}
@@ -482,6 +553,14 @@ export function LipikitRoot(props: LipikitRootProps) {
       {context ? (
         <LipikitContext.Provider value={context}>
           {children}
+          {flags.focus ? (
+            <Button
+              icon="minimize"
+              label={t('focus.leave')}
+              className={cx('lipikit-focus-leave')}
+              onClick={toggleFullscreen}
+            />
+          ) : null}
           <SuggestionMenu store={suggestions} />
           {toast ? (
             <div

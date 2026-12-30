@@ -104,6 +104,17 @@ describe('tracked changes', () => {
     expect(html()).toBe('<p>a <em>word</em></p>');
   });
 
+  it('rejects a formatting change whose record is broken', () => {
+    for (const before of ['5', '{}', '[null,7]', 'x']) {
+      const { run, html } = setup(
+        `<p><span class="format-change" data-change="a" data-before='${before}'><strong>big</strong></span></p>`,
+        false,
+      );
+      run('rejectAllChanges');
+      expect(html(), before).toBe('<p>big</p>');
+    }
+  });
+
   it('does nothing while off, and can be turned on', () => {
     const { editor, html, run, kit } = setup('<p>a</p>', false);
     editor.commands.setTextSelection(2);

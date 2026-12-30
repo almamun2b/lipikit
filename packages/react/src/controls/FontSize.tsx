@@ -27,6 +27,9 @@ export function FontSizeControl() {
     if (!draft.trim()) apply(null);
     else if (!Number.isNaN(size)) apply(size);
   };
+  /** What text without a size of its own is drawn in. */
+  const base = () =>
+    Math.round(Number.parseFloat(getComputedStyle(editor.view.dom).fontSize)) || 16;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (isEnter(event)) {
       event.preventDefault();
@@ -36,9 +39,9 @@ export function FontSizeControl() {
       editor.commands.focus();
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
-      const from = (draft === null ? shown : Number.parseFloat(draft)) ?? 16;
+      const from = (draft === null ? shown : Number.parseFloat(draft)) ?? base();
       setDraft(null);
-      apply((Number.isNaN(from) ? 16 : from) + (event.key === 'ArrowUp' ? 1 : -1), false);
+      apply((Number.isNaN(from) ? base() : from) + (event.key === 'ArrowUp' ? 1 : -1), false);
     }
   };
 
@@ -79,7 +82,7 @@ export function FontSizeControl() {
           }}
         >
           {/* In normal text the default is the base size; a heading's default is its own. */}
-          {editor.isActive('paragraph') ? t('size.plain', { size: 16 }) : t('font.default')}
+          {editor.isActive('paragraph') ? t('size.plain', { size: base() }) : t('font.default')}
         </MenuItem>
         {content.fontSize.presets.map((size) => (
           <MenuItem

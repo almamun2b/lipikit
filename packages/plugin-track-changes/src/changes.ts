@@ -89,7 +89,9 @@ export function resolve(state: EditorState, changes: readonly Change[], accept: 
           tr.removeMark(start, end, other);
       let old: Format[] = [];
       try {
-        old = JSON.parse(String(mark.attrs.before)) as Format[];
+        const before: unknown = JSON.parse(String(mark.attrs.before));
+        // It comes from the HTML, so it can be anything.
+        if (Array.isArray(before)) old = before.filter((format) => format?.type) as Format[];
       } catch {
         // Nothing can be told about how it was: it is left plain.
       }

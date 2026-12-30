@@ -16,6 +16,8 @@ export interface LipikitHandle {
   uploadPending: () => Promise<{ ok: true; html: string } | { ok: false; error: string }>;
   /** With `autosave`: lets go of the draft, once your form or server has the text. */
   clearDraft: () => void;
+  /** Says the text is stored as it is now: the draft goes, and `warnOnLeave` is satisfied. */
+  markSaved: () => void;
 }
 
 export interface LipikitRootProps extends LipikitOptions {
@@ -33,6 +35,13 @@ export interface LipikitRootProps extends LipikitOptions {
   onBlur?: (editor: Editor) => void;
   /** Keeps a draft in the browser while typing, and can send it to your server. */
   autosave?: AutosaveOptions;
+  /**
+   * Asks before the page is closed or left with changes. They count as saved after `markSaved()`,
+   * after `autosave.save`, and when the browser sends the form around the editor.
+   */
+  warnOnLeave?: boolean;
+  /** Edits in place: no frame, and the toolbar floats over the text while it has the focus. */
+  inline?: boolean;
   /** `false` shows the text without letting it be changed. */
   editable?: boolean;
   autoFocus?: boolean;

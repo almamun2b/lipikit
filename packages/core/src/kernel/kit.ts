@@ -40,6 +40,7 @@ import type {
   LipikitPlugin,
   OwnToolOption,
   PluginContext,
+  StatusEntry,
   Tool,
   ToolContext,
   ToolState,
@@ -127,6 +128,8 @@ export interface Kit {
   toolbar: ToolbarLayout;
   /** The items of the line under the text, such as `path | words readingTime`. */
   statusBar: string;
+  /** What plugins keep in that line. */
+  statusEntries: readonly StatusEntry[];
   /** Empty when there is no menubar. */
   menubar: readonly MenuLayout[];
   /** Empty when the browser's own menu is always shown. */
@@ -241,11 +244,17 @@ export function createKit(options: LipikitOptions = {}): Kit {
     return own === false ? undefined : (own ?? tools.get(id)?.shortcut);
   };
 
+  const statusEntries = plugins.flatMap((plugin) => plugin.status ?? []);
   const statusBar = (() => {
     if (options.statusBar === false) return '';
-    if (typeof options.statusBar === 'string') return options.statusBar;
+    let line = preset.statusBar;
+    if (typeof options.statusBar === 'string') line = options.statusBar;
     // A limit is no use when the author can't see how near it is.
-    return content.limits.characters === null ? preset.statusBar : `${preset.statusBar} characters`;
+    else if (content.limits.characters !== null) line += ' characters';
+    const named = new Set(line.split(/\s+/));
+    return [line, ...statusEntries.map(({ name }) => name).filter((name) => !named.has(name))]
+      .join(' ')
+      .trim();
   })();
 
   // Your own menus are checked; the usual ones may name tools you left out.
@@ -317,6 +326,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
     toolbar,
     moreMenu,
     statusBar,
+    statusEntries,
     menubar,
     contextMenu,
     shortcutOf,

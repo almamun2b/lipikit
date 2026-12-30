@@ -60,10 +60,11 @@ export class LipikitEditorElement extends Base {
     formResetCallback(): void;
     // (undocumented)
     formStateRestoreCallback(state: string): void;
+    markSaved(): void;
     // (undocumented)
     get name(): string;
     // (undocumented)
-    static observedAttributes: ("preset" | "toolbar" | "locale" | "theme" | "label" | "placeholder" | "readonly" | "required" | "dir" | "lang" | "unstyled" | "statusbar" | "menubar" | "contextmenu-tools" | "bubble-menus" | "autosave")[];
+    static observedAttributes: ("preset" | "toolbar" | "locale" | "theme" | "label" | "placeholder" | "readonly" | "required" | "dir" | "lang" | "unstyled" | "statusbar" | "menubar" | "contextmenu-tools" | "bubble-menus" | "autosave" | "inline" | "warn-on-leave")[];
     get options(): LipikitElementOptions;
     set options(options: LipikitElementOptions);
     // (undocumented)

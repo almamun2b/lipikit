@@ -32,6 +32,8 @@ const ATTRIBUTES = [
   'contextmenu-tools',
   'bubble-menus',
   'autosave',
+  'inline',
+  'warn-on-leave',
 ] as const;
 
 /** Hands the translator of the editor to the element, which lives outside React. */
@@ -190,6 +192,11 @@ export class LipikitEditorElement extends Base {
     this.#handle.current?.focus();
   }
 
+  /** Says the text is stored as it is now, for `warn-on-leave` and the draft. */
+  markSaved() {
+    this.#handle.current?.markSaved();
+  }
+
   /** With `uploadOn: "save"`: stores the files that wait, then gives the final HTML. */
   async uploadPending() {
     return this.#handle.current?.uploadPending() ?? { ok: true as const, html: this.value };
@@ -230,6 +237,10 @@ export class LipikitEditorElement extends Base {
       lang: text('lang'),
       theme: mode ? { ...options.theme, mode } : undefined,
       unstyled: this.hasAttribute('unstyled') ? this.#flag('unstyled', false) : undefined,
+      inline: this.hasAttribute('inline') ? this.#flag('inline', true) : undefined,
+      warnOnLeave: this.hasAttribute('warn-on-leave')
+        ? this.#flag('warn-on-leave', true)
+        : undefined,
       statusBar: this.#statusBar(),
       menubar: this.hasAttribute('menubar') ? this.#flag('menubar', true) : undefined,
       // `contextmenu` is an attribute of HTML itself, so this one has a longer name.

@@ -37,6 +37,14 @@ const library = definePlugin({
 const meta = {
   title: 'Media library',
   component: LipikitEditor,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'An example, not a part of Lipikit: the window and its files are yours, added with `dialogs`, `toolOptions` and `insertMedia`.',
+      },
+    },
+  },
   args: {
     label: 'Body',
     defaultValue: '<p>Open the list beside the image button.</p>',

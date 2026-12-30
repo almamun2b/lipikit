@@ -2,6 +2,7 @@ import { LipikitBubbleMenus } from '../bubble/BubbleMenus';
 import { LipikitDialogs, type DialogRenderer } from '../dialogs/Dialogs';
 import { LipikitFindPanel } from '../find/FindPanel';
 import { LipikitContextMenu } from '../toolbar/ContextMenu';
+import { InlineBar } from '../toolbar/InlineBar';
 import { LipikitMenubar } from '../toolbar/Menubar';
 import { LipikitToolbar, type ToolbarProps } from '../toolbar/Toolbar';
 
@@ -31,15 +32,22 @@ export function LipikitEditor({
   ...props
 }: LipikitEditorProps) {
   const editable = props.editable ?? true;
-  return (
-    <LipikitRoot {...props}>
+  const toolbar = (
+    <>
       {editable ? <LipikitMenubar {...(panels ? { panels } : {})} /> : null}
       <LipikitToolbar {...(panels ? { panels } : {})} {...(controls ? { controls } : {})} />
+    </>
+  );
+  // An editor in place has no line under it unless it is asked for.
+  const statusBar = props.inline ? Boolean(props.statusBar) : true;
+  return (
+    <LipikitRoot {...props}>
+      {props.inline ? <InlineBar>{toolbar}</InlineBar> : toolbar}
       {editable ? <LipikitDraftBanner /> : null}
       <LipikitFindPanel />
       <LipikitContent />
       {bubbleMenus ? <LipikitBubbleMenus /> : null}
-      <LipikitStatusBar {...(statusItems ? { items: statusItems } : {})} />
+      {statusBar ? <LipikitStatusBar {...(statusItems ? { items: statusItems } : {})} /> : null}
       {editable ? <LipikitContextMenu {...(panels ? { panels } : {})} /> : null}
       <LipikitDialogs {...(dialogs ? { dialogs } : {})} />
       {children}

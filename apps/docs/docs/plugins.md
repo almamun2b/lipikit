@@ -135,6 +135,29 @@ To add an option to a button that exists already, use
 [`toolOptions`](./toolbar.md#options-of-your-own). For pictures, see
 [Your media library](./media.md#your-media-library).
 
+## Something in the line under the text
+
+A plugin can keep an item there. It draws plain DOM, so it works in every framework:
+
+```ts
+definePlugin({
+  name: 'clock',
+  status: [
+    {
+      name: 'clock',
+      mount: (element) => {
+        const draw = () => (element.textContent = new Date().toLocaleTimeString());
+        draw();
+        const timer = setInterval(draw, 1000);
+        return () => clearInterval(timer);
+      },
+    },
+  ],
+});
+```
+
+It stands at the end unless `statusBar` names it.
+
 ## Panels and controls
 
 A tool with `panel: 'name'` opens `panels.name` behind its ▾; a tool with `control: 'name'` is
@@ -150,6 +173,6 @@ drawn by `controls.name` instead of a button.
 <LipikitEditor exclude={['media', 'table']} />
 ```
 
-The names are `base`, `text`, `blocks`, `lists`, `table`, `link`, `media`, `document`,
-`behaviour` and `slash`. What an excluded plugin writes is not kept when such a document is
+The names are `base`, `text`, `blocks`, `lists`, `table`, `details`, `outline`, `link`, `media`,
+`document`, `dateTime`, `invisible`, `help`, `behaviour`, `slash`, `emojiSuggest` and `mention`. What an excluded plugin writes is not kept when such a document is
 opened, so exclude only what your documents never had.

@@ -87,6 +87,44 @@ describe('collaboration', () => {
     awareness.destroy();
   });
 
+  it('lists who is here and says when the connection is gone', async () => {
+    const doc = new Y.Doc();
+    const awareness = new Awareness(doc);
+    const heard = new Map<string, (state?: unknown) => void>();
+    const { kit, editor } = await open({
+      document: doc,
+      provider: {
+        awareness,
+        status: 'connecting',
+        on: (event, callback) => heard.set(event, callback),
+        off: (event) => heard.delete(event),
+      },
+      user: { name: 'Ana' },
+    });
+    expect(kit.statusBar.split(' ')).toContain('people');
+    const line = document.createElement('div');
+    const stop = kit.statusEntries[0]!.mount(line, kit.context(editor));
+    const said = () => line.querySelector('[role="status"]')!.textContent;
+    const names = () => [...line.querySelectorAll('li')].map((row) => row.title);
+    expect(names()).toEqual(['Ana (you)']);
+    expect(said()).toBe('Connecting…');
+
+    const others = Array.from({ length: 6 }, (_, i) => `P${i}`);
+    for (const [i, name] of others.entries()) {
+      awareness.states.set(i + 1, { user: { name, color: '#123456' } });
+    }
+    awareness.emit('change', [{ added: [1], updated: [], removed: [] }, 'test']);
+    expect(names()).toEqual(['Ana (you)', 'P0', 'P1', 'P2', 'P3', 'P4, P5']);
+    heard.get('status')!({ status: 'disconnected' });
+    expect(said()).toContain('Offline');
+    heard.get('status')!({ connected: true });
+    expect(said()).toBe('Connected');
+    stop();
+    expect(heard.has('status')).toBe(false);
+    expect(line.childNodes).toHaveLength(0);
+    awareness.destroy();
+  });
+
   it('keeps comment threads in the document, with every reply', () => {
     const [docA, docB] = pair();
     const a = sharedCommentStore(docA);

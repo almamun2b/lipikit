@@ -76,9 +76,10 @@ for (const upload of ['save', 'none'])
       const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
       const files = new DataTransfer();
       files.items.add(new File([bytes], 'dot.png', { type: 'image/png' }));
-      document.activeElement!.dispatchEvent(
-        new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }),
-      );
+      const paste = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+      // Firefox leaves the files out when they are given to the constructor.
+      Object.defineProperty(paste, 'clipboardData', { value: files });
+      document.activeElement!.dispatchEvent(paste);
     }, PIXEL);
     await expect(post.locator('figure[data-pending] img')).toBeVisible();
     await page.getByRole('button', { name: 'Publish' }).click();

@@ -44,6 +44,12 @@ export function Write() {
 - A file someone else is still uploading is theirs to send, and is not in your saved text until
   they have.
 
+## Who is here
+
+With a provider, the line under the text shows the people who have the document open and, when the
+provider reports it, whether you are connected. Place it yourself with `people` in
+[`statusBar`](./writing-tools.md#the-status-line); `statusBar={false}` hides the whole line.
+
 ## Options
 
 | Option           | What it is                                                  |

@@ -40,6 +40,8 @@ first text.
 | `statusbar`                             | `"false"` hides it, or names its items             |
 | `bubble-menus`                          | `"false"` hides them                               |
 | `autosave`                              | a key: keeps a draft in the browser                |
+| `inline`                                | edits in place, without a frame                    |
+| `warn-on-leave`                         | asks before the page is left with unsaved changes  |
 | `unstyled`                              | no Lipikit classes                                 |
 
 The first text comes from the `value` attribute, a `<template>` child, or the HTML inside the
@@ -101,4 +103,5 @@ element. Use `<template>` when the text must not flash on screen before the edit
 | `options`                          | everything else the React component takes     |
 | `editor`                           | the TipTap editor, once ready                 |
 | `focus()`, `uploadPending()`       |                                               |
+| `markSaved()`                      | the text is stored as it is now               |
 | `input`, `change`, `lipikit-ready` | events; `change` fires when the field is left |

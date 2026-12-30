@@ -6,7 +6,10 @@ import type { Editor } from '@tiptap/core';
 export const test = base.extend({
   page: async ({ page }, run) => {
     const problems: string[] = [];
-    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('pageerror', (error) => {
+      // Thrown by WebKit's own media controls; nothing of ours uses Temporal.
+      if (!error.message.startsWith('Temporal.Duration ')) problems.push(error.message);
+    });
     page.on('console', (message) => {
       // Some tests ask for a file that isn't there, on purpose. And the trace recorder tries to
       // run its script in the print frame, which is sandboxed to run none.

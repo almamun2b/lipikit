@@ -5,7 +5,8 @@
 @layer lipikit.tokens, lipikit.base, lipikit.components;
 
 @layer lipikit.tokens {
-  :where(.lipikit-root, .lipikit-content, [data-lipikit]) {
+  /* Not again on the text of an editor: it takes the tokens set on that editor. */
+  :where(.lipikit-root, .lipikit-content:not([data-lipikit] *), [data-lipikit]) {
     /* Primitive */
     --lipikit-violet-300: #c4b5fd;
     --lipikit-violet-600: #7c3aed;
@@ -24,6 +25,7 @@
     --lipikit-color-accent-text: light-dark(var(--lipikit-violet-800), var(--lipikit-violet-300));
     --lipikit-color-accent-contrast: #ffffff;
     --lipikit-color-danger: light-dark(#b91c1c, #f87171);
+    --lipikit-color-danger-contrast: light-dark(#ffffff, #1a0505);
     --lipikit-color-warning: light-dark(#8a4b0a, #fbbf24);
     --lipikit-color-success: light-dark(#166534, #4ade80);
     --lipikit-color-selection: color-mix(in srgb, var(--lipikit-color-accent) 24%, transparent);
@@ -45,6 +47,7 @@
     --lipikit-text-xs: 0.75rem;
     --lipikit-text-sm: 0.875rem;
     --lipikit-text-md: 1rem;
+    --lipikit-color-scrim: rgb(10 6 20 / 0.45);
     --lipikit-shadow-popover: 0 12px 32px rgb(15 8 30 / 0.18), 0 2px 8px rgb(15 8 30 / 0.12);
     --lipikit-z-toolbar: 10;
     --lipikit-z-popover: 30;
@@ -69,6 +72,58 @@
     --lipikit-mark-blue: light-dark(#bfdbfe, #1e3a8a);
     --lipikit-mark-purple: light-dark(#e9d5ff, #581c87);
     --lipikit-mark-pink: light-dark(#fbcfe8, #831843);
+  }
+
+  /* High contrast (7:1 and more): asked for on the editor, or by the system of the reader. */
+  :where([data-lipikit][data-contrast='more'], .lipikit-content[data-contrast='more']) {
+    --lipikit-color-surface: light-dark(#ffffff, #000000);
+    --lipikit-color-surface-raised: light-dark(#ffffff, #0d0d0d);
+    --lipikit-color-surface-sunken: light-dark(#f2f2f2, #1a1a1a);
+    --lipikit-color-text: light-dark(#000000, #ffffff);
+    --lipikit-color-text-muted: light-dark(#333333, #dddddd);
+    --lipikit-color-border: light-dark(#595959, #a6a6a6);
+    --lipikit-color-border-strong: light-dark(#000000, #ffffff);
+    --lipikit-color-accent: light-dark(#4c1d95, #ddd6fe);
+    --lipikit-color-accent-text: light-dark(#4c1d95, #ddd6fe);
+    --lipikit-color-accent-contrast: light-dark(#ffffff, #000000);
+    --lipikit-color-danger: light-dark(#8b0000, #ffb3b3);
+    --lipikit-color-danger-contrast: light-dark(#ffffff, #000000);
+    --lipikit-color-warning: light-dark(#5c2f00, #ffd966);
+    --lipikit-color-success: light-dark(#0b4a20, #9af0b5);
+    --lipikit-ink-gray: light-dark(#3a3645, #d5d1df);
+    --lipikit-ink-red: light-dark(#8b0000, #ffb3b3);
+    --lipikit-ink-orange: light-dark(#7a2600, #ffc494);
+    --lipikit-ink-yellow: light-dark(#5a3300, #ffe066);
+    --lipikit-ink-green: light-dark(#0b4a20, #9af0b5);
+    --lipikit-ink-blue: light-dark(#12329c, #b3d4ff);
+    --lipikit-ink-purple: light-dark(#581c87, #e2c6ff);
+    --lipikit-ink-pink: light-dark(#86103f, #ffb8dc);
+  }
+  @media (prefers-contrast: more) {
+    :where([data-lipikit][data-contrast='auto'], .lipikit-content:not([data-lipikit] *)) {
+      --lipikit-color-surface: light-dark(#ffffff, #000000);
+      --lipikit-color-surface-raised: light-dark(#ffffff, #0d0d0d);
+      --lipikit-color-surface-sunken: light-dark(#f2f2f2, #1a1a1a);
+      --lipikit-color-text: light-dark(#000000, #ffffff);
+      --lipikit-color-text-muted: light-dark(#333333, #dddddd);
+      --lipikit-color-border: light-dark(#595959, #a6a6a6);
+      --lipikit-color-border-strong: light-dark(#000000, #ffffff);
+      --lipikit-color-accent: light-dark(#4c1d95, #ddd6fe);
+      --lipikit-color-accent-text: light-dark(#4c1d95, #ddd6fe);
+      --lipikit-color-accent-contrast: light-dark(#ffffff, #000000);
+      --lipikit-color-danger: light-dark(#8b0000, #ffb3b3);
+      --lipikit-color-danger-contrast: light-dark(#ffffff, #000000);
+      --lipikit-color-warning: light-dark(#5c2f00, #ffd966);
+      --lipikit-color-success: light-dark(#0b4a20, #9af0b5);
+      --lipikit-ink-gray: light-dark(#3a3645, #d5d1df);
+      --lipikit-ink-red: light-dark(#8b0000, #ffb3b3);
+      --lipikit-ink-orange: light-dark(#7a2600, #ffc494);
+      --lipikit-ink-yellow: light-dark(#5a3300, #ffe066);
+      --lipikit-ink-green: light-dark(#0b4a20, #9af0b5);
+      --lipikit-ink-blue: light-dark(#12329c, #b3d4ff);
+      --lipikit-ink-purple: light-dark(#581c87, #e2c6ff);
+      --lipikit-ink-pink: light-dark(#86103f, #ffb8dc);
+    }
   }
 
   /* The theme: chosen on the editor, or taken from the page around it. */

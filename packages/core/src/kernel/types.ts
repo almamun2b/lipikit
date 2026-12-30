@@ -73,7 +73,7 @@ export interface Adapters {
   storage?: { get: (key: string) => string | null; set: (key: string, value: string) => void };
 }
 
-export type UiFlag = 'find' | 'fullscreen' | 'spellcheck';
+export type UiFlag = 'find' | 'focus' | 'fullscreen' | 'spellcheck';
 
 /** What core asks of whatever draws the editor. */
 export interface UiBridge {
@@ -351,6 +351,14 @@ export interface SuggestionMenuRenderer {
   onExit: () => void;
 }
 
+/** Something a plugin keeps in the line under the text, such as who else is here. */
+export interface StatusEntry {
+  /** Its name in the `statusBar` option. It stands at the end when it is not named there. */
+  name: string;
+  /** Draws it in `element` and keeps it up to date. Returns how to stop. */
+  mount: (element: HTMLElement, context: ToolContext) => () => void;
+}
+
 export interface LipikitPlugin {
   /** A plugin with the name of a built-in one replaces it. */
   name: string;
@@ -364,5 +372,6 @@ export interface LipikitPlugin {
   extensions?: (context: PluginContext) => Extensions;
   tools?: readonly Tool[];
   blocks?: readonly Block[];
+  status?: readonly StatusEntry[];
   messages?: MessageCatalog;
 }

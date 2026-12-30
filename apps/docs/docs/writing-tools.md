@@ -13,13 +13,14 @@ what follows to the right. `false` hides it.
 <LipikitEditor statusBar="path | words characters readingTime autosave" />
 ```
 
-| Item          | Shows                                                                   |
-| ------------- | ----------------------------------------------------------------------- |
-| `path`        | the blocks around the cursor; pressing one selects it                   |
-| `words`       | the number of words                                                     |
-| `characters`  | the number of characters, against the limit when there is one           |
-| `readingTime` | whole minutes, at `content.wordsPerMinute`                              |
-| `autosave`    | `Saving…`, `Saved` or `Not saved`, when [autosave](#autosave) is set up |
+| Item          | Shows                                                                    |
+| ------------- | ------------------------------------------------------------------------ |
+| `path`        | the blocks around the cursor; pressing one selects it                    |
+| `words`       | the number of words                                                      |
+| `characters`  | the number of characters, against the limit when there is one            |
+| `readingTime` | whole minutes, at `content.wordsPerMinute`                               |
+| `autosave`    | `Saving…`, `Saved` or `Not saved`, when [autosave](#autosave) is set up  |
+| `people`      | who is here and the connection, with [collaboration](./collaboration.md) |
 
 Your own items go in `statusItems`, under the name you use:
 
@@ -62,6 +63,34 @@ offers **Restore** and **Discard**. Until the author chooses, the old draft is n
 
 Drafts live in `localStorage`, or in the `storage` adapter you give. Use one key per document
 and per user, and don't use drafts for text that must not stay on the device.
+
+## Before the page is left
+
+```tsx
+<LipikitEditor ref={editor} warnOnLeave />
+```
+
+The browser asks before the page is closed or left while a change is not saved. A change counts as
+saved after `autosave.save` succeeds, when the browser sends the form around the editor, and when you
+say so:
+
+```tsx
+await store(editor.current.getHTML());
+editor.current.markSaved(); // also lets go of the autosave draft
+```
+
+It is off by default. Browsers write the question themselves, and a router that changes the page
+without loading a new one doesn't ask: use its own guard for that.
+
+## Focus mode
+
+The `focus` tool (in the `+` menu) shows nothing but the text, over the whole page. Shortcuts, `/` and
+the menu over selected words still work. `Escape`, or the button in the corner, leaves it.
+
+## Links
+
+With the cursor in a link, a card under it shows the address and lets the author open, copy, change or
+remove it. `Ctrl` + click (`⌘` + click on a Mac) opens a link right away.
 
 ## Mentions
 

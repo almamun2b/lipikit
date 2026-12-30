@@ -1,4 +1,4 @@
-import { definePlugin, type LipikitPlugin, type ToolContext } from '@lipikit/core';
+import { definePlugin, keysLabel, type LipikitPlugin, type ToolContext } from '@lipikit/core';
 import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
 import { NodeSelection } from '@tiptap/pm/state';
 import katex, { type KatexOptions } from 'katex';
@@ -19,7 +19,7 @@ const MESSAGES = {
     'math.add': 'Add formula',
     'math.change': 'Change formula',
     'math.latex': 'Formula in LaTeX',
-    'math.hint': 'Such as E = mc^2 or \\frac{a}{b}. Ctrl+Enter adds it.',
+    'math.hint': `Such as E = mc^2 or \\frac{a}{b}. ${keysLabel('Mod+Enter')} adds it.`,
     'math.empty': 'Write a formula first.',
   },
   bn: {
@@ -28,7 +28,7 @@ const MESSAGES = {
     'math.add': 'সূত্র যোগ করুন',
     'math.change': 'সূত্র বদলান',
     'math.latex': 'LaTeX-এ সূত্র',
-    'math.hint': 'যেমন E = mc^2 বা \\frac{a}{b}। Ctrl+Enter চাপলে যোগ হয়।',
+    'math.hint': `যেমন E = mc^2 বা \\frac{a}{b}। ${keysLabel('Mod+Enter')} চাপলে যোগ হয়।`,
     'math.empty': 'আগে একটি সূত্র লিখুন।',
   },
 };

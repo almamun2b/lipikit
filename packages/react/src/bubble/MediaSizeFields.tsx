@@ -93,7 +93,7 @@ export function MediaSizeFields({
     <Field
       label={t(`media.${side}`)}
       hideLabel
-      before={side === 'width' ? 'W' : 'H'}
+      before={t(`media.${side}Letter`)}
       inputMode="numeric"
       disabled={!size}
       value={shownText(side)}

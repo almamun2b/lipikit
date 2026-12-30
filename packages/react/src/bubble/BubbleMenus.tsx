@@ -9,6 +9,7 @@ import { useEditorVersion } from '../editor/use-editor-version';
 import { Button } from '../ui/button';
 
 import { CodeLanguage } from './CodeLanguage';
+import { LinkCard } from './LinkCard';
 import { MediaPanel } from './MediaPanel';
 import { atSelection, menuPlace, withGap } from './menu-place';
 import { TableButtons } from './TableButtons';
@@ -19,7 +20,7 @@ const TEXT_TOOLS = [
   // Only with the comments plugin.
   'comment',
 ];
-const MENUS = ['text-menu', 'table-menu', 'code-menu', 'media-menu'];
+const MENUS = ['link-menu', 'text-menu', 'table-menu', 'code-menu', 'media-menu'];
 
 interface Shown {
   editor: Editor;
@@ -122,6 +123,14 @@ export function LipikitBubbleMenus({
           !inCells(e) &&
           !e.isActive('codeBlock'),
       },
+      link: {
+        ...shared,
+        pluginKey: 'link-menu',
+        getReferencedVirtualElement: () => (editor.isDestroyed ? null : atSelection(editor, 8)),
+        options: menuPlace(scroller, 'bottom'),
+        shouldShow: ({ editor: e, from, to }: Shown) =>
+          e.isEditable && entered.current && from === to && e.isActive('link'),
+      },
       table: {
         ...shared,
         pluginKey: 'table-menu',
@@ -173,6 +182,12 @@ export function LipikitBubbleMenus({
               onClick={state.run}
             />
           )),
+        )}
+      </BubbleMenu>
+      <BubbleMenu {...menus.link}>
+        {menu(
+          'lipikit-bubble-link',
+          editor.isActive('link') && editor.state.selection.empty ? <LinkCard /> : null,
         )}
       </BubbleMenu>
       <BubbleMenu {...menus.table}>

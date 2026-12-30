@@ -7,10 +7,13 @@ keywords: [accessible rich text editor, WCAG, keyboard]
 The goal is WCAG 2.2 AA.
 
 - The toolbar is one tab stop; arrow keys, `Home` and `End` move along it.
+- `Alt` + `F10` goes from the text to the toolbar, and `Escape` back.
 - Every tool has an accessible name, and reports when it is on.
 - Menus and dialogs close with `Escape` and give the focus back.
 - Theme colours are chosen to meet AA contrast in light and dark, and a custom text colour that
   is hard to read is pointed out.
+- A high contrast (7:1) follows the reader's system setting, or
+  [your choice](./theming.md#high-contrast).
 - The accessibility check tool looks at pictures, headings, links, tables and colours.
 
 Automated checks (axe, in light and dark) run in the browser tests. They do not replace testing

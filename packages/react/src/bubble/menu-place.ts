@@ -25,12 +25,13 @@ function uncovered(scroller: HTMLElement) {
  */
 export function menuPlace(
   scroller: HTMLElement,
-  placement: 'top' | 'top-end' = 'top',
+  placement: 'top' | 'top-end' | 'bottom' = 'top',
   beside = false,
 ) {
-  const others: ('bottom' | 'bottom-end' | 'right' | 'left')[] = beside
+  const opposite = { top: 'bottom', 'top-end': 'bottom-end', bottom: 'top' } as const;
+  const others: ('top' | 'bottom' | 'bottom-end' | 'right' | 'left')[] = beside
     ? ['bottom', 'right', 'left']
-    : [placement === 'top' ? 'bottom' : 'bottom-end'];
+    : [opposite[placement]];
   // Worked out each time a menu is placed: the page may have scrolled.
   const view = () => ({ boundary: scroller, rootBoundary: uncovered(scroller) });
   const inside = () => ({ ...view(), padding: EDGE });

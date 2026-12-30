@@ -32,7 +32,8 @@ there; `moreMenu={false}` removes the menu.
 | Paragraph | `align` `lineHeight` `outdent` `indent` `up` `down` `ltr` `rtl`                                                    |
 | Blocks    | `bulletList` `orderedList` `taskList` `quote` `codeBlock` `callout` `divider` `table`                              |
 | Insert    | `link` `image` `video` `audio` `characters` `emoji` `date`                                                         |
-| Document  | `find` `source` `preview` `check` `spellcheck` `invisible` `help` `fullscreen`                                     |
+| Insert    | `details` `toc` `footnote` `anchor`                                                                                |
+| Document  | `find` `source` `preview` `check` `spellcheck` `invisible` `help` `fullscreen` `focus`                             |
 | Table     | See [Tables](#tables)                                                                                              |
 
 `image`, `video` and `audio` add files of the device or a web address; see
@@ -142,6 +143,8 @@ turns widths off.
 | `Mod+F`                                                 | find and replace                        |
 | `Mod+Shift+F`                                           | full screen                             |
 | `Mod+Z` `Mod+Shift+Z`                                   | undo, redo                              |
+| `Mod+/`                                                 | the list of all shortcuts               |
+| `Alt+F10`, then `Escape`                                | to the toolbar, and back to the text    |
 | `/` on a new line                                       | the block menu                          |
 
 Change them by tool name; `false` removes one:

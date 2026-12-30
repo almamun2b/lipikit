@@ -75,7 +75,7 @@ function BarMenu({
 
 /** The row of named menus, as in a word processor. Its menus come from the `menubar` option. */
 export function LipikitMenubar({ panels }: { panels?: Readonly<Record<string, PanelRenderer>> }) {
-  const { editor, kit, t, part, label, tool } = useLipikit();
+  const { editor, kit, t, part, label, tool, focusMode } = useLipikit();
   useEditorVersion(editor);
   const [open, setOpen] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
@@ -92,7 +92,7 @@ export function LipikitMenubar({ panels }: { panels?: Readonly<Record<string, Pa
       .filter((group) => group.length);
     return groups.length ? [{ menu, groups }] : [];
   });
-  if (!menus.length) return null;
+  if (!menus.length || focusMode) return null;
 
   const go = (index: number, andOpen: boolean) => {
     const next = (index + menus.length) % menus.length;

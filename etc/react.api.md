@@ -200,6 +200,7 @@ export interface LipikitContextValue {
     editor: Editor;
     // (undocumented)
     finding: boolean;
+    focusMode: boolean;
     // (undocumented)
     fullscreen: boolean;
     // (undocumented)
@@ -259,6 +260,7 @@ export interface LipikitHandle {
     getHTML: () => string;
     // (undocumented)
     getJSON: () => RichDoc | null;
+    markSaved: () => void;
     setContent: (content: string | RichDoc) => void;
     uploadPending: () => Promise<{
         ok: true;
@@ -303,6 +305,7 @@ export interface LipikitRootProps extends LipikitOptions {
     icons?: Readonly<Record<string, ReactNode>>;
     // (undocumented)
     id?: string;
+    inline?: boolean;
     // (undocumented)
     invalid?: boolean;
     label?: string;
@@ -325,6 +328,7 @@ export interface LipikitRootProps extends LipikitOptions {
     theme?: Theme;
     unstyled?: boolean;
     value?: string | RichDoc;
+    warnOnLeave?: boolean;
 }
 
 // @public
@@ -466,6 +470,7 @@ export { templates }
 // @public (undocumented)
 export interface Theme {
     backgrounds?: ThemeBackgrounds;
+    contrast?: 'more' | 'no-preference' | 'auto';
     mode?: 'light' | 'dark' | 'auto' | 'inherit';
     radius?: 'none' | 'sm' | 'md' | 'lg' | (string & {});
     tokens?: Readonly<Record<string, string>>;

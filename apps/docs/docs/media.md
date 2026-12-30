@@ -74,6 +74,10 @@ the rest are behind its ▾.
 
 ## Your media library
 
+Lipikit has no media library of its own: every site keeps its files elsewhere and shows them in its own
+way. By default the lists offer **Upload from device** and **From URL**. The library in the demos is an
+example to copy and change; you bring the window, the editor brings the place for it.
+
 Add an option of your own to the ▾ list with `toolOptions`, open a window of your own with
 `dialogs`, and put the chosen files in with `insertMedia`:
 

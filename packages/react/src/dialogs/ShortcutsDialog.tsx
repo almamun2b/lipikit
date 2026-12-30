@@ -15,6 +15,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
     [keysLabel('Shift+Enter'), t('help.lineBreak')],
     [keysLabel('Tab'), t('help.indent')],
     [keysLabel('Shift+Tab'), t('help.outdent')],
+    [keysLabel('Alt+F10'), t('help.toolbar')],
     ['/', t('help.blocks')],
     [':', t('help.emoji')],
   );

@@ -114,7 +114,7 @@
   :where([data-lipikit]) .ProseMirror figure[data-failed]::after {
     content: var(--lipikit-label-failed, 'Could not add: ') attr(data-failed);
     background: var(--lipikit-color-danger);
-    color: #fff;
+    color: var(--lipikit-color-danger-contrast);
   }
 
   /* A file that nobody will store: said quietly, in a corner. */

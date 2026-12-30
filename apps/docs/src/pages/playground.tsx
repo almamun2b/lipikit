@@ -134,7 +134,7 @@ export default function Playground() {
             </select>
           </label>
           <label>
-            Own media library
+            Example of your own media library
             <input
               type="checkbox"
               checked={library}

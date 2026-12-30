@@ -151,7 +151,13 @@ function App() {
         preset={preset}
         plugins={plugins}
         locale={locale}
-        theme={{ mode: theme, ...(query.has('radius') ? { radius: query.get('radius')! } : {}) }}
+        theme={{
+          mode: theme,
+          ...(query.has('contrast') ? { contrast: 'more' } : {}),
+          ...(query.has('radius') ? { radius: query.get('radius')! } : {}),
+        }}
+        inline={query.has('inline')}
+        warnOnLeave={query.has('warn')}
         value={html}
         onChange={setHtml}
         dir={dir}

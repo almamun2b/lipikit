@@ -117,6 +117,7 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | ------------------------------------------------- | ------ | ----------------------------------------- |
 | Comments and replies (`@lipikit/plugin-comments`) | ✅     | `comments.test`; e2e `together.spec`      |
 | Real-time collaboration with Yjs                  | ✅     | `collaboration.test`; e2e `together.spec` |
+| Who is here, and the connection                   | ✅     | `collaboration.test`; e2e `together.spec` |
 | AI assistant with your own model                  | ✅     | `ai.test`; e2e `together.spec`            |
 
 ## 0.5 → 1.0
@@ -125,4 +126,9 @@ Keep this table honest: a feature is ✅ only when a test covers it.
 | ------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------ |
 | Track changes: suggest, accept, reject (`@lipikit/plugin-track-changes`)  | ✅     | `track.test`; e2e `together.spec`                                        |
 | Typing stays quick in long documents (work is done for the changed block) | ✅     | `counts.test`, `output.test`; timed by hand in Chromium, 2000 paragraphs |
+| Link card: open, copy, change, remove; Ctrl/⌘ + click                     | ✅     | e2e `a link shows…`, `Ctrl+click…`                                       |
+| Focus mode; editing in place (`inline`)                                   | ✅     | e2e `the focus mode…`, `an editor in place…`                             |
+| High contrast, by choice or by the system                                 | ✅     | e2e `high contrast reaches 7:1`                                          |
+| Asks before leaving with unsaved text (`warnOnLeave`)                     | ✅     | `features.test`; e2e `leaving with changes…`                             |
+| `Alt+F10` to the toolbar, Escape back                                     | ✅     | e2e `Alt+F10 goes…`                                                      |
 | Stable API (1.0)                                                          | ⬜     |                                                                          |

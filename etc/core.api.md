@@ -614,6 +614,7 @@ export const en: {
     readonly 'tool.date': "Date and time";
     readonly 'tool.invisible': "Show hidden characters";
     readonly 'tool.help': "Keyboard shortcuts";
+    readonly 'focus.leave': "Leave focus mode";
     readonly 'help.keys': "Keys";
     readonly 'help.does': "What it does";
     readonly 'help.lineBreak': "New line in the same block";
@@ -621,6 +622,7 @@ export const en: {
     readonly 'help.outdent': "Outdent, or the previous table cell";
     readonly 'help.blocks': "Insert a block";
     readonly 'help.emoji': "Insert an emoji by name";
+    readonly 'help.toolbar': "To the toolbar; Escape goes back";
     readonly 'help.mention': "Mention";
     readonly 'status.readingTime': "{count} min read";
     readonly 'status.painting': "Select the text to give this formatting to. Esc cancels.";
@@ -654,6 +656,7 @@ export const en: {
     readonly 'tool.rtl': "Right to left";
     readonly 'tool.link': "Link";
     readonly 'tool.preview': "Preview";
+    readonly 'tool.focus': "Focus mode";
     readonly 'tool.fullscreen': "Full screen";
     readonly 'tool.find': "Find and replace";
     readonly 'tool.source': "Source code";
@@ -787,6 +790,8 @@ export const en: {
     readonly 'media.caption': "Caption";
     readonly 'media.captionPlaceholder': "Shown under it (optional)";
     readonly 'media.retry': "Try again";
+    readonly 'media.widthLetter': "W";
+    readonly 'media.heightLetter': "H";
     readonly 'media.width': "Width in pixels";
     readonly 'media.height': "Height in pixels";
     readonly 'media.lock': "Keep proportions";
@@ -848,6 +853,9 @@ export const en: {
     readonly 'link.new': "New window";
     readonly 'link.remove': "Remove";
     readonly 'link.open': "Open";
+    readonly 'link.copy': "Copy the address";
+    readonly 'link.copied': "The address was copied.";
+    readonly 'link.notCopied': "The browser did not allow copying.";
     readonly 'link.insert': "Add link";
     readonly 'link.invalid': "That is not a web, mail, phone or site address.";
     readonly 'link.required': "Enter an address.";
@@ -1124,6 +1132,7 @@ export interface Kit {
     shared: boolean;
     shortcutOf: (id: string) => string | undefined;
     statusBar: string;
+    statusEntries: readonly StatusEntry[];
     // (undocumented)
     t: Translate;
     // (undocumented)
@@ -1209,6 +1218,8 @@ export interface LipikitPlugin {
     messages?: MessageCatalog;
     name: string;
     shared?: boolean;
+    // (undocumented)
+    status?: readonly StatusEntry[];
     // (undocumented)
     tools?: readonly Tool[];
 }
@@ -1697,6 +1708,12 @@ export const soundcloud: EmbedProvider;
 // @public (undocumented)
 export const spotify: EmbedProvider;
 
+// @public
+export interface StatusEntry {
+    mount: (element: HTMLElement, context: ToolContext) => () => void;
+    name: string;
+}
+
 // @public (undocumented)
 export function stepMatch(editor: Editor, by: 1 | -1): void;
 
@@ -2011,7 +2028,7 @@ export interface UiExtensions {
 }
 
 // @public (undocumented)
-export type UiFlag = 'find' | 'fullscreen' | 'spellcheck';
+export type UiFlag = 'find' | 'focus' | 'fullscreen' | 'spellcheck';
 
 // @public
 export function uniqueId(base: string, taken: Set<string>): string;
