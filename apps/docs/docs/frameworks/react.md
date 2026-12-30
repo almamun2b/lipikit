@@ -46,24 +46,24 @@ ref.current?.editor; // the TipTap editor
 
 ## Props
 
-| Prop                                                | What it does                                           |
-| --------------------------------------------------- | ------------------------------------------------------ |
-| `preset`, `toolbar`, `moreMenu`                     | [what is shown](../toolbar.md)                         |
-| `plugins`, `exclude`, `extensions`                  | [what the editor can do](../plugins.md)                |
-| `content`                                           | [the rules of the document](../content-rules.md)       |
-| `adapters`                                          | [uploads, library, preview, mentions](../media.md)     |
-| `locale`, `messages`                                | [languages](../languages.md)                           |
-| `theme`, `classNames`, `unstyled`, `icons`          | [looks](../theming.md)                                 |
-| `components`                                        | your own `Button` and `Dialog`                         |
-| `value`, `defaultValue`, `onChange`, `onChangeJSON` | the text                                               |
-| `onReady`, `onFocus`, `onBlur`                      | events, each with the TipTap editor                    |
-| `editable`, `autoFocus`, `placeholder`              | behaviour                                              |
-| `label`, `id`, `name`, `dir`, `lang`, `invalid`     | the text field                                         |
-| `bubbleMenus`                                       | `false` hides them                                     |
-| `statusBar`, `statusItems`                          | [the line under the text](../writing-tools.md)         |
-| `autosave`                                          | [drafts and saving](../writing-tools.md#autosave)      |
-| `panels`, `controls`, `dialogs`                     | [your own parts](../plugins.md#a-button-with-a-window) |
-| `fallback`                                          | shown while the editor is set up, and on the server    |
+| Prop                                                | What it does                                                     |
+| --------------------------------------------------- | ---------------------------------------------------------------- |
+| `preset`, `toolbar`, `moreMenu`                     | [what is shown](../customise/toolbar.md)                         |
+| `plugins`, `exclude`, `extensions`                  | [what the editor can do](../customise/plugins.md)                |
+| `content`                                           | [the rules of the document](../customise/content-rules.md)       |
+| `adapters`                                          | [uploads, library, preview, mentions](../guides/media.md)        |
+| `locale`, `messages`                                | [languages](../customise/languages.md)                           |
+| `theme`, `classNames`, `unstyled`, `icons`          | [looks](../customise/theming.md)                                 |
+| `components`                                        | your own `Button` and `Dialog`                                   |
+| `value`, `defaultValue`, `onChange`, `onChangeJSON` | the text                                                         |
+| `onReady`, `onFocus`, `onBlur`                      | events, each with the TipTap editor                              |
+| `editable`, `autoFocus`, `placeholder`              | behaviour                                                        |
+| `label`, `id`, `name`, `dir`, `lang`, `invalid`     | the text field                                                   |
+| `bubbleMenus`                                       | `false` hides them                                               |
+| `statusBar`, `statusItems`                          | [the line under the text](../guides/writing-tools.md)            |
+| `autosave`                                          | [drafts and saving](../guides/writing-tools.md#autosave)         |
+| `panels`, `controls`, `dialogs`                     | [your own parts](../customise/plugins.md#a-button-with-a-window) |
+| `fallback`                                          | shown while the editor is set up, and on the server              |
 
 The full types are in the [API reference](/docs/api).
 

@@ -1,4 +1,5 @@
 ---
+slug: /collaboration
 title: Real-time collaboration
 description: 'Several people editing one document at once in the Lipikit rich text editor, with Yjs, shared cursors and your own server.'
 keywords: [collaborative rich text editor, real-time editing, Yjs, CRDT, multiplayer editor]
@@ -48,7 +49,7 @@ export function Write() {
 
 With a provider, the line under the text shows the people who have the document open and, when the
 provider reports it, whether you are connected. Place it yourself with `people` in
-[`statusBar`](./writing-tools.md#the-status-line); `statusBar={false}` hides the whole line.
+[`statusBar`](../guides/writing-tools.md#the-status-line); `statusBar={false}` hides the whole line.
 
 ## Options
 

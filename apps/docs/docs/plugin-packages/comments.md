@@ -1,4 +1,5 @@
 ---
+slug: /comments
 title: Comments
 description: 'Comments and review threads on selected text in the Lipikit rich text editor, saved through your own API.'
 keywords: [rich text editor comments, annotations, review]
@@ -70,7 +71,7 @@ only a text that differs in its comment marks.
 ## In the saved text
 
 The commented words are stored as `<span class="comment" data-comment="…">`. The
-[sanitizer](./saving-and-showing.md) keeps them, so the threads still point at their words when the
+[sanitizer](../guides/saving-and-showing.md) keeps them, so the threads still point at their words when the
 text is edited again. Published pages show them as ordinary text;
-[`publishable`](./saving-and-showing.md#before-it-is-public) takes the marks out. Save the text after a comment is
+[`publishable`](../guides/saving-and-showing.md#before-it-is-public) takes the marks out. Save the text after a comment is
 added, so that its mark is kept.

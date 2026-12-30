@@ -1,4 +1,5 @@
 ---
+slug: /math
 title: Math formulas
 description: 'Write LaTeX formulas in the Lipikit rich text editor with KaTeX, and show them on your published pages.'
 keywords: [math editor, LaTeX editor, KaTeX rich text editor]
@@ -33,7 +34,7 @@ math({ katex: { macros: { '\\R': '\\mathbb{R}' } } });
 
 ## On the published page
 
-The HTML keeps the source of a formula, which the [sanitizer](./saving-and-showing.md) lets
+The HTML keeps the source of a formula, which the [sanitizer](../guides/saving-and-showing.md) lets
 through:
 
 ```html

@@ -1,4 +1,5 @@
 ---
+slug: /introduction
 title: Introduction
 description: 'Lipikit is a free, open-source rich text editor for React and any website: a fully customisable WYSIWYG editor built on TipTap and ProseMirror.'
 keywords: [Lipikit, rich text editor, WYSIWYG editor, TipTap]

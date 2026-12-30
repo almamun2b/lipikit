@@ -1,4 +1,5 @@
 ---
+slug: /ai
 title: AI writing assistant
 description: 'Add an AI assistant to the Lipikit rich text editor with your own model: improve, fix grammar, shorten, translate and continue writing.'
 keywords: [AI rich text editor, AI writing assistant, LLM editor]
@@ -44,7 +45,7 @@ The writer can stop it, ask again, change it, use it or drop it. Undo brings the
 
 By default your model gets plain text and gives plain text. With `format: 'html'` it gets the HTML
 of the selection, or of all of the text, is told to keep the tags, and its answer is read by the
-[content rules](./content-rules.md) of your editor. Headings, lists, links and styles then stay.
+[content rules](../customise/content-rules.md) of your editor. Headings, lists, links and styles then stay.
 
 ```tsx
 ai({ complete, format: 'html' });

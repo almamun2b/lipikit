@@ -1,4 +1,5 @@
 ---
+slug: /faq
 title: Questions
 description: 'Answers about the Lipikit rich text editor: browsers, licence, use without React, styling and server cleaning.'
 keywords: [Lipikit FAQ, rich text editor questions]
@@ -14,7 +15,7 @@ Yes, MIT licensed. It uses only TipTap's MIT extensions.
 
 ### Can I use it without React?
 
-Yes: [`<lipikit-editor>`](./frameworks/html.md). React is inside that bundle; your page does not
+Yes: [`<lipikit-editor>`](../frameworks/html.md). React is inside that bundle; your page does not
 need it.
 
 ### My styles leak into the editor

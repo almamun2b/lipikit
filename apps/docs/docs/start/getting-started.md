@@ -1,4 +1,5 @@
 ---
+slug: /getting-started
 title: Getting started
 description: 'Install the Lipikit rich text editor in a React app, show your first editor, save its HTML and choose a preset.'
 keywords: [install Lipikit, React rich text editor, getting started]
@@ -46,7 +47,7 @@ A preset is a ready-made toolbar. All presets read and write the same documents.
 
 ## Next
 
-- [Build your own toolbar](./toolbar.md)
-- [Match your brand](./theming.md)
-- [Clean the HTML on your server](./saving-and-showing.md) — always do this before you show text
+- [Build your own toolbar](../customise/toolbar.md)
+- [Match your brand](../customise/theming.md)
+- [Clean the HTML on your server](../guides/saving-and-showing.md) — always do this before you show text
   that came from a browser.

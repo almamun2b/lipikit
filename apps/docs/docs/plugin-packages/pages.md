@@ -1,4 +1,5 @@
 ---
+slug: /pages
 title: Pages, printing and PDF
 description: 'Page breaks, a page view, and printing or PDF export with A4 or Letter paper, margins, header and footer in the Lipikit rich text editor.'
 keywords: [document editor, print rich text, HTML to PDF editor, page break]
@@ -68,4 +69,4 @@ const css = pageCss({ size: 'Letter', footer: '{page}' });
 `document` to take styles from, so it is for the browser.
 
 Page breaks are stored as `<div class="page-break"></div>`, which the
-[sanitizer](./saving-and-showing.md) lets through.
+[sanitizer](../guides/saving-and-showing.md) lets through.

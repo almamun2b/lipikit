@@ -1,11 +1,12 @@
 ---
+slug: /content-rules
 title: Content rules
 description: 'Decide what a document may hold: colours, fonts, sizes, links, embeds and limits, shared by the editor and the server.'
 keywords: [content rules, allowed HTML, embeds]
 ---
 
 `content` says what a document may hold. The editor offers only that, and the
-[server sanitizer](./saving-and-showing.md) removes everything else — so give both the same
+[server sanitizer](../guides/saving-and-showing.md) removes everything else — so give both the same
 object.
 
 ```ts title="content.ts"

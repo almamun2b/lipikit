@@ -1,4 +1,5 @@
 ---
+slug: /saving-and-showing
 title: Saving and showing text
 description: 'Save the editor HTML safely: sanitize it on your server, add heading ids, count reading time and style the published page.'
 keywords: [sanitize HTML, XSS protection, save rich text]
@@ -35,7 +36,7 @@ const sanitize = createSanitizer({
 
 ## Before it is public
 
-The saved text of an editor with [suggestions](./track-changes.md) or [comments](./comments.md) also
+The saved text of an editor with [suggestions](../plugin-packages/track-changes.md) or [comments](../plugin-packages/comments.md) also
 holds the removed words, the names of their authors and the comment marks. `publishable` gives the
 text without them: suggestions as if they were accepted, commented words as ordinary text.
 

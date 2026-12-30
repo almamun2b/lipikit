@@ -1,4 +1,5 @@
 ---
+slug: /writing-tools
 title: Writing tools
 description: 'Status line, character limit, autosave and drafts, mentions, emoji, date and hidden characters in the Lipikit editor.'
 keywords: [autosave, character limit, mentions]
@@ -13,14 +14,14 @@ what follows to the right. `false` hides it.
 <LipikitEditor statusBar="path | words characters readingTime autosave" />
 ```
 
-| Item          | Shows                                                                    |
-| ------------- | ------------------------------------------------------------------------ |
-| `path`        | the blocks around the cursor; pressing one selects it                    |
-| `words`       | the number of words                                                      |
-| `characters`  | the number of characters, against the limit when there is one            |
-| `readingTime` | whole minutes, at `content.wordsPerMinute`                               |
-| `autosave`    | `Saving…`, `Saved` or `Not saved`, when [autosave](#autosave) is set up  |
-| `people`      | who is here and the connection, with [collaboration](./collaboration.md) |
+| Item          | Shows                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------- |
+| `path`        | the blocks around the cursor; pressing one selects it                                     |
+| `words`       | the number of words                                                                       |
+| `characters`  | the number of characters, against the limit when there is one                             |
+| `readingTime` | whole minutes, at `content.wordsPerMinute`                                                |
+| `autosave`    | `Saving…`, `Saved` or `Not saved`, when [autosave](#autosave) is set up                   |
+| `people`      | who is here and the connection, with [collaboration](../plugin-packages/collaboration.md) |
 
 Your own items go in `statusItems`, under the name you use:
 
@@ -140,4 +141,4 @@ The `invisible` tool shows spaces, line breaks and paragraph ends. Nothing is ad
 ## Keyboard shortcuts
 
 `Ctrl` + `/` (`⌘` + `/` on a Mac), or the `help` tool, lists every key, with your
-[own shortcuts](./toolbar.md#keyboard-shortcuts).
+[own shortcuts](../customise/toolbar.md#keyboard-shortcuts).

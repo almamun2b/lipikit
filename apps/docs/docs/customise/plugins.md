@@ -1,4 +1,5 @@
 ---
+slug: /plugins
 title: Plugins and your own tools
 description: 'Write your own tools, buttons, windows and TipTap extensions for the Lipikit editor with its plugin API.'
 keywords: [editor plugins, custom toolbar button, TipTap extension]
@@ -133,7 +134,7 @@ design of your own. What a user typed is text, so insert it as a text node like 
 
 To add an option to a button that exists already, use
 [`toolOptions`](./toolbar.md#options-of-your-own). For pictures, see
-[Your media library](./media.md#your-media-library).
+[Your media library](../guides/media.md#your-media-library).
 
 ## Something in the line under the text
 

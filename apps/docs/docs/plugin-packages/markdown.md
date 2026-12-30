@@ -1,4 +1,5 @@
 ---
+slug: /markdown
 title: Markdown
 description: 'Import and export Markdown in the Lipikit rich text editor: paste Markdown, open .md files, copy or download as Markdown.'
 keywords: [markdown editor, WYSIWYG markdown, HTML to Markdown]
@@ -42,4 +43,4 @@ const page = markdownToHtml(text, { footnotes: true, math: true });
 ```
 
 `markdownToHtml` keeps HTML written inside the Markdown, so
-[sanitize](./saving-and-showing.md) its result before you show it.
+[sanitize](../guides/saving-and-showing.md) its result before you show it.

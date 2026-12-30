@@ -1,4 +1,5 @@
 ---
+slug: /media
 title: Images, video and audio
 description: 'Upload, paste, resize, crop and caption images, video and audio in the Lipikit editor, with your own storage.'
 keywords: [image upload editor, crop images, video embed]
@@ -26,7 +27,7 @@ of its own and holds no keys.
 ```
 
 - `src` is an `https` address or one of your own site, such as `/files/cat.png`. To allow `http` as
-  well, set `content.media.protocols` in the [content rules](./content-rules.md). Any other address,
+  well, set `content.media.protocols` in the [content rules](../customise/content-rules.md). Any other address,
   such as `blob:` or `data:`, is refused and the author is told: it would not outlive the page.
 - The message of a thrown `Error` is shown to the author, with a button to try again.
 - `id` is kept on the block as `data-mediaid`.

@@ -1,4 +1,5 @@
 ---
+slug: /toolbar
 title: Toolbar, menus and shortcuts
 description: 'Build your own toolbar, menubar, right-click menu and keyboard shortcuts for the Lipikit editor.'
 keywords: [editor toolbar, menubar, keyboard shortcuts]
@@ -37,7 +38,7 @@ there; `moreMenu={false}` removes the menu.
 | Table     | See [Tables](#tables)                                                                                              |
 
 `image`, `video` and `audio` add files of the device or a web address; see
-[Images, video and audio](./media.md). `preview` appears only with a `preview` adapter.
+[Images, video and audio](../guides/media.md). `preview` appears only with a `preview` adapter.
 
 ## Options of your own
 

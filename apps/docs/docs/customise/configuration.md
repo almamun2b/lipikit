@@ -1,41 +1,42 @@
 ---
+slug: /configuration
 title: Configuration
 description: 'Every option of the Lipikit editor component: presets, toolbar, plugins, content rules, adapters, theme, language and more.'
 keywords: [editor options, rich text editor configuration, LipikitEditor props]
 ---
 
-Everything has a default: `<LipikitEditor />` works as it is. The [API pages](./api/index.md) give
+Everything has a default: `<LipikitEditor />` works as it is. The [API pages](../api/index.md) give
 the exact types.
 
 ## The text
 
-| Prop           | What it does                                                                                    |
-| -------------- | ----------------------------------------------------------------------------------------------- |
-| `defaultValue` | HTML to start with; the editor keeps the text                                                   |
-| `value`        | HTML you keep yourself                                                                          |
-| `onChange`     | receives the HTML, `""` when nothing is written                                                 |
-| `warnOnLeave`  | [asks before the page is left](./writing-tools.md#before-the-page-is-left) with unsaved changes |
-| `editable`     | `false` shows the text without the tools                                                        |
-| `name`         | posts the HTML with the surrounding form                                                        |
-| `label`        | the accessible name of the editor                                                               |
-| `placeholder`  | shown while the text is empty                                                                   |
-| `autoFocus`    | puts the cursor in the editor when it opens                                                     |
-| `onChangeJSON` | receives the document as JSON                                                                   |
-| `ref`          | a handle: read and set the text, focus, open things                                             |
+| Prop           | What it does                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| `defaultValue` | HTML to start with; the editor keeps the text                                                           |
+| `value`        | HTML you keep yourself                                                                                  |
+| `onChange`     | receives the HTML, `""` when nothing is written                                                         |
+| `warnOnLeave`  | [asks before the page is left](../guides/writing-tools.md#before-the-page-is-left) with unsaved changes |
+| `editable`     | `false` shows the text without the tools                                                                |
+| `name`         | posts the HTML with the surrounding form                                                                |
+| `label`        | the accessible name of the editor                                                                       |
+| `placeholder`  | shown while the text is empty                                                                           |
+| `autoFocus`    | puts the cursor in the editor when it opens                                                             |
+| `onChangeJSON` | receives the document as JSON                                                                           |
+| `ref`          | a handle: read and set the text, focus, open things                                                     |
 
 ## What it offers
 
-| Prop          | What it does                                                 |
-| ------------- | ------------------------------------------------------------ |
-| `preset`      | `minimal`, `basic`, `blog`, `document` or `full` (default)   |
-| `toolbar`     | [tool names](./toolbar.md) in a string or rows, or `false`   |
-| `moreMenu`    | tools kept in the `+` menu, or `false`                       |
-| `menubar`     | `true`, `false` or your own menus                            |
-| `contextMenu` | `true`, `false` or your own right-click menu                 |
-| `bubbleMenus` | `false` hides the menus over the selection, tables and media |
-| `statusBar`   | [items of the status line](./writing-tools.md), or `false`   |
-| `shortcuts`   | new keys per tool, or `false` to remove them                 |
-| `autosave`    | [drafts and saving](./writing-tools.md#autosave)             |
+| Prop          | What it does                                                       |
+| ------------- | ------------------------------------------------------------------ |
+| `preset`      | `minimal`, `basic`, `blog`, `document` or `full` (default)         |
+| `toolbar`     | [tool names](./toolbar.md) in a string or rows, or `false`         |
+| `moreMenu`    | tools kept in the `+` menu, or `false`                             |
+| `menubar`     | `true`, `false` or your own menus                                  |
+| `contextMenu` | `true`, `false` or your own right-click menu                       |
+| `bubbleMenus` | `false` hides the menus over the selection, tables and media       |
+| `statusBar`   | [items of the status line](../guides/writing-tools.md), or `false` |
+| `shortcuts`   | new keys per tool, or `false` to remove them                       |
+| `autosave`    | [drafts and saving](../guides/writing-tools.md#autosave)           |
 
 ## Extending it
 

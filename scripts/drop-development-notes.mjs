@@ -23,7 +23,7 @@ export const files = () =>
   [
     'README.md',
     'apps/docs/docusaurus.config.ts',
-    'apps/docs/docs/introduction.md',
+    'apps/docs/docs/start/introduction.md',
     'apps/docs/src/pages/index.tsx',
     ...readdirSync(join(ROOT, 'packages')).map((name) => `packages/${name}/README.md`),
   ]

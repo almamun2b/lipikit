@@ -1,4 +1,5 @@
 ---
+slug: /long-documents
 title: Long documents
 description: 'Table of contents, footnotes, anchors, collapsible sections and templates in the Lipikit document editor.'
 keywords: [table of contents, footnotes, document editor]
@@ -61,7 +62,7 @@ const plugins = [
 <LipikitEditor plugins={plugins} />;
 ```
 
-The HTML of a template follows the same [content rules](./content-rules.md) as everything else in
+The HTML of a template follows the same [content rules](../customise/content-rules.md) as everything else in
 the editor.
 
 ## Pasting from Word and Google Docs

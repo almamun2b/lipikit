@@ -1,4 +1,5 @@
 ---
+slug: /accessibility
 title: Accessibility
 description: 'Keyboard use, screen reader names, contrast and the accessibility checker of the Lipikit editor.'
 keywords: [accessible rich text editor, WCAG, keyboard]
@@ -13,7 +14,7 @@ The goal is WCAG 2.2 AA.
 - Theme colours are chosen to meet AA contrast in light and dark, and a custom text colour that
   is hard to read is pointed out.
 - A high contrast (7:1) follows the reader's system setting, or
-  [your choice](./theming.md#high-contrast).
+  [your choice](../customise/theming.md#high-contrast).
 - The accessibility check tool looks at pictures, headings, links, tables and colours.
 
 Automated checks (axe, in light and dark) run in the browser tests. They do not replace testing

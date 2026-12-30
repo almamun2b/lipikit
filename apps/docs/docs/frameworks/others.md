@@ -58,7 +58,7 @@ Print the stored HTML inside a `<template>` and let the form send it back:
 
 The HTML put there must already be clean, and what comes back must be cleaned again with your
 language's HTML sanitizer before it is stored or shown. `@lipikit/server` does that for
-Node; see [Saving and showing](../saving-and-showing.md) for the markup an allow-list needs.
+Node; see [Saving and showing](../guides/saving-and-showing.md) for the markup an allow-list needs.
 
 :::note
 The Vue binding is covered by a browser test of

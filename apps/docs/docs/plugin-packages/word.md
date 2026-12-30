@@ -1,4 +1,5 @@
 ---
+slug: /word
 title: Word documents (.docx)
 description: 'Open .docx files and download Word documents from the Lipikit rich text editor, in the browser or on your server, with no conversion service.'
 keywords: [docx editor, Word document editor, HTML to docx, docx export, docx import]
@@ -45,7 +46,7 @@ Headings, emphasis, underline, strike, links, lists, tables, pictures, quotes, f
 breaks. Colours, fonts, sizes, alignment and the layout of the page are not read, so a file does
 not come back exactly as it was. Opening a file replaces the text; undo brings it back.
 
-Pictures from a file are uploaded like pasted ones, with your [media adapter](./media.md).
+Pictures from a file are uploaded like pasted ones, with your [media adapter](../guides/media.md).
 
 ## Other options
 
