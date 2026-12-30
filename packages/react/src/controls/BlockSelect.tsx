@@ -4,7 +4,6 @@ import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 import { Menu, MenuItem } from '../ui/menu';
 
-/** What kind of text block the cursor is in, and a way to change it. */
 export function BlockSelect({ tool }: { tool: ToolState }) {
   const { cx } = useLipikit();
   const options = tool.options ?? [];

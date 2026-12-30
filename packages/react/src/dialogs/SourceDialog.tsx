@@ -6,7 +6,6 @@ import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { afterClose } from '../ui/popover';
 
-/** The text as HTML, to read, copy or change. */
 export function SourceDialog({ onClose }: { onClose: () => void }) {
   const { editor, t, cx } = useLipikit();
   const [start] = useState(() => formatHtml(editor.getHTML()));
@@ -16,6 +15,7 @@ export function SourceDialog({ onClose }: { onClose: () => void }) {
       title={t('tool.source')}
       description={t('source.description')}
       size="lg"
+      dirty={html !== start}
       onClose={onClose}
     >
       <div className={cx('lipikit-form')}>

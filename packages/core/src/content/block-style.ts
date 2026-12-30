@@ -23,7 +23,6 @@ export function fontSizeOf(content: ContentConfig, value: unknown): number | nul
 
 export type ListKind = 'bulletList' | 'orderedList';
 
-/** What the old HTML attribute `<ol type="a">` calls them. */
 const HTML_TYPES: Record<string, string> = {
   '1': 'decimal',
   a: 'lower-alpha',

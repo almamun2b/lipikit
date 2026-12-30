@@ -92,7 +92,6 @@ export function Popover({
     onOpenChange?.(next);
   };
   const { refs, floatingStyles, context } = usePlacement(open, change, placement);
-  // The trigger may have a ref of its own.
   const reference = useMergeRefs([refs.setReference, trigger.props.ref]);
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useClick(context),

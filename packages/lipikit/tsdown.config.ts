@@ -12,7 +12,6 @@ export default defineConfig({
   fixedExtension: false,
   dts: true,
   clean: true,
-  // One import gives the styles too: lipikit/styles.css.
   copy: ['styles', 'content', 'behaviour', 'tokens'].map((name) => ({
     from: `../themes/dist/${name}.css`,
   })),

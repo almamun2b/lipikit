@@ -1,4 +1,3 @@
-/** The kinds of picture a Word file can hold as they are. */
 export interface Picture {
   type: 'png' | 'jpg' | 'gif' | 'bmp';
   data: Uint8Array;
@@ -6,7 +5,6 @@ export interface Picture {
   height: number;
 }
 
-/** The format and size written at the start of a picture file; null for another format. */
 export function readPicture(data: Uint8Array): Picture | null {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const picture = (type: Picture['type'], width: number, height: number) =>
@@ -19,7 +17,6 @@ export function readPicture(data: Uint8Array): Picture | null {
   if (data.length > 26 && view.getUint16(0) === 0x424d)
     return picture('bmp', view.getInt32(18, true), Math.abs(view.getInt32(22, true)));
   if (data.length > 4 && view.getUint16(0) === 0xffd8) {
-    // Walk the segments to the frame header, which holds the size.
     let at = 2;
     while (at + 9 < data.length && data[at] === 0xff) {
       const marker = data[at + 1]!;
@@ -31,7 +28,6 @@ export function readPicture(data: Uint8Array): Picture | null {
   return null;
 }
 
-/** Other formats, such as WebP, drawn again as PNG where the browser can. */
 async function asPng(blob: Blob): Promise<Uint8Array | null> {
   if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function') return null;
   const bitmap = await createImageBitmap(blob);
@@ -49,7 +45,6 @@ const fetchBlob: FetchImage = async (src) => {
   return response.blob();
 };
 
-/** The picture behind an address; null when it can't be fetched or read. */
 export async function loadPicture(src: string, fetchImage = fetchBlob): Promise<Picture | null> {
   try {
     const blob = await fetchImage(src);

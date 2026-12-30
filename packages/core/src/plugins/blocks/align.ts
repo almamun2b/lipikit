@@ -42,7 +42,6 @@ export function setAlign(editor: Editor, side: TextSide) {
     .run();
 }
 
-/** The text's own shortcuts (Ctrl+Shift+L, E and R) work on a selected picture or player too. */
 export const MediaAlign = Extension.create({
   name: 'mediaAlign',
   priority: 200,

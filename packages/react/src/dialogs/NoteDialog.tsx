@@ -5,9 +5,9 @@ import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
+import { isEnter } from '../ui/keys';
 import { afterClose } from '../ui/popover';
 
-/** The words of a footnote, or the name of an anchor: the selected one, or a new one. */
 export function NoteDialog({
   kind,
   onClose,
@@ -35,7 +35,7 @@ export function NoteDialog({
     });
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
+    if (!isEnter(event) || !(event.target instanceof HTMLInputElement)) return;
     event.preventDefault();
     submit();
   };

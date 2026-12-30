@@ -2,7 +2,6 @@ import type { SuggestionMenuProps, SuggestionMenuRenderer } from '@lipikit/core'
 
 export interface SuggestionState {
   props: SuggestionMenuProps;
-  /** The element the menu is drawn into, placed by the cursor. */
   element: HTMLElement;
   active: number;
 }
@@ -48,7 +47,6 @@ export function createSuggestionStore() {
           return true;
         }
         const { items, command } = state.props;
-        // With nothing to choose, the keys are the text's.
         if (!items.length) return false;
         const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
         if (step) {

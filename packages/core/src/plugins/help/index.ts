@@ -1,6 +1,5 @@
 import { definePlugin } from '../../kernel/define';
 
-/** The list of keys. */
 export const helpPlugin = definePlugin({
   name: 'help',
   tools: [

@@ -5,9 +5,9 @@ import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
+import { isEnter } from '../ui/keys';
 import { afterClose } from '../ui/popover';
 
-/** Address, words, title and window of the link at the cursor, or of a new one. */
 export function LinkDialog({ onClose }: { onClose: () => void }) {
   const { editor, kit, t, cx } = useLipikit();
   const address = useRef<HTMLInputElement>(null);
@@ -36,7 +36,7 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
   };
   // Not a <form>: one may be around the editor, and Enter must not send it.
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
+    if (!isEnter(event) || !(event.target instanceof HTMLInputElement)) return;
     if (event.target.type === 'radio') return;
     event.preventDefault();
     submit();

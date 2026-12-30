@@ -35,7 +35,6 @@ const flagTool = (
   ...extra,
 });
 
-/** A picture or video is being fetched or sent. */
 const busy = findByBlock((node) => isBusy(node.attrs));
 const isUploading: NonNullable<Tool['isDisabled']> = ({ editor }) =>
   busy(editor.state.doc).length > 0;
@@ -55,6 +54,7 @@ export const documentPlugin = definePlugin({
       ({ ui }) => (ui.isOn('fullscreen') ? 'minimize' : 'maximize'),
       { end: true, shortcut: 'Mod+Shift+F' },
     ),
+    flagTool('focus', 'focus', 'focus'),
     flagTool('find', 'find', 'find', { shortcut: 'Mod+F' }),
     dialogTool('source', 'source', 'source', {
       isDisabled: isUploading,

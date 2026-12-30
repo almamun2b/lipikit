@@ -32,7 +32,6 @@ for (const file of files) {
   const metas = tags(html, 'meta');
   const meta = (key, value) =>
     attribute(metas.find((tag) => attribute(tag, key) === value) ?? '', 'content');
-  // The API reference is generated: its pages need no descriptions of their own.
   const generated = file.startsWith('docs/api/');
 
   const title = /<title[^>]*>([^<]*)<\/title>/.exec(html)?.[1];

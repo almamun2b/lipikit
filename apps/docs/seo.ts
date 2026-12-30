@@ -1,4 +1,3 @@
-/** The words the site is described with, in one place. */
 export const SITE = 'Lipikit';
 export const TITLE = 'Lipikit – Rich Text Editor for React and Any Website';
 export const DESCRIPTION =

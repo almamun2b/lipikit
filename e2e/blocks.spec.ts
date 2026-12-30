@@ -2,13 +2,10 @@ import { expect, type Page } from '@playwright/test';
 
 import { bar, begin, caret, press, stored, storedIs, test, text } from './helpers';
 
-// Blocks, the menus that follow the text, and the small helpers around writing.
-
 const line = async (page: Page, content = '<p>Hello world</p>') => {
   await begin(page, content);
   await caret(page, 'ControlOrMeta+a');
 };
-/** A caret in the line: what changes a block needs no selection. */
 const inLine = async (page: Page) => {
   await begin(page, '<p>Hello world</p>');
   await caret(page, 'End');
@@ -21,7 +18,6 @@ test('inline code, subscript and superscript mark the selection', async ({ page 
   await press(page, 'Inline code');
   await press(page, 'Subscript');
   await stored(page, '<sub>Hello world</sub>');
-  // One takes the place of the other.
   await press(page, 'Superscript');
   await storedIs(page, '<p><sup>Hello world</sup></p>');
 });
@@ -46,7 +42,6 @@ test('a line turns into an intro, a heading of each size, and back', async ({ pa
       .getByRole('button', { name: /, Block type$/ })
       .click();
     await page.getByRole('menuitem', { name: new RegExp(`^${name}( |$)`) }).click();
-    // The empty line the editor keeps after a heading may follow.
     await stored(page, new RegExp(`^${html}(<p></p>)?$`));
   }
 });
@@ -60,7 +55,6 @@ test('quote, callout, code block and divider are added', async ({ page }) => {
     await inLine(page);
     await press(page, name);
     await stored(page, wrapped);
-    // The same button takes it off again.
     await press(page, name);
     await stored(page, /^<p>Hello world<\/p>(<p><\/p>)?$/);
   }
@@ -84,7 +78,6 @@ test('the / menu adds a block where it is typed', async ({ page }) => {
   await expect(menu).toBeHidden();
   await page.keyboard.type('Made by slash');
   await stored(page, /<h[1-6]>Made by slash<\/h[1-6]>/);
-  // Escape closes it and leaves what was typed.
   await page.keyboard.press('Enter');
   await page.keyboard.type('/quo');
   await expect(menu).toBeVisible();
@@ -117,6 +110,21 @@ test('a block is dragged by its grip to another place', async ({ page, isMobile 
   await page.mouse.move(to.x + 10, to.y + 2, { steps: 10 });
   await page.mouse.up();
   await storedIs(page, '<p>Third</p><p>First</p><p>Second</p>');
+});
+
+test('the grip is where the line begins, also from right to left', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'the grip is for the mouse');
+  for (const [query, side] of [
+    ['', 'left'],
+    ['?dir=rtl', 'right'],
+  ] as const) {
+    await begin(page, '<p>First</p>', query);
+    await text(page).locator('p').first().hover();
+    const grip = (await page.locator('[data-part="drag-handle"]').boundingBox())!;
+    const line = (await text(page).boundingBox())!;
+    const middle = grip.x + grip.width / 2 - line.x;
+    expect(side === 'left' ? middle : line.width - middle, side).toBeLessThan(24);
+  }
 });
 
 test('spell check can be turned off, and stays off', async ({ page }) => {

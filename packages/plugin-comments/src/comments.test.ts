@@ -21,7 +21,11 @@ afterEach(() => {
 
 const settled = () => new Promise((done) => setTimeout(done, 20));
 
-async function setup(store: CommentStore = memoryCommentStore(), content = '<p>Some words</p>') {
+async function setup(
+  store: CommentStore = memoryCommentStore(),
+  content = '<p>Some words</p>',
+  ready = true,
+) {
   const openDialog = vi.fn();
   const notify = vi.fn();
   const kit = createKit({ plugins: [comments({ store, user: { name: 'Ana' } })] });
@@ -30,7 +34,7 @@ async function setup(store: CommentStore = memoryCommentStore(), content = '<p>S
   const editor = createLipikitEditor({ kit, content, element });
   connectUi(editor, { ...headlessBridge(), openDialog, notify });
   editors.push(editor);
-  await settled();
+  if (ready) await settled();
   const run = (id: string) => kit.toolState(id, editor)!.run();
   const panel = () => document.querySelector('.lipikit-comments');
   const press = (label: string) => {
@@ -54,7 +58,6 @@ async function comment(setupResult: Awaited<ReturnType<typeof setup>>, text: str
   editor.commands.setTextSelection({ from: 6, to: 11 });
   run('comment');
   const [, request] = openDialog.mock.calls.at(-1) as [string, FormRequest];
-  // Words written before the comment is saved move it along.
   editor.commands.insertContentAt(1, 'And ');
   request.onSubmit({ text });
   await settled();
@@ -75,7 +78,6 @@ describe('comments', () => {
     expect(html()).toBe(stored);
     expect(sanitize(stored)).toBe(stored);
     expect(validateDocument(kit.content, editor.getJSON())).toEqual([]);
-    // Shown as text, not as HTML.
     expect(panel()!.querySelector('.lipikit-comments-text')!.textContent).toBe('Why <b>these</b>?');
     expect(panel()!.querySelector('b')).toBeNull();
     expect(editor.view.dom.querySelector('.comment-open')).not.toBeNull();
@@ -102,6 +104,11 @@ describe('comments', () => {
     expect(editor.view.dom.querySelector('.comment-open')).not.toBeNull();
 
     press('Delete');
+    expect(panel()!.textContent).toContain('for everyone?');
+    press('Keep');
+    expect(await store.list()).toHaveLength(1);
+    press('Delete');
+    press('Delete');
     await settled();
     expect(await store.list()).toEqual([]);
     expect(html()).toBe('<p>And Some words</p>');
@@ -109,16 +116,71 @@ describe('comments', () => {
     expect(panel()).toBeNull();
   });
 
+  it('keeps a comment made before the editor says it is ready', async () => {
+    const all = await setup(undefined, undefined, false);
+    await comment(all, 'Early');
+    expect(await all.store.list()).toHaveLength(1);
+    expect(all.panel()).not.toBeNull();
+  });
+
   it('says when the words of a thread are gone, or the store fails', async () => {
     const all = await setup();
     const { editor, panel, notify, press, store } = all;
     await comment(all, 'About these');
+    expect(panel()).not.toBeNull();
     editor.commands.setContent('<p>New</p>');
-    expect(panel()!.textContent).toContain('were removed');
+    await vi.waitFor(() => expect(panel()?.textContent).toContain('were removed'));
 
     store.setResolved = () => Promise.reject(new Error('offline'));
     press('Resolve');
-    await settled();
+    await vi.waitFor(() =>
+      expect(notify).toHaveBeenCalledWith('The comment could not be saved.', 'error'),
+    );
+  });
+
+  it('leaves no mark for a comment that could not be kept, and gives its words back', async () => {
+    const all = await setup();
+    const { store, html, notify, openDialog, editor } = all;
+    const { create } = store;
+    store.create = () => Promise.reject(new Error('offline'));
+    await comment(all, 'Long thoughts');
     expect(notify).toHaveBeenCalledWith('The comment could not be saved.', 'error');
+    expect(html()).toBe('<p>And Some words</p>');
+    const [, again] = openDialog.mock.calls.at(-1) as [string, FormRequest];
+    expect(again.fields[0]!.value).toBe('Long thoughts');
+
+    store.create = create;
+    editor.commands.insertContentAt(1, 'So ');
+    void again.onSubmit({ text: 'Long thoughts' });
+    await settled();
+    expect(html()).toMatch(/So And Some <span [^>]+>words<\/span>/);
+  });
+
+  it('keeps the mark of a comment that could not be deleted', async () => {
+    const all = await setup();
+    await comment(all, 'Stays');
+    all.store.remove = () => Promise.reject(new Error('offline'));
+    all.press('Delete');
+    all.press('Delete');
+    await settled();
+    expect(all.html()).toContain('class="comment"');
+  });
+
+  it('works in a text that can only be read, when asked to', async () => {
+    const tool = (options: Parameters<typeof comments>[0]) => {
+      const kit = createKit({ plugins: [comments(options)] });
+      const editor = createLipikitEditor({
+        kit,
+        content: '<p>Some words</p>',
+        element: document.createElement('div'),
+      });
+      editors.push(editor);
+      editor.setEditable(false);
+      editor.commands.setTextSelection({ from: 1, to: 5 });
+      return kit.toolState('comment', editor)!;
+    };
+    expect(tool({})).toMatchObject({ disabled: true, whileReadOnly: false });
+    expect(tool({ whileReadOnly: true })).toMatchObject({ disabled: false, whileReadOnly: true });
+    await settled();
   });
 });

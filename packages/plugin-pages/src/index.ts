@@ -49,7 +49,6 @@ const PageBreak = Node.create({
 
 const PX = 96 / 25.4;
 
-/** Draws the paper around the text, and marks where its pages end. */
 function pageView(editor: Editor, page: Page, label: (page: number) => string) {
   const { dom } = editor.view;
   const layer = document.createElement('div');

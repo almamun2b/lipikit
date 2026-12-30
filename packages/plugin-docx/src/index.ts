@@ -1,4 +1,10 @@
-import { definePlugin, type LipikitPlugin, type ToolContext } from '@lipikit/core';
+import {
+  definePlugin,
+  downloadFile,
+  storedJSON,
+  type LipikitPlugin,
+  type ToolContext,
+} from '@lipikit/core';
 import type { Editor } from '@tiptap/core';
 
 import type { DocxOptions } from './export';
@@ -51,24 +57,25 @@ function open(context: ToolContext, options: WordOptions) {
   input.onchange = () => {
     const file = input.files?.[0];
     if (!file) return;
-    openDocx(context.editor, file, options.styleMap ? { styleMap: options.styleMap } : {}).catch(
+    const { editor, ui, t } = context;
+    const replaces = !editor.isEmpty;
+    openDocx(editor, file, options.styleMap ? { styleMap: options.styleMap } : {}).then(
       () => {
-        context.ui.notify(context.t('docx.openFailed'), 'error');
+        if (replaces) ui.notify(t('dialog.replaced'), 'info');
+      },
+      () => {
+        ui.notify(t('docx.openFailed'), 'error');
       },
     );
   };
   input.click();
 }
 
-async function download({ editor, t, ui }: ToolContext, options: WordOptions) {
+async function download({ editor, content, t, ui }: ToolContext, options: WordOptions) {
   try {
     const { toDocx } = await import('./export');
-    const blob = await toDocx(editor.getJSON(), options);
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = options.fileName ?? 'document.docx';
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const blob = await toDocx(storedJSON(content, editor), options);
+    downloadFile(blob, options.fileName ?? 'document.docx');
   } catch {
     ui.notify(t('docx.saveFailed'), 'error');
   }

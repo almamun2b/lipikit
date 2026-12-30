@@ -5,7 +5,6 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-/** The dependency rule of ARCHITECTURE.md. */
 const forbid = (files, patterns, message) => ({
   files,
   rules: {
@@ -84,7 +83,6 @@ export default tseslint.config(
   ),
   {
     files: ['packages/server/src/**'],
-    // Its tests hold the server against the real editor.
     ignores: ['**/*.test.ts'],
     rules: {
       'no-restricted-imports': [

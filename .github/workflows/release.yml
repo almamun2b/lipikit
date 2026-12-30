@@ -1,6 +1,6 @@
 # Releases with Changesets. While changesets are waiting it keeps a "version packages" pull
 # request open; merging that publishes to npm through trusted publishing (OIDC, with
-# provenance), so no npm token is stored anywhere. See CONTRIBUTING.md, "Releasing".
+# provenance), so no npm token is stored anywhere. See docs/RELEASE.md.
 name: Release
 
 on:

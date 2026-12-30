@@ -22,8 +22,14 @@ export interface UploadOptions {
   signal: AbortSignal;
 }
 
+/** A way to add media: a file of the device, your library, or a web address. */
+export type MediaSourceName = 'device' | 'library' | 'url';
+
 export interface MediaAdapter {
-  /** Stores one file. Throw an `Error` with a message the author can read. */
+  /**
+   * Stores one file. Throw an `Error` with a message the author can read. Without it, files of the
+   * device are shown but can't be saved: their blocks say so and `uploadPending()` fails.
+   */
   upload?: (file: File, options: UploadOptions) => Promise<MediaItem>;
   /** Opens your media library; resolve `null` when the author closes it. */
   pick?: (kind: MediaKind) => Promise<MediaItem | null>;
@@ -32,6 +38,11 @@ export interface MediaAdapter {
    * you call `uploadPending()`, so an abandoned draft leaves nothing behind.
    */
   uploadOn?: 'insert' | 'save';
+  /**
+   * The ways offered to add media, the first one behind the button itself. Default
+   * `['device', 'library', 'url']`; `library` is there only with `pick`.
+   */
+  sources?: readonly MediaSourceName[];
 }
 
 /** Someone or something the author can mention. */
@@ -62,7 +73,7 @@ export interface Adapters {
   storage?: { get: (key: string) => string | null; set: (key: string, value: string) => void };
 }
 
-export type UiFlag = 'find' | 'fullscreen' | 'spellcheck';
+export type UiFlag = 'find' | 'focus' | 'fullscreen' | 'spellcheck';
 
 /** What core asks of whatever draws the editor. */
 export interface UiBridge {
@@ -106,9 +117,13 @@ export interface FormField {
   /** A message key, or the text itself. */
   label: string;
   multiline?: boolean;
+  /** A long field of code, such as a formula: in a code font, with its lines as they are. */
+  code?: boolean;
   value?: string;
   /** A line under the field; a message key, or the text itself. */
   hint?: string;
+  /** The value is HTML: it is shown as the editor would show it, and not typed. */
+  html?: boolean;
 }
 
 /** A small window of fields, asked for with `ui.openDialog('form', request)`. */
@@ -118,8 +133,21 @@ export interface FormRequest {
   fields: readonly FormField[];
   /** What is wrong with the values, as a message key or text; nothing when they are fine. */
   validate?: (values: Readonly<Record<string, string>>) => string | null;
+  /**
+   * Brings the values while the window is open, such as the answer of a model as it is written.
+   * The author can stop it, keep what has come and ask again. `signal` is aborted then, and when
+   * the window closes. A rejected promise shows its error.
+   */
+  fill?: (
+    set: (values: Readonly<Record<string, string>>) => void,
+    signal: AbortSignal,
+  ) => Promise<void>;
+  /** What is said while `fill` works; a message key, or the text itself. */
+  fillLabel?: string;
   /** Called once the window has closed and the text has the focus again. */
   onSubmit: (values: Readonly<Record<string, string>>) => void;
+  /** Called when the window closes without being sent. */
+  onCancel?: () => void;
 }
 
 /** What a tool remembers between presses, per editor. */
@@ -158,6 +186,25 @@ export interface ToolOption {
   run: () => void;
 }
 
+/**
+ * An option of your own in the ▾ list of a tool that exists already, such as "From our media" under
+ * the image button.
+ */
+export interface OwnToolOption {
+  id: string;
+  /** A message key, or the text itself. */
+  label: string;
+  /** The name of an icon: one of the editor's, or one you give in `icons`. */
+  icon?: string;
+  /** Where it stands in the list. Default `end`. */
+  at?: 'start' | 'end';
+  /** Also lists it in the `/` menu; `keywords` are extra words that find it there. */
+  slash?: boolean;
+  keywords?: string;
+  isDisabled?: (context: ToolContext) => boolean;
+  run: (context: ToolContext) => void;
+}
+
 type FromContext<T> = T | ((context: ToolContext) => T);
 
 /**
@@ -193,6 +240,8 @@ export interface Tool {
   inMenu?: boolean;
   /** Stands at the right end of the bar. */
   end?: boolean;
+  /** Also works, and is shown, in an editor whose text can only be read. */
+  whileReadOnly?: boolean;
   run?: (context: ToolContext) => void;
   isActive?: (context: ToolContext) => boolean;
   isDisabled?: (context: ToolContext) => boolean;
@@ -224,10 +273,13 @@ export interface ToolState {
   pinned: boolean;
   late: boolean;
   end: boolean;
+  whileReadOnly: boolean;
   active: boolean | undefined;
   disabled: boolean;
   reason?: string;
   options?: ToolOption[];
+  /** Options of yours for a tool with a panel: they are drawn under it. */
+  panelOptions?: ToolOption[];
   optionsLabel?: string;
   color?: string;
   value: string | number | null;
@@ -299,6 +351,14 @@ export interface SuggestionMenuRenderer {
   onExit: () => void;
 }
 
+/** Something a plugin keeps in the line under the text, such as who else is here. */
+export interface StatusEntry {
+  /** Its name in the `statusBar` option. It stands at the end when it is not named there. */
+  name: string;
+  /** Draws it in `element` and keeps it up to date. Returns how to stop. */
+  mount: (element: HTMLElement, context: ToolContext) => () => void;
+}
+
 export interface LipikitPlugin {
   /** A plugin with the name of a built-in one replaces it. */
   name: string;
@@ -312,5 +372,6 @@ export interface LipikitPlugin {
   extensions?: (context: PluginContext) => Extensions;
   tools?: readonly Tool[];
   blocks?: readonly Block[];
+  status?: readonly StatusEntry[];
   messages?: MessageCatalog;
 }

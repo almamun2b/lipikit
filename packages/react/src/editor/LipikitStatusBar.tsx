@@ -1,5 +1,5 @@
-import { elementPath, isPainting, textCounts } from '@lipikit/core';
-import { Fragment, type ReactNode } from 'react';
+import { elementPath, isPainting, textCounts, type StatusEntry } from '@lipikit/core';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 
 import { useLipikit } from './context';
 import { useEditorVersion } from './use-editor-version';
@@ -8,10 +8,8 @@ import { useEditorVersion } from './use-editor-version';
 export type StatusItems = Readonly<Record<string, () => ReactNode>>;
 
 const COUNTS = new Set(['words', 'characters', 'readingTime']);
-/** From this share of the limit on, the count warns. */
 const NEAR = 0.9;
 
-/** The blocks around the cursor; each selects its block. */
 function ElementPath() {
   const { editor, t, cx } = useLipikit();
   return (
@@ -37,12 +35,23 @@ function ElementPath() {
   );
 }
 
+function PluginEntry({ entry }: { entry: StatusEntry }) {
+  const { editor, kit, cx } = useLipikit();
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(
+    () => (ref.current ? entry.mount(ref.current, kit.context(editor)) : undefined),
+    [entry, editor, kit],
+  );
+  return <span ref={ref} data-status={entry.name} className={cx('lipikit-status-entry')} />;
+}
+
 /** The line under the text: where the cursor is, the counts, and whether it is saved. */
 export function LipikitStatusBar({ items = {} }: { items?: StatusItems }) {
-  const { editor, kit, autosave, t, part, cx } = useLipikit();
+  const { editor, kit, autosave, t, part, cx, focusMode } = useLipikit();
   useEditorVersion(editor);
   const names = kit.statusBar.split(/\s+/).filter(Boolean);
-  if (!names.length) return null;
+  if (!names.length || focusMode) return null;
+  const entries = new Map(kit.statusEntries.map((entry) => [entry.name, entry]));
   const { words, characters } = textCounts(editor);
   const limit = kit.content.limits.characters;
 
@@ -93,6 +102,7 @@ export function LipikitStatusBar({ items = {} }: { items?: StatusItems }) {
           {own()}
         </span>,
       );
+    else if (entries.has(name)) drawn.push(<PluginEntry key={name} entry={entries.get(name)!} />);
     else if (name === '|') drawn.push(<span key="spacer" className={cx('lipikit-spacer')} />);
     else if (name === 'path') drawn.push(<ElementPath key="path" />);
     else if (name === 'autosave' && autosave.state && autosave.state !== 'idle')

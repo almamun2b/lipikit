@@ -1,6 +1,7 @@
 import type { Editor, Translate } from '@lipikit/core';
 import {
   LipikitEditor,
+  sendFilesFirst,
   useLipikit,
   type LipikitEditorProps,
   type LipikitHandle,
@@ -31,9 +32,10 @@ const ATTRIBUTES = [
   'contextmenu-tools',
   'bubble-menus',
   'autosave',
+  'inline',
+  'warn-on-leave',
 ] as const;
 
-/** Hands the translator of the editor to the element, which lives outside React. */
 function Words({ take }: { take: (t: Translate) => void }) {
   const { t } = useLipikit();
   useEffect(() => {
@@ -61,24 +63,17 @@ export class LipikitEditorElement extends Base {
   #box: HTMLDivElement | null = null;
   #handle = createRef<LipikitHandle>();
   #options: LipikitElementOptions = {};
-  /** The text before the editor exists, and after it is gone. */
   #value: string | null = null;
   #defaultValue = '';
   #committed = '';
   #disabled = false;
   #ready = false;
   #t: Translate | undefined;
+  #leaveForm: (() => void) | undefined;
 
   constructor() {
     super();
     this.#internals = this.attachInternals?.();
-    // The windows and menus of the editor have fields of their own: what is typed there is not
-    // the value of this element, so their events stop here.
-    const keepInside = (event: Event) => {
-      if (event.target !== this) event.stopImmediatePropagation();
-    };
-    this.addEventListener('input', keepInside);
-    this.addEventListener('change', keepInside);
   }
 
   connectedCallback() {
@@ -110,6 +105,17 @@ export class LipikitEditorElement extends Base {
 
   attributeChangedCallback() {
     this.#draw();
+  }
+
+  formAssociatedCallback(form: HTMLFormElement | null) {
+    this.#leaveForm?.();
+    this.#leaveForm = form
+      ? sendFilesFirst(
+          form,
+          () => this.editor,
+          () => this.#report(),
+        )
+      : undefined;
   }
 
   formDisabledCallback(disabled: boolean) {
@@ -177,6 +183,11 @@ export class LipikitEditorElement extends Base {
     this.#handle.current?.focus();
   }
 
+  /** Says the text is stored as it is now, for `warn-on-leave` and the draft. */
+  markSaved() {
+    this.#handle.current?.markSaved();
+  }
+
   /** With `uploadOn: "save"`: stores the files that wait, then gives the final HTML. */
   async uploadPending() {
     return this.#handle.current?.uploadPending() ?? { ok: true as const, html: this.value };
@@ -192,6 +203,12 @@ export class LipikitEditorElement extends Base {
     this.#defaultValue = this.getAttribute('value') ?? this.#value;
     this.textContent = '';
     this.#box = document.createElement('div');
+    // What is typed in the text or in a window of the editor is not the value of this element. It is
+    // stopped below it: a listener may have been added before the element was defined.
+    for (const type of ['input', 'change'])
+      this.#box.addEventListener(type, (event) => {
+        event.stopPropagation();
+      });
     this.append(this.#box);
     this.#root = createRoot(this.#box);
     this.#draw();
@@ -217,13 +234,16 @@ export class LipikitEditorElement extends Base {
       lang: text('lang'),
       theme: mode ? { ...options.theme, mode } : undefined,
       unstyled: this.hasAttribute('unstyled') ? this.#flag('unstyled', false) : undefined,
+      inline: this.hasAttribute('inline') ? this.#flag('inline', true) : undefined,
+      warnOnLeave: this.hasAttribute('warn-on-leave')
+        ? this.#flag('warn-on-leave', true)
+        : undefined,
       statusBar: this.#statusBar(),
       menubar: this.hasAttribute('menubar') ? this.#flag('menubar', true) : undefined,
       // `contextmenu` is an attribute of HTML itself, so this one has a longer name.
       contextMenu: this.hasAttribute('contextmenu-tools')
         ? this.#flag('contextmenu-tools', true)
         : undefined,
-      // The browser draft; a `save` function comes through `options.autosave`.
       autosave: text('autosave') ? { ...options.autosave, key: text('autosave')! } : undefined,
       bubbleMenus: this.hasAttribute('bubble-menus') ? this.#flag('bubble-menus', true) : undefined,
     };
@@ -237,7 +257,6 @@ export class LipikitEditorElement extends Base {
     };
   }
 
-  /** `statusbar="false"` hides the line; any other text names what is on it. */
   #statusBar() {
     const value = this.getAttribute('statusbar');
     if (value === null || value === '' || value === 'true')
@@ -289,7 +308,6 @@ export class LipikitEditorElement extends Base {
     this.#report();
   };
 
-  /** Tells the form what the value is and whether it will do. */
   #report() {
     const internals = this.#internals;
     if (!internals?.setFormValue) return;

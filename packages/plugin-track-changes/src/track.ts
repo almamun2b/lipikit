@@ -10,7 +10,6 @@ export interface Author {
   name: string;
 }
 
-/** Whether a change is one the writer made: not undo, another person or the editor itself. */
 const made = (tr: Transaction) =>
   tr.docChanged &&
   !tr.getMeta(trackKey) &&
@@ -30,7 +29,6 @@ const hasInline = (slice: Slice) => {
   return found;
 };
 
-/** The content without what `drop` says, keeping the blocks around it. */
 function without(fragment: Fragment, drop: (node: Node) => boolean): Fragment {
   const kept: Node[] = [];
   fragment.forEach((node) => {
@@ -43,10 +41,6 @@ function without(fragment: Fragment, drop: (node: Node) => boolean): Fragment {
 const byMe = (node: Node, name: string, type: string) =>
   node.marks.some((mark) => mark.type.name === type && mark.attrs.author === name);
 
-/**
- * The attributes of a change beside these words that this one goes on with, so that typing is one
- * change; a new change otherwise.
- */
 function changeFor(doc: Node, from: number, to: number, type: string, author: string) {
   const beside = [doc.resolve(from).nodeBefore, doc.resolve(to).nodeAfter];
   for (const node of beside) {
@@ -64,7 +58,6 @@ const formatOf = (marks: readonly Mark[]) =>
       .map((mark) => mark.toJSON() as unknown),
   );
 
-/** Marks what the writer just did: nothing they take out is lost until it is accepted. */
 export function track(
   transactions: readonly Transaction[],
   before: EditorState,

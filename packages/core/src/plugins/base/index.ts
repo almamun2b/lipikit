@@ -12,7 +12,6 @@ const link = Link.extend({
   },
 });
 
-/** The document itself: lines, the basic marks, undo and the word count. */
 export const basePlugin = definePlugin({
   name: 'base',
   extensions: ({ content, placeholder, shared }) => [
@@ -29,7 +28,6 @@ export const basePlugin = definePlugin({
       openOnClick: false,
       defaultProtocol: 'https',
       isAllowedUri: (url) => isSafeHref(content, url),
-      // A link opens in the same window unless the author chooses otherwise.
       HTMLAttributes: { target: null, rel: null },
     }),
     CharacterCount.configure({ limit: content.limits.characters }),

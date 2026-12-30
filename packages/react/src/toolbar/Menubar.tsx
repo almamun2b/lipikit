@@ -75,7 +75,7 @@ function BarMenu({
 
 /** The row of named menus, as in a word processor. Its menus come from the `menubar` option. */
 export function LipikitMenubar({ panels }: { panels?: Readonly<Record<string, PanelRenderer>> }) {
-  const { editor, kit, t, part, label, tool } = useLipikit();
+  const { editor, kit, t, part, label, tool, focusMode } = useLipikit();
   useEditorVersion(editor);
   const [open, setOpen] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
@@ -85,14 +85,13 @@ export function LipikitMenubar({ panels }: { panels?: Readonly<Record<string, Pa
       .map((group) =>
         group.flatMap((id) => {
           const state = tool(id);
-          // A field of the bar, such as the font size, has no row in a menu.
           return state && (state.control === 'button' || state.options) ? [state] : [];
         }),
       )
       .filter((group) => group.length);
     return groups.length ? [{ menu, groups }] : [];
   });
-  if (!menus.length) return null;
+  if (!menus.length || focusMode) return null;
 
   const go = (index: number, andOpen: boolean) => {
     const next = (index + menus.length) % menus.length;
@@ -101,7 +100,6 @@ export function LipikitMenubar({ panels }: { panels?: Readonly<Record<string, Pa
     if (!andOpen) buttons.current[next]?.focus();
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // Keys pressed inside an open menu are that menu's.
     if (!(event.target instanceof HTMLButtonElement)) return;
     const from = buttons.current.indexOf(event.target);
     if (from < 0) return;

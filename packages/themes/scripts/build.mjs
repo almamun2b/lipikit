@@ -1,4 +1,3 @@
-// Copies the stylesheets to dist and makes the two bundles people import.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
 const src = new URL('../src/', import.meta.url);

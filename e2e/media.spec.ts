@@ -2,9 +2,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { bar, begin, expectNoSeriousA11yIssues, stored, test, text } from './helpers';
 
-// Pictures, videos and sounds: how they get in and how they are sized.
-
-/** A real 1×1 PNG. */
 const PIXEL =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpBtwAAAABJRU5ErkJggg==';
 
@@ -33,7 +30,6 @@ test('video pages become players, and audio and pictures come by address', async
   isMobile,
 }) => {
   test.skip(Boolean(isMobile), 'the tools are inside the + menu, tried by the other tests');
-  // Nothing is fetched from outside.
   await page.route(/^https:\/\//, (route) => route.fulfill({ body: '' }));
   await begin(page, '<p></p>');
   await fromUrl(page, 'Video', 'https://youtu.be/dQw4w9WgXcQ');
@@ -99,7 +95,6 @@ test('a picture is sized by dragging a corner, keeping its shape', async ({ page
   const from = (await grip.boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  // A centred picture grows and shrinks on both sides: twice what the pointer moves.
   await page.mouse.move(from.x - 60, from.y - 38, { steps: 8 });
   await page.mouse.up();
   await stored(page, /width="2\d\d" height="1\d\d"/);
@@ -112,7 +107,6 @@ test('the library is offered only with an adapter for it', async ({ page }) => {
 });
 
 test('a picture is cropped and turned, and uploaded as a new file', async ({ page }) => {
-  // A 40×20 PNG served by the site itself.
   const png = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 40;
@@ -137,7 +131,6 @@ test('a picture is cropped and turned, and uploaded as a new file', async ({ pag
   await expect(dialog.getByText('20 × 40 pixels')).toBeVisible();
   await dialog.getByRole('combobox', { name: 'Shape of the crop' }).selectOption('1:1');
   await expect(dialog.getByText('20 × 20 pixels')).toBeVisible();
-  // The box is sized by the keys too.
   await dialog.getByRole('application', { name: 'Part to keep' }).focus();
   for (let i = 0; i < 25; i += 1) await page.keyboard.press('Shift+ArrowLeft');
   await expect(dialog.getByText('15 × 15 pixels')).toBeVisible();
@@ -145,7 +138,6 @@ test('a picture is cropped and turned, and uploaded as a new file', async ({ pag
   await dialog.getByRole('button', { name: 'Apply' }).click();
   await expect(dialog).toBeHidden();
 
-  // The new file goes through the upload adapter like any other.
   await stored(page, /<img[^>]*src="blob:[^"]+"[^>]*width="40" height="40"/);
   await stored(page, 'alt="Ink"');
   await expect

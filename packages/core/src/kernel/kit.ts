@@ -38,7 +38,9 @@ import type {
   Adapters,
   Block,
   LipikitPlugin,
+  OwnToolOption,
   PluginContext,
+  StatusEntry,
   Tool,
   ToolContext,
   ToolState,
@@ -88,6 +90,8 @@ export interface LipikitOptions {
   locale?: string;
   /** Your texts, over the built-in ones. */
   messages?: MessageCatalog;
+  /** Options of your own in the ▾ list of a tool, by its name: `{ image: [{ id, label, run }] }`. */
+  toolOptions?: Readonly<Record<string, readonly OwnToolOption[]>>;
   adapters?: Adapters;
   placeholder?: string;
   /**
@@ -124,6 +128,8 @@ export interface Kit {
   toolbar: ToolbarLayout;
   /** The items of the line under the text, such as `path | words readingTime`. */
   statusBar: string;
+  /** What plugins keep in that line. */
+  statusEntries: readonly StatusEntry[];
   /** Empty when there is no menubar. */
   menubar: readonly MenuLayout[];
   /** Empty when the browser's own menu is always shown. */
@@ -144,10 +150,8 @@ export interface Kit {
   toolForKey: (event: KeyPress) => Tool | undefined;
 }
 
-/** Tools whose keys the UI handles, because they act on the UI and not on the text. */
 const UI_KEYS = ['link', 'find', 'fullscreen', 'clear', 'help'];
 
-/** Later entries with the same key replace earlier ones, in the earlier one's place. */
 const byKey = <T>(items: readonly T[], key: (item: T) => string) => [
   ...new Map(items.map((item) => [key(item), item])).values(),
 ];
@@ -175,8 +179,31 @@ export function createKit(options: LipikitOptions = {}): Kit {
   const tools = new Map(
     plugins.flatMap((plugin) => plugin.tools ?? []).map((tool) => [tool.id, tool]),
   );
+  const usualTools = new Set(builtinPlugins.flatMap((plugin) => plugin.tools ?? []));
+  const added = new Set([...tools.values()].filter((tool) => !usualTools.has(tool)));
+  const toolOptions = options.toolOptions ?? {};
+  for (const id of Object.keys(toolOptions)) {
+    const tool = tools.get(id);
+    if (!tool) console.warn(`Lipikit: there is no tool "${id}" to add options to.`);
+    else if (tool.control)
+      console.warn(`Lipikit: "${id}" is a field, not a list, and can't take options.`);
+  }
+  const ownBlocks = Object.entries(toolOptions).flatMap(([toolId, own]) =>
+    own
+      .filter(({ slash }) => slash)
+      .map(({ id, label, icon, keywords = '', run }): Block => ({
+        id: `${toolId}-${id}`,
+        label,
+        keywords,
+        icon: icon ?? toolId,
+        run: (tool, range) => {
+          if (range) tool.editor.chain().focus().deleteRange(range).run();
+          run(tool);
+        },
+      })),
+  );
   const blocks = byKey(
-    plugins.flatMap((plugin) => plugin.blocks ?? []),
+    [...plugins.flatMap((plugin) => plugin.blocks ?? []), ...ownBlocks],
     (block) => block.id,
   );
 
@@ -197,7 +224,6 @@ export function createKit(options: LipikitOptions = {}): Kit {
 
   const placed = new Set(toolIds(toolbar));
   const usual = options.toolbar === undefined ? preset.moreMenu : '';
-  // Tools that ask for it, such as those of added plugins, join the preset's `+` menu.
   const named = new Set(usual.split(/\s+/));
   const joining = usual
     ? [...tools.values()].filter(({ id, inMenu }) => inMenu && !named.has(id))
@@ -215,14 +241,18 @@ export function createKit(options: LipikitOptions = {}): Kit {
     return own === false ? undefined : (own ?? tools.get(id)?.shortcut);
   };
 
+  const statusEntries = plugins.flatMap((plugin) => plugin.status ?? []);
   const statusBar = (() => {
     if (options.statusBar === false) return '';
-    if (typeof options.statusBar === 'string') return options.statusBar;
-    // A limit is no use when the author can't see how near it is.
-    return content.limits.characters === null ? preset.statusBar : `${preset.statusBar} characters`;
+    let line = preset.statusBar;
+    if (typeof options.statusBar === 'string') line = options.statusBar;
+    else if (content.limits.characters !== null) line += ' characters';
+    const named = new Set(line.split(/\s+/));
+    return [line, ...statusEntries.map(({ name }) => name).filter((name) => !named.has(name))]
+      .join(' ')
+      .trim();
   })();
 
-  // Your own menus are checked; the usual ones may name tools you left out.
   const groupsOf = (items: string, usual: boolean) =>
     items
       .split('|')
@@ -274,7 +304,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
         LipikitCore,
         ...plugins.flatMap((plugin) => plugin.extensions?.(pluginContext) ?? []),
         ...(options.extensions ?? []),
-        shortcutOverrides({ overrides, tools, context }),
+        shortcutOverrides({ overrides, tools, added, context }),
       ],
       (extension) => extension.name,
     );
@@ -291,6 +321,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
     toolbar,
     moreMenu,
     statusBar,
+    statusEntries,
     menubar,
     contextMenu,
     shortcutOf,
@@ -298,12 +329,11 @@ export function createKit(options: LipikitOptions = {}): Kit {
     context,
     toolState: (id, editor) => {
       const tool = tools.get(id);
-      return tool ? resolveTool(tool, context(editor), overrides[id]) : null;
+      return tool ? resolveTool(tool, context(editor), overrides[id], toolOptions[id]) : null;
     },
     toolForKey: (event) =>
       [...tools.values()].find((tool) => {
         const keys = shortcutOf(tool.id);
-        // An overridden key of a text tool is bound inside the editor.
         return UI_KEYS.includes(tool.id) && keys ? matchesShortcut(event, keys) : false;
       }),
   };

@@ -10,7 +10,9 @@ export interface ToHtmlOptions {
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const DEFINITION = /^\[\^([^\]\s]+)\]:[ \t]*(.*)(?:\n|$)/gm;
+// A block of code is matched first, whole, so what looks like a note in it stays.
+const DEFINITION =
+  /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|^\[\^([^\]\s]+)\]:[ \t]*(.*)(?:\n|$)/gm;
 const BLOCK_MATH = /^\$\$[ \t]*\n?([\s\S]+?)\n?[ \t]*\$\$(?:\n|$)/;
 // No space just inside the signs and no digit after, so prices stay prices.
 const INLINE_MATH = /^\$(?!\s)((?:\\\$|[^$\n])+?)(?<!\s)\$(?!\d)/;
@@ -27,7 +29,8 @@ export function markdownToHtml(markdown: string, { math, footnotes }: ToHtmlOpti
   let text = markdown.replace(/\r\n?/g, '\n');
   const notes = new Map<string, string>();
   if (footnotes) {
-    text = text.replace(DEFINITION, (_, name: string, note: string) => {
+    text = text.replace(DEFINITION, (all: string, _fence, name?: string, note = '') => {
+      if (!name) return all;
       notes.set(name, note.trim());
       return '';
     });

@@ -14,7 +14,6 @@ import { pathToFileURL } from 'node:url';
 const AGENTS =
   '(?:claude|anthropic|copilot|cursor|codex|openai|chatgpt|devin|gemini|aider|jules|windsurf|openhands)';
 
-/** Email addresses that only an agent commits with. */
 const AGENT_EMAILS = [
   /@anthropic\.com$/i,
   /@openai\.com$/i,
@@ -55,7 +54,6 @@ export function checkIdentity({ name, email }, role = 'author') {
 }
 
 export function checkMessage(message) {
-  // Lines git drops from the message ("# …") are not part of the commit.
   const text = message.replace(/^#.*$/gm, '');
   return MESSAGE_RULES.filter(({ pattern }) => pattern.test(text)).map(({ why }) => why);
 }

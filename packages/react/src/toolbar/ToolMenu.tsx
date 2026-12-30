@@ -5,10 +5,9 @@ import { useLipikit } from '../editor/context';
 import { Menu, MenuItem, type MenuProps } from '../ui/menu';
 import { Popover } from '../ui/popover';
 
-import type { PanelRenderer } from './BarTool';
+import { PanelOptions, type PanelRenderer } from './BarTool';
 import { OptionList } from './OptionList';
 
-/** One tool as a menu row. A tool with choices unfolds them right under it. */
 export function ToolRow({
   tool,
   hasPanel,
@@ -40,7 +39,6 @@ export function ToolRow({
     <>
       <MenuItem
         icon={tool.icon}
-        // Its button may be of no use here while one of its choices is.
         disabled={options.every((option) => option.disabled)}
         expanded={unfolded}
         onSelect={() => {
@@ -54,9 +52,6 @@ export function ToolRow({
   );
 }
 
-/**
- * A menu of tools. The colours or table size of a tool in it open in its place, beside `anchor`.
- */
 export function ToolMenu({
   panels,
   anchor,
@@ -70,6 +65,9 @@ export function ToolMenu({
   const { cx } = useLipikit();
   const [panel, setPanel] = useState<ToolState | null>(null);
   const render = panel?.panel ? panels[panel.panel] : undefined;
+  const close = () => {
+    setPanel(null);
+  };
   return (
     <>
       <Menu {...menu}>
@@ -93,9 +91,8 @@ export function ToolMenu({
         anchor={anchor}
         trigger={<span hidden />}
       >
-        {render?.(() => {
-          setPanel(null);
-        })}
+        {render?.(close)}
+        <PanelOptions options={panel?.panelOptions} close={close} />
       </Popover>
     </>
   );

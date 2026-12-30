@@ -25,7 +25,6 @@ import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 
-/** The longest side of the picture shown in the window, in CSS pixels. */
 const PREVIEW = 640;
 const STEP = 0.01;
 
@@ -38,18 +37,25 @@ const SHAPES = {
 } as const;
 type Shape = keyof typeof SHAPES;
 
+function nameOf(src: string) {
+  const name = src.split(/[?#]/)[0]!.split('/').pop() ?? '';
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
 type Corner = 'nw' | 'ne' | 'sw' | 'se';
 const CORNERS: readonly Corner[] = ['nw', 'ne', 'sw', 'se'];
 
 interface Drag {
   what: 'move' | 'draw' | Corner;
-  /** Where it began, as fractions of the picture. */
   x: number;
   y: number;
   crop: CropBox;
 }
 
-/** The box after the pointer moved, `ratio` being width / height in fractions (or free). */
 function dragged(
   { what, x, y, crop }: Drag,
   at: { x: number; y: number },
@@ -58,7 +64,6 @@ function dragged(
   const dx = at.x - x;
   const dy = at.y - y;
   if (what === 'move') return fitCrop({ ...crop, x: crop.x + dx, y: crop.y + dy });
-  // The corner that stays where it is.
   const fixed =
     what === 'draw'
       ? { x, y }
@@ -87,7 +92,6 @@ function dragged(
   });
 }
 
-/** Turn, flip and crop the picture at `pos`; the result is uploaded as a new file. */
 export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => void }) {
   const { editor, t, cx, notify } = useLipikit();
   const [source, setSource] = useState<EditableImage | null | 'loading'>('loading');
@@ -122,7 +126,6 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
   }, [image, edit.turns, edit.flip]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const turned = image ? turnedSize(image.width, image.height, edit.turns) : null;
-  /** Width / height of the wanted shape, in pixels, of the picture as turned. */
   const pixelRatio = (name: Shape, turns: number) => {
     const value = SHAPES[name];
     if (value === null || !image) return null;
@@ -186,7 +189,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
   const apply = async () => {
     if (!source || source === 'loading') return;
     setSaving(true);
-    const name = decodeURIComponent(src.split(/[?#]/)[0]!.split('/').pop() ?? '');
+    const name = nameOf(src);
     const size = editedSize(source.image.width, source.image.height, edit);
     const file = await editedFile(source, edit, src.startsWith('blob:') ? '' : name);
     const problem = file
@@ -206,7 +209,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
   const percent = (value: number) => `${value * 100}%`;
 
   return (
-    <Dialog title={t('image.editTitle')} size="lg" onClose={onClose}>
+    <Dialog title={t('image.editTitle')} size="lg" dirty={!unchanged} onClose={onClose}>
       {source === null ? (
         <p className={cx('lipikit-error')} role="alert">
           {t('image.editBlocked')}
@@ -281,7 +284,6 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
             >
               <canvas ref={canvas} className={cx('lipikit-crop-picture')} />
               {image ? (
-                // A box to move and size, by pointer or by the arrow keys.
                 <div
                   className={cx('lipikit-crop-box')}
                   data-crop="move"

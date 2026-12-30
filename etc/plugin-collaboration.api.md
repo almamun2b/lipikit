@@ -30,7 +30,10 @@ export interface CollaborationProvider {
     // (undocumented)
     isSynced?: boolean;
     // (undocumented)
+    off?: (event: string, callback: (state?: unknown) => void) => void;
+    // (undocumented)
     on?: (event: string, callback: (state?: unknown) => void) => void;
+    status?: unknown;
     synced?: boolean;
 }
 

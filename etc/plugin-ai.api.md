@@ -24,7 +24,8 @@ export interface AiAction {
 // @public (undocumented)
 export interface AiOptions {
     actions?: readonly AiAction[];
-    complete: (request: AiRequest) => Promise<string>;
+    complete: (request: AiRequest) => Promise<string> | AsyncIterable<string>;
+    format?: 'text' | 'html';
     toHtml?: (answer: string) => string;
 }
 
@@ -35,6 +36,9 @@ export interface AiRequest {
     signal: AbortSignal;
     text: string;
 }
+
+// @public
+export function textStream(response: Response): AsyncGenerator<string>;
 
 // (No @packageDocumentation comment for this package)
 

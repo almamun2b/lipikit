@@ -4,11 +4,9 @@ import type { RichDoc, RichMark, RichNode } from './document';
 import { fontOf } from './font';
 import type { ContentConfig } from './types';
 
-/** What the editor keeps on a media block while its file is on the way. */
 const TRANSIENT = ['pending', 'source', 'name', 'progress', 'failed'];
 const MEDIA = ['mediaImage', 'mediaVideo', 'audioFile'];
 
-/** Only a plain px size and a font and colour the rules allow survive on a `textStyle`. */
 const keepMark = (content: ContentConfig, mark: RichMark): RichMark[] => {
   if (mark.type !== 'textStyle') return [mark];
   const size = fontSizeOf(content, mark.attrs?.fontSize);

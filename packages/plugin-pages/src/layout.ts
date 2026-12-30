@@ -50,7 +50,6 @@ export function resolvePage({
     : { width, height, margin: sides };
 }
 
-// The text of a CSS string, with the page numbers as counters.
 const cssContent = (text: string) =>
   text
     .split(/(\{pages?\})/)

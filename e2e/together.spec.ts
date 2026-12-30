@@ -2,8 +2,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { bar, begin, expectNoSeriousA11yIssues, stored, test, text } from './helpers';
 
-// Comments, the AI assistant and writing together.
-
 const menu = async (page: Page, ...names: string[]) => {
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
   for (const name of names) await page.getByRole('menuitem', { name, exact: true }).click();
@@ -60,8 +58,11 @@ test('two people write one text and see each other', async ({ page, context }) =
   await page.keyboard.type(' by Ana');
   await expect(text(other)).toContainText('Written together by Ana');
   await expect(other.locator('.collaboration-carets__label')).toHaveText('Ana');
+  const here = other.getByRole('list', { name: 'People here' });
+  await expect(here.getByRole('listitem')).toHaveCount(2);
+  await expect(here.getByTitle('Bo (you)')).toBeVisible();
+  await expectNoSeriousA11yIssues(other, 'people');
 
-  // At the very start of the line.
   await text(other)
     .locator('p')
     .click({ position: { x: 1, y: 8 } });

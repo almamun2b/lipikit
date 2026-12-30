@@ -9,7 +9,6 @@ export const CELL_ALIGNS = ['middle', 'bottom'] as const;
 const oneOf = <T extends string>(values: readonly T[], value: unknown): T | null =>
   values.includes(value as T) ? (value as T) : null;
 
-/** A cell may have a background of the highlight colours, and sit its text lower. */
 const cellLooks = (content: ContentConfig) => ({
   background: {
     default: null,

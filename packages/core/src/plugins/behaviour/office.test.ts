@@ -10,7 +10,6 @@ afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy();
 });
 
-/** Pastes as a browser would, and returns what would be stored. */
 function pasted(html: string) {
   const kit = createKit();
   const editor = createLipikitEditor({ kit, element: document.createElement('div') });
@@ -38,7 +37,6 @@ describe('paste from Word', () => {
   it('keeps the number a list starts at, and splits bullets from numbers', () => {
     const out = pasted(line(1, '3.', 'c') + line(1, '4.', 'd') + line(1, '·', 'e'));
     expect(out).toBe(
-      // A list at the end has a line after it to go on writing in.
       '<ol start="3"><li><p>c</p></li><li><p>d</p></li></ol><ul><li><p>e</p></li></ul><p></p>',
     );
   });

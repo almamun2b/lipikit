@@ -55,7 +55,7 @@ export interface Adapters {
 }
 
 // @public
-export function addMedia(context: ToolContext, kind: MediaKind, source: Source, range?: Range_2): void;
+export function addMedia(context: ToolContext, kind: MediaKind, source: MediaSourceName, range?: Range_2): void;
 
 // @public (undocumented)
 export type AlignSide = (typeof SIDES)[number];
@@ -71,6 +71,9 @@ export function applyLink(editor: Editor, next: LinkValues, at: LinkAt): boolean
 
 // @public
 export const ariaKeys: (keys: string, mac?: boolean) => string;
+
+// @public
+export const asEditorHtml: (editor: Editor, html: string) => string;
 
 // @public
 export const at: (input: ToolContext, range?: Range_2) => ChainedCommands;
@@ -315,6 +318,7 @@ export interface ContentConfig {
     maxIndent: number;
     // (undocumented)
     media: {
+        protocols: readonly string[];
         fileTypes: Readonly<Record<string, FileType>>;
         maxSize: Readonly<Record<MediaKind, number>>;
     };
@@ -448,6 +452,9 @@ export const dirOf: (value: unknown) => TextDir | null;
 
 // @public
 export const documentPlugin: LipikitPlugin;
+
+// @public
+export function downloadFile(file: Blob, name: string): void;
 
 // @public (undocumented)
 export interface Draft {
@@ -607,6 +614,7 @@ export const en: {
     readonly 'tool.date': "Date and time";
     readonly 'tool.invisible': "Show hidden characters";
     readonly 'tool.help': "Keyboard shortcuts";
+    readonly 'focus.leave': "Leave focus mode";
     readonly 'help.keys': "Keys";
     readonly 'help.does': "What it does";
     readonly 'help.lineBreak': "New line in the same block";
@@ -614,6 +622,7 @@ export const en: {
     readonly 'help.outdent': "Outdent, or the previous table cell";
     readonly 'help.blocks': "Insert a block";
     readonly 'help.emoji': "Insert an emoji by name";
+    readonly 'help.toolbar': "To the toolbar; Escape goes back";
     readonly 'help.mention': "Mention";
     readonly 'status.readingTime': "{count} min read";
     readonly 'status.painting': "Select the text to give this formatting to. Esc cancels.";
@@ -647,6 +656,7 @@ export const en: {
     readonly 'tool.rtl': "Right to left";
     readonly 'tool.link': "Link";
     readonly 'tool.preview': "Preview";
+    readonly 'tool.focus': "Focus mode";
     readonly 'tool.fullscreen': "Full screen";
     readonly 'tool.find': "Find and replace";
     readonly 'tool.source': "Source code";
@@ -780,6 +790,8 @@ export const en: {
     readonly 'media.caption': "Caption";
     readonly 'media.captionPlaceholder': "Shown under it (optional)";
     readonly 'media.retry': "Try again";
+    readonly 'media.widthLetter': "W";
+    readonly 'media.heightLetter': "H";
     readonly 'media.width': "Width in pixels";
     readonly 'media.height': "Height in pixels";
     readonly 'media.lock': "Keep proportions";
@@ -787,6 +799,7 @@ export const en: {
     readonly 'media.unlocked': "Width and height are free. Press to keep proportions.";
     readonly 'media.originalSize': "Original size";
     readonly 'media.fullWidth': "Full width";
+    readonly 'media.notStored': "Not uploaded yet";
     readonly 'media.adding': "Adding…";
     readonly 'media.uploading': "Uploading {percent}%";
     readonly 'media.couldNotAdd': "Could not add: {reason}";
@@ -820,6 +833,8 @@ export const en: {
     readonly 'file.unreadable': "This picture can't be read.";
     readonly 'file.unreachable': "It cannot be fetched from here.";
     readonly 'file.lost': "The file is no longer there. Add it again.";
+    readonly 'file.noUpload': "{count} file(s) are only in this browser: this site has not set up uploads.";
+    readonly 'file.address': "This address can't be used here.";
     readonly 'file.failed': "The upload didn't work.";
     readonly 'file.closed': "The editor was closed.";
     readonly 'file.unsaved': "{count} file(s) could not be added: {reason}";
@@ -838,6 +853,9 @@ export const en: {
     readonly 'link.new': "New window";
     readonly 'link.remove': "Remove";
     readonly 'link.open': "Open";
+    readonly 'link.copy': "Copy the address";
+    readonly 'link.copied': "The address was copied.";
+    readonly 'link.notCopied': "The browser did not allow copying.";
     readonly 'link.insert': "Add link";
     readonly 'link.invalid': "That is not a web, mail, phone or site address.";
     readonly 'link.required': "Enter an address.";
@@ -846,6 +864,12 @@ export const en: {
     readonly 'dialog.save': "Save";
     readonly 'dialog.insert': "Insert";
     readonly 'dialog.apply': "Apply";
+    readonly 'dialog.unsaved': "What you changed here is not in the text yet.";
+    readonly 'dialog.keep': "Keep editing";
+    readonly 'dialog.discard': "Discard";
+    readonly 'dialog.stop': "Stop";
+    readonly 'dialog.again': "Try again";
+    readonly 'dialog.replaced': "Opened in place of the old text. Undo brings that back.";
     readonly 'find.region': "Find and replace";
     readonly 'find.find': "Find";
     readonly 'find.replaceWith': "Replace with";
@@ -930,6 +954,12 @@ export interface FileType {
 export function find(editor: Editor, query: FindQuery): void;
 
 // @public
+export const findByBlock: (match: (node: Node_2) => boolean) => (doc: Node_2) => {
+    node: Node_2;
+    pos: number;
+}[];
+
+// @public
 export function findMatches(doc: Node_2, query: FindQuery): Match[];
 
 // @public (undocumented)
@@ -965,7 +995,9 @@ export function formatHtml(html: string): string;
 
 // @public (undocumented)
 export interface FormField {
+    code?: boolean;
     hint?: string;
+    html?: boolean;
     label: string;
     // (undocumented)
     multiline?: boolean;
@@ -979,6 +1011,9 @@ export interface FormField {
 export interface FormRequest {
     // (undocumented)
     fields: readonly FormField[];
+    fill?: (set: (values: Readonly<Record<string, string>>) => void, signal: AbortSignal) => Promise<void>;
+    fillLabel?: string;
+    onCancel?: () => void;
     onSubmit: (values: Readonly<Record<string, string>>) => void;
     // (undocumented)
     submitLabel: string;
@@ -1003,6 +1038,9 @@ export const foundIn: (state: EditorState) => Found;
 export const FULL_CROP: CropBox;
 
 // @public
+export function handOver(editor: Editor): RichDoc;
+
+// @public
 export function hardToRead(color: string, backgrounds: ThemeBackgrounds): (keyof ThemeBackgrounds)[];
 
 // @public
@@ -1025,6 +1063,9 @@ export interface Hsv {
 export const hsvToHex: (color: Hsv) => string;
 
 // @public
+export const htmlBetween: (editor: Editor, from: number, to: number) => string;
+
+// @public
 export interface ImageEdit {
     crop: CropBox;
     flip: boolean;
@@ -1033,6 +1074,9 @@ export interface ImageEdit {
 
 // @public
 export function indentOf(content: ContentConfig, value: unknown): number | null;
+
+// @public
+export function insertMedia(editor: Editor, kind: MediaKind, items: NewMedia | readonly NewMedia[]): boolean;
 
 // @public
 export function insertUrlMedia(content: ContentConfig, editor: Editor, kind: MediaKind, input: UrlMediaValues): UrlError | null;
@@ -1056,13 +1100,16 @@ export const isMac: () => boolean;
 export const isMedia: (type: string) => boolean;
 
 // @public
+export const isMediaSrc: (content: ContentConfig, value: string) => boolean;
+
+// @public
 export const isOfficeHtml: (html: string) => boolean;
 
 // @public (undocumented)
 export const isPainting: (editor: Editor) => boolean;
 
 // @public
-export function isSafeHref(content: ContentConfig, value: string): boolean;
+export const isSafeHref: (content: ContentConfig, value: string) => boolean;
 
 // @public
 export const keysLabel: (keys: string, mac?: boolean) => string;
@@ -1085,6 +1132,7 @@ export interface Kit {
     shared: boolean;
     shortcutOf: (id: string) => string | undefined;
     statusBar: string;
+    statusEntries: readonly StatusEntry[];
     // (undocumented)
     t: Translate;
     // (undocumented)
@@ -1156,6 +1204,7 @@ export interface LipikitOptions {
     shortcuts?: Readonly<Record<string, string | false>>;
     statusBar?: string | boolean;
     toolbar?: ToolbarInput;
+    toolOptions?: Readonly<Record<string, readonly OwnToolOption[]>>;
 }
 
 // @public (undocumented)
@@ -1169,6 +1218,8 @@ export interface LipikitPlugin {
     messages?: MessageCatalog;
     name: string;
     shared?: boolean;
+    // (undocumented)
+    status?: readonly StatusEntry[];
     // (undocumented)
     tools?: readonly Tool[];
 }
@@ -1268,6 +1319,7 @@ export const MEDIA_NODES: string[];
 // @public (undocumented)
 export interface MediaAdapter {
     pick?: (kind: MediaKind) => Promise<MediaItem | null>;
+    sources?: readonly MediaSourceName[];
     upload?: (file: File, options: UploadOptions) => Promise<MediaItem>;
     uploadOn?: 'insert' | 'save';
 }
@@ -1308,8 +1360,15 @@ export function mediaPosition(view: EditorView, figure: Element): number | null;
 // @public
 export function mediaSizeAttrs(width: unknown, height: unknown): Record<string, string>;
 
+// @public
+export type MediaSourceName = 'device' | 'library' | 'url';
+
+// @public
+export const mediaSources: (input: Adapters) => readonly MediaSourceName[];
+
 // @public (undocumented)
 export interface MediaStorage {
+    content: ContentConfig | null;
     pickFiles: (kind: MediaKind) => void;
     replaceFile: (pos: number, file: File, size: {
         width: number;
@@ -1379,6 +1438,11 @@ export function moveBlock(editor: Editor, direction: -1 | 1): boolean;
 // @public
 export function moveIndent(content: ContentConfig, editor: Editor, by: 1 | -1): boolean;
 
+// @public
+export interface NewMedia extends MediaItem {
+    caption?: string;
+}
+
 // @public (undocumented)
 export const NO_EDIT: ImageEdit;
 
@@ -1400,6 +1464,22 @@ export interface OfficeOptions {
 
 // @public
 export const outlinePlugin: LipikitPlugin;
+
+// @public
+export interface OwnToolOption {
+    at?: 'start' | 'end';
+    icon?: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    isDisabled?: (context: ToolContext) => boolean;
+    // (undocumented)
+    keywords?: string;
+    label: string;
+    // (undocumented)
+    run: (context: ToolContext) => void;
+    slash?: boolean;
+}
 
 // @public
 export function parseAudioUrl(input: string): UrlResult<{
@@ -1515,6 +1595,9 @@ export function replaceMatches(editor: Editor, text: string, all?: boolean): num
 export function replaceMedia(content: ContentConfig, editor: Editor, pos: number, address: string, file?: MediaItem): Promise<UrlError | 'url.noPicture' | null>;
 
 // @public
+export function replaceWithHtml(editor: Editor, from: number, to: number, html: string): void;
+
+// @public
 export function resizeMedia(state: EditorState, tr: Transaction, pos: number, size: {
     width: number;
     height: number;
@@ -1524,7 +1607,7 @@ export function resizeMedia(state: EditorState, tr: Transaction, pos: number, si
 export function resolveContent(overrides?: DeepPartial<ContentConfig>): ContentConfig;
 
 // @public
-export function resolveTool(tool: Tool, context: ToolContext, shortcut?: string | false | undefined): ToolState | null;
+export function resolveTool(tool: Tool, context: ToolContext, shortcut?: string | false | undefined, own?: readonly OwnToolOption[]): ToolState | null;
 
 // @public (undocumented)
 export interface RichDoc extends RichNode {
@@ -1624,6 +1707,12 @@ export const soundcloud: EmbedProvider;
 
 // @public (undocumented)
 export const spotify: EmbedProvider;
+
+// @public
+export interface StatusEntry {
+    mount: (element: HTMLElement, context: ToolContext) => () => void;
+    name: string;
+}
 
 // @public (undocumented)
 export function stepMatch(editor: Editor, by: 1 | -1): void;
@@ -1761,6 +1850,9 @@ export interface TocItem {
 }
 
 // @public
+export function toEmbedSrc(content: ContentConfig, src: string): string;
+
+// @public
 export function togglePainter(editor: Editor): void;
 
 // @public
@@ -1798,6 +1890,7 @@ export interface Tool {
     section?: Section;
     shortcut?: string;
     value?: (context: ToolContext) => string | number | null;
+    whileReadOnly?: boolean;
 }
 
 // @public
@@ -1891,6 +1984,7 @@ export interface ToolState {
     optionsLabel?: string;
     // (undocumented)
     panel?: string;
+    panelOptions?: ToolOption[];
     // (undocumented)
     pinned: boolean;
     // (undocumented)
@@ -1903,6 +1997,8 @@ export interface ToolState {
     shortcut?: string;
     // (undocumented)
     value: string | number | null;
+    // (undocumented)
+    whileReadOnly: boolean;
 }
 
 // @public (undocumented)
@@ -1932,7 +2028,7 @@ export interface UiExtensions {
 }
 
 // @public (undocumented)
-export type UiFlag = 'find' | 'fullscreen' | 'spellcheck';
+export type UiFlag = 'find' | 'focus' | 'fullscreen' | 'spellcheck';
 
 // @public
 export function uniqueId(base: string, taken: Set<string>): string;

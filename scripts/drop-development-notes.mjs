@@ -5,7 +5,6 @@ import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 
-/** A quoted or boxed note, with the blank line after it. */
 const RULES = [
   [/^> \*\*In development:\*\*.*\n(?:>.*\n)*\n/m, ''],
   [
@@ -17,11 +16,13 @@ const RULES = [
     /'Not yet\. It is in active development[^']*'/,
     "'Yes. Install it with npm install lipikit, or load the web component from a CDN.'",
   ],
+  [/^ *announcementBar: \{\n *id: 'pre-release',\n[\s\S]*?^ *\},\n/m, ''],
 ];
 
 export const files = () =>
   [
     'README.md',
+    'apps/docs/docusaurus.config.ts',
     'apps/docs/docs/introduction.md',
     'apps/docs/src/pages/index.tsx',
     ...readdirSync(join(ROOT, 'packages')).map((name) => `packages/${name}/README.md`),

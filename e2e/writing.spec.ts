@@ -2,8 +2,6 @@ import { expect } from '@playwright/test';
 
 import { begin, caret, expectNoSeriousA11yIssues, press, stored, test, text } from './helpers';
 
-// Mentions, emoji by name, the date, hidden characters, drafts and the keys.
-
 const list = (page: Parameters<typeof begin>[0], name: string) =>
   page.getByRole('listbox', { name });
 
@@ -24,7 +22,6 @@ test('@ lists people and writes the chosen one', async ({ page }) => {
 
 test(': and two letters list emoji by name', async ({ page }) => {
   await begin(page, '<p></p>');
-  // A smiley is not a name.
   await page.keyboard.type(':) ');
   await expect(list(page, 'Emoji')).toBeHidden();
   await page.keyboard.type(':rocket', { delay: 20 });

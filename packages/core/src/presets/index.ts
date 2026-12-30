@@ -18,23 +18,20 @@ export interface Preset {
 const HISTORY = 'undo redo';
 const MEDIA = 'image video audio';
 const RARE =
-  'callout divider details toc footnote anchor characters emoji date painter ltr rtl find source check spellcheck invisible help';
+  'callout divider details toc footnote anchor characters emoji date painter ltr rtl find source check spellcheck invisible help focus';
 const COUNTS = 'words readingTime autosave';
 
 export const presets = {
-  /** Comments and short messages. */
   minimal: {
     toolbar: 'bold italic underline | bulletList orderedList | link',
     moreMenu: '',
     statusBar: 'words autosave',
   },
-  /** A description field. */
   basic: {
     toolbar: `${HISTORY} | block | bold italic underline strike | bulletList orderedList | link | clear`,
     moreMenu: '',
     statusBar: COUNTS,
   },
-  /** An article or a blog post. */
   blog: {
     toolbar: [
       HISTORY,
@@ -50,7 +47,6 @@ export const presets = {
     moreMenu: RARE,
     statusBar: COUNTS,
   },
-  /** A word processor: every text tool. */
   document: {
     toolbar: [
       HISTORY,
@@ -63,12 +59,11 @@ export const presets = {
       'find fullscreen',
     ].join(' | '),
     moreMenu:
-      'video audio quote code codeBlock callout divider details toc footnote anchor characters emoji date up down ltr rtl source check spellcheck invisible help preview',
+      'video audio quote code codeBlock callout divider details toc footnote anchor characters emoji date up down ltr rtl source check spellcheck invisible help focus preview',
     statusBar: `path | ${COUNTS}`,
     menubar: true,
     contextMenu: true,
   },
-  /** Everything. */
   full: {
     toolbar: [
       HISTORY,

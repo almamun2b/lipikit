@@ -11,11 +11,9 @@ export function selectedNode(editor: Editor, type: 'anchor' | 'footnote') {
     : null;
 }
 
-/** Writes `attrs` on the selected anchor or footnote, or puts a new one at the cursor. */
 function put(editor: Editor, type: 'anchor' | 'footnote', attrs: Record<string, unknown>) {
   const chain = editor.chain().focus();
   if (selectedNode(editor, type)) return chain.updateAttributes(type, attrs).run();
-  // At the end of a selection: the words it marks stay.
   return chain.insertContentAt(editor.state.selection.to, { type, attrs }).run();
 }
 

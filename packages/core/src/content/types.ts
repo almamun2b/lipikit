@@ -63,6 +63,11 @@ export interface ContentConfig {
     protocols: readonly string[];
   };
   media: {
+    /**
+     * URL schemes a picture, video or sound may be loaded with. Add `http` when your texts hold
+     * old addresses; a page on https may refuse to show them.
+     */
+    protocols: readonly string[];
     /** Accepted files, by extension. */
     fileTypes: Readonly<Record<string, FileType>>;
     /** Largest file of each kind, in bytes. */

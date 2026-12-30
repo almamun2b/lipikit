@@ -1,7 +1,6 @@
 import { deviceFont, type ContentConfig, type TextFont } from '@lipikit/core';
 import { useState } from 'react';
 
-/** Fonts that come with Windows, macOS, Linux and phones. Only those found on this device are offered. */
 const COMMON = [
   ...['Arial', 'Arial Black', 'Avenir', 'Avenir Next', 'Bahnschrift', 'Baskerville'],
   ...['Book Antiqua', 'Calibri', 'Cambria', 'Candara', 'Cantarell', 'Century Gothic'],
@@ -35,7 +34,6 @@ const toFonts = (content: ContentConfig, names: readonly string[]) => {
 };
 
 let installed: string[] | null = null;
-/** The common fonts this device has; looked up once, when a list is first opened. */
 export function commonFonts(content: ContentConfig): TextFont[] {
   if (!installed) {
     const pen = document.createElement('canvas').getContext('2d');
@@ -54,7 +52,6 @@ declare global {
 export type AllFonts = 'ask' | 'loading' | 'shown' | 'denied' | 'unsupported';
 let everything: string[] | null = null;
 
-/** The fonts of this device. Every one is listed once the browser is allowed to say. */
 export function useDeviceFonts(content: ContentConfig) {
   const [fonts, setFonts] = useState<TextFont[]>(() =>
     !content.deviceFonts ? [] : everything ? toFonts(content, everything) : commonFonts(content),

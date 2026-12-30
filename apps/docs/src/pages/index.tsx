@@ -88,7 +88,6 @@ const FEATURES = [
   },
 ];
 
-// Shown on the page and given to search engines, so the two cannot differ.
 const FAQ = [
   [
     'What is Lipikit?',

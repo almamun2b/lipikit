@@ -34,7 +34,6 @@ function footnotes(doc: Document) {
   for (const note of doc.querySelectorAll('[style]')) {
     if (!/mso-element:\s*(?:foot|end)note(?!-)/i.test(styleText(note))) continue;
     const text = note.cloneNode(true) as Element;
-    // The note's own number, which the editor writes itself.
     text.querySelectorAll('a[style*="note-id"]').forEach((mark) => {
       mark.remove();
     });
@@ -59,7 +58,6 @@ function footnotes(doc: Document) {
 interface ListLine {
   level: number;
   ordered: boolean;
-  /** `lower-alpha` and the like; empty for the usual one. */
   type: string;
   start: number;
 }
@@ -85,7 +83,6 @@ function listLine(element: Element): ListLine | null {
   return { ...line, type: `${upper ? 'upper' : 'lower'}-${roman ? 'roman' : 'alpha'}` };
 }
 
-/** Builds real lists out of Word's marked paragraphs, within one parent. */
 function lists(parent: Element) {
   const open: { level: number; list: HTMLElement }[] = [];
   const doc = parent.ownerDocument;
@@ -125,7 +122,6 @@ function checklists(doc: Document) {
     item.parentElement?.setAttribute('data-type', 'taskList');
     item.setAttribute('data-type', 'taskItem');
     item.setAttribute('data-checked', String(item.getAttribute('aria-checked') === 'true'));
-    // Google draws the box as a picture.
     item.querySelectorAll('img').forEach((img) => {
       img.remove();
     });
@@ -168,7 +164,6 @@ export function cleanOfficeHtml(
       continue;
     }
     if (element.hasAttribute('style')) {
-      // The document's font and size are wanted here, not those of the other program.
       element.style.removeProperty('font-family');
       element.style.removeProperty('font-size');
       if (!element.getAttribute('style')) element.removeAttribute('style');

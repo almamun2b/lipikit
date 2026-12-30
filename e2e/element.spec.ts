@@ -5,8 +5,6 @@ import { expect, type Page } from '@playwright/test';
 
 import { expectNoSeriousA11yIssues, test } from './helpers';
 
-// The bundle a page takes from a CDN, as it is published, in a plain HTML form.
-
 const CDN = fileURLToPath(new URL('../packages/element/dist/cdn/', import.meta.url));
 
 const PAGE = `<!doctype html>
@@ -86,4 +84,36 @@ test('loads the emoji only when they are asked for', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'rocket', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Smileys' })).toBeVisible();
   expect(asked.some((path) => path.includes('emoji'))).toBe(true);
+});
+
+test('takes your own option and stores files before the form is sent', async ({ page }) => {
+  await open(page);
+  await page.addScriptTag({
+    type: 'module',
+    content: `
+      import { insertMedia } from '/cdn/lipikit-editor.js';
+      document.querySelector('lipikit-editor').options = {
+        toolbar: 'bold | image',
+        adapters: { media: { uploadOn: 'save', upload: async () => ({ src: '/stored.png' }) } },
+        toolOptions: {
+          image: [{
+            id: 'library',
+            label: 'From our media',
+            run: ({ editor }) => insertMedia(editor, 'image', { src: '/ours.png', alt: 'Ours' }),
+          }],
+        },
+      };`,
+  });
+  await page.getByRole('button', { name: 'More ways to add an image' }).click();
+  await page.getByRole('menuitem', { name: 'From our media' }).click();
+  await expect(page.getByRole('textbox').locator('img[alt="Ours"]')).toBeAttached();
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: 'Image', exact: true }).click(),
+  ]);
+  await chooser.setFiles({ name: 'mine.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+  await expect(page.locator('figure[data-pending]')).toBeAttached();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByTestId('sent')).toContainText('/stored.png', { timeout: 10_000 });
+  await expect(page.getByTestId('sent')).toContainText('/ours.png');
 });

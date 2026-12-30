@@ -63,12 +63,15 @@ import 'lipikit/styles.css';
 
 ## Project documents
 
-|                                    |                           |
-| ---------------------------------- | ------------------------- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | how it is built           |
-| [DESIGN.md](DESIGN.md)             | design system and theming |
-| [FEATURES.md](FEATURES.md)         | feature status            |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | development and releases  |
+|                                            |                                          |
+| ------------------------------------------ | ---------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)         | how it is built                          |
+| [DESIGN.md](DESIGN.md)                     | design system and theming                |
+| [FEATURES.md](FEATURES.md)                 | feature status                           |
+| [CONTRIBUTING.md](CONTRIBUTING.md)         | rules for a change                       |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | working on the code                      |
+| [docs/RELEASE.md](docs/RELEASE.md)         | releases (in Bengali)                    |
+| [docs/AUDIT.md](docs/AUDIT.md)             | known limitations and ideas (in Bengali) |
 
 Small apps for Vite + React, Next.js, Vue and plain HTML are in [`examples/`](examples).
 

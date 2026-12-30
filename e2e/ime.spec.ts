@@ -2,8 +2,6 @@ import { expect } from '@playwright/test';
 
 import { begin, stored, test, text } from './helpers';
 
-// Bengali and other keyboards compose a word before it is final. Chromium can play that back.
-
 test('a composed word is one tracked change, and stays whole', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'composition is driven through the Chrome protocol');
   await begin(page, '<p>ab </p>', '?plugins');

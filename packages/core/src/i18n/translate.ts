@@ -4,10 +4,16 @@ export type MessageCatalog = Readonly<Record<string, Messages>>;
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
 
-const fill = (text: string, params?: Record<string, string | number>) =>
-  params
-    ? text.replace(/\{(\w+)\}/g, (whole, name: string) => String(params[name] ?? whole))
-    : text;
+/** Writes numbers as the language does: 1,234 or ১,২৩৪. */
+function numbersOf(locale: string): (value: number) => string {
+  try {
+    const format = new Intl.NumberFormat(locale);
+    return (value) => format.format(value);
+  } catch {
+    // A locale can have any name of your own.
+    return String;
+  }
+}
 
 /**
  * Looks a key up in the locale, then its language (`bn-BD` → `bn`), then English. A key that
@@ -17,8 +23,15 @@ export function createTranslator(locale: string, catalogs: readonly MessageCatal
   const language = locale.split('-')[0] ?? locale;
   const order = [...new Set([locale, language, 'en'])];
   const merged: Record<string, string> = {};
-  // Least wanted first, so what is better overwrites it.
   for (const name of [...order].reverse())
     for (const catalog of catalogs) Object.assign(merged, catalog[name]);
-  return (key, params) => fill(merged[key] ?? key, params);
+  const number = numbersOf(locale);
+  return (key, params) => {
+    const text = merged[key] ?? key;
+    if (!params) return text;
+    return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
+      const value = params[name] ?? whole;
+      return typeof value === 'number' ? number(value) : value;
+    });
+  };
 }

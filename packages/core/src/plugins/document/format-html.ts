@@ -10,7 +10,6 @@ export function formatHtml(html: string): string {
   const lines: string[] = [];
   let depth = 0;
   let line = '';
-  // Inside these, everything up to the closing tag is one line.
   let inline = false;
   const push = (text: string) => {
     if (text) lines.push(`${'  '.repeat(Math.max(0, depth))}${text}`);

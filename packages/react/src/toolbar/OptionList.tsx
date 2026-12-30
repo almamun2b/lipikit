@@ -2,7 +2,6 @@ import type { ToolOption } from '@lipikit/core';
 
 import { MenuItem } from '../ui/menu';
 
-/** The choices of one tool as menu rows; used behind ▾ and inside the `+` menu. */
 export function OptionList({
   options,
   inset = false,
@@ -10,7 +9,6 @@ export function OptionList({
   options: readonly ToolOption[];
   inset?: boolean;
 }) {
-  // "i, ii, iii" needs a column of its own; a bullet stands right beside its name.
   const wideSample = options.some(({ sample = '' }) => sample.length > 1);
   return options.map((option) => (
     <MenuItem

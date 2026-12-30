@@ -36,7 +36,6 @@ const command = (
     ...extra,
   });
 
-/** The attribute of the cell with the cursor. */
 const cellValue = ({ editor }: ToolContext, name: string) =>
   (editor.getAttributes('tableCell')[name] ??
     editor.getAttributes('tableHeader')[name] ??
@@ -51,7 +50,6 @@ const choices = (
 ) =>
   tableTool(id, label, icon, {
     listOnly: true,
-    // Outside a table there is nothing to choose for.
     options: (context) =>
       options(context).map((option) => ({ ...option, disabled: outside(context) })),
     ...extra,
@@ -106,7 +104,6 @@ export const tableTools: readonly Tool[] = [
       run: () => setCells(editor, 'valign', value),
     }));
   }),
-  // Dragging a column's edge does the same for the mouse.
   choices(
     'tableColumnWidth',
     'table.columnWidth',

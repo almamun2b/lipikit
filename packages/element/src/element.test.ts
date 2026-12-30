@@ -11,7 +11,6 @@ afterEach(() => {
   });
 });
 
-/** Puts the markup on the page and waits for the editor inside it. */
 async function place(markup: string, before?: (element: LipikitEditorElement) => void) {
   const holder = document.createElement('div');
   holder.innerHTML = markup;
@@ -78,6 +77,21 @@ describe('<lipikit-editor>', () => {
     expect(heard).not.toHaveBeenCalled();
   });
 
+  it('keeps them from a listener added before the element was defined', async () => {
+    // As a framework does when the script of the element comes later, such as from a CDN.
+    const input = vi.fn();
+    const native = document.createElement('x-late');
+    native.addEventListener('input', input);
+    document.body.append(native);
+    class Late extends customElements.get('lipikit-editor')! {}
+    act(() => customElements.define('x-late', Late));
+    await waitFor(() => expect(native.querySelector('.ProseMirror')).not.toBeNull());
+    native
+      .querySelector('.ProseMirror')!
+      .dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    expect(input).not.toHaveBeenCalled();
+  });
+
   it('takes options set before it was on the page', async () => {
     const onChange = vi.fn();
     const { element } = await place('<lipikit-editor></lipikit-editor>', (it) => {
@@ -111,7 +125,6 @@ describe('<lipikit-editor>', () => {
     const { element, holder } = await place('<lipikit-editor><p>One</p></lipikit-editor>');
     const change = vi.fn();
     holder.addEventListener('change', change);
-    // What `:value="text"` with `@input="text = $event.target.value"` does.
     holder.addEventListener('input', () => {
       const same = element.value;
       element.value = same;

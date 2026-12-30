@@ -11,8 +11,6 @@ import {
   text,
 } from './helpers';
 
-// What a long text is found by: contents, footnotes, anchors and sections that open.
-
 const insert = async (page: Page, name: string) => {
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
   await page.getByRole('menuitem', { name, exact: true }).click();
@@ -60,7 +58,6 @@ test('a section is made of a line, and opens and closes', async ({ page }) => {
   await begin(page, '<p>Secret</p>');
   await text(page).locator('p').click();
   await insert(page, 'Collapsible section');
-  // The heading is selected, ready to be typed over.
   await settled(page);
   await page.keyboard.type('Why');
   await stored(page, '<summary>Why</summary><div data-type="detailsContent"><p>Secret</p>');
@@ -75,7 +72,6 @@ test('a section is made of a line, and opens and closes', async ({ page }) => {
 
 test('an anchor gets a name, and a wrong one is refused', async ({ page }) => {
   await begin(page, '<p>Here</p>');
-  // Just before the first letter.
   await text(page)
     .locator('p')
     .click({ position: { x: 1, y: 8 } });

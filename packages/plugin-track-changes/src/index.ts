@@ -46,7 +46,6 @@ const MESSAGES = {
   },
 };
 
-/** The change the cursor is in or beside. */
 function here(editor: Editor): Change[] {
   const { from, to } = editor.state.selection;
   return changesOf(editor.state.doc).filter(({ ranges }) =>
@@ -114,6 +113,7 @@ export function trackChanges({
 
   return definePlugin({
     name: 'trackChanges',
+    key: JSON.stringify([user?.name, enabled, canResolve]),
     messages: MESSAGES,
     extensions: () => [
       Insertion,

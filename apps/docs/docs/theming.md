@@ -14,6 +14,40 @@ By default the editor follows a `.dark` class or `data-theme` attribute around i
 
 `auto` follows the reader's system setting.
 
+## High contrast
+
+When the reader's system asks for more contrast, texts, borders and colours reach 7:1, in light and
+in dark. Choose it yourself, or turn it off:
+
+```tsx
+<LipikitEditor theme={{ contrast: 'more' }} /> // 'auto' (default) | 'more' | 'no-preference'
+```
+
+On a published page, put `data-contrast="more"` on the element with `lipikit-content`. Tokens of
+yours win over these colours.
+
+## Edit in place
+
+`inline` takes the frame away: the text looks as it does on the page, and the toolbar floats over it
+while it has the focus.
+
+```tsx
+<LipikitEditor inline toolbar="bold italic | link" />
+```
+
+Leave some room above the first line, about 60 px, or the toolbar covers it at the top of the page.
+The line under the text is shown only when you set `statusBar`.
+
+## Corners
+
+```tsx
+<LipikitEditor theme={{ radius: 'none' }} /> // 'none' | 'sm' | 'md' | 'lg' (default)
+<LipikitEditor theme={{ radius: '12px' }} /> // any CSS length
+```
+
+The toolbar and the line under the text follow. A class works too, such as `className="rounded-none"`
+with Tailwind. For the buttons and panels, set the `radius-sm`, `radius-md` and `radius-lg` tokens.
+
 ## Tokens
 
 Every colour, radius, space and font is a CSS custom property starting with `--lipikit-`. Set them
@@ -43,8 +77,8 @@ editor's buttons. If that gets in the way, put your global or framework CSS in a
 
 `color-surface`, `color-surface-raised`, `color-surface-sunken`, `color-text`,
 `color-text-muted`, `color-border`, `color-border-strong`, `color-accent`, `color-accent-text`,
-`color-accent-contrast`, `color-danger`, `color-warning`, `color-success`, `color-selection`,
-`color-focus`, `radius-sm`/`md`/`lg`, `space-1` … `space-6`, `font-ui`, `font-content`,
+`color-accent-contrast`, `color-danger`, `color-danger-contrast`, `color-warning`, `color-success`, `color-selection`,
+`color-focus`, `color-scrim` (behind windows), `radius-sm`/`md`/`lg`, `space-1` … `space-6`, `font-ui`, `font-content`,
 `font-mono`, `text-xs`/`sm`/`md`, `shadow-popover`, `z-toolbar`/`popover`/`dialog`/`toast`,
 `duration-fast`.
 

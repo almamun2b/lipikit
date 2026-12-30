@@ -57,7 +57,6 @@
     min-height: var(--lipikit-editor-min-height, 16rem);
   }
 
-  /* Full screen. */
   .lipikit-root[data-fullscreen] {
     position: fixed;
     inset: 0;
@@ -85,7 +84,53 @@
     margin-inline: auto;
   }
 
-  /* Toolbar: one line per row; what doesn't fit is in the + menu. */
+  .lipikit-root[data-focus-mode] .lipikit-content {
+    max-width: 44rem;
+    padding-block: 12vh 40vh;
+  }
+  .lipikit-root > .lipikit-focus-leave {
+    position: absolute;
+    inset-block-start: var(--lipikit-space-3);
+    inset-inline-end: var(--lipikit-space-3);
+    z-index: var(--lipikit-z-toolbar);
+    color: var(--lipikit-color-text-muted);
+  }
+
+  .lipikit-root[data-inline] {
+    border: 0;
+    border-radius: var(--lipikit-radius-sm);
+    background: transparent;
+    outline-offset: 6px;
+  }
+  .lipikit-root[data-inline]:hover {
+    outline: 1px dashed var(--lipikit-color-border-strong);
+  }
+  .lipikit-root[data-inline]:focus-within {
+    outline: 1px solid var(--lipikit-color-accent);
+  }
+  .lipikit-root[data-inline] .lipikit-scroller {
+    max-height: none;
+    overflow: visible;
+  }
+  .lipikit-root[data-inline] .lipikit-content {
+    min-height: 0;
+    padding: 0;
+  }
+  .lipikit-root[data-inline] .lipikit-drag-handle {
+    inset-inline-start: -26px;
+  }
+  .lipikit-inline-bar {
+    z-index: var(--lipikit-z-toolbar);
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-md);
+    background: var(--lipikit-color-surface);
+    box-shadow: var(--lipikit-shadow-popover);
+  }
+  .lipikit-inline-bar .lipikit-toolbar {
+    position: static;
+    border: 0;
+  }
+
   .lipikit-toolbar {
     position: sticky;
     top: var(--lipikit-toolbar-offset, 0px);
@@ -123,7 +168,6 @@
     flex: 1;
   }
 
-  /* Buttons. */
   .lipikit-button,
   .lipikit-arrow,
   .lipikit-size-arrow {
@@ -222,7 +266,6 @@
     width: 100%;
   }
 
-  /* The font and block selects, and the size field. */
   .lipikit-select,
   .lipikit-size {
     display: inline-flex;
@@ -282,7 +325,6 @@
     height: 100%;
   }
 
-  /* Panels that open over the editor. */
   .lipikit-popover,
   .lipikit-menu,
   .lipikit-suggestion-menu,
@@ -441,7 +483,6 @@
     padding: var(--lipikit-space-2);
   }
 
-  /* Colours. */
   .lipikit-colors {
     display: grid;
     gap: var(--lipikit-space-2);
@@ -527,7 +568,6 @@
     padding: 2px 8px;
   }
 
-  /* Table size. */
   .lipikit-table-grid {
     display: grid;
     grid-template-columns: repeat(10, 16px);
@@ -550,7 +590,6 @@
     gap: var(--lipikit-space-2);
   }
 
-  /* Forms. */
   .lipikit-form {
     display: grid;
     gap: var(--lipikit-space-3);
@@ -567,7 +606,9 @@
   }
   .lipikit-input-box,
   .lipikit-native-select,
-  .lipikit-source {
+  .lipikit-source,
+  .lipikit-textarea,
+  .lipikit-form-html {
     border: 1px solid var(--lipikit-color-border-strong);
     border-radius: var(--lipikit-radius-md);
     background: var(--lipikit-color-surface);
@@ -666,7 +707,6 @@
     color: var(--lipikit-color-accent-text);
   }
 
-  /* Windows. */
   .lipikit-dialog {
     z-index: var(--lipikit-z-dialog);
     width: min(28rem, calc(100vw - 2rem));
@@ -681,7 +721,7 @@
     text-align: start;
   }
   .lipikit-dialog::backdrop {
-    background: rgb(10 6 20 / 0.45);
+    background: var(--lipikit-color-scrim, rgb(10 6 20 / 0.45));
   }
   .lipikit-dialog-md {
     width: min(36rem, calc(100vw - 2rem));
@@ -707,7 +747,6 @@
     font-size: var(--lipikit-text-md);
     font-weight: 600;
   }
-  /* Cropping a picture: the box over it is what is kept. */
   .lipikit-crop-tools {
     flex-wrap: wrap;
   }
@@ -735,7 +774,6 @@
     position: absolute;
     border: 2px solid #fff;
     outline: 1px solid var(--lipikit-color-accent);
-    /* Everything that will be cut off is dimmed. */
     box-shadow: 0 0 0 100vmax rgb(10 6 20 / 0.55);
     cursor: move;
   }
@@ -784,6 +822,32 @@
     font-size: var(--lipikit-text-xs);
     resize: vertical;
     white-space: pre;
+  }
+  .lipikit-textarea {
+    width: 100%;
+    max-height: 55dvh;
+    padding: var(--lipikit-space-3);
+    font: inherit;
+    font-size: var(--lipikit-text-sm);
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .lipikit-form-html {
+    max-height: 55dvh;
+    min-height: 8rem;
+    overflow: auto;
+    padding: var(--lipikit-space-3);
+  }
+  .lipikit-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+    padding: var(--lipikit-space-3);
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-md);
+    background: var(--lipikit-color-surface-sunken);
+    font-size: var(--lipikit-text-sm);
   }
   .lipikit-preview {
     height: min(60dvh, 34rem);
@@ -834,7 +898,6 @@
     background: transparent;
     font-size: 1.15rem;
   }
-  /* A space and other characters that can't be seen are named instead. */
   .lipikit-root .lipikit-symbol[data-text] {
     font-size: 0.65em;
   }
@@ -867,7 +930,6 @@
     font-weight: 600;
   }
 
-  /* Find and replace. */
   .lipikit-find-panel {
     display: grid;
     gap: 6px;
@@ -892,7 +954,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* The text. */
   .lipikit-scroller {
     max-height: var(--lipikit-editor-max-height, 70vh);
     overflow-y: auto;
@@ -907,7 +968,6 @@
     outline: none;
   }
 
-  /* Tracked changes (the track changes plugin). */
   .lipikit-content ins[data-change] {
     background: color-mix(in srgb, var(--lipikit-mark-green) 55%, transparent);
     text-decoration: underline;
@@ -925,7 +985,6 @@
     box-shadow: inset 3px 0 0 var(--lipikit-ink-green);
   }
 
-  /* Comments (the comments plugin): the words, and the list beside the text. */
   .lipikit-content .comment-open {
     background: color-mix(in srgb, var(--lipikit-mark-yellow) 55%, transparent);
     border-block-end: 2px solid var(--lipikit-ink-yellow);
@@ -953,6 +1012,18 @@
     background: var(--lipikit-color-surface-sunken);
     color: var(--lipikit-color-text);
     font-size: var(--lipikit-text-sm);
+  }
+  /* A narrow editor has no room beside its text: the panel lies over the lower part. */
+  .lipikit-frame:has(> .lipikit-comments[data-narrow]) > :not(.lipikit-comments) {
+    margin-inline-end: 0;
+  }
+  .lipikit-comments[data-narrow] {
+    inset-block: auto 0;
+    width: 100%;
+    max-height: 60%;
+    border-block-start: 1px solid var(--lipikit-color-border);
+    border-inline-start: 0;
+    box-shadow: var(--lipikit-shadow-popover);
   }
   .lipikit-comments-header,
   .lipikit-comments-head,
@@ -985,7 +1056,7 @@
     background: var(--lipikit-color-surface);
   }
   .lipikit-comments-thread[aria-current] {
-    border-color: var(--lipikit-color-primary);
+    border-color: var(--lipikit-color-accent);
   }
   .lipikit-comments-quote {
     overflow: hidden;
@@ -1029,6 +1100,10 @@
     font: inherit;
     resize: vertical;
   }
+  .lipikit-comments-ask {
+    margin: 0;
+    font-weight: 600;
+  }
   .lipikit-comments-button {
     min-height: 1.75rem;
     padding: 0 var(--lipikit-space-2);
@@ -1040,7 +1115,6 @@
     cursor: pointer;
   }
 
-  /* Other people's cursors (the collaboration plugin); each has a colour of its own. */
   .lipikit-content .collaboration-carets__caret {
     position: relative;
     margin-inline: -1px;
@@ -1062,7 +1136,6 @@
     user-select: none;
   }
 
-  /* Page view (the pages plugin): the text on a sheet of paper, with a line where pages end. */
   .lipikit-scroller:has(.lipikit-content[data-page-view]) {
     background: var(--lipikit-color-surface-sunken);
   }
@@ -1103,7 +1176,6 @@
     font-size: var(--lipikit-text-xs);
   }
 
-  /* Menus over the text. */
   .lipikit-bubble-menu {
     z-index: var(--lipikit-z-popover);
     display: flex;
@@ -1113,6 +1185,16 @@
     max-width: var(--lipikit-menu-room, calc(100vw - 16px));
     overflow: auto;
     padding: 4px;
+  }
+  .lipikit-bubble-link {
+    padding-inline-start: var(--lipikit-space-3);
+  }
+  .lipikit-link-address {
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    unicode-bidi: plaintext;
   }
   .lipikit-bubble-table {
     flex-wrap: wrap;
@@ -1137,7 +1219,6 @@
     gap: var(--lipikit-space-2);
   }
 
-  /* Status line and notices. */
   .lipikit-status-bar {
     display: flex;
     flex-wrap: wrap;
@@ -1149,6 +1230,10 @@
     font-size: var(--lipikit-text-xs);
     background: var(--lipikit-status-bg, transparent);
   }
+  .lipikit-status-bar:last-child {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
   .lipikit-status-count {
     font-variant-numeric: tabular-nums;
   }
@@ -1158,6 +1243,52 @@
   .lipikit-status-count [data-state='full'],
   .lipikit-status-bar [data-status='autosave'][data-state='failed'] {
     color: var(--lipikit-color-danger);
+  }
+  .lipikit-status-entry,
+  .lipikit-people {
+    display: flex;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+  }
+  .lipikit-people {
+    gap: 4px;
+    list-style: none;
+  }
+  .lipikit-people[hidden] {
+    display: none;
+  }
+  .lipikit-people li {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding-inline: 4px;
+    border: 2px solid var(--lipikit-person, var(--lipikit-color-border-strong));
+    border-radius: 11px;
+    color: var(--lipikit-color-text);
+    font-weight: 600;
+    line-height: 1;
+  }
+  .lipikit-connection::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 6px;
+    border-radius: 50%;
+    background: var(--lipikit-color-success);
+  }
+  .lipikit-connection:empty {
+    display: none;
+  }
+  .lipikit-connection[data-state='connecting']::before {
+    background: var(--lipikit-color-warning);
+  }
+  .lipikit-connection[data-state='disconnected'] {
+    color: var(--lipikit-color-danger);
+  }
+  .lipikit-connection[data-state='disconnected']::before {
+    background: var(--lipikit-color-danger);
   }
   .lipikit-status-hint:empty {
     display: none;
@@ -1181,6 +1312,16 @@
   .lipikit-status-step:hover {
     background: var(--lipikit-color-hover);
     color: var(--lipikit-color-text);
+  }
+  .lipikit-panel-options {
+    display: grid;
+    margin-block-start: var(--lipikit-space-2);
+    padding-block-start: var(--lipikit-space-2);
+    border-block-start: 1px solid var(--lipikit-color-border);
+  }
+  .lipikit-panel-options .lipikit-button {
+    justify-content: flex-start;
+    padding-inline: var(--lipikit-space-2);
   }
   .lipikit-draft-banner {
     display: flex;
@@ -1274,13 +1415,16 @@
     width: fit-content;
     max-width: calc(100vw - 2rem);
     margin-inline: auto;
-    padding: var(--lipikit-space-2) var(--lipikit-space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+    padding: var(--lipikit-space-1) var(--lipikit-space-2);
+    padding-inline-start: var(--lipikit-space-4);
   }
   .lipikit-toast[data-kind='error'] {
     border-color: var(--lipikit-color-danger);
   }
 
-  /* Fingers need larger targets. */
   @media (pointer: coarse) {
     .lipikit-root {
       --lipikit-button-size: 44px;

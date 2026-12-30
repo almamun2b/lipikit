@@ -4,7 +4,6 @@ import { loadSymbols, rememberSymbol, searchSymbols, type SymbolItem } from '../
 
 const SHOWN = 8;
 
-/** Typing ":" and two letters of a name lists the emoji that match: ":smi" → 😄. */
 export const emojiSuggestPlugin = definePlugin({
   name: 'emojiSuggest',
   extensions: ({ ui, t, adapters }) => [

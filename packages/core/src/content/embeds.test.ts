@@ -32,7 +32,6 @@ describe('more players', () => {
     ['https://codepen.io/ada/pen/abcDEF', 'https://codepen.io/ada/embed/abcDEF?default-tab=result'],
   ])('%s', (address, src) => {
     expect(player(address)).toBe(src);
-    // What it gives is read again when stored text is opened.
     expect(isEmbedSrc(content, src)).toBe(true);
     expect(player(src)).toBe(src);
   });

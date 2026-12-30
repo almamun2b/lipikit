@@ -81,7 +81,6 @@
     cursor: copy;
   }
 
-  /* A file that is on its way, or could not be stored. */
   :where([data-lipikit]) .ProseMirror figure:is([data-source], [data-progress], [data-failed]) {
     position: relative;
   }
@@ -114,7 +113,27 @@
   :where([data-lipikit]) .ProseMirror figure[data-failed]::after {
     content: var(--lipikit-label-failed, 'Could not add: ') attr(data-failed);
     background: var(--lipikit-color-danger);
-    color: #fff;
+    color: var(--lipikit-color-danger-contrast);
+  }
+
+  :where([data-lipikit]) .ProseMirror[data-no-upload] figure[data-pending] {
+    position: relative;
+  }
+  :where([data-lipikit])
+    .ProseMirror[data-no-upload]
+    figure[data-pending]:not([data-source], [data-failed])::before {
+    content: var(--lipikit-label-not-stored, 'Not uploaded yet');
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    z-index: 1;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--lipikit-color-surface-raised, #fff);
+    color: var(--lipikit-color-text, #111);
+    box-shadow: 0 0 0 1px var(--lipikit-color-border-strong, #999);
+    font: 12px/1.5 var(--lipikit-font-ui, sans-serif);
+    pointer-events: none;
   }
 
   /* A click on a player selects its block (and opens its menu) instead of playing. */
@@ -226,7 +245,7 @@
 
   :where([data-lipikit]) .lipikit-drag-handle {
     position: absolute;
-    left: 2px;
+    inset-inline-start: 2px;
     display: grid;
     place-items: center;
     width: 16px;
@@ -259,7 +278,6 @@
     white-space: nowrap;
   }
 
-  /* Hidden characters, when the author asks to see them. */
   :where([data-lipikit]) .tiptap-invisible-character {
     width: 0;
     height: 0;
@@ -291,7 +309,6 @@
     pointer-events: none;
   }
 
-  /* Dragging the edge of a table column. */
   :where([data-lipikit]) .ProseMirror .tableWrapper {
     overflow-x: auto;
   }
@@ -315,7 +332,6 @@
     outline-offset: -2px;
   }
 
-  /* A collapsible section while it is written. */
   :where([data-lipikit]) .ProseMirror div[data-type='details'] {
     display: flex;
     gap: var(--lipikit-space-2);

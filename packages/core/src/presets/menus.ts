@@ -15,7 +15,7 @@ export const DEFAULT_MENUS: readonly MenuSpec[] = [
   {
     id: 'view',
     label: 'menubar.view',
-    items: 'fullscreen preview source | invisible spellcheck check',
+    items: 'fullscreen focus preview source | invisible spellcheck check',
   },
   {
     id: 'insert',

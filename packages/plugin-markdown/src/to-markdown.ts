@@ -33,7 +33,6 @@ export function htmlToMarkdown(html: string) {
     filter: (node) => formula(node) !== null,
     replacement: (_, node) => formula(node)!,
   });
-  // A paragraph that is all there is in a list item or cell needs no lines around it.
   service.addRule('tightParagraph', {
     filter: (node) =>
       node.nodeName === 'P' &&
@@ -75,7 +74,6 @@ export function htmlToMarkdown(html: string) {
     filter: (node) => node.nodeName === 'SUP' && has(node, 'footnote'),
     replacement: (_, node) => `[^${notes.push(attr(node, 'data-note'))}]`,
   });
-  // Both are written again from the headings and the footnote marks.
   service.addRule('derived', {
     filter: (node) =>
       (node.nodeName === 'NAV' && has(node, 'toc')) ||

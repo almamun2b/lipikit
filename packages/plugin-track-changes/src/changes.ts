@@ -1,4 +1,4 @@
-import type { RichDoc, RichNode } from '@lipikit/core';
+import { findByBlock, type RichDoc, type RichNode } from '@lipikit/core';
 import type { Mark, Node } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 
@@ -13,10 +13,14 @@ export interface Change {
   ranges: { from: number; to: number; mark: Mark }[];
 }
 
+const changed = findByBlock((node) =>
+  node.marks.some(({ type }) => CHANGE_MARKS.includes(type.name)),
+);
+
 /** The changes waiting in the text, in the order they begin. */
 export function changesOf(doc: Node): Change[] {
   const changes = new Map<string, Change>();
-  doc.descendants((node, pos) => {
+  for (const { node, pos } of changed(doc)) {
     for (const mark of node.marks) {
       if (!CHANGE_MARKS.includes(mark.type.name)) continue;
       const { id, author, date } = mark.attrs as Record<string, string>;
@@ -32,7 +36,7 @@ export function changesOf(doc: Node): Change[] {
       change.ranges.push({ from: pos, to: pos + node.nodeSize, mark });
       changes.set(key, change);
     }
-  });
+  }
   return [...changes.values()];
 }
 
@@ -56,7 +60,6 @@ function stretch(doc: Node, { id, type, ranges }: Change) {
   return only ? [{ from, to, mark }] : ranges;
 }
 
-/** Accepts or rejects the changes, in one step that undo takes back. */
 export function resolve(state: EditorState, changes: readonly Change[], accept: boolean) {
   const tr: Transaction = state.tr.setMeta(trackKey, true);
   const { schema } = state;
@@ -85,7 +88,9 @@ export function resolve(state: EditorState, changes: readonly Change[], accept: 
           tr.removeMark(start, end, other);
       let old: Format[] = [];
       try {
-        old = JSON.parse(String(mark.attrs.before)) as Format[];
+        const before: unknown = JSON.parse(String(mark.attrs.before));
+        // It comes from the HTML, so it can be anything.
+        if (Array.isArray(before)) old = before.filter((format) => format?.type) as Format[];
       } catch {
         // Nothing can be told about how it was: it is left plain.
       }

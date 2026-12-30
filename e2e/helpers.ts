@@ -2,11 +2,13 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page } from '@playwright/test';
 import type { Editor } from '@tiptap/core';
 
-/** Fails a test whose page threw. */
 export const test = base.extend({
   page: async ({ page }, run) => {
     const problems: string[] = [];
-    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('pageerror', (error) => {
+      // Thrown by WebKit's own media controls; nothing of ours uses Temporal.
+      if (!error.message.startsWith('Temporal.Duration ')) problems.push(error.message);
+    });
     page.on('console', (message) => {
       // Some tests ask for a file that isn't there, on purpose. And the trace recorder tries to
       // run its script in the print frame, which is sandboxed to run none.
@@ -24,7 +26,6 @@ export const bar = (page: Page) => page.getByRole('toolbar', { name: 'Body: form
 export const scroller = (page: Page) => page.locator('[data-part="scroller"]');
 const html = async (page: Page) => (await page.getByTestId('output').textContent()) ?? '';
 
-/** Waits until the stored HTML holds `part`. */
 export const stored = (page: Page, part: string | RegExp) => {
   const poll = expect.poll(() => html(page));
   return part instanceof RegExp ? poll.toMatch(part) : poll.toContain(part);
@@ -33,7 +34,6 @@ export const storedNot = (page: Page, part: string) =>
   expect.poll(() => html(page)).not.toContain(part);
 export const storedIs = (page: Page, whole: string) => expect.poll(() => html(page)).toBe(whole);
 
-/** Nothing is left to happen: the editor's own selection is the one on screen. */
 export async function settled(page: Page) {
   // Closing a window, changing the text and taking the focus back each wait for the next frame.
   await page.evaluate(async () => {
@@ -46,7 +46,6 @@ export async function settled(page: Page) {
         const { view } = (element as unknown as { editor: Editor }).editor;
         const { selection } = view.state;
         const shown = getSelection();
-        // A picture or cells have no caret to compare.
         if (!('$cursor' in selection) || !view.hasFocus()) return true;
         if (!shown?.anchorNode || !shown.focusNode) return false;
         return (
@@ -58,7 +57,6 @@ export async function settled(page: Page) {
     .toBe(true);
 }
 
-/** Presses a tool wherever it is; `option` is what its ▾ lists. */
 export async function press(page: Page, name: string, option?: { list: string; name: string }) {
   const button = bar(page).getByRole('button', { name: option?.list ?? name, exact: true });
   if (await button.count()) {
@@ -77,7 +75,6 @@ export async function press(page: Page, name: string, option?: { list: string; n
   await expect(text(page)).toBeFocused();
 }
 
-/** Opens the panel of a colour or of the table, from ▾ or the + menu. */
 export async function panel(page: Page, name: string, arrow: string) {
   const inBar = bar(page).getByRole('button', { name: arrow, exact: true });
   if (await inBar.count()) await inBar.click();
@@ -85,7 +82,6 @@ export async function panel(page: Page, name: string, arrow: string) {
   return page.getByRole('dialog', { name: arrow });
 }
 
-/** Opens the playground with this article, put in through the source code window. */
 export async function begin(page: Page, source: string, query = '') {
   await page.goto(`/${query}`);
   await expect(text(page)).toBeVisible();

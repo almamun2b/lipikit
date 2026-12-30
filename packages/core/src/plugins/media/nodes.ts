@@ -4,11 +4,15 @@ import {
   audioWidth,
   audioWidthAttrs,
   isEmbedSrc,
+  isMediaSrc,
   mediaAlign,
   mediaPixels,
   mediaSizeAttrs,
+  toEmbedSrc,
   type ContentConfig,
 } from '../../content';
+
+import { newId } from './waiting-files';
 
 /**
  * `data-<name>` on the element, else what `inner` reads from the element's own markup. Sanitized
@@ -25,20 +29,46 @@ const plain = (name: string, inner?: (element: HTMLElement) => string | null | u
   },
 });
 
-/** The picture, video or player of a media block; the block itself when it is a bare `<img>`. */
 const mediaOf = (element: HTMLElement) =>
   element.matches('img, video, iframe')
     ? element
     : element.querySelector<HTMLElement>('img, video, iframe');
 
-/** One side of the size the author gave the block; written out with the media itself. */
+const find = (element: HTMLElement, tag: string) =>
+  element.matches(tag) ? element : element.querySelector<HTMLElement>(tag);
+
+const srcOf = (media: Element | null) =>
+  media?.getAttribute('src') ?? media?.querySelector('source')?.getAttribute('src') ?? '';
+
+function onlyMedia(figure: HTMLElement) {
+  if (figure.dataset.kind) return null;
+  const [media, ...more] = figure.querySelectorAll<HTMLElement>('img, video, iframe, audio');
+  if (!media || more.length || figure.querySelector('table, pre, blockquote, ul, ol')) return null;
+  const caption = figure.querySelector('figcaption');
+  const words = figure.textContent.replace(caption?.textContent ?? '', '').trim();
+  return words && !media.contains(figure) && media.textContent.trim() !== words ? null : media;
+}
+
+const foreign = (tag: string, allowed: (src: string) => boolean) => [
+  {
+    tag: 'figure',
+    getAttrs: (figure: HTMLElement) => {
+      const media = onlyMedia(figure);
+      return media?.matches(tag) && allowed(srcOf(media)) ? null : (false as const);
+    },
+  },
+  {
+    tag,
+    getAttrs: (media: HTMLElement) => (allowed(srcOf(media)) ? null : (false as const)),
+  },
+];
+
 const side = (name: 'width' | 'height') => ({
   default: null,
   rendered: false,
   parseHTML: (element: HTMLElement) => mediaPixels(mediaOf(element)?.getAttribute(name)),
 });
 
-/** Left or right; none is the middle, where media sits by itself. */
 const align = {
   default: null,
   parseHTML: (element: HTMLElement) => mediaAlign(element.dataset.align),
@@ -50,18 +80,16 @@ const align = {
 
 const captionOf = (element: HTMLElement) => element.querySelector('figcaption')?.textContent;
 
-/** Read from pasted HTML but written out only by the node itself, while it has a value. */
 const transient = (name: string) => ({
   default: '',
   rendered: false,
-  parseHTML: (element: HTMLElement) => element.getAttribute(`data-${name}`) ?? '',
+  // Nothing when it is missing, so what the parse rule gives stands.
+  parseHTML: (element: HTMLElement) => element.getAttribute(`data-${name}`),
 });
 
-/** Only while the file is not stored yet; uploading clears them. */
 const waiting = {
   pending: transient('pending'),
   source: transient('source'),
-  // The file's own name, when the page it came from tells it.
   name: transient('name'),
   progress: transient('progress'),
   failed: transient('failed'),
@@ -74,7 +102,7 @@ const stateOf = (attrs: Record<string, unknown>) =>
     ),
   );
 
-function visualNode(name: 'mediaImage' | 'mediaVideo') {
+function visualNode(name: 'mediaImage' | 'mediaVideo', content: ContentConfig) {
   const video = name === 'mediaVideo';
   return Node.create({
     name,
@@ -83,7 +111,7 @@ function visualNode(name: 'mediaImage' | 'mediaVideo') {
     draggable: true,
     addAttributes: () => ({
       mediaId: plain('mediaid'),
-      src: plain('src', (el) => mediaOf(el)?.getAttribute('src')),
+      src: plain('src', (el) => srcOf(mediaOf(el))),
       alt: plain('alt', (el) => mediaOf(el)?.getAttribute('alt')),
       caption: plain('caption', captionOf),
       width: side('width'),
@@ -93,8 +121,18 @@ function visualNode(name: 'mediaImage' | 'mediaVideo') {
     }),
     parseHTML: () => [
       { tag: `figure[data-kind="${name}"]` },
-      // Plain HTML holds a bare <img src alt>.
-      ...(video ? [] : [{ tag: 'img[src^="https://"]' }]),
+      ...foreign(video ? 'video' : 'img', (src) => isMediaSrc(content, src)),
+      ...(video
+        ? []
+        : [
+            {
+              tag: 'img[src^="data:image/"]',
+              getAttrs: (img: HTMLElement) => ({
+                ...{ pending: newId(), source: img.getAttribute('src'), src: '' },
+                alt: img.getAttribute('alt') ?? '',
+              }),
+            },
+          ]),
     ],
     renderHTML: ({ node, HTMLAttributes }) => {
       const { src, alt, caption } = node.attrs as Record<string, string>;
@@ -112,16 +150,14 @@ function visualNode(name: 'mediaImage' | 'mediaVideo') {
   });
 }
 
-export const MediaImage = visualNode('mediaImage');
-export const MediaVideo = visualNode('mediaVideo');
+export const mediaImage = (content: ContentConfig) => visualNode('mediaImage', content);
+export const mediaVideo = (content: ContentConfig) => visualNode('mediaVideo', content);
 
-const embedAttr = (name: 'src' | 'title' | 'caption') => ({
+const embedAttr = (name: 'title' | 'caption') => ({
   default: '',
   rendered: false,
   parseHTML: (element: HTMLElement) =>
-    name === 'caption'
-      ? (captionOf(element) ?? '')
-      : (element.querySelector('iframe')?.getAttribute(name) ?? ''),
+    (name === 'caption' ? captionOf(element) : find(element, 'iframe')?.getAttribute(name)) ?? '',
 });
 
 /**
@@ -135,7 +171,11 @@ export const videoEmbed = (content: ContentConfig) =>
     atom: true,
     draggable: true,
     addAttributes: () => ({
-      src: embedAttr('src'),
+      src: {
+        default: '',
+        rendered: false,
+        parseHTML: (element: HTMLElement) => toEmbedSrc(content, srcOf(find(element, 'iframe'))),
+      },
       title: embedAttr('title'),
       caption: embedAttr('caption'),
       width: side('width'),
@@ -151,16 +191,18 @@ export const videoEmbed = (content: ContentConfig) =>
             ? null
             : false,
       },
+      ...foreign('iframe', (src) => Boolean(toEmbedSrc(content, src))),
     ],
     renderHTML: ({ node, HTMLAttributes }) => {
-      const { src, title, caption } = node.attrs as Record<string, string>;
+      const { src = '', title, caption } = node.attrs as Record<string, string>;
       return [
         'figure',
         mergeAttributes(HTMLAttributes, { 'data-kind': 'videoEmbed' }),
         [
           'iframe',
           {
-            src,
+            // A document given as JSON was not read by the rules above.
+            src: isEmbedSrc(content, src) ? src : 'about:blank',
             title: (title ?? '').trim() || 'Video',
             loading: 'lazy',
             allowfullscreen: '',
@@ -173,63 +215,63 @@ export const videoEmbed = (content: ContentConfig) =>
     },
   });
 
-const AUDIO_SRC = /^(?:https:\/\/|blob:|\/(?!\/))/;
+const playable = (content: ContentConfig, src: string) =>
+  src.startsWith('blob:') || isMediaSrc(content, src);
 
 const audioAttr = (name: 'src' | 'title' | 'caption') => ({
   default: '',
   rendered: false,
   parseHTML: (element: HTMLElement) => {
     if (name === 'caption') return captionOf(element) ?? '';
-    const audio = element.querySelector('audio');
-    return audio?.getAttribute(name === 'title' ? 'aria-label' : 'src') ?? '';
+    const audio = find(element, 'audio');
+    return name === 'src' ? srcOf(audio) : (audio?.getAttribute('aria-label') ?? '');
   },
 });
 
-/** A sound played by the browser's own player. `title` is the player's accessible name. */
-export const AudioFile = Node.create({
-  name: 'audioFile',
-  group: 'block',
-  atom: true,
-  draggable: true,
-  addAttributes: () => ({
-    src: audioAttr('src'),
-    title: audioAttr('title'),
-    caption: audioAttr('caption'),
-    // Only a width: how tall a player is, is up to the browser.
-    width: {
-      default: null,
-      rendered: false,
-      parseHTML: (element) => audioWidth(element.querySelector('audio')?.getAttribute('style')),
+export const audioFile = (content: ContentConfig) =>
+  Node.create({
+    name: 'audioFile',
+    group: 'block',
+    atom: true,
+    draggable: true,
+    addAttributes: () => ({
+      src: audioAttr('src'),
+      title: audioAttr('title'),
+      caption: audioAttr('caption'),
+      width: {
+        default: null,
+        rendered: false,
+        parseHTML: (element) => audioWidth(find(element, 'audio')?.getAttribute('style')),
+      },
+      align,
+      ...waiting,
+    }),
+    parseHTML: () => [
+      {
+        tag: 'figure[data-kind="audioFile"]',
+        getAttrs: (element) =>
+          typeof element !== 'string' && playable(content, srcOf(element.querySelector('audio')))
+            ? null
+            : false,
+      },
+      ...foreign('audio', (src) => isMediaSrc(content, src)),
+    ],
+    renderHTML: ({ node, HTMLAttributes }) => {
+      const { src, title, caption } = node.attrs as Record<string, string>;
+      return [
+        'figure',
+        mergeAttributes(HTMLAttributes, { 'data-kind': 'audioFile' }, stateOf(node.attrs)),
+        [
+          'audio',
+          {
+            src,
+            controls: '',
+            preload: 'metadata',
+            'aria-label': (title ?? '').trim() || 'Audio',
+            ...audioWidthAttrs(node.attrs.width),
+          },
+        ],
+        ...(caption ? [['figcaption', caption]] : []),
+      ];
     },
-    align,
-    ...waiting,
-  }),
-  parseHTML: () => [
-    {
-      tag: 'figure[data-kind="audioFile"]',
-      getAttrs: (element) =>
-        typeof element !== 'string' &&
-        AUDIO_SRC.test(element.querySelector('audio')?.getAttribute('src') ?? '')
-          ? null
-          : false,
-    },
-  ],
-  renderHTML: ({ node, HTMLAttributes }) => {
-    const { src, title, caption } = node.attrs as Record<string, string>;
-    return [
-      'figure',
-      mergeAttributes(HTMLAttributes, { 'data-kind': 'audioFile' }, stateOf(node.attrs)),
-      [
-        'audio',
-        {
-          src,
-          controls: '',
-          preload: 'metadata',
-          'aria-label': (title ?? '').trim() || 'Audio',
-          ...audioWidthAttrs(node.attrs.width),
-        },
-      ],
-      ...(caption ? [['figcaption', caption]] : []),
-    ];
-  },
-});
+  });

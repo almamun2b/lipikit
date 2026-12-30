@@ -2,7 +2,7 @@ import { colorOf } from './color';
 import { fontSizeOf } from './block-style';
 import { fontOf } from './font';
 import type { ContentConfig } from './types';
-import { isSafeHref } from './url';
+import { isEmbedSrc, isMediaSrc, isSafeHref } from './url';
 
 /** The shape of a stored document: ProseMirror JSON. */
 export interface RichMark {
@@ -128,6 +128,9 @@ export function validateDocument(
       return problems.push(`${path}: unknown node`);
     if (value.text !== undefined && typeof value.text !== 'string')
       problems.push(`${path}: text is not a string`);
+    const src = object(value.attrs) ? String(value.attrs.src ?? '') : '';
+    if (value.type === 'videoEmbed' ? !isEmbedSrc(content, src) : src && !isMediaSrc(content, src))
+      problems.push(`${path}: address not allowed`);
     if (Array.isArray(value.marks)) value.marks.forEach((m, i) => mark(m, `${path}.marks[${i}]`));
     if (Array.isArray(value.content))
       value.content.forEach((child, i) => node(child, `${path}.content[${i}]`, depth + 1));

@@ -19,6 +19,7 @@ import { Editor } from '@lipikit/core';
 import { Editor as Editor_2 } from '@tiptap/core';
 import { HTMLAttributes } from 'react';
 import { InputHTMLAttributes } from 'react';
+import { insertMedia } from '@lipikit/core';
 import { JSX } from 'react';
 import { JSXElementConstructor } from 'react';
 import { Kit } from '@lipikit/core';
@@ -27,10 +28,13 @@ import { LipikitPlugin } from '@lipikit/core';
 import { LucideIcon } from 'lucide-react';
 import { MediaAdapter } from '@lipikit/core';
 import { MediaItem } from '@lipikit/core';
+import { MediaKind } from '@lipikit/core';
 import { MentionItem } from '@lipikit/core';
 import { MentionSource } from '@lipikit/core';
 import { MenuSpec } from '@lipikit/core';
 import { MessageKey } from '@lipikit/core';
+import { NewMedia } from '@lipikit/core';
+import { OwnToolOption } from '@lipikit/core';
 import { Placement } from '@floating-ui/react';
 import { PresetName } from '@lipikit/core';
 import { ReactElement } from 'react';
@@ -123,7 +127,8 @@ export interface DialogProps {
     // (undocumented)
     children: ReactNode;
     // (undocumented)
-    description?: string;
+    description?: string | undefined;
+    dirty?: boolean;
     // (undocumented)
     onClose: () => void;
     // (undocumented)
@@ -163,6 +168,8 @@ export function Icon(input: {
     className?: string;
 }): ReactNode;
 
+export { insertMedia }
+
 // @public
 export function LipikitBubbleMenus(input: {
     textTools?: readonly string[];
@@ -193,6 +200,7 @@ export interface LipikitContextValue {
     editor: Editor;
     // (undocumented)
     finding: boolean;
+    focusMode: boolean;
     // (undocumented)
     fullscreen: boolean;
     // (undocumented)
@@ -252,6 +260,7 @@ export interface LipikitHandle {
     getHTML: () => string;
     // (undocumented)
     getJSON: () => RichDoc | null;
+    markSaved: () => void;
     setContent: (content: string | RichDoc) => void;
     uploadPending: () => Promise<{
         ok: true;
@@ -296,6 +305,7 @@ export interface LipikitRootProps extends LipikitOptions {
     icons?: Readonly<Record<string, ReactNode>>;
     // (undocumented)
     id?: string;
+    inline?: boolean;
     // (undocumented)
     invalid?: boolean;
     label?: string;
@@ -318,6 +328,7 @@ export interface LipikitRootProps extends LipikitOptions {
     theme?: Theme;
     unstyled?: boolean;
     value?: string | RichDoc;
+    warnOnLeave?: boolean;
 }
 
 // @public
@@ -331,6 +342,8 @@ export function LipikitToolbar(input: ToolbarProps): JSX.Element | null;
 export { MediaAdapter }
 
 export { MediaItem }
+
+export { MediaKind }
 
 export { MentionItem }
 
@@ -396,6 +409,10 @@ export interface MenuProps {
 
 export { MenuSpec }
 
+export { NewMedia }
+
+export { OwnToolOption }
+
 // @public
 export type PanelRenderer = (close: () => void) => ReactNode;
 
@@ -431,6 +448,10 @@ export { PresetName }
 export { RichDoc }
 
 // @public
+export function sendFilesFirst(form: HTMLFormElement, getEditor: () => Editor | null | undefined,
+onStored?: () => void): () => void;
+
+// @public
 export function splitRow(items: readonly BarItem[], input: Room): {
     shown: Set<string>;
     hidden: string[];
@@ -449,7 +470,9 @@ export { templates }
 // @public (undocumented)
 export interface Theme {
     backgrounds?: ThemeBackgrounds;
+    contrast?: 'more' | 'no-preference' | 'auto';
     mode?: 'light' | 'dark' | 'auto' | 'inherit';
+    radius?: 'none' | 'sm' | 'md' | 'lg' | (string & {});
     tokens?: Readonly<Record<string, string>>;
 }
 

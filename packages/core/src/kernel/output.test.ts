@@ -11,7 +11,6 @@ describe('stored output', () => {
     editors.push(editor);
     return editor;
   };
-  // An editor left alive runs a timer after the test's page is gone.
   afterEach(() => {
     for (const editor of editors.splice(0)) editor.destroy();
   });

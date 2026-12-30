@@ -10,10 +10,12 @@ import { definePlugin } from '@lipikit/react';
 import { defineTool } from '@lipikit/react';
 import { Editor } from '@lipikit/react';
 import { Editor as Editor_2 } from '@lipikit/core';
+import { insertMedia } from '@lipikit/react';
 import { LipikitEditorProps } from '@lipikit/react';
 import { LipikitPlugin } from '@lipikit/react';
 import { MediaAdapter } from '@lipikit/react';
 import { MediaItem } from '@lipikit/react';
+import { OwnToolOption } from '@lipikit/react';
 import { Tool } from '@lipikit/react';
 
 export { Adapters }
@@ -28,6 +30,8 @@ export { definePlugin }
 export { defineTool }
 
 export { Editor }
+
+export { insertMedia }
 
 // @public
 export class LipikitEditorElement extends Base {
@@ -49,15 +53,18 @@ export class LipikitEditorElement extends Base {
     // (undocumented)
     static formAssociated: boolean;
     // (undocumented)
+    formAssociatedCallback(form: HTMLFormElement | null): void;
+    // (undocumented)
     formDisabledCallback(disabled: boolean): void;
     // (undocumented)
     formResetCallback(): void;
     // (undocumented)
     formStateRestoreCallback(state: string): void;
+    markSaved(): void;
     // (undocumented)
     get name(): string;
     // (undocumented)
-    static observedAttributes: ("preset" | "toolbar" | "locale" | "theme" | "label" | "placeholder" | "readonly" | "required" | "dir" | "lang" | "unstyled" | "statusbar" | "menubar" | "contextmenu-tools" | "bubble-menus" | "autosave")[];
+    static observedAttributes: ("preset" | "toolbar" | "locale" | "theme" | "label" | "placeholder" | "readonly" | "required" | "dir" | "lang" | "unstyled" | "statusbar" | "menubar" | "contextmenu-tools" | "bubble-menus" | "autosave" | "inline" | "warn-on-leave")[];
     get options(): LipikitElementOptions;
     set options(options: LipikitElementOptions);
     // (undocumented)
@@ -88,6 +95,8 @@ export { LipikitPlugin }
 export { MediaAdapter }
 
 export { MediaItem }
+
+export { OwnToolOption }
 
 export { Tool }
 

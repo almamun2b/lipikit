@@ -36,9 +36,9 @@ describe('sanitize', () => {
 
   it('drops javascript:, data: and plain http media', () => {
     const out = sanitize(
-      '<a href="javascript:alert(1)">x</a><a href="data:text/html;base64,AAAA">y</a><img src="data:image/png;base64,AAAA"><img src="http://insecure.test/a.png"><a href="//evil.test">z</a>',
+      '<a href="javascript:alert(1)">x</a><a href="data:text/html;base64,AAAA">y</a><img src="data:image/png;base64,AAAA"><img src="http://insecure.test/a.png"><a href="//evil.test">z</a><a href="/\\evil.test">w</a>',
     );
-    expect(out).not.toMatch(/javascript:|data:|http:\/\/insecure|\/\/evil/);
+    expect(out).not.toMatch(/javascript:|data:|http:\/\/insecure|[/\\]evil/);
   });
 
   it('opens a link in a new window only when the author chose that', () => {
@@ -69,7 +69,11 @@ describe('sanitize', () => {
   });
 
   it('keeps a configured player and fixes how it is sandboxed', () => {
-    for (const src of [YT, 'https://player.vimeo.com/video/76979871?h=abcdef1234']) {
+    for (const src of [
+      YT,
+      `${YT}?start=90`,
+      'https://player.vimeo.com/video/76979871?h=abcdef1234',
+    ]) {
       const out = sanitize(
         `<figure data-kind="videoEmbed"><iframe src="${src}" allow="camera; microphone" sandbox="allow-top-navigation" onload="x()"></iframe></figure>`,
       );

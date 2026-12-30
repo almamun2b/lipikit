@@ -3,12 +3,15 @@
 Instructions for every AI coding agent (and a good checklist for people) working
 in this repository.
 
-| Read                               | For                                                           |
-| ---------------------------------- | ------------------------------------------------------------- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | package boundaries, plugin model, ports, stored HTML contract |
-| [DESIGN.md](DESIGN.md)             | tokens, theming, anatomy, interaction rules                   |
-| [FEATURES.md](FEATURES.md)         | what exists, what is planned, which test proves it            |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | setup, commits, changesets, releases                          |
+| Read                                       | For                                                           |
+| ------------------------------------------ | ------------------------------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)         | package boundaries, plugin model, ports, stored HTML contract |
+| [DESIGN.md](DESIGN.md)                     | tokens, theming, anatomy, interaction rules                   |
+| [FEATURES.md](FEATURES.md)                 | what exists, what is planned, which test proves it            |
+| [CONTRIBUTING.md](CONTRIBUTING.md)         | commits, changesets, branches                                 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | folders, commands, a new tool or plugin, tests, debugging     |
+| [docs/RELEASE.md](docs/RELEASE.md)         | releases, step by step (in Bengali)                           |
+| [docs/AUDIT.md](docs/AUDIT.md)             | known limitations and ideas (in Bengali)                      |
 
 ## Git identity (hard rule)
 
@@ -63,6 +66,10 @@ A change is not done until `pnpm verify` passes.
 7. Public API changes need a changeset and documentation.
 8. Never commit secrets, and never put an API key in a package.
 9. A test is never skipped or weakened to make a change pass.
+10. Few comments. Write one for what a public export is for (`/** … */`), and for a
+    reason someone would break the code without: security, a browser's oddity, an
+    order that matters. Never one that repeats the code, names a section or tells
+    what was changed. A clear name comes first.
 
 ## Review checklist
 

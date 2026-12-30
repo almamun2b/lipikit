@@ -1,7 +1,7 @@
-import { Extension, type Editor } from '@tiptap/core';
+import { Extension } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
 
-import type { MediaKind } from '../../content';
+import type { ContentConfig, MediaKind } from '../../content';
 import type { PluginContext } from '../../kernel/types';
 
 import {
@@ -16,16 +16,19 @@ import { createUploader, type UploadPendingResult } from './uploads';
 import { WaitingFiles } from './waiting-files';
 
 export interface MediaStorage {
-  /** Opens the device's file window; does nothing without an upload adapter. */
+  /** The content rules of this editor. */
+  content: ContentConfig | null;
+  /** Opens the device's file window. */
   pickFiles: (kind: MediaKind) => void;
   /**
    * Sends the files that are only in this browser tab and gives the HTML with their stored
-   * addresses. Call it before saving when `uploadOn` is `save`.
+   * addresses. Call it before saving when `uploadOn` is `save`. Without an upload adapter it fails
+   * while a file waits, so none is lost unseen.
    */
   uploadPending: () => Promise<UploadPendingResult>;
   /**
    * Uploads `file` in place of the picture at `pos`, such as after cropping it. Returns what is
-   * wrong, or null. Does nothing without an upload adapter.
+   * wrong, or null.
    */
   replaceFile: (pos: number, file: File, size: { width: number; height: number }) => string | null;
 }
@@ -36,29 +39,26 @@ declare module '@tiptap/core' {
   }
 }
 
-const htmlOf = (editor: Editor) => (editor.isEmpty ? '' : editor.getHTML());
-
-/** Files of the device: the file window, paste, drop and the uploads. */
 export const mediaFiles = ({ content, t, adapters, context, shared }: PluginContext) => {
   const upload = adapters.media?.upload;
-  const eager = (adapters.media?.uploadOn ?? 'insert') === 'insert';
+  const eager = Boolean(upload) && (adapters.media?.uploadOn ?? 'insert') === 'insert';
   return Extension.create<object, MediaStorage>({
     name: 'lipikitMedia',
     addStorage: () => ({
+      content,
       pickFiles: () => undefined,
       uploadPending: () => Promise.resolve({ ok: true, html: '' }),
       replaceFile: () => null,
     }),
     addProseMirrorPlugins() {
       const { editor, storage } = this;
-      storage.uploadPending = () => Promise.resolve({ ok: true, html: htmlOf(editor) });
-      if (!upload) return [];
       const files = new WaitingFiles();
       const uploader = createUploader({ editor, content, t, files, upload, shared });
       const fileContext: FileContext = {
         content,
         t,
         files,
+        stores: Boolean(upload),
         notify: (message) => {
           context(editor).ui.notify(message, 'error');
         },
@@ -86,6 +86,8 @@ export const mediaFiles = ({ content, t, adapters, context, shared }: PluginCont
       return [
         new Plugin({
           props: {
+            // The style sheet says on each waiting block that nobody will store it.
+            ...(upload ? {} : { attributes: { 'data-no-upload': '' } }),
             handlePaste: (view, event) => handlePaste(view, event, fileContext),
             handleDrop: (view, event, _slice, moved) =>
               handleDrop(view, event, Boolean(moved), fileContext),

@@ -19,10 +19,10 @@ import { useLipikit } from '../editor/context';
 import { Icon } from '../icons';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
+import { isEnter } from '../ui/keys';
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
-/** Saturation left to right, brightness bottom to top. Arrows move by 1%, by 10% with Shift. */
 function Area({ color, onChange }: { color: Hsv; onChange: (color: Hsv) => void }) {
   const { t, cx } = useLipikit();
   const at = (event: PointerEvent<HTMLDivElement>) => {
@@ -81,7 +81,6 @@ type EyeDropperApi = new () => { open: () => Promise<{ sRGBHex: string }> };
 const eyeDropper = () => (window as unknown as { EyeDropper?: EyeDropperApi }).EyeDropper;
 const never = () => () => undefined;
 
-/** Takes a colour from anywhere on the screen, in the browsers that can. */
 function EyeDropper({ onPick }: { onPick: (color: string) => void }) {
   const { t } = useLipikit();
   const supported = useSyncExternalStore(
@@ -98,7 +97,6 @@ function EyeDropper({ onPick }: { onPick: (color: string) => void }) {
       onClick={() => {
         const Api = eyeDropper();
         if (!Api) return;
-        // Esc rejects: nothing was picked.
         new Api().open().then(
           (result) => {
             const color = parseColor(result.sRGBHex);
@@ -113,15 +111,12 @@ function EyeDropper({ onPick }: { onPick: (color: string) => void }) {
   );
 }
 
-/** Any colour: by its area and hue, from the screen, or typed as HEX, RGB or HSL. */
 export function ColorPicker({
   value,
   onChange,
   onSubmit,
 }: {
-  /** `#rrggbb` */
   value: string;
-  /** Gets null while what is typed isn't a colour yet. */
   onChange: (value: string | null) => void;
   onSubmit: () => void;
 }) {
@@ -190,7 +185,7 @@ export function ColorPicker({
             onChange(next);
           }}
           onKeyDown={(event) => {
-            if (event.key !== 'Enter') return;
+            if (!isEnter(event)) return;
             event.preventDefault();
             onSubmit();
           }}

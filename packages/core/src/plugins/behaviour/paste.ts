@@ -4,7 +4,6 @@ import type { EditorView } from '@tiptap/pm/view';
 
 import { cleanOfficeHtml, isOfficeHtml } from './office';
 
-/** The look of the page the text comes from, which would not fit this one. */
 const FOREIGN = ['color', 'background', 'background-color', 'line-height'];
 
 /**
@@ -42,10 +41,8 @@ export const CleanPaste = Extension.create({
   },
 });
 
-/** Where the last paste began; null once anything else has happened. */
 const key = new PluginKey<number | null>('longPaste');
 
-/** Above the first pasted line, so it is clear what it follows. In px. */
 const ROOM = 24;
 
 const scrollerOf = (view: EditorView) => view.dom.closest<HTMLElement>('[data-part="scroller"]');

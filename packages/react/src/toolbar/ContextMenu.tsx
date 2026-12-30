@@ -13,7 +13,6 @@ import { ToolMenu } from './ToolMenu';
 const holds = (editor: Editor, where: string) =>
   where === '*' || (where === 'selection' ? !editor.state.selection.empty : editor.isActive(where));
 
-/** The groups for where the cursor is, without the tools that can't be used there. */
 function groupsAt(
   editor: Editor,
   menus: readonly ContextMenuLayout[],
@@ -53,7 +52,6 @@ export function LipikitContextMenu({
     const { view } = editor;
     const open = (event: MouseEvent) => {
       if (event.shiftKey || (event as PointerEvent).pointerType === 'touch') return;
-      // The menu key and Shift+F10 open it at the cursor.
       const byKey = event.button !== 2;
       if (!byKey) {
         const clicked = view.posAtCoords({ left: event.clientX, top: event.clientY });
@@ -88,7 +86,6 @@ export function LipikitContextMenu({
   if (!at) return null;
   const close = () => {
     setAt(null);
-    // Back to the text, unless the person has gone somewhere else.
     afterClose(() => {
       const focused = document.activeElement;
       if (!focused || focused === document.body || focused === rootElement) editor.view.focus();

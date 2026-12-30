@@ -26,11 +26,9 @@ const TAGS = [
   ...['details', 'summary', 'nav', 'section', 'ins', 'del'],
 ];
 
-/** Tags whose `style` is rebuilt from the content rules. */
 const STYLED = /^(?:p|h[1-6]|ul|ol|span|mark|img|video|iframe|audio|th|td|col)$/;
 const PLAYERS = ['iframe', 'video', 'audio'];
 
-/** Who made a tracked change, and when. */
 const CHANGE = ['data-change', 'data-author', 'data-date'];
 
 const SIZED = ['src', 'controls', 'preload', 'width', 'height', 'style'];
@@ -47,7 +45,6 @@ function idAllowed(tag: string, { id = '', class: classes = '' }: Attribs) {
   return tag === 'a' && /^fnref-[a-z\d]{1,32}$/.test(id);
 }
 
-/** Rebuilds the attributes that are not taken as they come. */
 function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
   const attribs: Attribs = { ...given };
   if (STYLED.test(tag)) {
@@ -112,7 +109,6 @@ function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
         ...('checked' in attribs ? { checked: '' } : {}),
         'aria-label': 'checked' in attribs ? 'Done' : 'Not done',
       };
-    // The author chooses whether a link opens in a new window.
     case 'a': {
       const { target, title, rel: _rel, ...rest } = attribs;
       return {
@@ -134,7 +130,6 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
     allowedAttributes: {
       a: ['href', 'title', 'target', 'rel', 'id', 'class', 'aria-label'],
       img: ['src', 'alt', 'width', 'height', 'style', 'loading', 'decoding'],
-      // The editor finds its media blocks again by these.
       figure: [
         {
           name: 'data-kind',
@@ -155,20 +150,16 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       audio: ['src', 'controls', 'preload', 'aria-label', 'style'],
       pre: ['tabindex'],
       code: ['class'],
-      // A mention carries who was mentioned; your site may link it.
       span: [
         'id',
         'class',
         'style',
         { name: 'data-type', values: ['mention', 'inline-math'] },
-        // A formula as its source, drawn by `renderMath` of the math plugin.
         'data-latex',
         'data-id',
         'data-label',
         'data-char',
-        // Where a comment thread of the comments plugin hangs.
         'data-comment',
-        // A change of formatting waiting to be accepted.
         ...CHANGE,
         'data-before',
       ],
@@ -177,7 +168,6 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       mark: ['style'],
       p: ['class', ...BLOCK],
       ...Object.fromEntries(headings.map((tag) => [tag, [...BLOCK, 'id']])),
-      // Collapsible sections, the table of contents and the footnotes.
       details: ['open'],
       nav: ['class', 'aria-label'],
       section: ['class', 'aria-label'],
@@ -193,7 +183,6 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
       ol: ['start', 'style', 'dir'],
       li: ['data-type', 'data-checked', 'data-level', 'id'],
       input: ['type', 'disabled', 'checked', 'aria-label'],
-      // Column widths, cell colours and the look of the table.
       table: [{ name: 'data-style', values: ['plain', 'borderless'] }],
       col: ['style'],
       th: ['colspan', 'rowspan', 'colwidth', 'style', 'data-valign'],
@@ -213,12 +202,11 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
     parseStyleAttributes: false,
     allowedSchemes: [...content.link.protocols],
     allowedSchemesByTag: {
-      img: ['https'],
+      img: [...content.media.protocols],
       iframe: ['https'],
-      video: ['https'],
-      audio: ['https'],
+      video: [...content.media.protocols],
+      audio: [...content.media.protocols],
     },
-    // Players come only from the configured providers.
     allowedIframeHostnames: content.embeds.flatMap((provider) => [...provider.hosts]),
     allowIframeRelativeUrls: false,
     allowProtocolRelative: false,

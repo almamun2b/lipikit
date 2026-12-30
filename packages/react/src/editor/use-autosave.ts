@@ -42,7 +42,6 @@ export function useAutosave(
   /** While the author has not decided about the old draft, nothing is written over it. */
   const held = useRef(false);
 
-  // Looked for once for each document, against the text the editor starts with.
   const looked = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (!editor || !store || looked.current === key) return;

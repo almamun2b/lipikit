@@ -45,12 +45,27 @@ export const store: CommentStore = {
 };
 ```
 
-A failed request is reported to the writer. Add `subscribe(onChange)` to the store to show what
+A failed request is reported to the writer: a comment that could not be kept leaves no mark, and its
+words are given back to try again. Add `subscribe(onChange)` to the store to show what
 others write without a reload. When [collaborating](./collaboration.md),
 `sharedCommentStore(document)` keeps the threads with the text.
 
 **Check on your server who is asking.** The author name and the buttons in the page are only what
 the page shows; your API decides who may add, resolve or delete.
+
+## Commenting without changing the text
+
+With `whileReadOnly: true`, people who may only read (`editable={false}`) can select words and
+comment on them. The toolbar then shows the comment tools alone.
+
+```tsx
+const review = [comments({ store, user, whileReadOnly: true })];
+
+<LipikitEditor editable={false} plugins={review} value={html} onChange={saveMarks} />;
+```
+
+The comment's mark changes the HTML, so `onChange` is called. On your server, accept from a reader
+only a text that differs in its comment marks.
 
 ## In the saved text
 

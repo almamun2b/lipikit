@@ -4,7 +4,6 @@ import { Color } from '@tiptap/extension-text-style';
 
 import { colorOf, isCustomColor, textOn, type ContentConfig } from '../../content';
 
-/** The colour of text: only one the content rules allow, never one of a pasted page. */
 export const textColor = (content: ContentConfig) =>
   Color.extend({
     addGlobalAttributes() {

@@ -37,6 +37,13 @@ export interface Components {
 export interface Theme {
   /** `inherit` (default) follows a `.dark` or `data-theme` around the editor. */
   mode?: 'light' | 'dark' | 'auto' | 'inherit';
+  /** The corners of the editor's frame: a step of the theme, or any CSS length such as `12px`. */
+  radius?: 'none' | 'sm' | 'md' | 'lg' | (string & {});
+  /**
+   * `more` gives every text and border a high contrast, `no-preference` never does. By default the
+   * system setting of the reader decides.
+   */
+  contrast?: 'more' | 'no-preference' | 'auto';
   /** Semantic tokens without their prefix: `{ 'color-accent': '#e11d48' }`. */
   tokens?: Readonly<Record<string, string>>;
   /** The page backgrounds a custom text colour is checked against. */
@@ -81,6 +88,8 @@ export interface LipikitContextValue {
   closeDialog: () => void;
   finding: boolean;
   fullscreen: boolean;
+  /** Only the text is shown, over the whole page. */
+  focusMode: boolean;
   toggleFind: () => void;
   toggleFullscreen: () => void;
   notify: (message: string, kind: 'error' | 'info') => void;

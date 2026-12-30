@@ -14,8 +14,7 @@ function leaves({ selectionStart, selectionEnd, value }: HTMLInputElement, forwa
   return selectionStart === edge && selectionEnd === edge;
 }
 
-/** The toolbar is one tab stop; arrows, Home and End move inside it (WAI-ARIA toolbar pattern). */
-export function useToolbarKeys(ref: RefObject<HTMLElement | null>) {
+export function useToolbarKeys(ref: RefObject<HTMLElement | null>, onLeave?: () => void) {
   const items = () =>
     [...(ref.current?.querySelectorAll<HTMLElement>(ITEMS) ?? [])].filter(
       (item) => !item.closest('[hidden]'),
@@ -30,6 +29,11 @@ export function useToolbarKeys(ref: RefObject<HTMLElement | null>) {
   return (event: KeyboardEvent) => {
     const all = items();
     const index = all.indexOf(event.target as HTMLElement);
+    if (event.key === 'Escape' && index >= 0 && onLeave) {
+      event.preventDefault();
+      onLeave();
+      return;
+    }
     const { onward, back } = horizontalKeys(ref.current);
     const next = {
       [onward]: index + 1,

@@ -8,10 +8,6 @@ import { MenuHeading } from '../ui/menu';
 import type { PanelRenderer } from './BarTool';
 import { ToolMenu } from './ToolMenu';
 
-/**
- * The `+` at the end of the bar. It holds the tools with no button of their own, and any tool
- * the bar had no room for: a tool is here only while it is not in the bar, so nothing appears twice.
- */
 export function MoreMenu({
   tools,
   panels,

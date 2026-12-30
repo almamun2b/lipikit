@@ -37,10 +37,12 @@ Add `CUSTOM_ELEMENTS_SCHEMA` to the component, then:
 
 ## Svelte
 
-```html
-<lipikit-editor value="{body}" oninput="{(event)" ="">
-  (body = event.currentTarget.value)}></lipikit-editor
->
+```svelte
+<script>
+  let body = $state('<p>Hello</p>');
+</script>
+
+<lipikit-editor value={body} oninput={(event) => (body = event.currentTarget.value)}></lipikit-editor>
 ```
 
 ## PHP, Django, Rails and other server apps

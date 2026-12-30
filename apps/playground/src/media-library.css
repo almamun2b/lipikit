@@ -1,0 +1,30 @@
+.media-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  max-height: 50dvh;
+  margin: 1rem 0;
+  padding: 2px;
+  overflow: auto;
+  list-style: none;
+}
+.media-library button {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--lipikit-color-border-strong);
+  border-radius: var(--lipikit-radius-md);
+  background: var(--lipikit-color-surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.media-library button[aria-pressed='true'] {
+  border-color: var(--lipikit-color-accent);
+  box-shadow: 0 0 0 1px var(--lipikit-color-accent);
+}
+.media-library img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}

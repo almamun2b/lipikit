@@ -1,13 +1,45 @@
-import type { Tool, ToolContext, ToolState } from './types';
+import type { OwnToolOption, Tool, ToolContext, ToolOption, ToolState } from './types';
 
 const read = <T>(value: T | ((context: ToolContext) => T), context: ToolContext) =>
   typeof value === 'function' ? (value as (context: ToolContext) => T)(context) : value;
+
+function withOwn(tool: Tool, context: ToolContext, own: readonly OwnToolOption[]) {
+  const usual = tool.options?.(context);
+  if (!own.length) return usual;
+  const { t } = context;
+  const mine = (at: 'start' | 'end') =>
+    own
+      .filter((option) => (option.at ?? 'end') === at)
+      .map(({ id, label, icon, isDisabled, run }): ToolOption => ({
+        id: `own-${id}`,
+        label: t(label),
+        ...(icon ? { icon } : {}),
+        ...(isDisabled?.(context) ? { disabled: true } : {}),
+        run: () => {
+          run(context);
+        },
+      }));
+  const itself: ToolOption[] =
+    usual || tool.panel || !tool.run
+      ? []
+      : [
+          {
+            id: tool.id,
+            label: t(tool.label),
+            icon: read(tool.icon, context),
+            ...(tool.isDisabled?.(context) ? { disabled: true } : {}),
+            run: () => tool.run?.(context),
+          },
+        ];
+  return [...mine('start'), ...(usual ?? itself), ...mine('end')];
+}
 
 /** The tool as it is right now, or null when it can't exist here. */
 export function resolveTool(
   tool: Tool,
   context: ToolContext,
   shortcut: string | false | undefined = undefined,
+  own: readonly OwnToolOption[] = [],
 ): ToolState | null {
   if (tool.isAvailable && !tool.isAvailable(context)) return null;
   const { t } = context;
@@ -15,7 +47,8 @@ export function resolveTool(
   const keys = shortcut === false ? undefined : (shortcut ?? tool.shortcut);
   const disabled = tool.isDisabled?.(context) ?? false;
   const color = tool.color?.(context);
-  const options = tool.options?.(context);
+  const list = withOwn(tool, context, own);
+  const options = tool.panel ? tool.options?.(context) : list;
   return {
     id: tool.id,
     label,
@@ -28,6 +61,7 @@ export function resolveTool(
     pinned: tool.pinned ?? false,
     late: tool.late ?? false,
     end: tool.end ?? false,
+    whileReadOnly: tool.whileReadOnly ?? false,
     active: tool.isActive?.(context),
     disabled,
     value: tool.value?.(context) ?? null,
@@ -35,7 +69,7 @@ export function resolveTool(
     ...(tool.panel ? { panel: tool.panel } : {}),
     ...(disabled && tool.disabledReason ? { reason: t(tool.disabledReason) } : {}),
     ...(options ? { options } : {}),
-    // What ▾ is called: the list of choices, or the panel.
+    ...(tool.panel && own.length && list ? { panelOptions: list } : {}),
     ...(options || tool.optionsLabel ? { optionsLabel: t(tool.optionsLabel ?? tool.label) } : {}),
     ...(color ? { color } : {}),
     run: () => tool.run?.(context),

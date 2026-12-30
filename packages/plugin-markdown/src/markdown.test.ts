@@ -74,6 +74,14 @@ describe('markdown', () => {
     expect(htmlToMarkdown(html())).toBe(DOCUMENT);
   });
 
+  it('leaves what looks like a footnote inside code', () => {
+    const html = markdownToHtml('```\n[^1]: code\n```\n\nA note.[^1]\n\n[^1]: Real.', {
+      footnotes: true,
+    });
+    expect(html).toContain('[^1]: code');
+    expect(html).toContain('data-note="Real."');
+  });
+
   it('leaves ordinary text and pasted pages alone', () => {
     const { editor } = setup();
     expect(looksLikeMarkdown('Costs 5 * 3 = 15.\nSee you - later.')).toBe(false);

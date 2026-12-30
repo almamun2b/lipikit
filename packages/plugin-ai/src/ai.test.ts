@@ -8,7 +8,7 @@ import {
 } from '@lipikit/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ai, type AiOptions } from './index';
+import { ai, textStream, type AiOptions } from './index';
 
 const editors: ReturnType<typeof createLipikitEditor>[] = [];
 afterEach(() => {
@@ -42,55 +42,122 @@ function setup(options: AiOptions, content = '<p>bad words here</p>') {
   };
 }
 
+async function answerOf(request: FormRequest, signal = new AbortController().signal) {
+  const seen: string[] = [];
+  let error = '';
+  await request.fill!(({ answer = '' }) => seen.push(answer), signal).catch((reason: unknown) => {
+    error = (reason as Error).message;
+  });
+  return { seen, answer: seen.at(-1), error };
+}
+
 describe('the AI assistant', () => {
   it('asks about the selection and puts the reviewed answer in its place', async () => {
     const complete = vi.fn(() => Promise.resolve('good <words>'));
     const { editor, pick, dialog, html } = setup({ complete });
     editor.commands.setTextSelection({ from: 1, to: 10 });
     pick('improve');
-    // Written meanwhile, before the selection.
     editor.commands.insertContentAt(1, 'So ');
-    await settled();
+    expect((await answerOf(dialog())).answer).toBe('good <words>');
     expect(complete.mock.calls[0]).toMatchObject([{ text: 'bad words' }]);
-    expect(dialog().fields[0]!.value).toBe('good <words>');
-    dialog().onSubmit({ answer: 'good <words>' });
+    void dialog().onSubmit({ answer: 'good <words>' });
     expect(html()).toBe('<p>So good &lt;words&gt; here</p>');
   });
 
-  it('takes all of the text when nothing is selected, and can add after it', async () => {
-    const complete = vi.fn(() => Promise.resolve('One.\n\nTwo.'));
-    const { pick, dialog, html } = setup({ complete }, '<p>Start</p>');
+  it('adds after the text when nothing is selected', () => {
+    const { pick, dialog, html } = setup({ complete: () => Promise.resolve('') }, '<p>Start</p>');
     pick('continue');
-    await settled();
-    dialog().onSubmit({ answer: 'One.\n\nTwo.' });
+    void dialog().onSubmit({ answer: 'One.\n\nTwo.' });
     expect(html()).toBe('<p>Start</p><p>One.</p><p>Two.</p>');
   });
 
-  it('takes an instruction of your own, and says when there is no answer', async () => {
-    const complete = vi.fn(() => Promise.reject(new Error('down')));
+  it('changes only the paragraph with the cursor when nothing is selected', async () => {
+    const complete = vi.fn(() => Promise.resolve('Better.'));
+    const table = '<table><tbody><tr><td><p>Cell</p></td></tr></tbody></table>';
+    const { editor, pick, dialog, html } = setup({ complete }, `<h2>Title</h2><p>Bad.</p>${table}`);
+    editor.commands.setTextSelection(9);
+    pick('improve');
+    await answerOf(dialog());
+    expect(complete.mock.calls[0]).toMatchObject([{ text: 'Bad.' }]);
+    void dialog().onSubmit({ answer: 'Better.' });
+    expect(html()).toContain('<h2>Title</h2><p>Better.</p>');
+    expect(html()).toContain('Cell');
+  });
+
+  it('shows the answer while it is written, and stops when asked', async () => {
+    const stop = new AbortController();
+    const complete = vi.fn(async function* () {
+      yield 'One ';
+      yield 'two ';
+      await settled();
+      stop.abort();
+      yield 'three';
+    });
+    const { pick, dialog } = setup({ complete });
+    pick('improve');
+    const { seen, error } = await answerOf(dialog(), stop.signal);
+    expect(seen).toEqual(['', 'One ', 'One two ']);
+    expect(error).toBe('');
+  });
+
+  it('keeps the formatting of a text it reads as HTML', async () => {
+    const complete = vi.fn(() =>
+      Promise.resolve('```html\n<h2>New</h2><p>A <strong>bold</strong> word.</p>\n```'),
+    );
+    const { pick, dialog, html } = setup(
+      { complete, format: 'html' },
+      '<h2>Old</h2><p>A <strong>fat</strong> word.</p>',
+    );
+    pick('improve');
+    const { answer } = await answerOf(dialog());
+    expect(complete.mock.calls[0]).toMatchObject([
+      { text: '<h2>Old</h2><p>A <strong>fat</strong> word.</p>' },
+    ]);
+    void dialog().onSubmit({ answer: answer! });
+    expect(html()).toBe('<h2>New</h2><p>A <strong>bold</strong> word.</p>');
+  });
+
+  it('says when there is no answer, or an empty one', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const complete = vi.fn(() => Promise.reject<string>(new Error('down')));
     const { kit, pick, dialog, notify, editor, html } = setup({ complete });
     expect(kit.moreMenu).toContain('ai');
     expect(kit.blocks.map(({ id }) => id)).toContain('ai');
     pick('ask');
-    dialog().onSubmit({ instruction: ' Rhyme it ' });
-    await settled();
+    void dialog().onSubmit({ instruction: ' Rhyme it ' });
+    expect((await answerOf(dialog())).error).toBe('The assistant could not answer.');
     expect(complete.mock.calls[0]).toMatchObject([{ instruction: 'Rhyme it' }]);
-    expect(notify).toHaveBeenLastCalledWith('The assistant could not answer.', 'error');
+    complete.mockResolvedValue(' ');
+    expect((await answerOf(dialog())).error).toContain('nothing to say');
     expect(html()).toBe('<p>bad words here</p>');
     editor.commands.setContent('<p></p>');
     pick('fix');
     expect(notify).toHaveBeenLastCalledWith('Write something first.', 'info');
   });
 
-  it('drops the answer of a request that another replaced', async () => {
-    const answers: ((value: string) => void)[] = [];
-    const complete = vi.fn(() => new Promise<string>((done) => answers.push(done)));
-    const { pick, openDialog } = setup({ complete });
+  it('stops following the text once its window is closed', () => {
+    const { editor, pick, dialog } = setup({ complete: () => Promise.resolve('x') });
+    const listeners = () =>
+      (editor as unknown as { callbacks: Record<string, unknown[]> }).callbacks.transaction?.length;
+    const before = listeners();
     pick('improve');
-    pick('shorter');
-    answers[0]!('late');
-    answers[1]!('new');
-    await settled();
-    expect(openDialog).toHaveBeenCalledTimes(1);
+    expect(listeners()).not.toBe(before);
+    dialog().onCancel!();
+    expect(listeners()).toBe(before);
+  });
+
+  it('reads a streamed response, and refuses a failed one', async () => {
+    const all = [];
+    for await (const piece of textStream(new Response('বাংলা text'))) all.push(piece);
+    expect(all.join('')).toBe('বাংলা text');
+    await expect(textStream(new Response('', { status: 500 })).next()).rejects.toThrow('500');
+  });
+
+  it('opens with its own keys', () => {
+    const { editor, openDialog } = setup({ complete: () => Promise.resolve('x') });
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'j', ctrlKey: true, bubbles: true, cancelable: true }),
+    );
+    expect(openDialog).toHaveBeenCalledOnce();
   });
 });

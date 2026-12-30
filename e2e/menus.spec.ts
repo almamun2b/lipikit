@@ -10,7 +10,6 @@ test('the menubar is walked with the keys', async ({ page }) => {
   await expect(bar.getByRole('menuitem', { name: 'View' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menu', { name: 'View' })).toBeVisible();
-  // To the side: the next menu opens.
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('menu', { name: 'Insert' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -42,14 +41,12 @@ test('right-click in a table offers the table tools', async ({ page, isMobile })
   await text(page).getByRole('cell', { name: 'c' }).click({ button: 'right' });
   const menu = page.getByRole('menu', { name: 'Actions here' });
   await expect(menu).toBeVisible();
-  // Nothing that can't be used here.
   await expect(menu.getByRole('menuitem', { name: 'Split cell' })).toHaveCount(0);
   await expectNoSeriousA11yIssues(page, 'context menu');
   await menu.getByRole('menuitem', { name: 'Add row below' }).click();
   await expect(text(page).locator('tr')).toHaveCount(2);
   await expect(text(page)).toBeFocused();
 
-  // Outside a table and a link the browser's own menu stays.
   await text(page).getByText('after').click({ button: 'right' });
   await expect(menu).toHaveCount(0);
 });

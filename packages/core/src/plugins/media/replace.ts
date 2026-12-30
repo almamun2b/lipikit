@@ -13,7 +13,6 @@ import type { MediaItem } from '../../kernel/types';
 
 type Target = { type: string; src: string } | { error: UrlError };
 
-/** A file of this site: "/media/photo.png". */
 const LOCAL = /^\/(?!\/)\S+$/;
 
 /** What the block becomes with this address: a video changes between a file and a player. */
@@ -36,7 +35,6 @@ export function mediaTarget(content: ContentConfig, type: string, address: strin
     : video;
 }
 
-/** Loads the picture, which also shows that there is one. */
 const pictureSize = (src: string) =>
   new Promise<{ width: number; height: number } | null>((resolve) => {
     const image = new Image();
@@ -86,7 +84,6 @@ export async function replaceMedia(
       alt: words,
       title: words,
       ...(sameKind ? {} : { width: height ? width : null, height }),
-      // A picture that failed to upload is not waited for any more.
       ...{ pending: '', source: '', name: '', progress: '', failed: '' },
     });
     tr.setSelection(NodeSelection.create(tr.doc, pos));

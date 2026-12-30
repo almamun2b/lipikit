@@ -1,12 +1,15 @@
 import {
   connectUi,
   createKit,
+  handOver,
   isPainting,
+  isSafeHref,
   storedHTML,
   storedJSON,
   type Adapters,
   type Editor,
   type LipikitOptions,
+  type OwnToolOption,
   type RichDoc,
   type UiBridge,
   type UiFlag,
@@ -25,9 +28,11 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { createSuggestionStore } from '../suggest/suggestion-store';
 import { SuggestionMenu } from '../suggest/SuggestionMenu';
+import { Button } from '../ui/button';
 
 import {
   DEFAULT_BACKGROUNDS,
@@ -36,12 +41,21 @@ import {
   type LipikitContextValue,
 } from './context';
 import type { LipikitRootProps } from './types';
+import { sendFilesFirst } from './files-first';
+import { openLink } from './open-link';
+import { useLeaveWarning } from './use-leave-warning';
 import { useAutosave } from './use-autosave';
 import { useFullscreen } from './use-fullscreen';
 
 const SPELLING = 'lipikit:spellcheck';
 const TOAST_MS = 6000;
 const NOTHING = {};
+const RADII: Readonly<Record<string, string>> = {
+  none: '0px',
+  sm: 'var(--lipikit-radius-sm)',
+  md: 'var(--lipikit-radius-md)',
+  lg: 'var(--lipikit-radius-lg)',
+};
 
 function useLatest<T>(value: T): RefObject<T> {
   const ref = useRef(value);
@@ -55,6 +69,7 @@ function useLatest<T>(value: T): RefObject<T> {
  */
 function useKit(options: LipikitOptions) {
   const latest = useLatest(options.adapters);
+  const ownOptions = useLatest(options.toolOptions);
   const has = options.adapters;
   const sources = has?.mentions ? [has.mentions].flat() : [];
   const key = JSON.stringify([
@@ -76,6 +91,8 @@ function useKit(options: LipikitOptions) {
     Boolean(has?.media?.upload),
     Boolean(has?.media?.pick),
     has?.media?.uploadOn,
+    has?.media?.sources,
+    options.toolOptions,
     Boolean(has?.preview),
   ]);
   return useMemo(() => {
@@ -85,6 +102,7 @@ function useKit(options: LipikitOptions) {
         ? {
             media: {
               ...(media.uploadOn ? { uploadOn: media.uploadOn } : {}),
+              ...(media.sources ? { sources: media.sources } : {}),
               ...(media.upload
                 ? { upload: (file, how) => latest.current!.media!.upload!(file, how) }
                 : {}),
@@ -103,7 +121,20 @@ function useKit(options: LipikitOptions) {
           }
         : {}),
     };
-    return createKit({ ...options, adapters });
+    const toolOptions = Object.fromEntries(
+      Object.entries(options.toolOptions ?? {}).map(([id, list]) => {
+        const now = (at: number) => ownOptions.current?.[id]?.[at];
+        return [
+          id,
+          list.map((option, at): OwnToolOption => ({
+            ...option,
+            isDisabled: (context) => now(at)?.isDisabled?.(context) ?? false,
+            run: (context) => now(at)?.run(context),
+          })),
+        ];
+      }),
+    );
+    return createKit({ ...options, adapters, toolOptions });
     // The key stands for every option.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -145,6 +176,7 @@ export function LipikitRoot(props: LipikitRootProps) {
   const { storage } = kit.adapters;
   const [flags, setFlags] = useState<Record<UiFlag, boolean>>(() => ({
     find: false,
+    focus: false,
     fullscreen: false,
     spellcheck: readPreference(storage, SPELLING) !== 'off',
   }));
@@ -154,6 +186,8 @@ export function LipikitRoot(props: LipikitRootProps) {
   const toggle = useCallback(
     (flag: UiFlag) => {
       const next = { ...flagsRef.current, [flag]: !flagsRef.current[flag] };
+      if (flag === 'focus') next.fullscreen = next.focus;
+      else if (flag === 'fullscreen') next.focus = false;
       flagsRef.current = next;
       if (flag === 'spellcheck') writePreference(storage, SPELLING, next.spellcheck ? 'on' : 'off');
       setFlags(next);
@@ -171,7 +205,6 @@ export function LipikitRoot(props: LipikitRootProps) {
     [openDialog, notify, toggle],
   );
 
-  // A new editor (another locale or preset) takes over the text of the old one.
   const previous = useRef<Editor | null>(null);
   /** What the last `onChange` said, so it coming back as `value` changes nothing. */
   const emitted = useRef<string | null>(null);
@@ -184,8 +217,7 @@ export function LipikitRoot(props: LipikitRootProps) {
     role: 'textbox',
     'aria-multiline': 'true',
     'aria-label': label,
-    ...(unstyled ? {} : { class: 'lipikit-content' }),
-    ...(classNames.content ? { class: `lipikit-content ${classNames.content}` } : {}),
+    class: [unstyled ? '' : 'lipikit-content', classNames.content].filter(Boolean).join(' '),
     'data-part': 'content',
     ...(id ? { id } : {}),
     ...(dir ? { dir } : {}),
@@ -195,7 +227,6 @@ export function LipikitRoot(props: LipikitRootProps) {
     ...(props['aria-describedby'] ? { 'aria-describedby': props['aria-describedby'] } : {}),
   });
 
-  // What a new editor starts with, worked out once for each: not after every key.
   const initial = useMemo(
     () =>
       // A shared text comes from the shared document, never from here.
@@ -204,7 +235,7 @@ export function LipikitRoot(props: LipikitRootProps) {
         : {
             content:
               previous.current && !previous.current.isDestroyed
-                ? storedJSON(content, previous.current)
+                ? handOver(previous.current)
                 : (value ?? defaultValue ?? ''),
           },
     // Later values reach the editor through the effect below.
@@ -266,6 +297,7 @@ export function LipikitRoot(props: LipikitRootProps) {
       editor.setEditable(editable, false);
   }, [editor, editable]);
 
+  const replaced = useRef(() => undefined as void);
   const valueKey = typeof value === 'object' ? JSON.stringify(value) : value;
   useEffect(() => {
     if (!editor || editor.isDestroyed || valueKey === undefined || kit.shared) return;
@@ -279,10 +311,11 @@ export function LipikitRoot(props: LipikitRootProps) {
     emitted.current = valueKey;
     editor.commands.setContent(next, { emitUpdate: false });
     setHtml(storedHTML(content, editor));
+    replaced.current();
   }, [editor, valueKey, content, callbacks, kit]);
 
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || toast.kind === 'error') return;
     const timer = setTimeout(() => {
       setToast(undefined);
     }, TOAST_MS);
@@ -291,10 +324,60 @@ export function LipikitRoot(props: LipikitRootProps) {
     };
   }, [toast]);
 
+  const named = Boolean(name);
+  useEffect(() => {
+    const form = named ? root?.closest('form') : null;
+    if (!form || !editor) return;
+    return sendFilesFirst(
+      form,
+      () => editor,
+      () => {
+        // The field has to hold the stored addresses before the form reads it.
+        flushSync(() => {
+          setHtml(storedHTML(content, editor));
+        });
+      },
+    );
+  }, [named, root, editor, content]);
+
   useFullscreen(root, flags.fullscreen);
+  useEffect(() => {
+    if (!editor || !editable) return;
+    const element = editor.view.dom;
+    const follow = (event: MouseEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || !(event.target instanceof Element)) return;
+      const href = event.target.closest('a[href]')?.getAttribute('href');
+      if (!href || !isSafeHref(content, href)) return;
+      event.preventDefault();
+      openLink(editor, href);
+    };
+    element.addEventListener('click', follow);
+    return () => {
+      element.removeEventListener('click', follow);
+    };
+  }, [editor, editable, content]);
   // A draft brought back into a shared text would be added to what others wrote.
   const autosave = useAutosave(editor, content, storage, kit.shared ? undefined : props.autosave);
   const clearDraft = useLatest(autosave.clear);
+  const markSaved = useLeaveWarning(editor, content, props.warnOnLeave ?? false);
+  useEffect(() => {
+    replaced.current = markSaved;
+  }, [markSaved]);
+  const stored = autosave.state === 'saved' && Boolean(props.autosave?.save);
+  useEffect(() => {
+    if (stored) markSaved();
+  }, [stored, markSaved]);
+  useEffect(() => {
+    if (!props.warnOnLeave) return;
+    // On the window, after the page had its say: one that sends the text itself calls `markSaved`.
+    const sent = (event: SubmitEvent) => {
+      if (!event.defaultPrevented && event.target === root?.closest('form')) markSaved();
+    };
+    window.addEventListener('submit', sent);
+    return () => {
+      window.removeEventListener('submit', sent);
+    };
+  }, [root, props.warnOnLeave, markSaved]);
 
   useImperativeHandle(
     ref,
@@ -306,9 +389,14 @@ export function LipikitRoot(props: LipikitRootProps) {
       setContent: (next: string | RichDoc) => {
         editor?.commands.setContent(next, { emitUpdate: false });
         if (editor) setHtml(storedHTML(content, editor));
+        markSaved();
       },
       clearDraft: () => {
         clearDraft.current();
+      },
+      markSaved: () => {
+        clearDraft.current();
+        markSaved();
       },
       uploadPending: async () => {
         if (!editor) return { ok: false, error: t('file.closed') };
@@ -316,7 +404,7 @@ export function LipikitRoot(props: LipikitRootProps) {
         return result.ok ? { ok: true, html: storedHTML(content, editor) } : result;
       },
     }),
-    [editor, content, t, clearDraft],
+    [editor, content, t, clearDraft, markSaved],
   );
 
   const toggleFullscreen = () => {
@@ -326,11 +414,21 @@ export function LipikitRoot(props: LipikitRootProps) {
     });
   };
 
+  useEffect(() => {
+    if (!flags.focus || !editor) return;
+    // The button that was pressed is gone, and the focus with it.
+    const frame = requestAnimationFrame(() => {
+      if (!editor.isDestroyed) editor.commands.focus();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [flags.focus, editor]);
+
   // On the way down: the editor itself uses up every Escape it gets.
   const onEscape = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Escape' || !flags.fullscreen || !editor || isPainting(editor)) return;
     const { target, currentTarget } = event;
-    // What is open on top of the text closes first.
     const busy =
       (target instanceof Element && target.closest('dialog, [role="search"]')) ||
       currentTarget.querySelector(
@@ -344,15 +442,20 @@ export function LipikitRoot(props: LipikitRootProps) {
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || !editor) return;
-    // A window on top has keys of its own.
     if (event.target instanceof Element && event.target.closest('dialog')) return;
+    if (event.altKey && event.key === 'F10') {
+      const bar = event.currentTarget.querySelector('[data-part="toolbar"]');
+      const first = bar?.querySelector<HTMLElement>('[tabindex="0"]');
+      if (first) event.preventDefault();
+      first?.focus();
+      return;
+    }
     const found = kit.toolForKey(event.nativeEvent);
     if (!found) return;
     const state = kit.toolState(found.id, editor);
     if (!state) return;
     event.preventDefault();
     const search = event.currentTarget.querySelector<HTMLElement>('[role="search"] input');
-    // The find key goes to the open panel; it doesn't close it.
     if (found.id === 'find' && search) search.focus();
     else if (!state.disabled) state.run();
   };
@@ -372,9 +475,11 @@ export function LipikitRoot(props: LipikitRootProps) {
       tokenValue,
     ]),
   );
-  // The labels drawn by CSS over a file that is on its way.
+  const { radius } = theme;
+  if (radius !== undefined) tokens['--lipikit-root-radius'] = RADII[radius] ?? radius;
   const [before = '', after = ''] = t('media.uploading', { percent: '|' }).split('|');
   const labels = {
+    '--lipikit-label-not-stored': JSON.stringify(t('media.notStored')),
     '--lipikit-label-adding': JSON.stringify(t('media.adding')),
     '--lipikit-label-uploading-before': JSON.stringify(before),
     '--lipikit-label-uploading-after': JSON.stringify(after),
@@ -406,6 +511,7 @@ export function LipikitRoot(props: LipikitRootProps) {
         },
         finding: flags.find,
         fullscreen: flags.fullscreen,
+        focusMode: flags.focus,
         toggleFind: () => {
           toggle('find');
         },
@@ -422,6 +528,9 @@ export function LipikitRoot(props: LipikitRootProps) {
       data-lipikit=""
       data-theme={theme.mode ?? 'inherit'}
       data-fullscreen={flags.fullscreen || undefined}
+      data-focus-mode={flags.focus || undefined}
+      data-inline={(props.inline && !flags.fullscreen) || undefined}
+      data-contrast={theme.contrast ?? 'auto'}
       data-invalid={invalid || undefined}
       data-readonly={!editable || undefined}
       aria-busy={editor ? undefined : true}
@@ -435,6 +544,14 @@ export function LipikitRoot(props: LipikitRootProps) {
       {context ? (
         <LipikitContext.Provider value={context}>
           {children}
+          {flags.focus ? (
+            <Button
+              icon="minimize"
+              label={t('focus.leave')}
+              className={cx('lipikit-focus-leave')}
+              onClick={toggleFullscreen}
+            />
+          ) : null}
           <SuggestionMenu store={suggestions} />
           {toast ? (
             <div
@@ -443,7 +560,14 @@ export function LipikitRoot(props: LipikitRootProps) {
               data-kind={toast.kind}
               {...part('toast')}
             >
-              {toast.message}
+              <span>{toast.message}</span>
+              <Button
+                icon="close"
+                label={t('dialog.close')}
+                onClick={() => {
+                  setToast(undefined);
+                }}
+              />
             </div>
           ) : null}
         </LipikitContext.Provider>

@@ -1,4 +1,10 @@
-import { definePlugin, storedHTML, type LipikitPlugin, type ToolContext } from '@lipikit/core';
+import {
+  definePlugin,
+  downloadFile,
+  storedHTML,
+  type LipikitPlugin,
+  type ToolContext,
+} from '@lipikit/core';
 import { Extension, type Editor } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
 
@@ -44,7 +50,6 @@ const MESSAGES = {
   },
 };
 
-/** What this editor can hold, so nothing is read into a form it would then drop. */
 const reading = (editor: Editor) => ({
   math: 'inlineMath' in editor.schema.nodes,
   footnotes: 'footnote' in editor.schema.nodes,
@@ -70,8 +75,11 @@ function openFile(context: ToolContext) {
     if (!file) return;
     file.text().then(
       (text) => {
-        context.editor.commands.selectAll();
-        insertMarkdown(context.editor, text);
+        const { editor, ui, t } = context;
+        const replaces = !editor.isEmpty;
+        editor.commands.selectAll();
+        insertMarkdown(editor, text);
+        if (replaces) ui.notify(t('dialog.replaced'), 'info');
       },
       () => {
         context.ui.notify(context.t('markdown.openFailed'), 'error');
@@ -82,11 +90,7 @@ function openFile(context: ToolContext) {
 }
 
 function download(context: ToolContext, fileName: string) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([toMarkdown(context)], { type: 'text/markdown' }));
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  downloadFile(new Blob([toMarkdown(context)], { type: 'text/markdown' }), fileName);
 }
 
 function copy(context: ToolContext) {
@@ -150,7 +154,7 @@ export function markdown({
               context.ui.openDialog('form', {
                 title: 'markdown.insert',
                 submitLabel: 'markdown.add',
-                fields: [{ name: 'text', label: 'markdown.text', multiline: true }],
+                fields: [{ name: 'text', label: 'markdown.text', multiline: true, code: true }],
                 validate: ({ text = '' }: Record<string, string>) =>
                   text.trim() ? null : 'markdown.empty',
                 onSubmit: ({ text = '' }: Record<string, string>) => {

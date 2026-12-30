@@ -9,13 +9,16 @@ import { useEditorVersion } from '../editor/use-editor-version';
 import { Button } from '../ui/button';
 
 import { CodeLanguage } from './CodeLanguage';
+import { LinkCard } from './LinkCard';
 import { MediaPanel } from './MediaPanel';
 import { atSelection, menuPlace, withGap } from './menu-place';
 import { TableButtons } from './TableButtons';
 
-/** The tools shown over selected text. */
-const TEXT_TOOLS = ['bold', 'italic', 'underline', 'strike', 'code', 'highlight', 'link', 'clear'];
-const MENUS = ['text-menu', 'table-menu', 'code-menu', 'media-menu'];
+const TEXT_TOOLS = [
+  ...['bold', 'italic', 'underline', 'strike', 'code', 'highlight', 'link', 'clear'],
+  'comment',
+];
+const MENUS = ['link-menu', 'text-menu', 'table-menu', 'code-menu', 'media-menu'];
 
 interface Shown {
   editor: Editor;
@@ -34,7 +37,6 @@ const mediaBox = (editor: Editor) => {
   return figure instanceof Element ? figure.querySelector('img, video, iframe, audio') : null;
 };
 
-/** The table the cursor is in. */
 const tableAt = (editor: Editor) => {
   const { node } = editor.view.domAtPos(editor.state.selection.from);
   const element = node instanceof Element ? node : node.parentElement;
@@ -66,7 +68,6 @@ export function LipikitBubbleMenus({
       editor.off('focus', enter);
     };
   }, [editor]);
-  // The menus follow the text's own window; the page can scroll as well.
   useEffect(() => {
     if (!scroller) return;
     let frame = 0;
@@ -88,6 +89,13 @@ export function LipikitBubbleMenus({
     };
   }, [editor, scroller]);
 
+  const chosen = textTools.flatMap((id) => {
+    const state = tool(id);
+    return state && (editor.isEditable || state.whileReadOnly) ? [state] : [];
+  });
+  const readable = useRef(false);
+  readable.current = chosen.length > 0;
+
   // TipTap sends a transaction whenever one of these changes identity, and every transaction
   // draws this component again: they must stay the same objects.
   const menus = useMemo(() => {
@@ -104,16 +112,23 @@ export function LipikitBubbleMenus({
         getReferencedVirtualElement: () => (editor.isDestroyed ? null : atSelection(editor, 8)),
         options: menuPlace(scroller),
         shouldShow: ({ editor: e, from, to }: Shown) =>
-          e.isEditable &&
+          (e.isEditable || readable.current) &&
           from !== to &&
           !selectedMedia(e) &&
           !inCells(e) &&
           !e.isActive('codeBlock'),
       },
+      link: {
+        ...shared,
+        pluginKey: 'link-menu',
+        getReferencedVirtualElement: () => (editor.isDestroyed ? null : atSelection(editor, 8)),
+        options: menuPlace(scroller, 'bottom'),
+        shouldShow: ({ editor: e, from, to }: Shown) =>
+          e.isEditable && entered.current && from === to && e.isActive('link'),
+      },
       table: {
         ...shared,
         pluginKey: 'table-menu',
-        // On the table's top edge, so it never hides what is in the cells.
         getReferencedVirtualElement: () => (editor.isDestroyed ? null : around(tableAt(editor), 6)),
         options: menuPlace(scroller, 'top-end'),
         shouldShow: ({ editor: e, from, to }: Shown) =>
@@ -130,7 +145,6 @@ export function LipikitBubbleMenus({
       media: {
         ...shared,
         pluginKey: 'media-menu',
-        // Clear of the handles that size it.
         getReferencedVirtualElement: () =>
           editor.isDestroyed ? null : around(mediaBox(editor), 14, 14),
         options: menuPlace(scroller, 'top', true),
@@ -150,20 +164,23 @@ export function LipikitBubbleMenus({
       <BubbleMenu {...menus.text}>
         {menu(
           'lipikit-bubble-text',
-          textTools.map((id) => {
-            const state = tool(id);
-            return state ? (
-              <Button
-                key={id}
-                icon={state.icon}
-                label={state.label}
-                shortcut={state.shortcut}
-                active={id === 'clear' ? undefined : state.active}
-                disabled={state.disabled}
-                onClick={state.run}
-              />
-            ) : null;
-          }),
+          chosen.map((state) => (
+            <Button
+              key={state.id}
+              icon={state.icon}
+              label={state.label}
+              shortcut={state.shortcut}
+              active={state.id === 'clear' ? undefined : state.active}
+              disabled={state.disabled}
+              onClick={state.run}
+            />
+          )),
+        )}
+      </BubbleMenu>
+      <BubbleMenu {...menus.link}>
+        {menu(
+          'lipikit-bubble-link',
+          editor.isActive('link') && editor.state.selection.empty ? <LinkCard /> : null,
         )}
       </BubbleMenu>
       <BubbleMenu {...menus.table}>

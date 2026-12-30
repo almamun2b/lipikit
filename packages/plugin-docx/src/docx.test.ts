@@ -21,7 +21,6 @@ function setup(content = '<p></p>') {
   return { kit, editor, html: () => storedHTML(kit.content, editor) };
 }
 
-// A 1×1 PNG.
 const PNG = Uint8Array.from(
   atob(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==',
@@ -97,8 +96,15 @@ describe('Word export', () => {
     expect(body).toMatch(/<w:del [^>]*w:author="Ana"/);
     expect(body).toMatch(/<w:delText[^>]*>old</);
     expect(body).toMatch(/<w:ins [^>]*w:author="Ana"/);
-    // Opened again, it reads as accepted.
     expect((await docxToHtml(await blob.arrayBuffer())).replace(/<[^>]+>/g, '')).toBe('kept new');
+  });
+
+  it('writes who is mentioned with the sign it was typed with', async () => {
+    const mention = { type: 'mention', attrs: { id: '1', label: 'release', char: '#' } };
+    const file = await read(
+      await toDocx({ type: 'doc', content: [{ type: 'paragraph', content: [mention] }] }),
+    );
+    expect(file.body).toContain('#release');
   });
 
   it('keeps a picture that can’t be fetched as a link', async () => {

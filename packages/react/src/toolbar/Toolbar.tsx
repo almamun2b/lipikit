@@ -15,7 +15,6 @@ import { MoreMenu } from './MoreMenu';
 import { splitRow, type BarItem } from './split';
 import { useToolbarKeys } from './use-toolbar-keys';
 
-/** Below this the block select shrinks and the font controls move into the `+` menu. */
 const COMPACT_BELOW = 420;
 const COMPACT_HIDDEN = ['fontFamily', 'fontSize'];
 
@@ -48,9 +47,7 @@ function ToolbarRow({
   controls,
 }: {
   tools: RowTool[];
-  /** Tools listed in `+` whatever the width. */
   extra: ToolState[];
-  /** Only the last row has the `+` button. */
   last: boolean;
 } & Required<ToolbarProps>) {
   const { part, cx, kit } = useLipikit();
@@ -124,7 +121,6 @@ function ToolbarRow({
   const { shown } = splitRow(items, measured);
   const visible = tools.filter((tool) => shown.has(tool.state.id));
   const hidden = tools.filter((tool) => !shown.has(tool.state.id)).map((tool) => tool.state);
-  // A phone has no room for the tools of the right end: they are in `+`.
   const ordered = [
     ...tools.filter((tool) => !tool.state.end),
     ...tools.filter((tool) => tool.state.end),
@@ -165,10 +161,11 @@ function ToolbarRow({
 
 /** The tools named by the `toolbar` option, one row per entry. */
 export function LipikitToolbar({ panels, controls }: ToolbarProps) {
-  const { editor, kit, t, part, label, tool } = useLipikit();
+  const { editor, kit, t, part, label, tool, focusMode } = useLipikit();
   useEditorVersion(editor);
   const ref = useRef<HTMLDivElement>(null);
-  const onKeyDown = useToolbarKeys(ref);
+  const onKeyDown = useToolbarKeys(ref, () => editor.commands.focus());
+  if (focusMode) return null;
   const rows = kit.toolbar.map((groups) =>
     groups.flatMap((ids, group) =>
       ids.flatMap((id) => {
@@ -177,9 +174,20 @@ export function LipikitToolbar({ panels, controls }: ToolbarProps) {
       }),
     ),
   );
-  const extra = (kit.moreMenu ?? []).flatMap((id) => tool(id) ?? []);
-  if (!rows.length && !extra.length) return null;
-  const list = rows.length ? rows : [[]];
+  const more = (kit.moreMenu ?? []).flatMap((id) => tool(id) ?? []);
+  const writes = editor.isEditable;
+  const reading = writes
+    ? []
+    : [...rows.flatMap((row) => row.map(({ state }) => state)), ...more].filter(
+        ({ whileReadOnly }) => whileReadOnly,
+      );
+  if (writes ? !rows.length && !more.length : !reading.length) return null;
+  const extra = writes ? more : [];
+  const list = !writes
+    ? [reading.map((state) => ({ state, group: 0 }))]
+    : rows.length
+      ? rows
+      : [[]];
   return (
     <div
       ref={ref}

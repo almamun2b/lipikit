@@ -5,22 +5,17 @@ import Suggestion, { type SuggestionProps } from '@tiptap/suggestion';
 import type { SuggestionItem, SuggestionMenuProps, UiExtensions } from './types';
 
 export interface SuggestionOptions<T> {
-  /** Unique among the extensions of one editor. */
   name: string;
-  /** The character that opens the list. */
   char: string;
   ui: UiExtensions;
-  /** What the list is called. */
   label: string;
   emptyText?: string;
-  /** Characters after the trigger before the list opens. */
   minQuery?: number;
   items: (query: string, editor: Editor, signal: AbortSignal) => T[] | Promise<T[]>;
   toItem: (item: T) => SuggestionItem;
   insert: (editor: Editor, range: Range, item: T) => void;
 }
 
-/** A list that opens while typing, when the UI draws one. Never inside a code block. */
 export function suggestionExtension<T>(options: SuggestionOptions<T>) {
   const { name, char, ui, label, emptyText, minQuery = 0, items, toItem, insert } = options;
   return Extension.create({

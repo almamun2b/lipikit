@@ -24,7 +24,6 @@ function setup(content = '<p>The quick fox</p>', enabled = true) {
   connectUi(editor, { ...headlessBridge(), notify });
   editors.push(editor);
   const run = (id: string) => kit.toolState(id, editor)!.run();
-  // The stored HTML without who and when, which differ every time.
   const html = () =>
     storedHTML(kit.content, editor).replace(/ data-(?:change|author|date)="[^"]*"/g, '');
   const press = (key: string) => {
@@ -86,7 +85,6 @@ describe('tracked changes', () => {
     expect(html()).toBe('<p>So. The <del>quick</del><ins>slow</ins> fox</p>');
     run('rejectAllChanges');
     expect(html()).toBe('<p>So. The quick fox</p>');
-    // Undo brings the suggestions back.
     editor.commands.undo();
     expect(html()).toContain('<del>quick</del>');
     run('acceptAllChanges');
@@ -102,6 +100,17 @@ describe('tracked changes', () => {
     expect(html()).toContain('<strong>');
     run('rejectAllChanges');
     expect(html()).toBe('<p>a <em>word</em></p>');
+  });
+
+  it('rejects a formatting change whose record is broken', () => {
+    for (const before of ['5', '{}', '[null,7]', 'x']) {
+      const { run, html } = setup(
+        `<p><span class="format-change" data-change="a" data-before='${before}'><strong>big</strong></span></p>`,
+        false,
+      );
+      run('rejectAllChanges');
+      expect(html(), before).toBe('<p>big</p>');
+    }
   });
 
   it('does nothing while off, and can be turned on', () => {
@@ -143,7 +152,6 @@ describe('tracked changes', () => {
   it('takes pasted paragraphs out again without leaving a break', () => {
     const { editor, html, run } = setup('<p>abgh</p>');
     editor.commands.setTextSelection(3);
-    // jsdom has no clipboard events of its own.
     vi.stubGlobal('ClipboardEvent', class extends Event {});
     editor.view.pasteHTML('<p>cd</p><p>ef</p>');
     vi.unstubAllGlobals();

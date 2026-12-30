@@ -7,7 +7,6 @@ import { dirOf, indentOf, lineHeightOf, type ContentConfig, type TextDir } from 
 const TEXT = ['paragraph', 'heading', 'lede'];
 const DIRECTED = [...TEXT, 'blockquote', 'bulletList', 'orderedList', 'taskList'];
 
-/** The item (of a list or a checklist) the cursor is in. */
 const itemAt = ({ selection: { $from } }: EditorState) => {
   for (let depth = $from.depth; depth > 0; depth -= 1) {
     const { name } = $from.node(depth).type;
@@ -16,7 +15,6 @@ const itemAt = ({ selection: { $from } }: EditorState) => {
   return null;
 };
 
-/** Runs over every paragraph and heading the selection touches. */
 function eachText(tr: Transaction, change: (node: Node, pos: number) => void): boolean {
   let found = false;
   const { from, to } = tr.selection;
@@ -73,7 +71,6 @@ export function setDirection(editor: Editor, dir: TextDir) {
       const set = (node: Node, pos: number, inside: boolean) => {
         const carries = !inside && DIRECTED.includes(node.type.name);
         if ('dir' in node.attrs)
-          // Left to right is what the page does by itself.
           tr.setNodeAttribute(pos, 'dir', carries && dir === 'rtl' ? 'rtl' : null);
         node.forEach((child, offset) => {
           if (!child.isInline) set(child, pos + 1 + offset, inside || carries);
@@ -151,7 +148,6 @@ export const BlockFormat = Extension.create<{ content: ContentConfig }>({
         moveIndent(content, this.editor, -1);
         return true;
       },
-      // At the start of a paragraph that was moved in, Backspace moves it out.
       Backspace: () => {
         const { selection } = this.editor.state;
         const { $from } = selection;

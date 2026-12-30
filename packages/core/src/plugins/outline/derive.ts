@@ -33,10 +33,6 @@ const newNoteId = (taken: Set<string>) => {
   return id;
 };
 
-/**
- * Brings what is made from the text in line with it: the numbers and the list of the footnotes,
- * and the ids and entries of the table of contents. Returns null when nothing has to change.
- */
 export function derive(state: EditorState, levels: readonly number[]): Transaction | null {
   const { heading, toc, footnote, footnotes } = collect(state.doc);
   const { tr } = state;
@@ -44,7 +40,6 @@ export function derive(state: EditorState, levels: readonly number[]): Transacti
     if (!same(node.attrs[name], value)) tr.setNodeAttribute(pos, name, value);
   };
 
-  // A copied mark gets an id of its own.
   const ids = new Set<string>();
   const notes: NoteItem[] = footnote.map((ref, i) => {
     const { id, note } = ref.node.attrs as NoteItem;

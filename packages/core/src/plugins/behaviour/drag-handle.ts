@@ -10,22 +10,25 @@ interface Block {
   dom: HTMLElement;
 }
 
-/** The top-level block level with the pointer. */
-function blockAt(view: EditorView, y: number): Block | null {
-  let found: Block | null = null;
-  view.state.doc.forEach((_node, pos) => {
-    const dom = view.nodeDOM(pos);
-    if (found || !(dom instanceof HTMLElement)) return;
-    const box = dom.getBoundingClientRect();
-    if (y >= box.top && y <= box.bottom) found = { pos, dom };
-  });
-  return found;
+/** The top-level block level with the pointer. It runs on every move, so it measures one block. */
+function blockAt(view: EditorView, { target, clientY }: MouseEvent): Block | null {
+  let dom = target instanceof Node ? target : null;
+  while (dom && dom.parentNode !== view.dom) dom = dom.parentNode;
+  let at: number | undefined;
+  if (dom) at = view.posAtDOM(dom, 0);
+  else {
+    const { left, width } = view.dom.getBoundingClientRect();
+    at = view.posAtCoords({ left: left + width / 2, top: clientY })?.pos;
+  }
+  if (at === undefined) return null;
+  const $at = view.state.doc.resolve(at);
+  const pos = $at.depth ? $at.before(1) : at;
+  const block = view.nodeDOM(pos);
+  if (!(block instanceof HTMLElement)) return null;
+  const box = block.getBoundingClientRect();
+  return clientY >= box.top && clientY <= box.bottom ? { pos, dom: block } : null;
 }
 
-/**
- * Hands the block to ProseMirror's own drag and drop, which moves it and draws the drop line.
- * This is for the mouse only; the move tools do the same from the keyboard.
- */
 function startDrag(view: EditorView, block: Block, event: DragEvent) {
   if (!event.dataTransfer) return;
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, block.pos)));
@@ -57,7 +60,7 @@ function handleView(view: EditorView, title: string) {
   const hide = () => (handle.hidden = true);
 
   const follow = (event: MouseEvent) => {
-    block = view.editable ? blockAt(view, event.clientY) : null;
+    block = view.editable ? blockAt(view, event) : null;
     // A UI may move the editor into place after it is created, so the parent is read here.
     const host = view.dom.parentElement;
     if (!block || !host) return hide();
@@ -65,10 +68,8 @@ function handleView(view: EditorView, title: string) {
     handle.hidden = false;
     handle.style.top = `${block.dom.getBoundingClientRect().top - host.getBoundingClientRect().top}px`;
   };
-  // The handle lies over the editor's start padding; moving between the two keeps it.
   const leave = (event: MouseEvent) => {
     const to = event.relatedTarget;
-    // The pointer arrives on the grip's icon, which is inside the handle.
     if (!(to instanceof Node && (handle.contains(to) || view.dom.contains(to)))) hide();
   };
   view.dom.addEventListener('mousemove', follow);

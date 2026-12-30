@@ -9,6 +9,8 @@ import { Collaboration } from '@tiptap/extension-collaboration';
 import { CollaborationCaret } from '@tiptap/extension-collaboration-caret';
 import * as Y from 'yjs';
 
+import { people } from './people';
+
 /** The part of a Yjs provider (y-websocket, Hocuspocus, y-webrtc, …) that is used. */
 export interface CollaborationProvider {
   /** Who is here and where their cursors are. */
@@ -16,7 +18,10 @@ export interface CollaborationProvider {
   /** Whether the text has arrived from the others. */
   synced?: boolean;
   isSynced?: boolean;
+  /** `connected`, `connecting` or `disconnected`; also said by its `status` event. */
+  status?: unknown;
   on?: (event: string, callback: (state?: unknown) => void) => void;
+  off?: (event: string, callback: (state?: unknown) => void) => void;
 }
 
 export interface CollaborationOptions {
@@ -34,6 +39,9 @@ export interface CollaborationOptions {
    */
   initialContent?: Content;
 }
+
+/** What the providers call the moment the text has arrived. */
+const SYNCED = ['synced', 'sync'];
 
 // Cursor colours must be written as #rrggbb.
 const COLORS = ['#b91c1c', '#b93c0a', '#854d0e', '#166534', '#1d4ed8', '#7e22ce', '#be185d'];
@@ -53,8 +61,9 @@ export function collaboration({
   user,
   initialContent,
 }: CollaborationOptions): LipikitPlugin {
-  const Seed = Extension.create({
+  const Seed = Extension.create<object, { stop: () => void }>({
     name: 'collaborationSeed',
+    addStorage: () => ({ stop: () => undefined }),
     onCreate() {
       if (!initialContent) return;
       const { editor } = this;
@@ -64,16 +73,22 @@ export function collaboration({
         setTimeout(() => {
           if (editor.isDestroyed || written.get(`seeded:${field}`) || !editor.isEmpty) return;
           written.set(`seeded:${field}`, true);
-          // Not a step of yours to take back.
           editor.chain().setMeta('addToHistory', false).setContent(initialContent).run();
         });
       };
       if (!provider?.on || provider.synced || provider.isSynced) seed();
-      else
-        for (const event of ['synced', 'sync'])
-          provider.on(event, (state) => {
-            if (state !== false) seed();
-          });
+      else {
+        const arrived = (state?: unknown) => {
+          if (state !== false) seed();
+        };
+        for (const event of SYNCED) provider.on(event, arrived);
+        this.storage.stop = () => {
+          for (const event of SYNCED) provider.off?.(event, arrived);
+        };
+      }
+    },
+    onDestroy() {
+      this.storage.stop();
     },
   });
 
@@ -81,6 +96,23 @@ export function collaboration({
     name: 'collaboration',
     key: `${document.guid}:${document.clientID}:${field}`,
     shared: true,
+    ...(provider ? { status: [people(provider)] } : {}),
+    messages: {
+      en: {
+        'collab.here': 'People here',
+        'collab.you': '{name} (you)',
+        'collab.connected': 'Connected',
+        'collab.connecting': 'Connecting…',
+        'collab.disconnected': 'Offline: your changes are sent when you are back',
+      },
+      bn: {
+        'collab.here': 'এখানে যারা আছেন',
+        'collab.you': '{name} (আপনি)',
+        'collab.connected': 'সংযুক্ত',
+        'collab.connecting': 'সংযোগ হচ্ছে…',
+        'collab.disconnected': 'অফলাইন: সংযোগ ফিরলে আপনার বদল পাঠানো হবে',
+      },
+    },
     extensions: () => [
       Collaboration.configure({ document, field }),
       ...(provider?.awareness

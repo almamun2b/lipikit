@@ -15,7 +15,6 @@ export interface DraftStore {
   clear: () => void;
 }
 
-/** Where `localStorage` is not allowed (private windows, sandboxes) drafts are not kept. */
 const fallback: NonNullable<Adapters['storage']> = {
   get: (key) => {
     try {

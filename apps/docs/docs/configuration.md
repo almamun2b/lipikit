@@ -9,18 +9,19 @@ the exact types.
 
 ## The text
 
-| Prop           | What it does                                        |
-| -------------- | --------------------------------------------------- |
-| `defaultValue` | HTML to start with; the editor keeps the text       |
-| `value`        | HTML you keep yourself                              |
-| `onChange`     | receives the HTML, `""` when nothing is written     |
-| `editable`     | `false` shows the text without the tools            |
-| `name`         | posts the HTML with the surrounding form            |
-| `label`        | the accessible name of the editor                   |
-| `placeholder`  | shown while the text is empty                       |
-| `autoFocus`    | puts the cursor in the editor when it opens         |
-| `onChangeJSON` | receives the document as JSON                       |
-| `ref`          | a handle: read and set the text, focus, open things |
+| Prop           | What it does                                                                                    |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| `defaultValue` | HTML to start with; the editor keeps the text                                                   |
+| `value`        | HTML you keep yourself                                                                          |
+| `onChange`     | receives the HTML, `""` when nothing is written                                                 |
+| `warnOnLeave`  | [asks before the page is left](./writing-tools.md#before-the-page-is-left) with unsaved changes |
+| `editable`     | `false` shows the text without the tools                                                        |
+| `name`         | posts the HTML with the surrounding form                                                        |
+| `label`        | the accessible name of the editor                                                               |
+| `placeholder`  | shown while the text is empty                                                                   |
+| `autoFocus`    | puts the cursor in the editor when it opens                                                     |
+| `onChangeJSON` | receives the document as JSON                                                                   |
+| `ref`          | a handle: read and set the text, focus, open things                                             |
 
 ## What it offers
 
@@ -38,25 +39,27 @@ the exact types.
 
 ## Extending it
 
-| Prop         | What it does                                                  |
-| ------------ | ------------------------------------------------------------- |
-| `plugins`    | [your plugins](./plugins.md); the same name replaces built-in |
-| `exclude`    | built-in plugins to leave out                                 |
-| `extensions` | extra TipTap extensions                                       |
-| `adapters`   | your upload, library, preview, mention and storage services   |
-| `content`    | [content rules](./content-rules.md), shared with the server   |
-| `dialogs`    | your own windows                                              |
-| `controls`   | your own toolbar controls                                     |
-| `panels`     | your own menu panels                                          |
+| Prop          | What it does                                                  |
+| ------------- | ------------------------------------------------------------- |
+| `plugins`     | [your plugins](./plugins.md); the same name replaces built-in |
+| `exclude`     | built-in plugins to leave out                                 |
+| `extensions`  | extra TipTap extensions                                       |
+| `adapters`    | your upload, library, preview, mention and storage services   |
+| `toolOptions` | options of your own in the ▾ list of a tool, by its name      |
+| `content`     | [content rules](./content-rules.md), shared with the server   |
+| `dialogs`     | your own windows                                              |
+| `controls`    | your own toolbar controls                                     |
+| `panels`      | your own menu panels                                          |
 
 ## Look and language
 
-| Prop         | What it does                             |
-| ------------ | ---------------------------------------- |
-| `theme`      | [mode and design tokens](./theming.md)   |
-| `classNames` | your class on any part                   |
-| `unstyled`   | leaves out the built-in class names      |
-| `icons`      | replaces any icon                        |
-| `components` | replaces the button and other parts      |
-| `locale`     | `en`, `bn`, or one you give messages for |
-| `messages`   | your texts over the built-in ones        |
+| Prop         | What it does                                                  |
+| ------------ | ------------------------------------------------------------- |
+| `theme`      | [mode and design tokens](./theming.md)                        |
+| `classNames` | your class on any part                                        |
+| `inline`     | [edits in place](./theming.md#edit-in-place), without a frame |
+| `unstyled`   | leaves out the built-in class names                           |
+| `icons`      | replaces any icon                                             |
+| `components` | replaces the button and other parts                           |
+| `locale`     | `en`, `bn`, or one you give messages for                      |
+| `messages`   | your texts over the built-in ones                             |
