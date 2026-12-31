@@ -17,7 +17,6 @@ export interface Heading {
     id: string;
     // (undocumented)
     level: number;
-    // (undocumented)
     text: string;
 }
 
@@ -32,6 +31,9 @@ export function highlightCode(html: string): string;
 
 // @public
 export function htmlToText(html: string): string;
+
+// @public
+export function publishable(html: string): string;
 
 // @public
 export function readingMinutes(text: string, wordsPerMinute?: number): number;

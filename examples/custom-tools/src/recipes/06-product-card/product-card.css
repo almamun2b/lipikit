@@ -1,0 +1,14 @@
+/* For the editor and the published page alike. */
+.product-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--lipikit-color-border, #ddd);
+  border-radius: var(--lipikit-radius-lg, 12px);
+}
+.product-card-price {
+  font-weight: 600;
+}

@@ -11,25 +11,21 @@ import {
 } from '../../content';
 import type { MediaItem } from '../../kernel/types';
 
-type Target = { type: string; src: string } | { error: UrlError };
+import { MEDIA_NODE } from './files';
 
-const LOCAL = /^\/(?!\/)\S+$/;
+type Target = { type: string; src: string } | { error: UrlError };
 
 /** What the block becomes with this address: a video changes between a file and a player. */
 export function mediaTarget(content: ContentConfig, type: string, address: string): Target {
-  const input = address.trim();
   if (type === 'mediaImage') {
-    if (LOCAL.test(input)) return { type, src: input };
-    const image = parseImageUrl(input);
+    const image = parseImageUrl(address, content);
     return image.ok ? { type, src: image.src } : image;
   }
   if (type === 'audioFile') {
-    if (LOCAL.test(input)) return { type, src: input };
-    const audio = parseAudioUrl(input);
+    const audio = parseAudioUrl(address, content);
     return audio.ok ? { type, src: audio.src } : audio;
   }
-  if (LOCAL.test(input)) return { type: 'mediaVideo', src: input };
-  const video = parseVideoUrl(content, input);
+  const video = parseVideoUrl(content, address);
   return video.ok
     ? { type: video.kind === 'embed' ? 'videoEmbed' : 'mediaVideo', src: video.src }
     : video;
@@ -83,6 +79,7 @@ export async function replaceMedia(
       mediaId: file?.id ?? '',
       alt: words,
       title: words,
+      decorative: attrs.decorative === true && !words,
       ...(sameKind ? {} : { width: height ? width : null, height }),
       ...{ pending: '', source: '', name: '', progress: '', failed: '' },
     });
@@ -97,6 +94,8 @@ export interface UrlMediaValues {
   /** The picture's description (alt text), or the player's title. */
   text: string;
   caption: string;
+  /** The picture only decorates, so it needs no description. */
+  decorative?: boolean;
 }
 
 /** Puts media from a web address at the cursor. Returns what is wrong, or null once it is in. */
@@ -104,26 +103,21 @@ export function insertUrlMedia(
   content: ContentConfig,
   editor: Editor,
   kind: MediaKind,
-  { url, text, caption }: UrlMediaValues,
+  { url, text, caption, decorative = false }: UrlMediaValues,
 ): UrlError | null {
-  const note = caption.trim();
-  const insert = (type: string, attrs: Record<string, unknown>) => {
-    editor.chain().focus().insertContent({ type, attrs }).run();
-    return null;
-  };
-  if (kind === 'image') {
-    const image = parseImageUrl(url);
-    if (!image.ok) return image.error;
-    return insert('mediaImage', { mediaId: '', src: image.src, alt: text.trim(), caption: note });
-  }
-  if (kind === 'audio') {
-    const audio = parseAudioUrl(url);
-    if (!audio.ok) return audio.error;
-    return insert('audioFile', { src: audio.src, title: text.trim() || 'Audio', caption: note });
-  }
-  const video = parseVideoUrl(content, url);
-  if (!video.ok) return video.error;
-  return video.kind === 'embed'
-    ? insert('videoEmbed', { src: video.src, title: text.trim() || 'Video', caption: note })
-    : insert('mediaVideo', { mediaId: '', src: video.src, alt: '', caption: note });
+  const target = mediaTarget(content, MEDIA_NODE[kind], url);
+  if ('error' in target) return target.error;
+  const { type, src } = target;
+  const words = text.trim();
+  const named =
+    type === 'audioFile' || type === 'videoEmbed'
+      ? { title: words || (type === 'audioFile' ? 'Audio' : 'Video') }
+      : {
+          mediaId: '',
+          alt: kind === 'image' && !decorative ? words : '',
+          ...(kind === 'image' ? { decorative } : {}),
+        };
+  const attrs = { src, caption: caption.trim(), ...named };
+  editor.chain().focus().insertContent({ type, attrs }).run();
+  return null;
 }

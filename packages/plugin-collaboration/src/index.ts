@@ -9,6 +9,7 @@ import { Collaboration } from '@tiptap/extension-collaboration';
 import { CollaborationCaret } from '@tiptap/extension-collaboration-caret';
 import * as Y from 'yjs';
 
+import { messages } from './messages';
 import { people } from './people';
 
 /** The part of a Yjs provider (y-websocket, Hocuspocus, y-webrtc, …) that is used. */
@@ -97,22 +98,7 @@ export function collaboration({
     key: `${document.guid}:${document.clientID}:${field}`,
     shared: true,
     ...(provider ? { status: [people(provider)] } : {}),
-    messages: {
-      en: {
-        'collab.here': 'People here',
-        'collab.you': '{name} (you)',
-        'collab.connected': 'Connected',
-        'collab.connecting': 'Connecting…',
-        'collab.disconnected': 'Offline: your changes are sent when you are back',
-      },
-      bn: {
-        'collab.here': 'এখানে যারা আছেন',
-        'collab.you': '{name} (আপনি)',
-        'collab.connected': 'সংযুক্ত',
-        'collab.connecting': 'সংযোগ হচ্ছে…',
-        'collab.disconnected': 'অফলাইন: সংযোগ ফিরলে আপনার বদল পাঠানো হবে',
-      },
-    },
+    messages,
     extensions: () => [
       Collaboration.configure({ document, field }),
       ...(provider?.awareness
@@ -131,11 +117,13 @@ export function collaboration({
   });
 }
 
+type Comment = CommentThread['comments'][number];
+
 const threadOf = (id: string, shared: Y.Map<unknown>): CommentThread => ({
   id,
   quote: String(shared.get('quote') ?? ''),
   resolved: Boolean(shared.get('resolved')),
-  comments: (shared.get('comments') as Y.Array<CommentThread['comments'][number]>).toArray(),
+  comments: (shared.get('comments') as Y.Array<Comment> | undefined)?.toArray() ?? [],
 });
 
 /**
@@ -145,7 +133,11 @@ const threadOf = (id: string, shared: Y.Map<unknown>): CommentThread => ({
 export function sharedCommentStore(document: Y.Doc, field = 'comments'): CommentStore {
   const threads = document.getMap<Y.Map<unknown>>(field);
   return {
-    list: () => [...threads.entries()].map(([id, thread]) => threadOf(id, thread)),
+    // Anyone who shares the document can write in it.
+    list: () =>
+      [...threads.entries()].flatMap(([id, thread]) =>
+        thread instanceof Y.Map ? [threadOf(id, thread)] : [],
+      ),
     create: ({ id, quote, resolved, comments }) => {
       const thread = new Y.Map<unknown>();
       thread.set('quote', quote);

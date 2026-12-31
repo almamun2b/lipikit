@@ -248,7 +248,7 @@ describe('<LipikitEditor>', () => {
     });
     select(1, 5);
     await user.click(screen.getByRole('button', { name: 'Insert and more tools' }));
-    await user.click(await screen.findByRole('menuitem', { name: /Italic/ }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: /Italic/ }));
     await waitFor(() => expect(editor().getHTML()).toContain('<em>word</em>'));
   });
 
@@ -262,5 +262,13 @@ describe('<LipikitEditor>', () => {
     await user.click(within(bar).getByRole('button', { name: 'Highlight colours' }));
     await user.click(await screen.findByRole('button', { name: 'Yellow' }));
     await waitFor(() => expect(editor().getHTML()).toContain('<mark'));
+  });
+  it('takes null for no text, at first and later', async () => {
+    const { rerender, ref, editor } = await setup({ value: null });
+    expect(editor().isEmpty).toBe(true);
+    rerender(<LipikitEditor ref={ref} value="<p>two</p>" />);
+    await waitFor(() => expect(editor().getText()).toBe('two'));
+    rerender(<LipikitEditor ref={ref} value={null} />);
+    await waitFor(() => expect(editor().isEmpty).toBe(true));
   });
 });

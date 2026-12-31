@@ -1,11 +1,12 @@
 // @vitest-environment node
-import { defaultContent, deviceFont, themeSwatches } from '@lipikit/core/content';
+import { defaultContent, deviceFont, themeSwatches, uniqueId } from '@lipikit/core/content';
 import { describe, expect, it } from 'vitest';
 
 import {
   createSanitizer,
   highlightCode,
   htmlToText,
+  publishable,
   readingMinutes,
   resizeMedia,
   sanitize,
@@ -186,10 +187,40 @@ describe('sanitize', () => {
 });
 
 describe('helpers', () => {
+  it('keeps slanted and struck words written the old way, and the id of a stored file', () => {
+    expect(sanitize('<p><i>a</i> <strike>b</strike></p>')).toBe('<p><em>a</em> <s>b</s></p>');
+    const figure = (id: string) =>
+      sanitize(
+        `<figure data-kind="mediaImage" data-mediaid="${id}"><img src="/a.png" alt=""></figure>`,
+      );
+    expect(figure('file-42')).toContain('data-mediaid="file-42"');
+    expect(figure('')).not.toContain('data-mediaid');
+    expect(figure('x'.repeat(300))).not.toContain('data-mediaid');
+  });
+
+  it('keeps that a picture only decorates, and no other value of it', () => {
+    const figure = (value: string) =>
+      sanitize(
+        `<figure data-kind="mediaImage" data-decorative="${value}"><img src="/a.png" alt=""></figure>`,
+      );
+    expect(figure('true')).toContain('data-decorative="true"');
+    expect(figure('x')).not.toContain('data-decorative');
+  });
+
   it('gives plain text and a reading time', () => {
     expect(htmlToText('<p>Tom &amp; Jerry</p><p>say  <b>hi</b></p>')).toBe('Tom & Jerry say hi');
     expect(readingMinutes('')).toBe(1);
     expect(readingMinutes(Array(660).fill('word').join(' '))).toBe(3);
+    // As the editor counts: a page begun is a page to read.
+    expect(readingMinutes(Array(230).fill('word').join(' '))).toBe(2);
+    expect(htmlToText('<details><summary>More</summary><p>text</p></details>')).toBe('More text');
+  });
+
+  it('finds a picture whose address holds an ampersand', () => {
+    const html = sanitize('<p>x</p><img src="/a.png?w=1&amp;h=2" width="600" height="400">');
+    expect(resizeMedia(html, '/a.png?w=1&h=2', { width: 800, height: 800 })).toContain(
+      'height="600"',
+    );
   });
 
   it('follows the new shape of a replaced picture and keeps its width', () => {
@@ -283,5 +314,69 @@ describe('long documents', () => {
     const { html, headings } = withHeadingIds('<h2>One</h2><h2 id="one">Other</h2>');
     expect(headings.map((heading) => heading.id)).toEqual(['one-2', 'one']);
     expect(html).toBe('<h2 id="one-2">One</h2><h2 id="one">Other</h2>');
+  });
+});
+
+describe('odd input', () => {
+  const quickly = (run: () => void) => {
+    const start = performance.now();
+    run();
+    expect(performance.now() - start).toBeLessThan(1000);
+  };
+
+  it('is not slowed down by the spaces of a font name', () => {
+    const html = `<p><span style="font-family: a${' '.repeat(100_000)}b">x</span></p>`;
+    quickly(() => sanitize(html));
+  });
+
+  it('is not slowed down by headings with the same words, or without an end', () => {
+    quickly(() => {
+      const { headings } = withHeadingIds('<h2>a</h2>'.repeat(20_000));
+      expect(headings.at(-1)?.id).toBe('a-20000');
+    });
+    quickly(() => withHeadingIds('<h2 '.repeat(20_000)));
+    quickly(() => withHeadingIds('<h2>a'.repeat(50_000)));
+  });
+
+  it('numbers equal headings as the editor does, around ids that are taken', () => {
+    const words = ['a', 'a', 'a-2', 'a', '', 'section', '', 'b', 'a'];
+    const taken = new Set(['a-3']);
+    const expected = words.map((word) => uniqueId(word, taken));
+    const html = words.map((word) => `<h2>${word || '!'}</h2>`).join('');
+    const { headings } = withHeadingIds(html, { reserved: ['a-3'] });
+    expect(headings.map(({ id }) => id)).toEqual(expected);
+  });
+
+  it('reads the headings after one without an end', () => {
+    expect(withHeadingIds('<h3>open<h2>a</h2>').headings.map(({ id }) => id)).toEqual(['a']);
+  });
+});
+
+describe('publishable', () => {
+  const by = 'data-change="c1" data-author="Ana" data-date="2026-01-01"';
+
+  it('takes out removed words, names and comments, and keeps everything else', () => {
+    const html = sanitize(
+      `<p>Our <del ${by}>secret <strong>old</strong> </del><ins ${by}>new <em>plan</em></ins> ` +
+        `<span class="comment" data-comment="c-9">stays</span> ` +
+        `<span class="format-change" ${by} data-before="[]"><strong>bold</strong></span>.</p>`,
+    );
+    expect(html).toContain('Ana');
+    expect(publishable(html)).toBe('<p>Our new <em>plan</em> stays <strong>bold</strong>.</p>');
+  });
+
+  it('leaves a text without them exactly as it is', () => {
+    const html = sanitize(
+      '<p>a <del>b</del> &lt;del data-change="x"&gt; <span style="color:#ff0000">c</span></p><ul><li><p>d</p></li></ul>',
+    );
+    expect(publishable(html)).toBe(html);
+  });
+
+  it('copes with changes inside each other', () => {
+    expect(
+      publishable(
+        `<p><ins ${by}>a<del ${by}>b<span class="mention" data-type="mention">@c</span></del>d</ins></p>`,
+      ),
+    ).toBe('<p>ad</p>');
   });
 });

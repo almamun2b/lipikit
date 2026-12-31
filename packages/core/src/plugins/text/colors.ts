@@ -4,6 +4,9 @@ import { Color } from '@tiptap/extension-text-style';
 
 import { colorOf, isCustomColor, textOn, type ContentConfig } from '../../content';
 
+/** Where the colour picker starts when no colour is set. */
+export const STARTING_COLOR = { ink: '#d9363e', mark: '#ffe08a' } as const;
+
 export const textColor = (content: ContentConfig) =>
   Color.extend({
     addGlobalAttributes() {

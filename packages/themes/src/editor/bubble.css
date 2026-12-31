@@ -1,0 +1,46 @@
+@layer lipikit.components {
+  .lipikit-bubble-menu {
+    /* Without it the z-index is ignored and the handles of a picture lie over the menu. */
+    position: relative;
+    z-index: var(--lipikit-z-popover);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    width: max-content;
+    max-width: var(--lipikit-menu-room, calc(100vw - 16px));
+    overflow: auto;
+    padding: 4px;
+  }
+  .lipikit-bubble-link {
+    padding-inline-start: var(--lipikit-space-3);
+  }
+  .lipikit-link-address {
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    unicode-bidi: plaintext;
+  }
+  .lipikit-bubble-table {
+    flex-wrap: wrap;
+    max-width: min(24rem, var(--lipikit-menu-room, calc(100vw - 16px)));
+  }
+  /* On a phone the table tools are one row to swipe, so they don't cover the table. */
+  @media (pointer: coarse) {
+    .lipikit-bubble-table {
+      flex-wrap: nowrap;
+    }
+    .lipikit-bubble-table > * {
+      flex: none;
+    }
+  }
+  .lipikit-bubble-media {
+    display: block;
+    width: min(20rem, var(--lipikit-menu-room, calc(100vw - 16px)));
+    padding: var(--lipikit-space-2);
+  }
+  .lipikit-media-panel {
+    display: grid;
+    gap: var(--lipikit-space-2);
+  }
+}

@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 
-import { bar, begin, expectNoSeriousA11yIssues, stored, test, text } from './helpers';
+import { bar, begin, expectNoSeriousA11yIssues, row, stored, test, text } from './helpers';
 
 const insert = async (page: Page, name: string) => {
   await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
-  await page.getByRole('menuitem', { name, exact: true }).click();
+  await row(page, name).click();
 };
 
 test('a formula is written, drawn, refused when wrong and changed by a click', async ({ page }) => {

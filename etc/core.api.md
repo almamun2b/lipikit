@@ -13,11 +13,14 @@ import { EditorView } from '@tiptap/pm/view';
 import { Extension } from '@tiptap/core';
 import { Extensions } from '@tiptap/core';
 import { LanguageFn } from 'highlight.js';
-import { Node as Node_2 } from '@tiptap/pm/model';
-import { Node as Node_3 } from '@tiptap/core';
+import { Mark } from '@tiptap/core';
+import { mergeAttributes } from '@tiptap/core';
+import { Node as Node_2 } from '@tiptap/core';
+import { Node as Node_3 } from '@tiptap/pm/model';
 import { Options } from 'lowlight';
 import { Range as Range_2 } from '@tiptap/core';
 import { Root } from 'hast';
+import { Selection as Selection_2 } from '@tiptap/pm/state';
 import { Transaction } from '@tiptap/pm/state';
 
 // @public (undocumented)
@@ -410,6 +413,9 @@ export const dailymotion: EmbedProvider;
 export const DATE_FORMATS: readonly Intl.DateTimeFormatOptions[];
 
 // @public
+export function dateFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat;
+
+// @public
 export const dateTime: (input?: DateTimeOptions) => LipikitPlugin;
 
 // @public (undocumented)
@@ -461,8 +467,7 @@ export interface Draft {
     at: number;
     // (undocumented)
     html: string;
-    // (undocumented)
-    json: RichDoc;
+    json?: RichDoc;
 }
 
 // @public (undocumented)
@@ -471,8 +476,7 @@ export interface DraftStore {
     clear: () => void;
     // (undocumented)
     read: () => Draft | null;
-    // (undocumented)
-    write: (draft: Omit<Draft, 'at'>) => void;
+    write: (draft: Omit<Draft, 'at'>) => boolean;
 }
 
 // @public
@@ -602,6 +606,7 @@ export const en: {
     readonly 'status.saving': "Saving…";
     readonly 'status.saved': "Saved";
     readonly 'status.saveFailed': "Not saved";
+    readonly 'status.retry': "Try again";
     readonly 'draft.found': "There is an unsaved draft from {time}.";
     readonly 'draft.restore': "Restore";
     readonly 'draft.discard': "Discard";
@@ -609,6 +614,10 @@ export const en: {
     readonly 'node.row': "Row";
     readonly 'node.cell': "Cell";
     readonly 'node.headerCell': "Header cell";
+    readonly 'node.detailsSummary': "Section title";
+    readonly 'node.detailsContent': "Section text";
+    readonly 'node.footnotes': "Footnotes";
+    readonly 'node.mention': "Mention";
     readonly 'mention.list': "Mentions";
     readonly 'mention.noMatch': "No one found";
     readonly 'tool.date': "Date and time";
@@ -782,6 +791,7 @@ export const en: {
     readonly 'media.library': "Library";
     readonly 'media.alt': "Alt text (description)";
     readonly 'media.altPlaceholder': "Say what the image shows";
+    readonly 'media.decorative': "Decoration only";
     readonly 'media.title': "Title";
     readonly 'media.videoTitle': "Video title for screen readers";
     readonly 'media.audioTitle': "Audio title for screen readers";
@@ -898,7 +908,7 @@ export const en: {
     readonly 'check.goTo': "Go to";
     readonly 'check.goToNamed': "Go to: {title}";
     readonly 'a11y.alt.title': "Picture without alt text (description)";
-    readonly 'a11y.alt.help': "Select the picture and write its alt text: what it shows.";
+    readonly 'a11y.alt.help': "Select the picture and write its alt text: what it shows. Tick “Decoration only” when readers miss nothing without it.";
     readonly 'a11y.videoTitle.title': "Video without a title";
     readonly 'a11y.videoTitle.help': "Select the player and give it a title.";
     readonly 'a11y.audioTitle.title': "Audio without a title";
@@ -921,8 +931,25 @@ export const en: {
     readonly 'color.eyedropper': "Pick a colour from the screen";
     readonly 'color.format': "Colour format";
     readonly 'color.value': "Colour value";
+    readonly 'color.invalid': "This is not a colour. Write it like {example}.";
     readonly 'symbols.recent': "Recent";
     readonly 'symbols.kinds': "Kinds";
+    readonly 'symbols.smileys': "Smileys";
+    readonly 'symbols.people': "People";
+    readonly 'symbols.nature': "Animals and nature";
+    readonly 'symbols.food': "Food and drink";
+    readonly 'symbols.travel': "Travel and places";
+    readonly 'symbols.activities': "Activities";
+    readonly 'symbols.objects': "Objects";
+    readonly 'symbols.symbols': "Symbols";
+    readonly 'symbols.flags': "Flags";
+    readonly 'symbols.punctuation': "Punctuation";
+    readonly 'symbols.currency': "Currency";
+    readonly 'symbols.maths': "Maths";
+    readonly 'symbols.arrows': "Arrows";
+    readonly 'symbols.greek': "Greek";
+    readonly 'symbols.latin': "Latin";
+    readonly 'symbols.spaces': "Spaces";
     readonly 'symbols.failed': "The list could not be loaded. Check your connection and open it again.";
     readonly 'symbols.hint': "Press one to choose it.";
     readonly 'symbols.search.characters': "Search characters";
@@ -933,6 +960,8 @@ export const en: {
     readonly 'symbols.none': "Nothing found";
     readonly 'symbols.loading': "Loading…";
 };
+
+export { Extension }
 
 export { Extensions }
 
@@ -954,13 +983,13 @@ export interface FileType {
 export function find(editor: Editor, query: FindQuery): void;
 
 // @public
-export const findByBlock: (match: (node: Node_2) => boolean) => (doc: Node_2) => {
-    node: Node_2;
+export const findByBlock: (match: (node: Node_3) => boolean) => (doc: Node_3) => {
+    node: Node_3;
     pos: number;
 }[];
 
 // @public
-export function findMatches(doc: Node_2, query: FindQuery): Match[];
+export function findMatches(doc: Node_3, query: FindQuery): Match[];
 
 // @public (undocumented)
 export interface FindQuery {
@@ -1137,11 +1166,14 @@ export interface Kit {
     t: Translate;
     // (undocumented)
     toolbar: ToolbarLayout;
-    toolForKey: (event: KeyPress) => Tool | undefined;
+    toolForKey: (event: KeyPress, editable?: boolean) => Tool | undefined;
     // (undocumented)
     tools: ReadonlyMap<string, Tool>;
     toolState: (id: string, editor: Editor) => ToolState | null;
 }
+
+// @public (undocumented)
+export const labelKey: (type: string) => string;
 
 // @public
 export const lastInk: (input: ToolContext) => string;
@@ -1283,6 +1315,8 @@ export const lowlight: {
     registered: (aliasOrName: string) => boolean;
 };
 
+export { Mark }
+
 // @public (undocumented)
 export const MARK_TYPES: readonly ["bold", "italic", "underline", "strike", "code", "subscript", "superscript", "textStyle", "highlight", "link", "comment", "insertion", "deletion", "formatChange"];
 
@@ -1381,7 +1415,7 @@ export interface MediaStorage {
 export function mediaTarget(content: ContentConfig, type: string, address: string): Target;
 
 // @public
-export const Mention: Node_3<any, any>;
+export const Mention: Node_2<any, any>;
 
 // @public
 export interface MentionItem {
@@ -1417,6 +1451,8 @@ export interface MenuSpec {
     label: string;
 }
 
+export { mergeAttributes }
+
 // @public
 export function mergeDeep<T>(base: T, over: unknown): T;
 
@@ -1445,6 +1481,8 @@ export interface NewMedia extends MediaItem {
 
 // @public (undocumented)
 export const NO_EDIT: ImageEdit;
+
+export { Node_2 as Node }
 
 // @public
 export const NODE_TYPES: readonly ["doc", "paragraph", "lede", "heading", "text", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "callout", "codeBlock", "horizontalRule", "hardBreak", "table", "tableRow", "tableHeader", "tableCell", "mediaImage", "mediaVideo", "videoEmbed", "audioFile", "details", "detailsSummary", "detailsContent", "anchor", "toc", "footnote", "footnotes", "mention", "inlineMath", "blockMath", "pageBreak"];
@@ -1482,15 +1520,15 @@ export interface OwnToolOption {
 }
 
 // @public
-export function parseAudioUrl(input: string): UrlResult<{
+export function parseAudioUrl(input: string, content?: ContentConfig): UrlResult<{
     src: string;
 }>;
 
 // @public
 export function parseColor(text: string): string | null;
 
-// @public (undocumented)
-export function parseImageUrl(input: string): UrlResult<{
+// @public
+export function parseImageUrl(input: string, content?: ContentConfig): UrlResult<{
     src: string;
 }>;
 
@@ -1652,10 +1690,16 @@ export type Section = (typeof SECTIONS)[number];
 export const SECTIONS: readonly ["insert", "text", "paragraph", "tools"];
 
 // @public (undocumented)
-export const selectedMedia: (editor: Editor) => Node_2 | null;
+export const selectedMedia: (editor: Editor) => Node_3 | null;
 
 // @public
-export function selectedNode(editor: Editor, type: 'anchor' | 'footnote'): Node_2 | null;
+export function selectedNode(editor: Editor, type: 'anchor' | 'footnote'): Node_3 | null;
+
+// @public
+export const selectedRanges: (input: Selection_2) => {
+    from: number;
+    to: number;
+}[];
 
 // @public
 export function setAlign(editor: Editor, side: TextSide): boolean;
@@ -1707,6 +1751,12 @@ export const soundcloud: EmbedProvider;
 
 // @public (undocumented)
 export const spotify: EmbedProvider;
+
+// @public
+export const STARTING_COLOR: {
+    readonly ink: "#d9363e";
+    readonly mark: "#ffe08a";
+};
 
 // @public
 export interface StatusEntry {
@@ -1766,7 +1816,6 @@ export const swatchesOf: (content: ContentConfig, use: ColorUse) => readonly Col
 export interface SymbolGroup {
     // (undocumented)
     items: SymbolItem[];
-    // (undocumented)
     name: string;
 }
 
@@ -2058,6 +2107,7 @@ export type UrlError = 'url.empty' | 'url.tooLong' | 'url.invalid' | 'url.https'
 export interface UrlMediaValues {
     // (undocumented)
     caption: string;
+    decorative?: boolean;
     text: string;
     // (undocumented)
     url: string;

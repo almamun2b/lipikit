@@ -1,9 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import type { Editor } from '@tiptap/core';
 
-export const test = base.extend({
-  page: async ({ page }, run) => {
+export const test = base.extend<{ alsoExpected: RegExp | null }>({
+  /** Console errors one file expects, set with `test.use`. */
+  alsoExpected: [null, { option: true }],
+  page: async ({ page, alsoExpected }, run) => {
     const problems: string[] = [];
     page.on('pageerror', (error) => {
       // Thrown by WebKit's own media controls; nothing of ours uses Temporal.
@@ -13,7 +15,8 @@ export const test = base.extend({
       // Some tests ask for a file that isn't there, on purpose. And the trace recorder tries to
       // run its script in the print frame, which is sandboxed to run none.
       const expected = /^(?:Failed to load resource|Blocked script execution in 'about:srcdoc')/;
-      if (message.type() === 'error' && !expected.test(message.text()))
+      const said = message.text();
+      if (message.type() === 'error' && !expected.test(said) && !alsoExpected?.test(said))
         problems.push(message.text());
     });
     await run(page);
@@ -57,6 +60,13 @@ export async function settled(page: Page) {
     .toBe(true);
 }
 
+/** A row of an open menu, whether it does something, is on or off, or is one of several. */
+export const row = (page: Page | Locator, name: string | RegExp) =>
+  page
+    .getByRole('menuitem', { name, exact: true })
+    .or(page.getByRole('menuitemcheckbox', { name, exact: true }))
+    .or(page.getByRole('menuitemradio', { name, exact: true }));
+
 export async function press(page: Page, name: string, option?: { list: string; name: string }) {
   const button = bar(page).getByRole('button', { name: option?.list ?? name, exact: true });
   if (await button.count()) {
@@ -64,14 +74,10 @@ export async function press(page: Page, name: string, option?: { list: string; n
     if (!option) return;
   } else {
     await bar(page).getByRole('button', { name: 'Insert and more tools' }).click();
-    await page.getByRole('menuitem', { name, exact: true }).click();
+    await row(page, name).click();
     if (!option) return;
   }
-  await page
-    .getByRole('menuitem', { name: option.name, exact: true })
-    .filter({ visible: true })
-    .first()
-    .click();
+  await row(page, option.name).filter({ visible: true }).first().click();
   await expect(text(page)).toBeFocused();
 }
 

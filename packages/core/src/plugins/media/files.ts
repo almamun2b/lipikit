@@ -7,6 +7,7 @@ import {
   acceptFor,
   checkFile,
   mediaKindOf,
+  toEmbedSrc,
   type ContentConfig,
   type MediaKind,
 } from '../../content';
@@ -77,7 +78,7 @@ export function insertFiles(
     if (!type) return [];
     const id = newId();
     const words = file.name.replace(/\.[^.]+$/, '');
-    return [type.create({ pending: id, src: files.add(id, file), alt: words, title: words })];
+    return [type.create({ pending: id, src: files.add(id, file), title: words })];
   });
   if (!nodes.length) return false;
   insertBlocks(view, nodes, pos, follow);
@@ -175,12 +176,13 @@ const TRACKING = 3; // px: an image this small is a tracking pixel, not content
  * written into the text (`data:`) is a file right away, any other remembers where it is
  * (`source`) and is then fetched. Scripts, styles and metadata are dropped.
  */
-export function cleanPastedHtml(html: string, { files, t, stores }: FileContext) {
+export function cleanPastedHtml(html: string, { content, files, t, stores }: FileContext) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc
     .querySelectorAll('script, style, meta, link, noscript, iframe, object, embed')
     .forEach((el) => {
-      el.remove();
+      // The players this editor writes itself come back when they are cut and pasted.
+      if (!el.matches('iframe') || !toEmbedSrc(content, el.getAttribute('src') ?? '')) el.remove();
     });
   for (const img of doc.querySelectorAll('img')) {
     if (img.closest('figure[data-kind]')) continue;

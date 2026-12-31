@@ -3,7 +3,7 @@ import { NodeSelection } from '@tiptap/pm/state';
 
 import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
-import { Field } from '../ui/field';
+import { Check, Field } from '../ui/field';
 
 import { MediaSizeFields } from './MediaSizeFields';
 import { MediaSource } from './MediaSource';
@@ -35,6 +35,15 @@ export function MediaPanel() {
       }}
     />
   );
+  const decorative = node.attrs.decorative === true;
+  const setDecorative = (next: boolean) => {
+    editor.commands.command(({ tr }) => {
+      tr.setNodeAttribute(pos, 'decorative', next);
+      if (next) tr.setNodeAttribute(pos, 'alt', '');
+      tr.setSelection(NodeSelection.create(tr.doc, pos));
+      return true;
+    });
+  };
   return (
     <div className={cx('lipikit-media-panel')}>
       {attr('failed') ? (
@@ -68,7 +77,22 @@ export function MediaPanel() {
           {t('image.edit')}
         </Button>
       ) : null}
-      {type === 'mediaImage' ? words('alt', t('media.alt'), t('media.altPlaceholder')) : null}
+      {type === 'mediaImage' ? (
+        <Field
+          label={t('media.alt')}
+          beside={
+            <Check checked={decorative} onChange={setDecorative}>
+              {t('media.decorative')}
+            </Check>
+          }
+          disabled={decorative}
+          placeholder={decorative ? '' : t('media.altPlaceholder')}
+          value={attr('alt')}
+          onChange={(event) => {
+            set('alt', event.target.value);
+          }}
+        />
+      ) : null}
       {type === 'videoEmbed' || audio
         ? words(
             'title',

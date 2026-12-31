@@ -131,33 +131,39 @@ function Panel() {
         />
       </div>
       <div className={cx('lipikit-find-row')}>
-        <Field
-          label={t('find.replaceWith')}
-          hideLabel
-          placeholder={t('find.replaceWith')}
-          value={replacement}
-          onChange={(event) => {
-            setReplacement(event.target.value);
-          }}
-        />
-        <Button
-          variant="outline"
-          disabled={!total}
-          onClick={() => {
-            replace(false);
-          }}
-        >
-          {t('find.replace')}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={!total}
-          onClick={() => {
-            replace(true);
-          }}
-        >
-          {t('find.all')}
-        </Button>
+        {editor.isEditable ? (
+          <>
+            <Field
+              label={t('find.replaceWith')}
+              hideLabel
+              placeholder={t('find.replaceWith')}
+              value={replacement}
+              onChange={(event) => {
+                setReplacement(event.target.value);
+              }}
+            />
+            <Button
+              variant="outline"
+              disabled={!total}
+              onClick={() => {
+                replace(false);
+              }}
+            >
+              {t('find.replace')}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={!total}
+              onClick={() => {
+                replace(true);
+              }}
+            >
+              {t('find.all')}
+            </Button>
+          </>
+        ) : (
+          <span className={cx('lipikit-spacer')} />
+        )}
         <Button icon="close" label={t('find.close')} onClick={close} />
       </div>
     </div>

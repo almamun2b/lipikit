@@ -1,3 +1,4 @@
+import { storedHTML } from '@lipikit/core';
 import { useEffect, useState } from 'react';
 
 import { useLipikit } from '../editor/context';
@@ -19,7 +20,7 @@ export function PreviewDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     if (!render) return;
     let gone = false;
-    render(editor.getHTML()).then(
+    render(storedHTML(kit.content, editor)).then(
       (html) => {
         if (!gone) setResult({ ok: true, html });
       },
@@ -31,7 +32,7 @@ export function PreviewDialog({ onClose }: { onClose: () => void }) {
     return () => {
       gone = true;
     };
-  }, [editor, render, tries, t]);
+  }, [editor, kit, render, tries, t]);
 
   return (
     <Dialog

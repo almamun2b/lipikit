@@ -14,7 +14,7 @@ import { useState } from 'react';
 import '@lipikit/themes/styles.css';
 import 'katex/dist/katex.min.css';
 
-import { MediaLibrary } from '../../../playground/src/media-library';
+import { MediaLibrary } from '@lipikit/example-shared/media-library';
 import { SAMPLE } from '../components/sample';
 
 const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;

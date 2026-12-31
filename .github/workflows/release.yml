@@ -14,10 +14,25 @@ concurrency:
 permissions: {}
 
 jobs:
+  # Off until the npm side is set up: set the repository variable RELEASE_ENABLED to "true".
+  checks:
+    if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/lipikit'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  browsers:
+    if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/lipikit'
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      contents: read
+
   release:
-    # Off until the npm side is set up: set the repository variable RELEASE_ENABLED to "true".
+    # Nothing is published unless every check of a pull request passes on this very commit.
+    needs: [checks, browsers]
     if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/lipikit'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
       pull-requests: write
@@ -32,7 +47,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck && pnpm test && pnpm build && pnpm check:packages
+      - run: pnpm build
       - uses: changesets/action@v2
         with:
           version-script: pnpm release:version

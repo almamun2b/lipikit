@@ -1,3 +1,5 @@
+import { dateFormat } from '@lipikit/core';
+
 import { Button } from '../ui/button';
 
 import { useLipikit } from './context';
@@ -7,7 +9,7 @@ export function LipikitDraftBanner() {
   const { autosave, kit, t, part, cx } = useLipikit();
   const { draft, restore, discard } = autosave;
   if (!draft) return null;
-  const time = new Intl.DateTimeFormat(kit.locale, {
+  const time = dateFormat(kit.locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(draft.at);

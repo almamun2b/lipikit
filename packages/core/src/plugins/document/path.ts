@@ -5,7 +5,7 @@ import { NodeSelection } from '@tiptap/pm/state';
 export interface PathStep {
   /** The node type, such as `bulletList`. */
   type: string;
-  /** A message key, or the node type when there is none. */
+  /** A message key. A plugin names its own nodes with `node.<type>`; without it, show `type`. */
   label: string;
   /** Where the node starts: `editor.commands.setNodeSelection(pos)` selects it. */
   pos: number;
@@ -31,12 +31,18 @@ const LABELS: Readonly<Record<string, string>> = {
   mediaVideo: 'media.video',
   videoEmbed: 'media.video',
   audioFile: 'media.audio',
+  details: 'block.details',
+  toc: 'block.toc',
+  footnote: 'tool.footnote',
+  anchor: 'tool.anchor',
 };
+
+export const labelKey = (type: string) => LABELS[type] ?? `node.${type}`;
 
 const labelOf = (node: Node) =>
   node.type.name === 'heading'
     ? `block.heading${node.attrs.level as number}`
-    : (LABELS[node.type.name] ?? node.type.name);
+    : labelKey(node.type.name);
 
 /** The blocks around the cursor, from the outermost in. */
 export function elementPath(editor: Editor): PathStep[] {

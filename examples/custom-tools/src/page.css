@@ -1,0 +1,39 @@
+body {
+  max-width: 48rem;
+  margin: 2rem auto;
+  padding-inline: 1rem;
+  font-family: system-ui, sans-serif;
+}
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+nav a[aria-current] {
+  font-weight: 600;
+}
+pre {
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.stickers {
+  display: flex;
+}
+.goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+  font-size: 0.8125rem;
+}
+kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+.too-long {
+  color: var(--lipikit-color-danger);
+}

@@ -1,8 +1,18 @@
 [
   {
-    "name": "core with everything it needs",
+    "name": "core, the first download with everything it needs",
     "path": "packages/core/dist/index.js",
-    "limit": "220 kB"
+    "entry": ["index"],
+    "limit": "185 kB"
+  },
+  {
+    "name": "core, what it fetches when it is first used",
+    "path": [
+      "packages/core/dist/characters-*.js",
+      "packages/core/dist/emoji-*.js",
+      "packages/core/dist/grammars-*.js"
+    ],
+    "limit": "50 kB"
   },
   {
     "name": "core/content, what the server takes",

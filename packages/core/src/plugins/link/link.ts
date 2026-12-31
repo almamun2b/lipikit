@@ -10,7 +10,7 @@ export interface LinkValues {
 export interface LinkAt extends LinkValues {
   from: number;
   to: number;
-  /** The selection holds more than one line or a picture, so its words are left as they are. */
+  /** The selection holds more than words, such as two lines, a picture or a mention, so its words are left as they are. */
   fixedText: boolean;
 }
 
@@ -32,8 +32,11 @@ export function linkAtCursor(editor: Editor): LinkAt {
       : undefined;
   const from = Math.min(range?.from ?? selection.from, selection.from);
   const to = Math.max(range?.to ?? selection.to, selection.to);
-  const plain =
-    doc.resolve(from).sameParent(doc.resolve(to)) && doc.resolve(from).parent.isTextblock;
+  let plain = doc.resolve(from).sameParent(doc.resolve(to)) && doc.resolve(from).parent.isTextblock;
+  if (plain)
+    doc.nodesBetween(from, to, (node) => {
+      if (node.isInline && !node.isText) plain = false;
+    });
   const word = (value: unknown) => (typeof value === 'string' ? value : '');
   return {
     href: word(attrs.href),

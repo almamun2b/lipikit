@@ -8,21 +8,35 @@ export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hideLabel?: boolean;
   hint?: string | undefined;
   error?: string | undefined;
+  /** Stands at the other end of the label's line. */
+  beside?: ReactNode;
   /** Short text before the value, such as "W". */
   before?: ReactNode;
   ref?: Ref<HTMLInputElement>;
 }
 
 /** A labelled text field with its hint and error joined to it for screen readers. */
-export function Field({ label, hideLabel, hint, error, before, className, ...props }: FieldProps) {
+export function Field({
+  label,
+  hideLabel,
+  hint,
+  error,
+  before,
+  beside,
+  className,
+  ...props
+}: FieldProps) {
   const { cx } = useLipikit();
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
   return (
     <div className={cx('lipikit-field', className)}>
-      <label htmlFor={id} className={hideLabel ? 'lipikit-sr-only' : cx('lipikit-label')}>
-        {label}
-      </label>
+      <div className={beside ? cx('lipikit-row', 'lipikit-row-between') : undefined}>
+        <label htmlFor={id} className={hideLabel ? 'lipikit-sr-only' : cx('lipikit-label')}>
+          {label}
+        </label>
+        {beside}
+      </div>
       <span className={cx('lipikit-input-box')}>
         {before ? (
           <span aria-hidden="true" className={cx('lipikit-input-before')}>
@@ -50,5 +64,30 @@ export function Field({ label, hideLabel, hint, error, before, className, ...pro
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** A box to tick with its words beside it. */
+export function Check({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+}) {
+  const { cx } = useLipikit();
+  return (
+    <label className={cx('lipikit-choice')}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => {
+          onChange(event.target.checked);
+        }}
+      />
+      {children}
+    </label>
   );
 }

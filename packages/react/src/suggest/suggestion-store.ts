@@ -7,8 +7,8 @@ export interface SuggestionState {
 }
 
 /**
- * The lists that open while typing live outside React (core opens it while typing); this hands its state to the
- * component that draws it.
+ * The lists that open while typing live outside React, since core opens them; this hands their state
+ * to the component that draws them.
  */
 export function createSuggestionStore() {
   let state: SuggestionState | null = null;
@@ -53,7 +53,7 @@ export function createSuggestionStore() {
           set({ ...state, active: (state.active + step + items.length) % items.length });
           return true;
         }
-        if (event.key !== 'Enter') return false;
+        if (event.key !== 'Enter' && (event.key !== 'Tab' || event.shiftKey)) return false;
         const item = items[state.active];
         if (item) command(item);
         return true;

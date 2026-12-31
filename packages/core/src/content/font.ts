@@ -15,11 +15,7 @@ export function deviceFont(content: ContentConfig, name: string): TextFont | nul
 
 /** Browsers rewrite quotes and spacing when they read a style back, so both are ignored. */
 const bare = (stack: string) =>
-  stack
-    .replaceAll(/["']/g, '')
-    .replace(/\s*,\s*/g, ', ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  stack.replaceAll(/["']/g, '').trim().replace(/\s+/g, ' ').replace(/ ?, ?/g, ', ');
 
 /**
  * The font of a `font-family` value; null unless the content rules allow exactly that. The

@@ -103,11 +103,14 @@ export function validateDocument(
   const object = (x: unknown): x is Record<string, unknown> =>
     typeof x === 'object' && x !== null && !Array.isArray(x);
 
+  /** What is no text becomes text that no rule allows. */
+  const words = (x: unknown) => (typeof (x ?? '') === 'string' ? ((x ?? '') as string) : '\0');
+
   const mark = (value: unknown, path: string) => {
     if (!object(value) || typeof value.type !== 'string' || !allowedMarks.has(value.type))
       return problems.push(`${path}: unknown mark`);
     const attrs = object(value.attrs) ? value.attrs : {};
-    if (value.type === 'link' && !isSafeHref(content, String(attrs.href ?? '')))
+    if (value.type === 'link' && !isSafeHref(content, words(attrs.href)))
       problems.push(`${path}: unsafe link`);
     if (value.type === 'highlight' && attrs.color && !colorOf(content, 'mark', attrs.color))
       problems.push(`${path}: colour not allowed`);
@@ -128,7 +131,7 @@ export function validateDocument(
       return problems.push(`${path}: unknown node`);
     if (value.text !== undefined && typeof value.text !== 'string')
       problems.push(`${path}: text is not a string`);
-    const src = object(value.attrs) ? String(value.attrs.src ?? '') : '';
+    const src = object(value.attrs) ? words(value.attrs.src) : '';
     if (value.type === 'videoEmbed' ? !isEmbedSrc(content, src) : src && !isMediaSrc(content, src))
       problems.push(`${path}: address not allowed`);
     if (Array.isArray(value.marks)) value.marks.forEach((m, i) => mark(m, `${path}.marks[${i}]`));
@@ -138,8 +141,13 @@ export function validateDocument(
   };
 
   if (!object(value) || value.type !== 'doc') return ['doc: not a document'];
-  if (new TextEncoder().encode(JSON.stringify(value)).length > content.limits.documentBytes)
+  try {
+    if (new TextEncoder().encode(JSON.stringify(value)).length > content.limits.documentBytes)
+      return ['doc: too large'];
+  } catch {
+    // It can't be written: it is nested thousands deep.
     return ['doc: too large'];
+  }
   node(value, 'doc', 0);
   return problems;
 }

@@ -27,7 +27,7 @@ function ElementPath() {
             className={cx('lipikit-status-step')}
             onClick={() => editor.chain().focus().setNodeSelection(step.pos).run()}
           >
-            {t(step.label)}
+            {t(step.label) === step.label ? step.type : t(step.label)}
           </button>
         </Fragment>
       ))}
@@ -114,6 +114,15 @@ export function LipikitStatusBar({ items = {} }: { items?: StatusItems }) {
           data-state={autosave.state}
         >
           {t(autosave.state === 'failed' ? 'status.saveFailed' : `status.${autosave.state}`)}
+          {autosave.state === 'failed' ? (
+            <button
+              type="button"
+              className={cx('lipikit-status-step', 'lipikit-status-retry')}
+              onClick={autosave.retry}
+            >
+              {t('status.retry')}
+            </button>
+          ) : null}
         </span>,
       );
   }

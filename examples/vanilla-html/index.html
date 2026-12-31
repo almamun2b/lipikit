@@ -5,22 +5,84 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>Lipikit in plain HTML</title>
-    <!-- From a CDN: https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/… -->
+    <!-- From a CDN: https://cdn.jsdelivr.net/npm/@lipikit/element@<version>/dist/cdn/… -->
     <link rel="stylesheet" href="../../packages/element/dist/cdn/lipikit-editor.css" />
-    <script type="module" src="../../packages/element/dist/cdn/lipikit-editor.js"></script>
   </head>
   <body>
     <main>
       <h1>Lipikit in plain HTML</h1>
       <form id="post">
-        <lipikit-editor name="body" label="Body" preset="blog" required>
+        <lipikit-editor name="body" label="Body" required>
           <template><p>Hello</p></template>
         </lipikit-editor>
         <button type="submit">Publish</button>
       </form>
       <pre id="sent"></pre>
     </main>
-    <script>
+
+    <dialog id="offices" aria-labelledby="offices-title">
+      <form method="dialog">
+        <h2 id="offices-title">Which office?</h2>
+        <button value="Dhaka">Dhaka</button>
+        <button value="Sylhet">Sylhet</button>
+        <button value="">Cancel</button>
+      </form>
+    </dialog>
+
+    <script type="module">
+      import {
+        definePlugin,
+        defineTool,
+        Mark,
+      } from '../../packages/element/dist/cdn/lipikit-editor.js';
+
+      const offices = document.getElementById('offices');
+
+      const mine = definePlugin({
+        name: 'mine',
+        // Something new the text may hold. Allow <kbd> on your server too.
+        extensions: () => [
+          Mark.create({
+            name: 'key',
+            parseHTML: () => [{ tag: 'kbd' }],
+            renderHTML: () => ['kbd', 0],
+          }),
+        ],
+        tools: [
+          defineTool({
+            id: 'key',
+            label: 'Keyboard key',
+            icon: 'key',
+            isActive: ({ editor }) => editor.isActive('key'),
+            run: ({ editor }) => editor.chain().focus().toggleMark('key').run(),
+          }),
+          // A button that opens a <dialog> of this page.
+          defineTool({
+            id: 'office',
+            label: 'Office',
+            icon: 'office',
+            run: ({ editor }) => {
+              offices.returnValue = '';
+              offices.showModal();
+              offices.addEventListener(
+                'close',
+                () => {
+                  const text = offices.returnValue;
+                  if (text) editor.chain().focus().insertContent({ type: 'text', text }).run();
+                },
+                { once: true },
+              );
+            },
+          }),
+        ],
+      });
+
+      document.querySelector('lipikit-editor').options = {
+        plugins: [mine],
+        toolbar: 'bold italic | link key office',
+        icons: { key: '⌨️', office: '🏢' },
+      };
+
       document.getElementById('post').addEventListener('submit', (event) => {
         event.preventDefault();
         document.getElementById('sent').textContent = new FormData(event.target).get('body');

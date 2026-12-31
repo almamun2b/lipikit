@@ -4,6 +4,8 @@
  * both add a font and a size to every run of text.
  */
 
+import { inlineStyle } from '../../kernel/inline-style';
+
 const WORD = /class="?Mso|urn:schemas-microsoft-com|content="?Microsoft Word|mso-list:/i;
 const GOOGLE = /id="?docs-internal-guid-/i;
 
@@ -108,7 +110,7 @@ function lists(parent: Element) {
     }
     const item = doc.createElement('li');
     const text = doc.createElement(child.tagName === 'P' ? 'p' : child.tagName);
-    const align = (child as HTMLElement).style.textAlign;
+    const align = inlineStyle(child as HTMLElement).textAlign;
     if (align) text.style.textAlign = align;
     text.append(...child.childNodes);
     item.append(text);
@@ -164,8 +166,9 @@ export function cleanOfficeHtml(
       continue;
     }
     if (element.hasAttribute('style')) {
-      element.style.removeProperty('font-family');
-      element.style.removeProperty('font-size');
+      const style = inlineStyle(element);
+      style.removeProperty('font-family');
+      style.removeProperty('font-size');
       if (!element.getAttribute('style')) element.removeAttribute('style');
     }
     if (element.tagName === 'P' && element.classList.contains('MsoTitle')) {

@@ -1,0 +1,24 @@
+@layer lipikit.components {
+  .lipikit-shortcuts {
+    max-height: min(60vh, 32rem);
+    overflow: auto;
+  }
+  .lipikit-shortcuts table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--lipikit-text-sm);
+  }
+  .lipikit-shortcuts th,
+  .lipikit-shortcuts td {
+    padding: 6px var(--lipikit-space-2);
+    border-block-end: 1px solid var(--lipikit-color-border);
+    text-align: start;
+  }
+  .lipikit-shortcuts td:first-child {
+    width: 11rem;
+  }
+  .lipikit-shortcuts kbd {
+    font-family: var(--lipikit-font-mono);
+    font-size: var(--lipikit-text-xs);
+  }
+}

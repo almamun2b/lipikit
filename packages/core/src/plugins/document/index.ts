@@ -3,7 +3,7 @@ import { definePlugin } from '../../kernel/define';
 import type { Tool, UiFlag } from '../../kernel/types';
 import { isBusy } from '../media/element';
 
-import { FindReplace } from './find-replace';
+import { FindReplace } from './find/find-replace';
 
 const dialogTool = (id: string, icon: string, dialog: string, extra: Partial<Tool> = {}): Tool => ({
   id,
@@ -67,8 +67,8 @@ export const documentPlugin = definePlugin({
   ],
 });
 
-export * from './a11y';
-export * from './find-replace';
-export { formatHtml } from './format-html';
+export * from './check/a11y';
+export * from './find/find-replace';
+export { formatHtml } from './source/format-html';
 export * from './path';
 export * from './symbols';

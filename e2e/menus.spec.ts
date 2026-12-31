@@ -21,7 +21,10 @@ test('a tool is run from a menu', async ({ page }) => {
   await text(page).click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.getByRole('menubar').getByRole('menuitem', { name: 'Format' }).click();
-  await page.getByRole('menu', { name: 'Format' }).getByRole('menuitem', { name: /^Bold/ }).click();
+  await page
+    .getByRole('menu', { name: 'Format' })
+    .getByRole('menuitemcheckbox', { name: /^Bold/ })
+    .click();
   await stored(page, '<p><strong>abc</strong></p>');
 });
 

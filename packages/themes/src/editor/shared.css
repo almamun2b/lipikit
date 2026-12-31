@@ -1,0 +1,57 @@
+@layer lipikit.components {
+  .lipikit-toast {
+    position: fixed;
+    inset-inline: 0;
+    bottom: var(--lipikit-space-5);
+    z-index: var(--lipikit-z-toast);
+    width: fit-content;
+    max-width: calc(100vw - 2rem);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--lipikit-space-2);
+    padding: var(--lipikit-space-1) var(--lipikit-space-2);
+    padding-inline-start: var(--lipikit-space-4);
+  }
+  .lipikit-toast[data-kind='error'] {
+    border-color: var(--lipikit-color-danger);
+  }
+
+  @media (pointer: coarse) {
+    .lipikit-root {
+      --lipikit-button-size: 44px;
+    }
+    .lipikit-menu-item,
+    .lipikit-option {
+      min-height: 44px;
+    }
+    .lipikit-root .lipikit-content {
+      font-size: var(--lipikit-content-size, 1rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lipikit-root *,
+    .lipikit-root {
+      transition: none;
+      scroll-behavior: auto;
+    }
+  }
+  /* The system's own colours: states need outlines, not tints. */
+  @media (forced-colors: active) {
+    .lipikit-button[aria-pressed='true'],
+    .lipikit-button[data-active='true'],
+    .lipikit-menu-item[data-active],
+    .lipikit-option[data-highlighted],
+    .lipikit-table-cell[data-active] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    .lipikit-button-color {
+      forced-color-adjust: none;
+    }
+  }
+
+  :where([data-lipikit]) [hidden] {
+    display: none;
+  }
+}

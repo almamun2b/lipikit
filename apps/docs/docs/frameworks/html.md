@@ -31,18 +31,20 @@ first text.
 
 ## Attributes
 
-| Attribute                               |                                                    |
-| --------------------------------------- | -------------------------------------------------- |
-| `preset`, `toolbar`, `locale`           | what the editor offers; `toolbar="false"` hides it |
-| `theme`                                 | `light`, `dark` or `auto`                          |
-| `label`, `placeholder`, `dir`, `lang`   | the text field                                     |
-| `name`, `value`, `required`, `readonly` | as on a `<textarea>`                               |
-| `statusbar`                             | `"false"` hides it, or names its items             |
-| `bubble-menus`                          | `"false"` hides them                               |
-| `autosave`                              | a key: keeps a draft in the browser                |
-| `inline`                                | edits in place, without a frame                    |
-| `warn-on-leave`                         | asks before the page is left with unsaved changes  |
-| `unstyled`                              | no Lipikit classes                                 |
+| Attribute                               |                                                       |
+| --------------------------------------- | ----------------------------------------------------- |
+| `preset`, `toolbar`, `locale`           | what the editor offers; `toolbar="false"` hides it    |
+| `theme`                                 | `light`, `dark` or `auto`                             |
+| `label`, `placeholder`, `dir`, `lang`   | the text field                                        |
+| `name`, `value`, `required`, `readonly` | as on a `<textarea>`                                  |
+| `menubar`                               | shows the row of menus; `"false"` hides it            |
+| `contextmenu-tools`                     | the editor’s right-click menu; `"false"` turns it off |
+| `statusbar`                             | `"false"` hides it, or names its items                |
+| `bubble-menus`                          | `"false"` hides them                                  |
+| `autosave`                              | a key: keeps a draft in the browser                   |
+| `inline`                                | edits in place, without a frame                       |
+| `warn-on-leave`                         | asks before the page is left with unsaved changes     |
+| `unstyled`                              | no Lipikit classes                                    |
 
 The first text comes from the `value` attribute, a `<template>` child, or the HTML inside the
 element. Use `<template>` when the text must not flash on screen before the editor appears.
@@ -72,6 +74,39 @@ element. Use `<template>` when the text must not flash on screen before the edit
   };
 </script>
 ```
+
+A tool or a block of your own needs no build step either. The file also exports `definePlugin`, `defineTool`,
+`Node`, `Mark` and `Extension`:
+
+```html
+<script type="module">
+  import {
+    definePlugin,
+    defineTool,
+  } from 'https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/lipikit-editor.js';
+
+  const mine = definePlugin({
+    name: 'mine',
+    tools: [
+      defineTool({
+        id: 'team',
+        label: 'Signature',
+        icon: 'team',
+        run: ({ editor }) => editor.commands.insertContent({ type: 'text', text: '— The team' }),
+      }),
+    ],
+  });
+
+  document.querySelector('lipikit-editor').options = {
+    plugins: [mine],
+    toolbar: 'bold italic | link team',
+    icons: { team: '✍️' },
+  };
+</script>
+```
+
+[`examples/vanilla-html`](https://github.com/almamun2b/lipikit/tree/main/examples/vanilla-html) is a whole page with
+a mark and a `<dialog>`.
 
 `toolOptions` and `insertMedia` work here too, so a library of yours needs no framework:
 

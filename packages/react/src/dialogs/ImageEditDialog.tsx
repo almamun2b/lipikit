@@ -16,6 +16,7 @@ import {
 import {
   useEffect,
   useRef,
+  useId,
   useState,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -99,6 +100,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
   const [shape, setShape] = useState<Shape>('free');
   const [saving, setSaving] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const helpId = useId();
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const [src] = useState(() => String(editor.state.doc.nodeAt(pos)?.attrs.src ?? ''));
@@ -291,7 +293,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
                   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                   tabIndex={0}
                   aria-label={t('image.cropArea')}
-                  aria-describedby="lipikit-crop-help"
+                  aria-describedby={helpId}
                   onKeyDown={onKeyDown}
                   style={{
                     left: percent(edit.crop.x),
@@ -312,7 +314,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
               ) : null}
             </div>
           </div>
-          <p id="lipikit-crop-help" className={cx('lipikit-hint')}>
+          <p id={helpId} className={cx('lipikit-hint')}>
             {t('image.cropHelp')}
           </p>
           <p className={cx('lipikit-hint')} aria-live="polite">

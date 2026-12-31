@@ -23,7 +23,7 @@ export interface LipikitHandle {
 export interface LipikitRootProps extends LipikitOptions {
   ref?: Ref<LipikitHandle>;
   /** The text, when you keep it: HTML or a JSON document. */
-  value?: string | RichDoc;
+  value?: string | RichDoc | null;
   /** The starting text, when the editor keeps it. */
   defaultValue?: string | RichDoc;
   /** Called with HTML after every change. */

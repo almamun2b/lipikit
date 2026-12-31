@@ -6,5 +6,6 @@ import type { MessageCatalog } from './translate';
 export const builtinMessages: MessageCatalog = { en, bn };
 
 export { bn, en };
+export * from './dates';
 export type { MessageKey } from './en';
 export * from './translate';

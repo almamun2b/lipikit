@@ -221,4 +221,21 @@ describe('stored documents', () => {
     const own = { type: 'doc', content: [{ type: 'poll' }] };
     expect(validateDocument(content, own, { nodes: ['poll'] })).toEqual([]);
   });
+  it('answers, and never throws, whatever a browser sends', () => {
+    let deep: unknown = { type: 'paragraph' };
+    for (let i = 0; i < 50_000; i += 1) deep = { type: 'blockquote', content: [deep] };
+    expect(validateDocument(content, { type: 'doc', content: [deep] })).not.toEqual([]);
+    const odd = { toString: 1 };
+    expect(validateDocument(content, doc([{ type: 'link', attrs: { href: odd } }]))).toHaveLength(
+      1,
+    );
+    expect(
+      validateDocument(content, {
+        type: 'doc',
+        content: [{ type: 'mediaImage', attrs: { src: odd } }],
+      }),
+    ).toHaveLength(1);
+    for (const attrs of [{ color: odd }, { fontSize: odd }, { fontFamily: odd }])
+      expect(validateDocument(content, doc([{ type: 'textStyle', attrs }]))).toHaveLength(1);
+  });
 });

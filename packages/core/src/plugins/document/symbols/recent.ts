@@ -1,4 +1,4 @@
-import { readPreference, writePreference } from '../../../kernel/preferences';
+import { readPreference, writePreference } from '../../../storage/preferences';
 import type { Adapters } from '../../../kernel/types';
 
 import type { SymbolKind } from './index';

@@ -37,22 +37,26 @@ once.
 | `e2e`               | browser tests                                                        |
 | `etc`               | the public API written down; CI fails when it changes unnoticed      |
 
-Inside `core/src/plugins` and `react/src` there is one folder per feature. To find the code of
+Inside `core/src/plugins` and `react/src` there is one folder per feature or part of the screen, with
+its tests beside it ([why](adr/0005-one-folder-per-feature.md)); `themes/src/editor` has one CSS file
+per part. To find the code of
 something you see, search for its text in `packages/core/src/i18n/en.ts` and then for that key.
 
 ## Commands
 
-| Command                              | What it does                                                      |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `pnpm dev`                           | the playground                                                    |
-| `pnpm test`, `pnpm test:watch`       | unit and component tests (Vitest)                                 |
-| `pnpm test:e2e`                      | browser tests (Playwright)                                        |
-| `pnpm build`                         | all packages, apps and examples; unchanged ones come from a cache |
-| `pnpm verify`                        | everything CI checks except the browser tests                     |
-| `pnpm build && pnpm api:update`      | writes the public API to `etc/`                                   |
-| `pnpm docs:dev`, `pnpm storybook`    | the documentation site, the catalogue                             |
-| `pnpm docs:build && pnpm docs:check` | builds the site and checks its links, titles and descriptions     |
-| `pnpm changeset`                     | describes a change that users notice                              |
+| Command                              | What it does                                                          |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| `pnpm dev`                           | the playground                                                        |
+| `pnpm test`, `pnpm test:watch`       | unit and component tests (Vitest)                                     |
+| `pnpm docs:samples`                  | type-checks the code in the guides and READMEs                        |
+| `pnpm bench`                         | how long one letter takes in a long text (build the playground first) |
+| `pnpm test:e2e`                      | browser tests (Playwright)                                            |
+| `pnpm build`                         | all packages, apps and examples; unchanged ones come from a cache     |
+| `pnpm verify`                        | everything CI checks except the browser tests                         |
+| `pnpm build && pnpm api:update`      | writes the public API to `etc/`                                       |
+| `pnpm docs:dev`, `pnpm storybook`    | the documentation site, the catalogue                                 |
+| `pnpm docs:build && pnpm docs:check` | builds the site and checks its links, titles and descriptions         |
+| `pnpm changeset`                     | describes a change that users notice                                  |
 
 One file or one test:
 
@@ -125,7 +129,7 @@ export const stampPlugin = definePlugin({
    changeset, and `pnpm build && pnpm api:update` if an export changed.
 
 A window of fields needs no React: `ui.openDialog('form', …)`, as `packages/plugin-math` does.
-Anything more is a component in `packages/react/src/dialogs`.
+Anything more is a component in `packages/react/src/dialogs`, styled in `packages/themes/src/editor`.
 
 ## Add a plugin package
 
@@ -134,7 +138,8 @@ the smallest complete one, and change:
 
 - `package.json`: name, description, keywords, dependencies. A library that the user's page loads as
   well is a `peerDependency`. The version stays the one all packages share.
-- `src/index.ts`: a function that returns a `LipikitPlugin`, with its own `messages` in `en` and `bn`.
+- `src/index.ts`: a function that returns a `LipikitPlugin`, with its words in `src/messages.ts`, in
+  `en` and `bn`.
   It depends on `@lipikit/core` and never on React.
 - Around it: a limit in `.size-limit.json`, the playground, a docs page with a place in
   `apps/docs/sidebars.ts`, rows in README.md and FEATURES.md, a changeset.
@@ -165,7 +170,7 @@ have; `LIPIKIT_ALL_BROWSERS=1` adds the others (`pnpm exec playwright install` b
   `.editor.state.selection` the selection.
 - **Something disappears on save or load.** Look at the content rules first
   (`packages/core/src/content`), then at the sanitizer. The editor and the server read the same rules.
-- **It works in the editor and not on the site.** `editor.css` styles the editor, `content.css` the
+- **It works in the editor and not on the site.** The files in `themes/src/editor` style the editor, `content.css` the
   published text. Something shown in both is in both.
 - **It works in `pnpm dev` and not in an app.** `dev` reads the source and an app reads `dist`: run
   `pnpm build`, then `pnpm smoke`.

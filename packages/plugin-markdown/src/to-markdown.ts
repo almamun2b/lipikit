@@ -1,5 +1,7 @@
 import TurndownService from 'turndown';
 
+const address = (src: string) => src.replace(/\s/g, '%20').replace(/[()\\]/g, '\\$&');
+
 const oneLine = (text: string) => text.replace(/\s*\n\s*/g, ' ').trim();
 
 /**
@@ -97,11 +99,11 @@ export function htmlToMarkdown(html: string) {
       if (!src) return '';
       const caption = oneLine(element.querySelector('figcaption')?.textContent ?? '');
       if (media!.nodeName === 'IMG') {
-        const picture = `![${media!.getAttribute('alt') ?? ''}](${src})`;
-        return `\n\n${picture}${caption ? `\n*${caption}*` : ''}\n\n`;
+        const picture = `![${service.escape(oneLine(media!.getAttribute('alt') ?? ''))}](${address(src)})`;
+        return `\n\n${picture}${caption ? `\n*${service.escape(caption)}*` : ''}\n\n`;
       }
       const name = caption || media!.getAttribute('title') || media!.getAttribute('aria-label');
-      return `\n\n[${name || src}](${src})\n\n`;
+      return `\n\n[${service.escape(oneLine(name || src))}](${address(src)})\n\n`;
     },
   });
   service.addRule('table', {
@@ -110,7 +112,7 @@ export function htmlToMarkdown(html: string) {
       const rows = [...(node as unknown as Element).querySelectorAll('tr')].map((row) =>
         [...row.children].flatMap((cell) => {
           const text = oneLine(service.turndown(cell.innerHTML)).replace(/\|/g, '\\|');
-          const span = Number(cell.getAttribute('colspan') ?? 1);
+          const span = Math.min(Math.max(Number(cell.getAttribute('colspan')) || 1, 1), 1000);
           return [text, ...Array<string>(span - 1).fill('')];
         }),
       );

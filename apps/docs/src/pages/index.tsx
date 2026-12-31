@@ -140,7 +140,7 @@ const CUSTOM = `<LipikitEditor
     tokens: { 'color-accent': '#0f766e' },
   }}
   plugins={[stamp]}
-  content={{ fontSizes: [14, 16, 20] }}
+  content={{ fontSize: { presets: [14, 16, 20] } }}
   locale="bn"
 />`;
 

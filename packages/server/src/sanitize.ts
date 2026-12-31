@@ -67,6 +67,9 @@ function rebuild(content: ContentConfig, tag: string, given: Attribs): Attribs {
     delete attribs['data-type'];
   if ('data-comment' in attribs && !/^[\w-]{1,64}$/.test(attribs['data-comment']!))
     delete attribs['data-comment'];
+  if ('data-mediaid' in attribs && !/^.{1,200}$/.test(attribs['data-mediaid']!))
+    delete attribs['data-mediaid'];
+  if (tag === 'figure' && attribs['data-decorative'] !== 'true') delete attribs['data-decorative'];
   if ('data-indent' in attribs && !indentOf(content, attribs['data-indent']))
     delete attribs['data-indent'];
 
@@ -136,6 +139,8 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
           values: ['mediaImage', 'mediaVideo', 'videoEmbed', 'audioFile'],
         },
         { name: 'data-align', values: ['left', 'right'] },
+        'data-mediaid',
+        { name: 'data-decorative', values: ['true'] },
       ],
       iframe: [
         ...SIZED,
@@ -213,6 +218,9 @@ function optionsFor(content: ContentConfig): sanitizeHtml.IOptions {
     // A player or video whose address was refused is left with no `src`: remove the shell.
     exclusiveFilter: (frame) => PLAYERS.includes(frame.tag) && !frame.attribs.src,
     transformTags: {
+      // The editor reads these two as its own marks.
+      i: 'em',
+      strike: 's',
       '*': (tagName, attribs) => ({ tagName, attribs: rebuild(content, tagName, attribs) }),
     },
   };

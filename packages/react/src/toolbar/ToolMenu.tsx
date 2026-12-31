@@ -2,7 +2,7 @@ import type { ToolState } from '@lipikit/core';
 import { useState, type ReactNode } from 'react';
 
 import { useLipikit } from '../editor/context';
-import { Menu, MenuItem, type MenuProps } from '../ui/menu';
+import { Menu, MenuGroup, MenuItem, type MenuProps } from '../ui/menu';
 import { Popover } from '../ui/popover';
 
 import { PanelOptions, type PanelRenderer } from './BarTool';
@@ -47,7 +47,11 @@ export function ToolRow({
       >
         {tool.label}
       </MenuItem>
-      {unfolded ? <OptionList options={options} inset /> : null}
+      {unfolded ? (
+        <MenuGroup label={tool.label}>
+          <OptionList options={options} inset />
+        </MenuGroup>
+      ) : null}
     </>
   );
 }

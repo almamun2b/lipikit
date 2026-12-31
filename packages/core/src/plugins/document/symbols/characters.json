@@ -1,6 +1,6 @@
 [
   {
-    "name": "Punctuation",
+    "name": "symbols.punctuation",
     "items": [
       ["“", "left double quotation mark", ""],
       ["”", "right double quotation mark", ""],
@@ -37,7 +37,7 @@
     ]
   },
   {
-    "name": "Currency",
+    "name": "symbols.currency",
     "items": [
       ["৳", "bengali rupee sign", "taka bangladesh money"],
       ["$", "dollar sign", "usd"],
@@ -67,7 +67,7 @@
     ]
   },
   {
-    "name": "Maths",
+    "name": "symbols.maths",
     "items": [
       ["±", "plus-minus sign", ""],
       ["×", "multiplication sign", ""],
@@ -165,7 +165,7 @@
     ]
   },
   {
-    "name": "Arrows",
+    "name": "symbols.arrows",
     "items": [
       ["←", "leftwards arrow", "back"],
       ["→", "rightwards arrow", "next"],
@@ -220,7 +220,7 @@
     ]
   },
   {
-    "name": "Greek",
+    "name": "symbols.greek",
     "items": [
       ["α", "greek small letter alpha", ""],
       ["β", "greek small letter beta", ""],
@@ -274,7 +274,7 @@
     ]
   },
   {
-    "name": "Latin",
+    "name": "symbols.latin",
     "items": [
       ["á", "latin small letter a with acute", ""],
       ["à", "latin small letter a with grave", ""],
@@ -427,7 +427,7 @@
     ]
   },
   {
-    "name": "Symbols",
+    "name": "symbols.symbols",
     "items": [
       ["©", "copyright sign", "c"],
       ["®", "registered sign", "r"],
@@ -511,7 +511,7 @@
     ]
   },
   {
-    "name": "Spaces",
+    "name": "symbols.spaces",
     "items": [
       [" ", "non-breaking space", "keep words together", "NBSP"],
       [" ", "narrow non-breaking space", "", "NNBSP"],

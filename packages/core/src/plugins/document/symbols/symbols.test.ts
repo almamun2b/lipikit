@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { bn, en } from '../../../i18n';
+
 import { codeOf, loadSymbols, recentSymbols, rememberSymbol, searchSymbols } from '.';
 
 afterEach(() => {
@@ -14,6 +16,13 @@ describe('characters and emoji', () => {
     expect(searchSymbols(emoji, '  ')).toEqual([]);
     expect(searchSymbols(emoji, '🚀')[0]?.label).toBe('rocket');
     expect(codeOf('৳')).toBe('U+09F3');
+  });
+
+  it('finds symbols by their words', async () => {
+    const groups = await loadSymbols.characters();
+    expect(searchSymbols(groups, 'euro').map((item) => item.char)).toContain('€');
+    expect(codeOf('€')).toBe('U+20AC');
+    expect((await loadSymbols.emoji()).length).toBeGreaterThan(5);
   });
 
   it('remembers the ones used lately, newest first and once', () => {
@@ -43,5 +52,12 @@ describe('characters and emoji', () => {
     expect(() => {
       rememberSymbol(broken, 'emoji', 'x');
     }).not.toThrow();
+  });
+  it('names every kind in both languages', async () => {
+    for (const load of Object.values(loadSymbols))
+      for (const { name } of await load()) {
+        expect(en[name as keyof typeof en], name).toBeTruthy();
+        expect(bn[name as keyof typeof bn], name).toBeTruthy();
+      }
   });
 });

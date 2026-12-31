@@ -1,5 +1,7 @@
 import type { Editor } from '@tiptap/core';
 
+import { selectedRanges } from '../../kernel/ranges';
+
 import { isStyling } from './styling';
 
 /**
@@ -13,18 +15,20 @@ export function clearFormat(editor: Editor) {
     .focus()
     .command(({ tr, state }) => {
       const { empty, $from } = tr.selection;
-      const [from, to] = empty
-        ? [$from.start(), $from.end()]
-        : [tr.selection.from, tr.selection.to];
-      for (const mark of Object.values(state.schema.marks))
-        if (isStyling(mark.name)) tr.removeMark(from, to, mark);
+      const ranges = empty
+        ? [{ from: $from.start(), to: $from.end() }]
+        : selectedRanges(tr.selection);
+      for (const { from, to } of ranges) {
+        for (const mark of Object.values(state.schema.marks))
+          if (isStyling(mark.name)) tr.removeMark(from, to, mark);
+        tr.doc.nodesBetween(from, to, (node, pos) => {
+          if (!node.isTextblock) return;
+          for (const name of ['textAlign', 'lineHeight', 'indent'])
+            if (node.attrs[name] !== undefined && node.attrs[name] !== null)
+              tr.setNodeAttribute(pos, name, null);
+        });
+      }
       tr.setStoredMarks([]);
-      tr.doc.nodesBetween(from, to, (node, pos) => {
-        if (!node.isTextblock) return;
-        for (const name of ['textAlign', 'lineHeight', 'indent'])
-          if (node.attrs[name] !== undefined && node.attrs[name] !== null)
-            tr.setNodeAttribute(pos, name, null);
-      });
       return true;
     })
     .run();

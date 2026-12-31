@@ -10,6 +10,7 @@ const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',
+  '.svg': 'image/svg+xml',
 };
 
 test.beforeEach(async ({ page }) => {
@@ -32,4 +33,15 @@ test('a two-way binding in Vue follows the text and keeps the cursor', async ({ 
   await page.keyboard.type('XY');
   await expect(field).toHaveText('abXYc');
   await expect(page.getByTestId('body')).toHaveText('<p>abXYc</p>');
+});
+
+test('a tool and a window made with Vue change the text', async ({ page }) => {
+  await page.getByRole('textbox', { name: 'Body' }).click();
+  await page.keyboard.press('End');
+  await page.getByRole('button', { name: 'Signature' }).click();
+  await expect(page.getByTestId('body')).toHaveText('<p>Hello— The team</p>');
+  await page.getByRole('button', { name: 'More ways to add an image' }).click();
+  await page.getByRole('menuitem', { name: 'From our pictures' }).click();
+  await page.getByRole('button', { name: 'Moon' }).click();
+  await expect(page.getByTestId('body')).toContainText('src="./pictures/moon.svg"');
 });

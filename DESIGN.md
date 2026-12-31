@@ -80,5 +80,6 @@ classes. Parts: `root`, `toolbar`, `toolbar-group`, `button`,
 ## Accessibility bar
 
 WCAG 2.2 AA. The toolbar follows the WAI-ARIA toolbar pattern (one tab stop,
-arrow keys). Menus, listboxes and dialogs follow their APG patterns. axe must
+arrow keys). Menus, listboxes and dialogs follow their APG patterns:
+a row that is on or off is a `menuitemcheckbox`, one of several a `menuitemradio`. axe must
 report nothing on any surface.

@@ -3,11 +3,13 @@ import type { Node } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 
 import { dirOf, indentOf, lineHeightOf, type ContentConfig, type TextDir } from '../../content';
+import { selectedRanges, textStart } from '../../kernel/ranges';
 
 const TEXT = ['paragraph', 'heading', 'lede'];
 const DIRECTED = [...TEXT, 'blockquote', 'bulletList', 'orderedList', 'taskList'];
 
-const itemAt = ({ selection: { $from } }: EditorState) => {
+const itemAt = ({ selection }: EditorState) => {
+  const $from = textStart(selection);
   for (let depth = $from.depth; depth > 0; depth -= 1) {
     const { name } = $from.node(depth).type;
     if (name === 'listItem' || name === 'taskItem') return name;
@@ -17,12 +19,12 @@ const itemAt = ({ selection: { $from } }: EditorState) => {
 
 function eachText(tr: Transaction, change: (node: Node, pos: number) => void): boolean {
   let found = false;
-  const { from, to } = tr.selection;
-  tr.doc.nodesBetween(from, to, (node, pos) => {
-    if (!TEXT.includes(node.type.name)) return;
-    found = true;
-    change(node, pos);
-  });
+  for (const { from, to } of selectedRanges(tr.selection))
+    tr.doc.nodesBetween(from, to, (node, pos) => {
+      if (!TEXT.includes(node.type.name)) return;
+      found = true;
+      change(node, pos);
+    });
   return found;
 }
 
@@ -67,18 +69,18 @@ export function setDirection(editor: Editor, dir: TextDir) {
     .chain()
     .focus()
     .command(({ tr }) => {
-      const { from, to } = tr.selection;
-      const set = (node: Node, pos: number, inside: boolean) => {
-        const carries = !inside && DIRECTED.includes(node.type.name);
-        if ('dir' in node.attrs)
-          tr.setNodeAttribute(pos, 'dir', carries && dir === 'rtl' ? 'rtl' : null);
-        node.forEach((child, offset) => {
-          if (!child.isInline) set(child, pos + 1 + offset, inside || carries);
-        });
+      const clear = (node: Node, pos: number) => {
+        if (node.attrs.dir) tr.setNodeAttribute(pos, 'dir', null);
       };
-      tr.doc.forEach((node, pos) => {
-        if (pos <= to && pos + node.nodeSize >= from) set(node, pos, false);
-      });
+      for (const { from, to } of selectedRanges(tr.selection))
+        tr.doc.nodesBetween(from, to, (node, pos) => {
+          if (!DIRECTED.includes(node.type.name)) return true;
+          tr.setNodeAttribute(pos, 'dir', dir === 'rtl' ? 'rtl' : null);
+          node.descendants((child, offset) => {
+            clear(child, pos + 1 + offset);
+          });
+          return false;
+        });
       return true;
     })
     .run();
@@ -86,7 +88,7 @@ export function setDirection(editor: Editor, dir: TextDir) {
 
 /** What the toolbar shows for the block at the cursor. */
 export function blockFormat(content: ContentConfig, state: EditorState) {
-  const { $from } = state.selection;
+  const $from = textStart(state.selection);
   const { attrs } = $from.parent;
   let rtl = false;
   for (let depth = $from.depth; depth > 0; depth -= 1)

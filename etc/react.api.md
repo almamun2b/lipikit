@@ -60,6 +60,7 @@ export interface Autosave {
     draft: Draft | null;
     // (undocumented)
     restore: () => void;
+    retry: () => void;
     state: SaveState | null;
 }
 
@@ -151,6 +152,7 @@ export function Field(input: FieldProps): JSX.Element;
 // @public (undocumented)
 export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
     before?: ReactNode;
+    beside?: ReactNode;
     // (undocumented)
     error?: string | undefined;
     hideLabel?: boolean;
@@ -327,7 +329,7 @@ export interface LipikitRootProps extends LipikitOptions {
     // (undocumented)
     theme?: Theme;
     unstyled?: boolean;
-    value?: string | RichDoc;
+    value?: string | RichDoc | null;
     warnOnLeave?: boolean;
 }
 
@@ -362,10 +364,10 @@ export function MenuItem(input: MenuItemProps): JSX.Element;
 
 // @public (undocumented)
 export interface MenuItemProps {
-    // (undocumented)
     active?: boolean | undefined;
     // (undocumented)
     children: ReactNode;
+    choice?: boolean;
     color?: string | undefined;
     // (undocumented)
     disabled?: boolean | undefined;
@@ -448,8 +450,7 @@ export { PresetName }
 export { RichDoc }
 
 // @public
-export function sendFilesFirst(form: HTMLFormElement, getEditor: () => Editor | null | undefined,
-onStored?: () => void): () => void;
+export function sendFilesFirst(form: HTMLFormElement, getEditor: () => Editor | null | undefined, onStored?: () => void): () => void;
 
 // @public
 export function splitRow(items: readonly BarItem[], input: Room): {

@@ -1,5 +1,8 @@
 import type { Editor } from '@tiptap/core';
 import type { Node } from '@tiptap/pm/model';
+import { TextSelection } from '@tiptap/pm/state';
+
+import { selectedRanges } from '../../kernel/ranges';
 
 export const CASES = ['upper', 'lower', 'title', 'sentence'] as const;
 export type LetterCase = (typeof CASES)[number];
@@ -27,36 +30,38 @@ export function changeCase(text: string, to: LetterCase, before = ''): string {
 
 /** Changes the letters of the selection and keeps every mark on them. */
 export function applyCase(editor: Editor, to: LetterCase) {
-  const { from, to: end, empty } = editor.state.selection;
-  if (empty) return false;
+  if (editor.state.selection.empty) return false;
   return editor
     .chain()
     .focus()
     .command(({ tr, state }) => {
       const pieces: { from: number; to: number; node: Node }[] = [];
-      state.doc.nodesBetween(from, end, (node, pos, parent) => {
-        if (!node.isText || !node.text || parent?.type.spec.code) return;
-        const start = Math.max(from, pos);
-        const stop = Math.min(end, pos + node.nodeSize);
-        const block = state.doc.resolve(start);
-        const first = Math.max(from, block.start());
-        pieces.push({
-          from: start,
-          to: stop,
-          node: state.schema.text(
-            changeCase(
-              node.text.slice(start - pos, stop - pos),
-              to,
-              state.doc.textBetween(first, start, '', ' '),
+      const { selection } = state;
+      for (const { from, to: end } of selectedRanges(selection))
+        state.doc.nodesBetween(from, end, (node, pos, parent) => {
+          if (!node.isText || !node.text || parent?.type.spec.code) return;
+          const start = Math.max(from, pos);
+          const stop = Math.min(end, pos + node.nodeSize);
+          const block = state.doc.resolve(start);
+          const first = Math.max(from, block.start());
+          pieces.push({
+            from: start,
+            to: stop,
+            node: state.schema.text(
+              changeCase(
+                node.text.slice(start - pos, stop - pos),
+                to,
+                state.doc.textBetween(first, start, '', ' '),
+              ),
+              node.marks,
             ),
-            node.marks,
-          ),
+          });
         });
-      });
       // From the end, so a piece that grows (ß to SS) doesn't move the others.
       for (const piece of pieces.reverse()) tr.replaceWith(piece.from, piece.to, piece.node);
+      if (selection instanceof TextSelection)
+        tr.setSelection(TextSelection.create(tr.doc, selection.from, tr.mapping.map(selection.to)));
       return pieces.length > 0;
     })
-    .setTextSelection({ from, to: end })
     .run();
 }

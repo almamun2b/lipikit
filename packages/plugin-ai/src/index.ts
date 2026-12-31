@@ -1,6 +1,7 @@
 import {
   definePlugin,
   htmlBetween,
+  selectedRanges,
   replaceWithHtml,
   type FormRequest,
   type LipikitPlugin,
@@ -9,16 +10,11 @@ import {
 } from '@lipikit/core';
 import type { Editor } from '@tiptap/core';
 
-/** One thing the assistant can be asked to do with the text. */
-export interface AiAction {
-  id: string;
-  /** A message key, or the text itself. */
-  label: string;
-  /** What your model is told. */
-  instruction: string;
-  /** Writes after the text instead of replacing it. */
-  append?: boolean;
-}
+import { AI_ACTIONS, type AiAction } from './actions';
+import { messages } from './messages';
+
+export { AI_ACTIONS, type AiAction } from './actions';
+export { textStream } from './stream';
 
 export interface AiRequest {
   instruction: string;
@@ -50,102 +46,6 @@ export interface AiOptions {
   toHtml?: (answer: string) => string;
 }
 
-/** The pieces of a streamed answer: `return textStream(await fetch('/api/write', …))`. */
-export async function* textStream(response: Response): AsyncGenerator<string> {
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-  if (!response.body) return;
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) return;
-      yield value;
-    }
-  } finally {
-    void reader.cancel();
-  }
-}
-
-export const AI_ACTIONS: readonly AiAction[] = [
-  {
-    id: 'improve',
-    label: 'ai.improve',
-    instruction: 'Improve the writing. Keep the meaning and the language.',
-  },
-  {
-    id: 'fix',
-    label: 'ai.fix',
-    instruction: 'Correct spelling and grammar only. Keep the language.',
-  },
-  { id: 'shorter', label: 'ai.shorter', instruction: 'Make this shorter. Keep the language.' },
-  {
-    id: 'longer',
-    label: 'ai.longer',
-    instruction: 'Make this longer and more detailed. Keep the language.',
-  },
-  {
-    id: 'summarize',
-    label: 'ai.summarize',
-    instruction: 'Summarize this in a few sentences, in its language.',
-    append: true,
-  },
-  {
-    id: 'continue',
-    label: 'ai.continue',
-    instruction: 'Continue this text in the same voice and language. Give only the new text.',
-    append: true,
-  },
-  { id: 'english', label: 'ai.english', instruction: 'Translate this into English.' },
-  { id: 'bangla', label: 'ai.bangla', instruction: 'Translate this into Bangla.' },
-];
-
-const MESSAGES = {
-  en: {
-    'ai.title': 'AI assistant',
-    'ai.improve': 'Improve writing',
-    'ai.fix': 'Fix spelling and grammar',
-    'ai.shorter': 'Make shorter',
-    'ai.longer': 'Make longer',
-    'ai.summarize': 'Summarize',
-    'ai.continue': 'Continue writing',
-    'ai.english': 'Translate to English',
-    'ai.bangla': 'Translate to Bangla',
-    'ai.ask': 'Ask for something else',
-    'ai.instruction': 'What should be done?',
-    'ai.run': 'Ask',
-    'ai.review': 'Review the answer',
-    'ai.answer': 'Answer',
-    'ai.accept': 'Use this',
-    'ai.working': 'The assistant is writing…',
-    'ai.empty': 'Write something first.',
-    'ai.place': 'Select some words, or put the cursor in a paragraph.',
-    'ai.noAnswer': 'The assistant had nothing to say. Try again.',
-    'ai.failed': 'The assistant could not answer.',
-  },
-  bn: {
-    'ai.title': 'AI সহকারী',
-    'ai.improve': 'লেখা আরও ভালো করুন',
-    'ai.fix': 'বানান ও ব্যাকরণ ঠিক করুন',
-    'ai.shorter': 'ছোট করুন',
-    'ai.longer': 'বড় করুন',
-    'ai.summarize': 'সারাংশ করুন',
-    'ai.continue': 'লেখা চালিয়ে যান',
-    'ai.english': 'ইংরেজিতে অনুবাদ',
-    'ai.bangla': 'বাংলায় অনুবাদ',
-    'ai.ask': 'অন্য কিছু বলুন',
-    'ai.instruction': 'কী করতে হবে?',
-    'ai.run': 'বলুন',
-    'ai.review': 'উত্তর দেখে নিন',
-    'ai.answer': 'উত্তর',
-    'ai.accept': 'এটি ব্যবহার করুন',
-    'ai.working': 'সহকারী লিখছে…',
-    'ai.empty': 'আগে কিছু লিখুন।',
-    'ai.place': 'কিছু লেখা সিলেক্ট করুন, বা কোনো অনুচ্ছেদে কার্সর রাখুন।',
-    'ai.noAnswer': 'সহকারী কিছু বলেনি। আবার চেষ্টা করুন।',
-    'ai.failed': 'সহকারী উত্তর দিতে পারেনি।',
-  },
-};
-
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -157,6 +57,9 @@ function textToHtml(text: string) {
 
 const KEEP_TAGS =
   'The text is HTML. Answer with HTML only, and keep its tags, attributes, links and pictures.';
+
+/** Words, or a mark around words: they go on in the line. */
+const STARTS_INLINE = /^(?!<)|^<(?:a|b|br|code|del|em|i|ins|mark|s|small|span|strong|sub|sup|u)\b/i;
 
 const unfenced = (answer: string) =>
   answer
@@ -201,7 +104,7 @@ export function ai({
     const written = html ? unfenced(answer) : toHtml(answer);
     editor.commands.focus();
     // Paragraphs added after the words go after their block, not into its last line.
-    if (append && (html || /^<(?!br|span|strong|em|a )/.test(written))) {
+    if (append && (html || !STARTS_INLINE.test(written))) {
       const $to = editor.state.doc.resolve(to);
       const after = $to.depth ? $to.after(1) : to;
       replaceWithHtml(editor, after, after, written);
@@ -225,6 +128,11 @@ export function ai({
     { append = false, anew = false }: { append?: boolean | undefined; anew?: boolean } = {},
   ) => {
     const { editor, ui, t } = context;
+    // An answer is one text: put in place of several cells it would take the table apart.
+    if (selectedRanges(editor.state.selection).length > 1) {
+      ui.notify(t('ai.cells'), 'info');
+      return;
+    }
     const place = placeOf(editor, append);
     if (!place || (!place.text && !anew)) {
       ui.notify(t(editor.isEmpty ? 'ai.empty' : 'ai.place'), 'info');
@@ -314,7 +222,7 @@ export function ai({
   return definePlugin({
     name: 'ai',
     key: JSON.stringify([format, actions]),
-    messages: MESSAGES,
+    messages,
     tools: [
       {
         id: 'ai',

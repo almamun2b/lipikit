@@ -3,15 +3,15 @@
 Instructions for every AI coding agent (and a good checklist for people) working
 in this repository.
 
-| Read                                       | For                                                           |
-| ------------------------------------------ | ------------------------------------------------------------- |
-| [ARCHITECTURE.md](ARCHITECTURE.md)         | package boundaries, plugin model, ports, stored HTML contract |
-| [DESIGN.md](DESIGN.md)                     | tokens, theming, anatomy, interaction rules                   |
-| [FEATURES.md](FEATURES.md)                 | what exists, what is planned, which test proves it            |
-| [CONTRIBUTING.md](CONTRIBUTING.md)         | commits, changesets, branches                                 |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | folders, commands, a new tool or plugin, tests, debugging     |
-| [docs/RELEASE.md](docs/RELEASE.md)         | releases, step by step (in Bengali)                           |
-| [docs/AUDIT.md](docs/AUDIT.md)             | known limitations and ideas (in Bengali)                      |
+| Read                                                   | For                                                           |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                     | package boundaries, plugin model, ports, stored HTML contract |
+| [DESIGN.md](DESIGN.md)                                 | tokens, theming, anatomy, interaction rules                   |
+| [FEATURES.md](FEATURES.md)                             | what exists, what is planned, which test proves it            |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                     | commits, changesets, branches                                 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)             | folders, commands, a new tool or plugin, tests, debugging     |
+| [docs/RELEASE.md](docs/RELEASE.md)                     | releases, step by step (in Bengali)                           |
+| [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) | known limitations and ideas (in Bengali)                      |
 
 ## Git identity (hard rule)
 

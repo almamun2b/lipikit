@@ -1,5 +1,5 @@
 import { findByBlock, type RichDoc, type RichNode } from '@lipikit/core';
-import type { Mark, Node } from '@tiptap/pm/model';
+import { DOMParser, DOMSerializer, Fragment, Mark, type Node, type Schema } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 
 import { CHANGE_MARKS } from './marks';
@@ -60,6 +60,20 @@ function stretch(doc: Node, { id, type, ranges }: Change) {
   return only ? [{ from, to, mark }] : ranges;
 }
 
+/** The marks as they come back from HTML, where each attribute is checked by the editor's rules. */
+function readAgain(schema: Schema, formats: readonly Format[]) {
+  const marks = formats.flatMap(({ type, attrs }) => schema.marks[type]?.create(attrs) ?? []);
+  const words = schema.text('x', Mark.setFrom(marks));
+  const html = DOMSerializer.fromSchema(schema).serializeFragment(Fragment.from(words));
+  const element = document.createElement('div');
+  element.append(html);
+  const read = DOMParser.fromSchema(schema).parseSlice(element).content.firstChild?.marks ?? [];
+  // A style of which nothing was allowed says nothing.
+  return read.filter(
+    ({ type, attrs }) => type.name !== 'textStyle' || Object.values(attrs).some(Boolean),
+  );
+}
+
 export function resolve(state: EditorState, changes: readonly Change[], accept: boolean) {
   const tr: Transaction = state.tr.setMeta(trackKey, true);
   const { schema } = state;
@@ -94,10 +108,7 @@ export function resolve(state: EditorState, changes: readonly Change[], accept: 
       } catch {
         // Nothing can be told about how it was: it is left plain.
       }
-      for (const { type: name, attrs } of old) {
-        const markType = schema.marks[name];
-        if (markType) tr.addMark(start, end, markType.create(attrs));
-      }
+      for (const format of readAgain(schema, old)) tr.addMark(start, end, format);
     }
     tr.removeMark(start, end, mark);
   }

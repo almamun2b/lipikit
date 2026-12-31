@@ -66,6 +66,14 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error',
     },
   },
+  {
+    files: ['packages/*/src/**/*.{ts,tsx}'],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+    },
+  },
   forbid(
     ['packages/core/src/**'],
     ['react', 'react-dom', 'react/*', '@tiptap/react', '@tiptap/react/*', '@lipikit/*'],
@@ -76,11 +84,23 @@ export default tseslint.config(
     ['react', 'react-dom', 'react/*', '@tiptap/react', '@tiptap/react/*', '@lipikit/react'],
     'plugins are headless, so every UI can use them (ARCHITECTURE.md).',
   ),
-  forbid(
-    ['packages/core/src/content/**'],
-    ['@tiptap/*', 'react', 'react-dom', '../kernel/*', '../plugins/*'],
-    'content/ is pure data shared with the server: no editor, no DOM.',
-  ),
+  {
+    // Replaces the rule for the rest of core, so it names what that one forbids too.
+    files: ['packages/core/src/{content,highlight}/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^(@tiptap/|@lipikit/|react($|[-/])|(\.\./)+(kernel|plugins|presets|storage|i18n|index)($|/))`,
+              message: 'content/ and highlight/ are shared with the server: no editor, no DOM.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ['packages/server/src/**'],
     ignores: ['**/*.test.ts'],

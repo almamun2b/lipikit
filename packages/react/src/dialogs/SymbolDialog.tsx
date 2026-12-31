@@ -49,7 +49,7 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
       )
     : [];
   const lists = [
-    ...(used.length ? [{ name: t('symbols.recent'), items: used }] : []),
+    ...(used.length ? [{ name: 'symbols.recent', items: used }] : []),
     ...(groups ?? []),
   ];
   const open = lists.find(({ name }) => name === group) ?? lists[0];
@@ -97,7 +97,7 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
                   setGroup(name);
                 }}
               >
-                {name}
+                {t(name)}
               </button>
             ))}
           </div>
@@ -121,7 +121,7 @@ export function SymbolDialog({ kind, onClose }: { kind: SymbolKind; onClose: () 
           <div
             key={searching ? 'search' : open?.name}
             role="group"
-            aria-label={searching ? title : (open?.name ?? title)}
+            aria-label={searching ? title : t(open?.name ?? title)}
             className={cx('lipikit-symbols')}
             onKeyDown={moveWithArrows}
           >

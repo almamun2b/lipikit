@@ -1,0 +1,54 @@
+@layer lipikit.components {
+  .lipikit-menubar {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 2px var(--lipikit-space-2);
+    border-block-end: 1px solid var(--lipikit-color-border);
+    background: var(--lipikit-toolbar-bg, var(--lipikit-color-surface-sunken));
+    font-size: var(--lipikit-text-sm);
+  }
+  .lipikit-menubar + .lipikit-toolbar {
+    border-radius: 0;
+  }
+  .lipikit-menubar-item {
+    min-height: 28px;
+    padding: 2px var(--lipikit-space-2);
+    border: 0;
+    border-radius: var(--lipikit-button-radius, var(--lipikit-radius-sm));
+    background: transparent;
+    color: var(--lipikit-color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .lipikit-menubar-item:hover,
+  .lipikit-menubar-item[data-active] {
+    background: var(--lipikit-color-hover);
+  }
+  @media (pointer: coarse) {
+    .lipikit-menubar-item {
+      min-height: 44px;
+    }
+  }
+  .lipikit-menu-separator {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--lipikit-color-border);
+  }
+  .lipikit-menu-swatch {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: 3px;
+  }
+  .lipikit-option-detail {
+    margin-inline-start: auto;
+    padding-inline-start: var(--lipikit-space-3);
+    color: var(--lipikit-color-text-muted);
+    font-size: var(--lipikit-text-xs);
+    font-weight: 400;
+  }
+}

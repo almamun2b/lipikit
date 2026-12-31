@@ -79,4 +79,17 @@ describe('renderMath', () => {
       'katex-error',
     );
   });
+
+  it('draws no formula that could cover the page', () => {
+    const drawn = renderMath(
+      '<span data-latex="\\rule{9999em}{9999em}" data-type="inline-math"></span>',
+    );
+    expect(drawn).toContain('border-right-width:20em');
+    expect(drawn).not.toContain('width:9999em');
+    expect(
+      renderMath('<span data-latex="\\rule{50em}{1em}" data-type="inline-math"></span>', {
+        maxSize: 60,
+      }),
+    ).toContain('width:50em');
+  });
 });

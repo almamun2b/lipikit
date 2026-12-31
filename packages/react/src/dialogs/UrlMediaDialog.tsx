@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
-import { Field } from '../ui/field';
+import { Check, Field } from '../ui/field';
 import { isEnter } from '../ui/keys';
 
 const PLACEHOLDER: Record<MediaKind, string> = {
@@ -17,16 +17,17 @@ export function UrlMediaDialog({ kind, onClose }: { kind: MediaKind; onClose: ()
   const { editor, kit, t, cx } = useLipikit();
   const address = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState({ url: '', text: '', caption: '' });
+  const [decorative, setDecorative] = useState(false);
   const [error, setError] = useState<string>();
   const image = kind === 'image';
-  const ready = values.url.trim() !== '' && (!image || values.text.trim() !== '');
+  const ready = values.url.trim() !== '' && (!image || decorative || values.text.trim() !== '');
   const set = (name: keyof typeof values) => (event: { target: { value: string } }) => {
     setValues((now) => ({ ...now, [name]: event.target.value }));
     if (name === 'url') setError(undefined);
   };
   const submit = () => {
     if (!ready) return;
-    const problem = insertUrlMedia(kit.content, editor, kind, values);
+    const problem = insertUrlMedia(kit.content, editor, kind, { ...values, decorative });
     if (problem) {
       setError(t(problem));
       address.current?.focus();
@@ -61,9 +62,17 @@ export function UrlMediaDialog({ kind, onClose }: { kind: MediaKind; onClose: ()
         />
         <Field
           label={t(image ? 'media.alt' : 'media.title')}
+          beside={
+            image ? (
+              <Check checked={decorative} onChange={setDecorative}>
+                {t('media.decorative')}
+              </Check>
+            ) : undefined
+          }
           hint={t(`url.text.${kind}`)}
-          required={image}
-          value={values.text}
+          required={image && !decorative}
+          disabled={decorative}
+          value={decorative ? '' : values.text}
           onChange={set('text')}
         />
         <Field label={t('url.captionOptional')} value={values.caption} onChange={set('caption')} />

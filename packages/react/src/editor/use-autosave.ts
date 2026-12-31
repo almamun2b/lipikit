@@ -7,6 +7,7 @@ import {
   type AutosaveOptions,
   type ContentConfig,
   type Draft,
+  type DraftStore,
   type Editor,
   type SaveState,
 } from '@lipikit/core';
@@ -17,9 +18,56 @@ export interface Autosave {
   state: SaveState | null;
   /** An unsaved text from before, waiting for the author to say what to do with it. */
   draft: Draft | null;
+  /** Tries again at once after saving failed. */
+  retry: () => void;
   restore: () => void;
   discard: () => void;
   clear: () => void;
+}
+
+/**
+ * Where the drafts of one text lie. While an old one waits for the author's decision, what is
+ * written now goes to the other place, so neither is lost.
+ */
+function createSlots(storage: Adapters['storage'], key: string) {
+  const places = [createDraftStore(storage, key), createDraftStore(storage, `${key}~2`)];
+  let waiting: { draft: Draft; place: DraftStore }[] = [];
+  let last: Omit<Draft, 'at'> | null = null;
+  const free = () => places.find((place) => !waiting.some((old) => old.place === place));
+  const write: DraftStore['write'] = (text) => {
+    last = text;
+    return (free() ?? waiting[0]!.place).write(text);
+  };
+  return {
+    read: () => null,
+    write,
+    clear: () => {
+      last = null;
+      free()?.clear();
+    },
+    /** The newest draft that differs from the text, if there is one. */
+    look: (html: string) => {
+      waiting = places
+        .flatMap((place) => {
+          const draft = place.read();
+          return draft && draft.html !== html ? [{ draft, place }] : [];
+        })
+        .sort((a, b) => b.draft.at - a.draft.at);
+      return waiting[0]?.draft ?? null;
+    },
+    /** Drops the draft that is offered, and gives the next one. */
+    discard: () => {
+      waiting.shift()?.place.clear();
+      for (const place of places) if (!waiting.some((old) => old.place === place)) place.clear();
+      if (last) write(last);
+      return waiting[0]?.draft ?? null;
+    },
+    clearAll: () => {
+      waiting = [];
+      last = null;
+      for (const place of places) place.clear();
+    },
+  };
 }
 
 export function useAutosave(
@@ -34,22 +82,18 @@ export function useAutosave(
   save.current = options?.save;
   const saves = Boolean(options?.save);
   const store = useMemo(
-    () => (key === undefined ? null : createDraftStore(storage, key)),
+    () => (key === undefined ? null : createSlots(storage, key)),
     [storage, key],
   );
   const [state, setState] = useState<SaveState>('idle');
   const [draft, setDraft] = useState<Draft | null>(null);
-  /** While the author has not decided about the old draft, nothing is written over it. */
-  const held = useRef(false);
 
+  const flushNow = useRef(() => undefined as void);
   const looked = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (!editor || !store || looked.current === key) return;
     looked.current = key;
-    const found = store.read();
-    const fresh = found && found.html !== storedHTML(content, editor) ? found : null;
-    held.current = Boolean(fresh);
-    setDraft(fresh);
+    setDraft(store.look(storedHTML(content, editor)));
     setState('idle');
   }, [editor, store, key, content]);
 
@@ -65,40 +109,42 @@ export function useAutosave(
           ? null
           : { html: storedHTML(content, editor), json: storedJSON(content, editor) },
     });
-    const changed = () => {
-      if (!held.current) saver.changed();
-    };
-    const leave = () => {
-      saver.flush();
-    };
+    const { changed, flush } = saver;
+    flushNow.current = flush;
     editor.on('update', changed);
-    window.addEventListener('pagehide', leave);
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('online', flush);
     return () => {
       editor.off('update', changed);
-      window.removeEventListener('pagehide', leave);
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('online', flush);
       saver.dispose();
     };
   }, [editor, store, content, delay, saves]);
 
-  const decide = useCallback(() => {
-    held.current = false;
+  const clear = useCallback(() => {
+    store?.clearAll();
     setDraft(null);
-  }, []);
+  }, [store]);
   return {
     state: key === undefined ? null : state,
     draft,
+    retry: () => {
+      setState('saving');
+      flushNow.current();
+    },
     restore: () => {
       if (!draft || !editor) return;
-      decide();
-      editor.chain().setContent(draft.json, { emitUpdate: true }).focus().run();
+      clear();
+      editor
+        .chain()
+        .setContent(draft.json ?? draft.html, { emitUpdate: true })
+        .focus()
+        .run();
     },
     discard: () => {
-      store?.clear();
-      decide();
+      setDraft(store?.discard() ?? null);
     },
-    clear: () => {
-      store?.clear();
-      decide();
-    },
+    clear,
   };
 }

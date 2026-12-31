@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-import { bar, begin, caret, press, stored, storedIs, test, text } from './helpers';
+import { bar, begin, caret, press, row, stored, storedIs, test, text } from './helpers';
 
 const line = async (page: Page, content = '<p>Hello world</p>') => {
   await begin(page, content);
@@ -41,7 +41,7 @@ test('a line turns into an intro, a heading of each size, and back', async ({ pa
     await bar(page)
       .getByRole('button', { name: /, Block type$/ })
       .click();
-    await page.getByRole('menuitem', { name: new RegExp(`^${name}( |$)`) }).click();
+    await row(page, new RegExp(`^${name}( |$)`)).click();
     await stored(page, new RegExp(`^${html}(<p></p>)?$`));
   }
 });
@@ -155,7 +155,7 @@ test('a cell gets a colour and a place, and the table a look', async ({ page }) 
   const menu = page.locator('[data-part="bubble-menu"].lipikit-bubble-table');
   const choose = async (tool: string, option: string) => {
     await menu.getByRole('button', { name: tool }).click();
-    await page.getByRole('menuitem', { name: option, exact: true }).click();
+    await row(page, option).click();
   };
   await choose('Cell colour', 'Green');
   await stored(page, /<td[^>]*background-color: var\(--lipikit-mark-green\)[^>]*><p>c<\/p>/);

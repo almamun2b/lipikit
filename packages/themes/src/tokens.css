@@ -1,6 +1,6 @@
 /*
  * Design tokens. Three tiers: primitive (raw values), semantic (what integrators set) and
- * component (fine-tuning one part, in editor.css). See DESIGN.md.
+ * component (fine-tuning one part, in editor/). See DESIGN.md.
  */
 @layer lipikit.tokens, lipikit.base, lipikit.components;
 

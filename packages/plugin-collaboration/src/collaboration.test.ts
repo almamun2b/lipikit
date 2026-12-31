@@ -143,4 +143,13 @@ describe('collaboration', () => {
     expect(b.list()).toEqual([]);
     stop();
   });
+  it('reads a thread another program left half written', () => {
+    const doc = new Y.Doc();
+    const threads = doc.getMap<unknown>('comments');
+    threads.set('half', new Y.Map());
+    threads.set('odd', 'text');
+    expect(sharedCommentStore(doc).list()).toEqual([
+      { id: 'half', quote: '', resolved: false, comments: [] },
+    ]);
+  });
 });

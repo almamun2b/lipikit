@@ -1,7 +1,7 @@
 import { definePlugin, defineTool, LipikitEditor, type OwnToolOption } from '@lipikit/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { MediaLibrary, type StoredFile } from '../../playground/src/media-library';
+import { MediaLibrary, type StoredFile } from '@lipikit/example-shared/media-library';
 
 const picture = (color: string, width: number, height: number) =>
   // Relative to the page: the published Storybook lives in a folder of the docs site.

@@ -3,6 +3,8 @@ import type { Mark } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
+import { selectedRanges } from '../../kernel/ranges';
+
 import { isStyling } from './styling';
 
 interface Paint {
@@ -31,18 +33,20 @@ export function togglePainter(editor: Editor) {
 
 function applyPaint(view: EditorView) {
   const paint = key.getState(view.state);
-  const { from, to, empty } = view.state.selection;
-  if (!paint || empty) return;
+  const { selection } = view.state;
+  if (!paint || selection.empty) return;
   const { tr, schema } = view.state;
-  for (const mark of Object.values(schema.marks))
-    if (isStyling(mark.name)) tr.removeMark(from, to, mark);
-  for (const mark of paint.marks) tr.addMark(from, to, mark);
-  tr.doc.nodesBetween(from, to, (node, pos) => {
-    if (!node.isTextblock) return;
-    if (pos + 1 < from || pos + 1 + node.content.size > to) return;
-    for (const [name, value] of Object.entries(paint.block))
-      if (name in node.attrs) tr.setNodeAttribute(pos, name, value);
-  });
+  for (const { from, to } of selectedRanges(selection)) {
+    for (const mark of Object.values(schema.marks))
+      if (isStyling(mark.name)) tr.removeMark(from, to, mark);
+    for (const mark of paint.marks) tr.addMark(from, to, mark);
+    tr.doc.nodesBetween(from, to, (node, pos) => {
+      if (!node.isTextblock) return;
+      if (pos + 1 < from || pos + 1 + node.content.size > to) return;
+      for (const [name, value] of Object.entries(paint.block))
+        if (name in node.attrs) tr.setNodeAttribute(pos, name, value);
+    });
+  }
   view.dispatch(tr.setMeta(key, 'off'));
 }
 

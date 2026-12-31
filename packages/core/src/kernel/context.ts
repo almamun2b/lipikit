@@ -1,5 +1,6 @@
 import { Extension, type Editor } from '@tiptap/core';
 
+import { readStylesOf } from './inline-style';
 import type { ToolContext, ToolMemory, UiBridge, UiFlag } from './types';
 
 /** A bridge for an editor nobody draws: flags are remembered, dialogs do nothing. */
@@ -45,6 +46,9 @@ export const LipikitCore = Extension.create<object, LipikitStorage>({
   name: 'lipikit',
   priority: 2000,
   addStorage: () => ({ bridge: headlessBridge(), memory: createMemory(), context: null }),
+  onBeforeCreate() {
+    readStylesOf(this.editor.schema);
+  },
 });
 
 /** Connects whatever draws the editor. */

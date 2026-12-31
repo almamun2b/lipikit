@@ -12,6 +12,7 @@ import {
   LipikitEditor,
   type LipikitEditorProps,
   type LipikitHandle,
+  type MediaAdapter,
   type OwnToolOption,
 } from '@lipikit/react';
 import '@lipikit/themes/styles.css';
@@ -22,7 +23,7 @@ import * as Y from 'yjs';
 
 import './page.css';
 import './visual-fonts.css';
-import { MediaLibrary, type StoredFile } from './media-library';
+import { MediaLibrary, type StoredFile } from '@lipikit/example-shared/media-library';
 import { sample } from './sample';
 
 // The address bar chooses the setup, so a test can ask for any of them.
@@ -37,13 +38,20 @@ document.documentElement.dataset.theme = theme;
 // Screenshots are compared in one bundled font, so they don't depend on the machine's.
 if (query.has('visual')) document.documentElement.dataset.visual = '';
 
-const upload = (file: File, { onProgress }: { onProgress: (percent: number) => void }) =>
-  new Promise<{ src: string; alt: string }>((resolve) => {
-    onProgress(50);
-    setTimeout(() => {
-      resolve({ src: URL.createObjectURL(file), alt: file.name });
-    }, 300);
+const upload: MediaAdapter['upload'] = async (file, { onProgress, signal }) => {
+  onProgress(50);
+  // Long enough to see that something is on its way.
+  await new Promise((done) => setTimeout(done, 300));
+  const response = await fetch(`/uploads?name=${encodeURIComponent(file.name)}`, {
+    method: 'POST',
+    headers: { 'content-type': file.type },
+    body: file,
+    signal,
   });
+  if (!response.ok) throw new Error(response.statusText);
+  const { id, src } = (await response.json()) as { id: string; src: string };
+  return { id, src };
+};
 
 const PEOPLE = [
   { id: 'u1', label: 'Ada Lovelace', detail: 'ada@example.com' },
