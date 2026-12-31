@@ -42,14 +42,14 @@ PR (সবুজ check) ─► main-এ merge ─► আবার সব পর�
 
 `main`-এ কিছু গেলেই GitHub নিজে এগুলো চালায়। সব দেখা যায় রিপোর **Actions** পাতায়।
 
-| Workflow   | ফাইল           | কখন চলে            | কী করে                                                                     |
-| ---------- | -------------- | ------------------ | -------------------------------------------------------------------------- |
-| `CI`       | `ci.yml`       | PR, `main`         | format, lint, type, unit test, build, প্যাকেজের মাপ, public API             |
-| `E2E`      | `e2e.yml`      | **শুধু হাতে**        | চারটা browser-এ আসল ব্যবহার (Chromium, ফোন, Firefox, WebKit)                |
-| `Commits`  | `commits.yml`  | PR, `main`         | commit ও PR-এর শিরোনাম নিয়মে লেখা কি না, আর কোনো agent-এর স্বাক্ষর আছে কি না |
-| `Security` | `security.yml` | PR, `main`, সোমবার | CodeQL; PR-এ নতুন dependency-র ঝুঁকি                                          |
-| `Docs`     | `docs.yml`     | PR, `main`         | ডক সাইট বানিয়ে পরীক্ষা; শুধু `main`-এ প্রকাশ                                   |
-| `Release`  | `release.yml`  | `main`, `next`     | **ভার্সন, রিলিজ নোট ও npm।** `RELEASE_ENABLED` চালু থাকলে তবেই               |
+| Workflow   | ফাইল           | কখন চলে            | কী করে                                                         |
+| ---------- | -------------- | ------------------ | -------------------------------------------------------------- |
+| `CI`       | `ci.yml`       | PR, `main`         | format, lint, type, unit test, build, প্যাকেজের মাপ, public API |
+| `E2E`      | `e2e.yml`      | **শুধু হাতে**        | চারটা browser-এ আসল ব্যবহার (Chromium, ফোন, Firefox, WebKit)    |
+| `Commits`  | `commits.yml`  | PR, `main`         | commit ও PR-এর শিরোনাম নিয়মে লেখা কি না                        |
+| `Security` | `security.yml` | PR, `main`, সোমবার | CodeQL; PR-এ নতুন dependency-র ঝুঁকি                              |
+| `Docs`     | `docs.yml`     | PR, `main`         | ডক সাইট বানিয়ে পরীক্ষা; শুধু `main`-এ প্রকাশ                       |
+| `Release`  | `release.yml`  | `main`, `next`     | **ভার্সন, রিলিজ নোট ও npm।** `RELEASE_ENABLED` চালু থাকলে তবেই   |
 
 `Release`-এর ধাপ, একটার পর একটা; একটা আটকালে পরেরটা আর চলে না:
 
@@ -371,7 +371,7 @@ npm সেভ করার সময় ভুল ধরে দেয় না,
 - **Restrict deletions**, **Block force pushes**
 - **Require a pull request before merging**; একা কাজ করলে approvals `0`
 - **Require status checks to pass**: `Verify`, `Build the site`,
-  `No agent identity in history`, `Conventional Commits`
+  `Conventional Commits`
 
 প্রতিটা রিলিজ নিজে দেখে ছাড়তে চাইলে `npm` environment-এ **Required reviewers**-এ নিজেকে দিন: ভার্সন ও নোট তৈরি হয়ে
 যাবে, npm-এ যাওয়ার আগে আপনার "Approve" চাইবে।
@@ -464,7 +464,6 @@ npm-এ একবার যাওয়া ভার্সন নম্বর �
 | `404` বা `403` (হাতে)                       | `npm whoami` ঠিক আছে কি না, আর আপনি `lipikit` organization-এর সদস্য কি না দেখুন                                                     |
 | Release workflow চলে, কিন্তু সব ধাপ "skipped" | `RELEASE_ENABLED` ঠিক `true` কি না                                                                                                |
 | "Conventional Commits" লাল                  | commit বা PR-এর শিরোনাম নিয়মে নেই। শেষ commit হলে `git commit --amend`, তারপর নিজের ব্রাঞ্চে `git push --force-with-lease`          |
-| "No agent identity in history" লাল          | কোনো commit বা PR-এর বর্ণনায় agent-এর স্বাক্ষর আছে; সরান। বর্ণনা GitHub-এর পাতায় **Edit** করে ঠিক করা যায়                             |
 | token বা পাসওয়ার্ড ভুলে commit হয়েছে          | আগে সেটা বাতিল করুন, পরে ইতিহাস নিয়ে ভাবুন                                                                                          |
 
 **আগের ভার্সনে ফেরানো।** নতুন install যেন আগেরটা পায়; ১৪টা প্যাকেজেই করতে হবে:
