@@ -2,8 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import type { Editor } from '@tiptap/core';
 
-export const test = base.extend({
-  page: async ({ page }, run) => {
+export const test = base.extend<{ alsoExpected: RegExp | null }>({
+  /** Console errors one file expects, set with `test.use`. */
+  alsoExpected: [null, { option: true }],
+  page: async ({ page, alsoExpected }, run) => {
     const problems: string[] = [];
     page.on('pageerror', (error) => {
       // Thrown by WebKit's own media controls; nothing of ours uses Temporal.
@@ -13,7 +15,8 @@ export const test = base.extend({
       // Some tests ask for a file that isn't there, on purpose. And the trace recorder tries to
       // run its script in the print frame, which is sandboxed to run none.
       const expected = /^(?:Failed to load resource|Blocked script execution in 'about:srcdoc')/;
-      if (message.type() === 'error' && !expected.test(message.text()))
+      const said = message.text();
+      if (message.type() === 'error' && !expected.test(said) && !alsoExpected?.test(said))
         problems.push(message.text());
     });
     await run(page);
