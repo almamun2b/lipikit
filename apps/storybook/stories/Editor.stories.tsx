@@ -21,6 +21,7 @@ const meta = {
     editable: { control: 'boolean' },
     statusBar: { control: 'boolean' },
     bubbleMenus: { control: 'boolean' },
+    dragHandle: { control: 'boolean' },
   },
 } satisfies Meta<typeof LipikitEditor>;
 

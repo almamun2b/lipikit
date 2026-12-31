@@ -493,6 +493,9 @@ export function draggedSize(grip: string, start: Size, moved: {
 }): Size;
 
 // @public
+export const dragHandlePlugin: LipikitPlugin;
+
+// @public
 export function drawTurned(canvas: HTMLCanvasElement, image: CanvasImageSource & {
     width: number;
     height: number;
@@ -1226,6 +1229,7 @@ export interface LipikitOptions {
     adapters?: Adapters;
     content?: DeepPartial<ContentConfig>;
     contextMenu?: boolean | readonly ContextMenuSpec[];
+    dragHandle?: boolean;
     exclude?: readonly string[];
     extensions?: Extensions;
     locale?: string;

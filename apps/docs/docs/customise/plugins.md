@@ -229,6 +229,9 @@ drawn by `controls.name` instead of a button.
 <LipikitEditor exclude={['media', 'table']} />
 ```
 
+What only shows on the screen has a prop of its own: `dragHandle={false}`, `bubbleMenus={false}`,
+`statusBar={false}` and `menubar={false}`.
+
 The names are `base`, `text`, `blocks`, `lists`, `table`, `details`, `outline`, `link`, `media`,
-`document`, `dateTime`, `invisible`, `help`, `behaviour`, `slash`, `emojiSuggest` and `mention`. What an excluded plugin writes is not kept when such a document is
+`document`, `dateTime`, `invisible`, `help`, `behaviour`, `dragHandle`, `slash`, `emojiSuggest` and `mention`. What an excluded plugin writes is not kept when such a document is
 opened, so exclude only what your documents never had.

@@ -178,6 +178,8 @@ function App() {
         }}
         {...(draftKey ? { autosave: { key: draftKey, delay: 200 } } : {})}
         {...(limit ? { content: { limits: { characters: limit } } } : {})}
+        {...(query.get('statusbar') === 'false' ? { statusBar: false } : {})}
+        dragHandle={query.get('drag') !== 'false'}
         {...own}
         {...(query.has('toolbar') ? { toolbar: query.get('toolbar')! } : {})}
       />

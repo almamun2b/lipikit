@@ -48,6 +48,16 @@ describe('<lipikit-editor>', () => {
     expect(element.value).toBe('<p>Hello</p>');
   });
 
+  it('shows the grip that drags a block, unless drag-handle="false"', async () => {
+    const grips = async (attribute: string) => {
+      const { element } = await place(`<lipikit-editor ${attribute}><p>Hello</p></lipikit-editor>`);
+      const names = element.editor!.extensionManager.extensions.map(({ name }) => name);
+      return names.includes('dragHandle');
+    };
+    expect(await grips('')).toBe(true);
+    expect(await grips('drag-handle="false"')).toBe(false);
+  });
+
   it('has a value to read and write, and says input for changes by hand only', async () => {
     const { element, holder } = await place('<lipikit-editor></lipikit-editor>');
     const input = vi.fn();

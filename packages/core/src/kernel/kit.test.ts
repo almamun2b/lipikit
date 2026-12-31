@@ -176,6 +176,15 @@ describe('tools', () => {
     const editor = make('<table><tr><td>a</td></tr></table>', kit);
     expect(editor.getHTML()).toBe('<p>a</p>');
   });
+
+  it('leaves out the grip that drags a block, and nothing else', () => {
+    const names = (kit: Kit) => kit.createExtensions().map(({ name }) => name);
+    const all = names(createKit());
+    expect(all).toContain('dragHandle');
+    expect(names(createKit({ dragHandle: false }))).toEqual(
+      all.filter((name) => name !== 'dragHandle'),
+    );
+  });
 });
 
 describe('keys', () => {

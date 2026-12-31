@@ -41,6 +41,7 @@ first text.
 | `contextmenu-tools`                     | the editor’s right-click menu; `"false"` turns it off |
 | `statusbar`                             | `"false"` hides it, or names its items                |
 | `bubble-menus`                          | `"false"` hides them                                  |
+| `drag-handle`                           | `"false"` hides the grip that drags a block           |
 | `autosave`                              | a key: keeps a draft in the browser                   |
 | `inline`                                | edits in place, without a frame                       |
 | `warn-on-leave`                         | asks before the page is left with unsaved changes     |

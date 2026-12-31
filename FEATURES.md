@@ -32,6 +32,7 @@ its name begins with.
 | Quote, callout, code block with highlighting and language picker | ✅     | e2e `quote, callout…`; `bubble.test`, `code-block.test`, `server.test` |
 | Divider                                                          | ✅     | e2e `quote, callout…`                                                  |
 | Move block up/down, drag handle                                  | ✅     | `blocks.test`; e2e `a block is dragged…`                               |
+| Editor without the drag handle (`dragHandle={false}`)            | ✅     | `kit.test`, `element.test`; e2e `without the grip…`                    |
 | Collapsible sections                                             | ✅     | `outline.test`; e2e `a section is made…`                               |
 
 ## Tables

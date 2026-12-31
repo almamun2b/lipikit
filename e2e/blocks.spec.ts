@@ -112,6 +112,16 @@ test('a block is dragged by its grip to another place', async ({ page, isMobile 
   await storedIs(page, '<p>Third</p><p>First</p><p>Second</p>');
 });
 
+test('without the grip a block is still moved with its tools', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'a phone shows no grip');
+  await begin(page, '<p>First</p><p>Second</p>', '?drag=false');
+  await text(page).locator('p', { hasText: 'First' }).hover();
+  await text(page).locator('p', { hasText: 'Second' }).click();
+  await expect(page.locator('[data-part="drag-handle"]')).toHaveCount(0);
+  await press(page, 'Move block up');
+  await storedIs(page, '<p>Second</p><p>First</p>');
+});
+
 test('the grip is where the line begins, also from right to left', async ({ page, isMobile }) => {
   test.skip(Boolean(isMobile), 'the grip is for the mouse');
   for (const [query, side] of [
