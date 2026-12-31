@@ -9,6 +9,7 @@ export {
   type Part,
   type Theme,
 } from './editor/context';
+export type { ColorToken, ThemeColor, ThemeColors, ThemeToken, ThemeTokens } from './editor/theme';
 export { sendFilesFirst } from './editor/files-first';
 export { LipikitContent } from './editor/LipikitContent';
 export { LipikitDraftBanner } from './editor/LipikitDraftBanner';

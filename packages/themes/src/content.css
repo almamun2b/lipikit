@@ -163,7 +163,7 @@
     border: 1px solid var(--lipikit-color-border);
     border-radius: var(--lipikit-radius-lg);
     background: var(--lipikit-color-hover);
-    padding: var(--lipikit-content-padding, var(--lipikit-space-4) var(--lipikit-space-5));
+    padding: var(--lipikit-callout-padding, var(--lipikit-space-4) var(--lipikit-space-5));
   }
   :where(.lipikit-content) .callout::before {
     content: 'i';

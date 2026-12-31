@@ -9,6 +9,7 @@ import { Collaboration } from '@tiptap/extension-collaboration';
 import { CollaborationCaret } from '@tiptap/extension-collaboration-caret';
 import * as Y from 'yjs';
 
+import { drawCaret } from './caret';
 import { messages } from './messages';
 import { people } from './people';
 
@@ -108,6 +109,12 @@ export function collaboration({
               user: {
                 name: user?.name ?? '?',
                 color: user?.color ?? colorFor(user?.name ?? String(document.clientID)),
+              },
+              render: ({ name, color }) => {
+                const shown = String(name ?? '?');
+                // It comes from someone else's browser, and goes into a style.
+                const safe = /^#[\da-f]{6}$/i.test(String(color)) ? String(color) : colorFor(shown);
+                return drawCaret(safe, shown);
               },
             }),
           ]

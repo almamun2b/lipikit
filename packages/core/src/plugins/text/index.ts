@@ -31,4 +31,5 @@ export { clearFormat } from './clear-format';
 export * from './commands';
 export { markStyle } from './colors';
 export { STARTING_COLOR } from './colors';
+export { hardToRead, type ThemeBackgrounds } from './hard-to-read';
 export { isPainting, togglePainter } from './format-painter';

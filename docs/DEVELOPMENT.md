@@ -71,24 +71,25 @@ pnpm test:e2e e2e/menus.spec.ts -g "link"
 The address chooses the setup, so a bug can be shared as a link. They can be combined:
 `/?plugins&locale=bn&theme=dark`.
 
-| In the address                | What it does                                                         |
-| ----------------------------- | -------------------------------------------------------------------- |
-| `preset=minimal`              | a preset: `minimal`, `basic`, `blog`, `document` or `full` (default) |
-| `toolbar=bold italic \| link` | a toolbar of your own                                                |
-| `plugins`                     | all plugin packages                                                  |
-| `locale=bn`, `dir=rtl`        | language and direction                                               |
-| `theme=dark`, `contrast`      | dark, high contrast                                                  |
-| `radius=none`                 | corners: `none`, `sm`, `md`, `lg` or a length                        |
-| `inline`                      | editing in place, with a floating toolbar                            |
-| `limit=100`                   | a character limit                                                    |
-| `autosave=key`                | drafts kept in the browser under this key                            |
-| `warn`                        | asks before the page is left with unsaved changes                    |
-| `upload=save`, `upload=none`  | files stored on save, or no `upload` function at all                 |
-| `own`                         | an example of your own options, window and media library             |
-| `form`                        | an editor inside a form                                              |
-| `collab=room&user=Ada`        | two tabs with the same room write together                           |
-| `ai=slow`                     | an assistant that takes its time (with `plugins`)                    |
-| `visual`                      | the bundled font of the picture tests                                |
+| In the address                 | What it does                                                         |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `preset=minimal`               | a preset: `minimal`, `basic`, `blog`, `document` or `full` (default) |
+| `toolbar=bold italic \| link`  | a toolbar of your own                                                |
+| `plugins`                      | all plugin packages                                                  |
+| `locale=bn`, `dir=rtl`         | language and direction                                               |
+| `theme=dark`, `contrast`       | dark, high contrast                                                  |
+| `colors={"primary":"#0f766e"}` | `theme.colors`, as JSON                                              |
+| `radius=none`                  | corners: `none`, `sm`, `md`, `lg` or a length                        |
+| `inline`                       | editing in place, with a floating toolbar                            |
+| `limit=100`                    | a character limit                                                    |
+| `autosave=key`                 | drafts kept in the browser under this key                            |
+| `warn`                         | asks before the page is left with unsaved changes                    |
+| `upload=save`, `upload=none`   | files stored on save, or no `upload` function at all                 |
+| `own`                          | an example of your own options, window and media library             |
+| `form`                         | an editor inside a form                                              |
+| `collab=room&user=Ada`         | two tabs with the same room write together                           |
+| `ai=slow`                      | an assistant that takes its time (with `plugins`)                    |
+| `visual`                       | the bundled font of the picture tests                                |
 
 ## Add a tool
 

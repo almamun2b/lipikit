@@ -1,4 +1,4 @@
-import { contrast, parseRgb } from './contrast';
+import { parseRgb } from './contrast';
 import type { ContentConfig } from './types';
 
 /** `ink` colours the text, `mark` the space behind it. */
@@ -23,25 +23,3 @@ export function colorOf(content: ContentConfig, use: ColorUse, value: unknown): 
 }
 
 export const isCustomColor = (value: string | null | undefined) => value?.startsWith('#') ?? false;
-
-export interface ThemeBackgrounds {
-  dark: string;
-  light: string;
-}
-
-/**
- * No single colour reaches the 4.5 of WCAG AA on both a dark and a light page: the best one
- * gets about 4.3. So this asks for 4, which can be met.
- */
-const READABLE_IN_BOTH = 4;
-
-/** The themes a custom text colour is hard to read in. */
-export function hardToRead(
-  color: string,
-  backgrounds: ThemeBackgrounds,
-): (keyof ThemeBackgrounds)[] {
-  if (!isCustomColor(color)) return [];
-  return (['dark', 'light'] as const).filter(
-    (theme) => contrast(color, backgrounds[theme]) < READABLE_IN_BOTH,
-  );
-}

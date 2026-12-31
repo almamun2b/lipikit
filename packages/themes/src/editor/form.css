@@ -20,7 +20,7 @@
   .lipikit-form-html {
     border: 1px solid var(--lipikit-color-border-strong);
     border-radius: var(--lipikit-radius-md);
-    background: var(--lipikit-color-surface);
+    background: var(--lipikit-input-bg, var(--lipikit-color-surface));
   }
   .lipikit-input-box {
     display: flex;
@@ -54,7 +54,7 @@
     padding-inline: 8px;
   }
   .lipikit-native-select option {
-    background: var(--lipikit-color-surface);
+    background: var(--lipikit-input-bg, var(--lipikit-color-surface));
     color: var(--lipikit-color-text);
   }
   .lipikit-hint {

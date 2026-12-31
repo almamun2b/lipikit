@@ -158,6 +158,7 @@ function App() {
           mode: theme,
           ...(query.has('contrast') ? { contrast: 'more' } : {}),
           ...(query.has('radius') ? { radius: query.get('radius')! } : {}),
+          ...(query.has('colors') ? { colors: JSON.parse(query.get('colors')!) as object } : {}),
         }}
         inline={query.has('inline')}
         warnOnLeave={query.has('warn')}

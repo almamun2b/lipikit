@@ -102,7 +102,7 @@
     padding: var(--lipikit-space-1) var(--lipikit-space-2);
     border: 1px solid var(--lipikit-color-border-strong);
     border-radius: var(--lipikit-radius-sm, 6px);
-    background: var(--lipikit-color-surface);
+    background: var(--lipikit-input-bg, var(--lipikit-color-surface));
     color: inherit;
     font: inherit;
     resize: vertical;

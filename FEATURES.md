@@ -126,6 +126,7 @@ its name begins with.
 | Configurable toolbar, presets, shortcuts                                   | ✅     | `kit.test`                                   |
 | Options of your own in any ▾ list and the `/` menu; your own media library | ✅     | `kit.test`; e2e `customisation.spec`         |
 | Design tokens, light/dark/auto, `classNames`, `unstyled`                   | ✅     | `LipikitEditor.test`; e2e axe, `visual.spec` |
+| The site's own colours, light and dark apart, and a colour for every part  | ✅     | `theme.test`; `theme.spec`                   |
 | High contrast, by choice or by the system                                  | ✅     | e2e `high contrast reaches 7:1`              |
 | Corners by `theme.radius` or a class                                       | ✅     | e2e `the corners follow…`                    |
 | Replaceable icons, components and messages (`en`, `bn`)                    | ✅     | `LipikitEditor.test`, `kit.test`             |

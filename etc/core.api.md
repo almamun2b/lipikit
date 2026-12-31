@@ -1501,6 +1501,13 @@ export interface OfficeOptions {
 }
 
 // @public
+export function openSource(editor: Editor): {
+    html: string;
+    apply: (next: string) => void;
+    follow: () => () => void;
+};
+
+// @public
 export const outlinePlugin: LipikitPlugin;
 
 // @public
@@ -1550,6 +1557,12 @@ export interface PathStep {
     pos: number;
     type: string;
 }
+
+// @public
+export function placesIn(editor: Editor, places: readonly number[]): {
+    now: () => number[];
+    follow: () => () => void;
+};
 
 // @public (undocumented)
 export interface PluginContext {

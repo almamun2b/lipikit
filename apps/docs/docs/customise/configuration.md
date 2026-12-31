@@ -56,7 +56,7 @@ the exact types.
 
 | Prop         | What it does                                                  |
 | ------------ | ------------------------------------------------------------- |
-| `theme`      | [mode and design tokens](./theming.md)                        |
+| `theme`      | [light and dark, colours, design tokens](./theming.md)        |
 | `classNames` | your class on any part                                        |
 | `inline`     | [edits in place](./theming.md#edit-in-place), without a frame |
 | `unstyled`   | leaves out the built-in class names                           |

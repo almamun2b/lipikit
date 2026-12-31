@@ -1,7 +1,7 @@
-import { checkA11y } from '@lipikit/core';
+import { checkA11y, placesIn } from '@lipikit/core';
 import type { Editor } from '@tiptap/core';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
@@ -22,8 +22,15 @@ function goTo(editor: Editor, pos: number) {
 }
 
 export function CheckDialog({ onClose }: { onClose: () => void }) {
-  const { editor, t, cx, backgrounds } = useLipikit();
-  const [issues] = useState(() => checkA11y(editor.state.doc, { backgrounds }));
+  const { editor, t, cx, readBackgrounds } = useLipikit();
+  const [issues] = useState(() => checkA11y(editor.state.doc, { backgrounds: readBackgrounds() }));
+  const [places] = useState(() =>
+    placesIn(
+      editor,
+      issues.map((issue) => issue.pos),
+    ),
+  );
+  useEffect(() => places.follow(), [places]);
   return (
     <Dialog
       title={t('tool.check')}
@@ -33,7 +40,7 @@ export function CheckDialog({ onClose }: { onClose: () => void }) {
     >
       {issues.length ? (
         <ul className={cx('lipikit-issues')}>
-          {issues.map((issue) => {
+          {issues.map((issue, index) => {
             const params = issue.params?.themes
               ? {
                   themes: String(issue.params.themes)
@@ -56,7 +63,7 @@ export function CheckDialog({ onClose }: { onClose: () => void }) {
                   onClick={() => {
                     onClose();
                     afterClose(() => {
-                      goTo(editor, issue.pos);
+                      goTo(editor, places.now()[index] ?? issue.pos);
                     });
                   }}
                 >

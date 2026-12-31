@@ -1,6 +1,7 @@
 import type { Translate } from '@lipikit/core';
 import type { CSSProperties } from 'react';
 
+import { COLOR_TOKENS, cssColor, type ThemeColor, type ThemeColors } from './theme';
 import type { LipikitRootProps } from './types';
 
 const RADII: Readonly<Record<string, string>> = {
@@ -12,12 +13,13 @@ const RADII: Readonly<Record<string, string>> = {
 
 /** The tokens of the theme, and the words that the stylesheet writes on blocks. */
 export function rootStyle(theme: NonNullable<LipikitRootProps['theme']>, t: Translate) {
-  const tokens = Object.fromEntries(
-    Object.entries(theme.tokens ?? {}).map(([token, tokenValue]) => [
-      `--lipikit-${token}`,
-      tokenValue,
-    ]),
-  );
+  const tokens: Record<string, string> = {};
+  const set = (token: string, color: ThemeColor | undefined) => {
+    if (color !== undefined) tokens[`--lipikit-${token}`] = cssColor(color);
+  };
+  for (const [name, color] of Object.entries(theme.colors ?? {}))
+    set(COLOR_TOKENS[name as keyof ThemeColors], color);
+  for (const [token, color] of Object.entries(theme.tokens ?? {})) set(token, color);
   const { radius } = theme;
   if (radius !== undefined) tokens['--lipikit-root-radius'] = RADII[radius] ?? radius;
   const [before = '', after = ''] = t('media.uploading', { percent: '|' }).split('|');

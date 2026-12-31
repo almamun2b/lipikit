@@ -4,7 +4,7 @@
   .lipikit-suggestion-menu,
   .lipikit-bubble-menu,
   .lipikit-toast {
-    border: 1px solid var(--lipikit-color-border);
+    border: 1px solid var(--lipikit-popover-border, var(--lipikit-color-border));
     border-radius: var(--lipikit-popover-radius, var(--lipikit-radius-md));
     background: var(--lipikit-popover-bg, var(--lipikit-color-surface-raised));
     box-shadow: var(--lipikit-shadow-popover);
