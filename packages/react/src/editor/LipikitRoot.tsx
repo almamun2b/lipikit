@@ -159,7 +159,7 @@ export function LipikitRoot(props: LipikitRootProps) {
   const { onEscape, onKeyDown } = keyHandlers(kit, editor, flags.fullscreen, toggleFullscreen);
 
   const cx: LipikitContextValue['cx'] = (...names) =>
-    unstyled ? '' : names.filter(Boolean).join(' ');
+    names.filter((name) => name && !(unstyled && name.startsWith('lipikit-'))).join(' ');
   const part: LipikitContextValue['part'] = (partName, ...extra) => ({
     className: [cx(`lipikit-${partName}`, ...extra), classNames[partName]]
       .filter(Boolean)

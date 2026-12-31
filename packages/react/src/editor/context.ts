@@ -80,7 +80,7 @@ export interface LipikitContextValue {
     className: string;
     'data-part': Part;
   };
-  /** A class of ours, or nothing when the editor is `unstyled`. */
+  /** Joins class names; ours are left out when the editor is `unstyled`. */
   cx: (...names: (string | false | null | undefined)[]) => string;
   icons: Readonly<Record<string, ReactNode>>;
   components: Components;
