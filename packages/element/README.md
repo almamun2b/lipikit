@@ -3,9 +3,6 @@
 The [Lipikit](https://github.com/almamun2b/lipikit) editor as `<lipikit-editor>`, for plain HTML and
 any framework.
 
-> **In development:** not published to npm yet. See the
-> [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
-
 ## Plain HTML
 
 ```html

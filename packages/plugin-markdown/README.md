@@ -3,8 +3,6 @@
 Markdown in and out of the [Lipikit](https://github.com/almamun2b/lipikit) rich text editor:
 paste Markdown, open a `.md` file, copy or download the text as Markdown.
 
-> **In development:** not published to npm yet.
-
 ```bash
 npm install @lipikit/plugin-markdown
 ```

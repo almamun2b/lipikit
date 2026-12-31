@@ -4,9 +4,6 @@ Server-side helpers of the [Lipikit](https://github.com/almamun2b/lipikit) edito
 built from the same content rules as the editor, plain text, reading time and helpers for
 published pages.
 
-> **In development:** not published to npm yet. See the
-> [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
-
 ```ts
 import { sanitize, htmlToText, readingMinutes } from '@lipikit/server';
 

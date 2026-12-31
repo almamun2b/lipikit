@@ -2,8 +2,6 @@
 
 Word files in and out of the [Lipikit](https://github.com/almamun2b/lipikit) rich text editor.
 
-> **In development:** not published to npm yet.
-
 ```bash
 npm install @lipikit/plugin-docx
 ```

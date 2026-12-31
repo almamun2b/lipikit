@@ -3,8 +3,6 @@
 An AI writing assistant for the [Lipikit](https://github.com/almamun2b/lipikit) rich text editor.
 It asks your model through your own server; no key is in the page.
 
-> **In development:** not published to npm yet.
-
 ```bash
 npm install @lipikit/plugin-ai
 ```

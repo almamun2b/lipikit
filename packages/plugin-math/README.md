@@ -3,8 +3,6 @@
 Math formulas in LaTeX for the [Lipikit](https://github.com/almamun2b/lipikit) rich text editor,
 drawn by [KaTeX](https://katex.org).
 
-> **In development:** not published to npm yet.
-
 ```bash
 npm install @lipikit/plugin-math katex@^0.18.2
 ```
