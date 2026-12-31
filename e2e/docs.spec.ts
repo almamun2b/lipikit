@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import { expect, type Page } from '@playwright/test';
 
-import { expectNoSeriousA11yIssues, test } from './helpers';
+import { expectNoSeriousA11yIssues, row, test } from './helpers';
 
 const SITE = 'http://localhost:5176/lipikit';
 const DEMOS = 'apps/docs/demos';
@@ -65,6 +65,43 @@ test('the list of demos leads to all of them', async ({ page }) => {
   await expect(links).toHaveCount(pages.length);
   await links.filter({ hasText: 'Toolbar colour' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('toolbar colour');
+});
+
+test('the toolbar and its menu stay below the header of the site', async ({ page }) => {
+  await page.goto(`${SITE}/demos/start/presets`);
+  const header = (await page.locator('nav.navbar').boundingBox())!;
+  const toolbar = page.locator('.demo [data-part="toolbar"]').first();
+  const more = toolbar.getByRole('button', { name: 'Insert and more tools' });
+  const menu = page.locator('.lipikit-menu-more');
+  // Low on the screen, so that the menu has to open upwards.
+  await more.evaluate((element) => {
+    scrollBy({ top: element.getBoundingClientRect().top - innerHeight + 120, behavior: 'instant' });
+  });
+  await more.click();
+  await expect(menu).toBeVisible();
+  const box = (await menu.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(header.height);
+  // No taller than its own limit, `min(24rem, 48dvh)`, however much room there is.
+  const limit = Math.min(384, page.viewportSize()!.height * 0.48);
+  expect(box.height).toBeLessThanOrEqual(Math.ceil(limit));
+  await page.keyboard.press('Escape');
+
+  // Scrolled past the top of the editor, the toolbar stops under the header.
+  await toolbar.evaluate((element) => {
+    scrollBy({ top: element.getBoundingClientRect().top + 40, behavior: 'instant' });
+  });
+  await expect
+    .poll(async () => (await toolbar.boundingBox())!.y)
+    .toBeGreaterThanOrEqual(header.height - 1);
+
+  // Over the whole window there is no header to stop under.
+  const inBar = toolbar.getByRole('button', { name: 'Full screen' });
+  if (await inBar.count()) await inBar.click();
+  else {
+    await more.click();
+    await row(menu, 'Full screen').click();
+  }
+  await expect.poll(async () => (await toolbar.boundingBox())!.y).toBeLessThan(header.height / 2);
 });
 
 test('a demo is shown in dark, whatever the page is', async ({ page }) => {

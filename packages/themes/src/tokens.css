@@ -76,9 +76,10 @@
     --lipikit-color-handle-ring: rgb(0 0 0 / 0.6);
     --lipikit-shadow-popover: 0 12px 32px rgb(15 8 30 / 0.18), 0 2px 8px rgb(15 8 30 / 0.12);
     --lipikit-z-toolbar: 10;
-    --lipikit-z-popover: 30;
-    --lipikit-z-dialog: 40;
-    --lipikit-z-toast: 50;
+    /* What opens for a moment lies over a site's own header; the toolbar stays under it. */
+    --lipikit-z-popover: 1100;
+    --lipikit-z-dialog: 1200;
+    --lipikit-z-toast: 1300;
     --lipikit-duration-fast: 150ms;
 
     /* Content colours: stored by name in documents, so they follow the reader's theme. */

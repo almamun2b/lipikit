@@ -2,6 +2,7 @@ import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { useLipikit } from '../editor/context';
+import { edges } from '../ui/popover';
 
 /** Long enough for the focus to pass from a window back to the text, in ms. */
 const LEAVING = 120;
@@ -17,8 +18,12 @@ export function InlineBar({ children }: { children: ReactNode }) {
     elements: { reference: rootElement },
     middleware: [
       offset(8),
-      flip({ padding: 8, crossAxis: false, fallbackStrategy: 'initialPlacement' }),
-      shift({ padding: 8, crossAxis: true }),
+      flip(() => ({
+        padding: edges(rootElement),
+        crossAxis: false,
+        fallbackStrategy: 'initialPlacement',
+      })),
+      shift(() => ({ padding: edges(rootElement), crossAxis: true })),
       size({
         padding: 8,
         apply: ({ rects, elements }) => {

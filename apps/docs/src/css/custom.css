@@ -358,3 +358,8 @@
     display: none;
   }
 }
+
+/* The editors of the site stop under its header. */
+:root {
+  --lipikit-toolbar-offset: var(--ifm-navbar-height);
+}

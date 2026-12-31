@@ -197,7 +197,7 @@ you leave out follows the colours of the whole editor.
 | `root-border`, `root-radius`                     | the frame                         |
 | `toolbar-bg`, `toolbar-text`, `toolbar-border`   | the toolbar and its lines         |
 | `toolbar-padding`                                | the room around the buttons       |
-| `toolbar-offset`                                 | where the sticky toolbar stops    |
+| `toolbar-offset`                                 | the height of your fixed header   |
 | `menubar-bg`, `menubar-text`                     | the menu bar; else as the toolbar |
 | `button-hover-bg`, `button-hover-text`           | a button under the mouse          |
 | `button-active-bg`, `button-active-text`         | a button that is on               |
@@ -215,6 +215,17 @@ you leave out follows the colours of the whole editor.
 | `font-heading`                                   | headings                          |
 
 On touch screens `button-size` stays 44 px, so a finger can hit it.
+
+### A fixed header
+
+If your site has a header that stays at the top, give its height. The toolbar then stops under it,
+and menus open below it:
+
+```css
+:root {
+  --lipikit-toolbar-offset: 64px;
+}
+```
 
 ### The whole editor
 
@@ -239,7 +250,8 @@ Set these on the editor itself, because it declares them there:
   `orange`, `yellow`, `green`, `blue`, `purple` and `pink`
 - **Shape and type**: `radius-sm`/`md`/`lg`, `space-1` … `space-6`, `font-ui`, `font-content`,
   `font-mono`, `text-xs`/`sm`/`md`, `shadow-popover`, `duration-fast`
-- **Layers**: `z-toolbar`, `z-popover`, `z-dialog`, `z-toast`
+- **Layers**: `z-toolbar` (10, under a header of yours), `z-popover` (1100), `z-dialog` (1200),
+  `z-toast` (1300)
 
 The stylesheet lives in CSS cascade layers, so any CSS of yours wins without `!important`. The
 other side of that: a global rule of your site, such as `button { … }`, also applies to the

@@ -71,6 +71,10 @@
     border-radius: 0;
     overflow: hidden;
   }
+  /* Nothing of the site is over it, so there is no header to stop under. */
+  .lipikit-root[data-fullscreen] .lipikit-toolbar {
+    top: 0;
+  }
   .lipikit-root[data-fullscreen] .lipikit-frame {
     flex: 1;
     min-height: 0;
