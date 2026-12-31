@@ -3,10 +3,14 @@
     position: sticky;
     top: var(--lipikit-toolbar-offset, 0px);
     z-index: var(--lipikit-z-toolbar);
-    border-block-end: 1px solid var(--lipikit-color-border);
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
+    border-block-end: 1px solid var(--lipikit-toolbar-border, var(--lipikit-color-border));
     background: var(--lipikit-toolbar-bg, var(--lipikit-color-surface-sunken));
+    --_on: var(--lipikit-toolbar-text, var(--_on-toolbar));
+  }
+  /* A field on the bar has a background of its own. */
+  .lipikit-select,
+  .lipikit-size {
+    --_on: initial;
   }
   .lipikit-toolbar-row {
     display: flex;
@@ -17,7 +21,7 @@
     padding: var(--lipikit-toolbar-padding, 6px);
   }
   .lipikit-toolbar-row + .lipikit-toolbar-row {
-    border-block-start: 1px solid var(--lipikit-color-border);
+    border-block-start: 1px solid var(--lipikit-toolbar-border, var(--lipikit-color-border));
   }
   .lipikit-toolbar-group,
   .lipikit-toolbar-row > [data-more] {
@@ -30,7 +34,7 @@
     width: 1px;
     height: 20px;
     margin-inline: 5px;
-    background: var(--lipikit-color-border-strong);
+    background: var(--lipikit-toolbar-border, var(--lipikit-color-border-strong));
   }
   .lipikit-spacer {
     flex: 1;
@@ -51,7 +55,7 @@
     border: 1px solid transparent;
     border-radius: var(--lipikit-button-radius, var(--lipikit-radius-md));
     background: transparent;
-    color: var(--lipikit-color-text-muted);
+    color: var(--_on, var(--lipikit-color-text-muted));
     text-decoration: none;
     white-space: nowrap;
     transition:
@@ -64,13 +68,13 @@
   .lipikit-size-arrow:hover:not(:disabled),
   .lipikit-arrow[aria-expanded='true'],
   .lipikit-button[aria-expanded='true'] {
-    background: var(--lipikit-color-hover);
-    color: var(--lipikit-color-text);
+    background: var(--lipikit-button-hover-bg, var(--lipikit-color-hover));
+    color: var(--lipikit-button-hover-text, var(--_on, var(--lipikit-color-text)));
   }
   .lipikit-button[aria-pressed='true'],
   .lipikit-button[data-active='true'] {
-    background: var(--lipikit-color-selection);
-    color: var(--lipikit-color-accent-text);
+    background: var(--lipikit-button-active-bg, var(--lipikit-color-selection));
+    color: var(--lipikit-button-active-text, var(--_on, var(--lipikit-color-accent-text)));
   }
   .lipikit-button-list {
     gap: 0;
@@ -124,7 +128,7 @@
     color: var(--lipikit-color-accent-contrast);
   }
   .lipikit-button.lipikit-button-primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--lipikit-color-accent) 85%, #000);
+    background: var(--lipikit-color-accent-hover);
     color: var(--lipikit-color-accent-contrast);
   }
   .lipikit-button-danger {
@@ -142,7 +146,7 @@
     height: var(--lipikit-button-size, 32px);
     border: 1px solid var(--lipikit-color-border-strong);
     border-radius: var(--lipikit-radius-md);
-    background: var(--lipikit-color-surface);
+    background: var(--lipikit-input-bg, var(--lipikit-color-surface));
     font-size: var(--lipikit-text-xs);
     font-weight: 500;
   }
@@ -186,6 +190,14 @@
     border: 0;
     border-radius: inherit;
     background: transparent;
+  }
+  .lipikit-size:has(.lipikit-size-input:focus-visible) {
+    border-color: var(--lipikit-color-accent);
+    outline: 2px solid var(--lipikit-color-focus);
+    outline-offset: -2px;
+  }
+  .lipikit-root .lipikit-size-input:focus-visible {
+    outline: none;
   }
   .lipikit-size-arrow {
     min-width: 22px;

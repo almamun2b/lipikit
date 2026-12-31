@@ -32,6 +32,7 @@ its name begins with.
 | Quote, callout, code block with highlighting and language picker | ✅     | e2e `quote, callout…`; `bubble.test`, `code-block.test`, `server.test` |
 | Divider                                                          | ✅     | e2e `quote, callout…`                                                  |
 | Move block up/down, drag handle                                  | ✅     | `blocks.test`; e2e `a block is dragged…`                               |
+| Editor without the drag handle (`dragHandle={false}`)            | ✅     | `kit.test`, `element.test`; e2e `without the grip…`                    |
 | Collapsible sections                                             | ✅     | `outline.test`; e2e `a section is made…`                               |
 
 ## Tables
@@ -126,6 +127,7 @@ its name begins with.
 | Configurable toolbar, presets, shortcuts                                   | ✅     | `kit.test`                                   |
 | Options of your own in any ▾ list and the `/` menu; your own media library | ✅     | `kit.test`; e2e `customisation.spec`         |
 | Design tokens, light/dark/auto, `classNames`, `unstyled`                   | ✅     | `LipikitEditor.test`; e2e axe, `visual.spec` |
+| The site's own colours, light and dark apart, and a colour for every part  | ✅     | `theme.test`; `theme.spec`                   |
 | High contrast, by choice or by the system                                  | ✅     | e2e `high contrast reaches 7:1`              |
 | Corners by `theme.radius` or a class                                       | ✅     | e2e `the corners follow…`                    |
 | Replaceable icons, components and messages (`en`, `bn`)                    | ✅     | `LipikitEditor.test`, `kit.test`             |
@@ -135,5 +137,6 @@ its name begins with.
 | One-install `lipikit` package                                              | ✅     | `pnpm smoke`                                 |
 | Examples: Vite, Next.js, Vue, plain HTML                                   | ✅     | e2e `examples.spec`, `vue.spec`              |
 | Recipes for your own tools, windows and blocks (`examples/custom-tools`)   | ✅     | `product-card.test`; e2e `custom-tools.spec` |
+| Demos with code to copy, and a playground that writes the theme for you    | ✅     | e2e `docs.spec`                              |
 | Works under a policy that forbids inline styles (CSP)                      | ✅     | e2e `security-policy.spec`                   |
 | Stable API (1.0)                                                           | ⬜     |                                              |

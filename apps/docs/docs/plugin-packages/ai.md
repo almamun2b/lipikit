@@ -8,6 +8,8 @@ keywords: [AI rich text editor, AI writing assistant, LLM editor]
 `@lipikit/plugin-ai` adds a writing assistant that asks **your** model. The editor calls a function
 you write; you call your server; your server holds the key.
 
+Try it, and copy the code: [demo](/demos/plugins/ai).
+
 ```bash
 npm install @lipikit/plugin-ai
 ```

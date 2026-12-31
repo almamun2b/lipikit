@@ -5,6 +5,8 @@ description: 'Build your own toolbar, menubar, right-click menu and keyboard sho
 keywords: [editor toolbar, menubar, keyboard shortcuts]
 ---
 
+To see each of these working, with code to copy: the [toolbar demos](/demos/toolbar/your-toolbar).
+
 ## Write your own
 
 A toolbar is a string: tool names separated by spaces, groups by `|`.

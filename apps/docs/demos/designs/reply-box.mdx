@@ -1,0 +1,24 @@
+---
+title: 'Rich text comment box with a reply button'
+sidebar_label: 'Comment and reply box'
+description: 'A small comment box that grows with the text, with a few tools, Cancel and Reply under it, and the replies above it.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { ReplyBox } from '@lipikit/example-demos/designs/reply-box';
+
+For comments, tickets and chats. The box starts small and grows with the text.
+
+<Demo of={ReplyBox} title="Comment and reply box">
+
+```tsx title="reply-box.tsx" file=demos/src/designs/reply-box.tsx
+
+```
+
+```css title="reply-box.css" file=demos/src/designs/reply-box.css
+
+```
+
+</Demo>
+
+Clean the HTML on your server before you store it: [saving and showing](/docs/saving-and-showing).

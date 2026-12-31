@@ -52,5 +52,12 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },
+    {
+      command:
+        'pnpm exec turbo run build:docs --filter=@lipikit/docs && pnpm --filter @lipikit/docs serve --port 5176 --no-open',
+      url: 'http://localhost:5176/lipikit/',
+      reuseExistingServer: !process.env.CI,
+      timeout: 400_000,
+    },
   ],
 });

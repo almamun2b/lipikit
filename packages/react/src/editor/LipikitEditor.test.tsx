@@ -107,10 +107,11 @@ describe('<LipikitEditor>', () => {
   it('adds no class of its own when unstyled', async () => {
     const { toolbar, container } = await setup({
       unstyled: true,
+      className: 'my-editor',
       classNames: { toolbar: 'mine' },
     });
     expect(toolbar().className).toBe('mine');
-    expect(container.querySelector('[data-lipikit]')!.className).toBe('');
+    expect(container.querySelector('[data-lipikit]')!.className).toBe('my-editor');
     expect(toolbar().querySelector('[data-part="button"]')).not.toBeNull();
   });
 

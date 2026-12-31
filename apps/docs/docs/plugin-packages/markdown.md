@@ -7,6 +7,8 @@ keywords: [markdown editor, WYSIWYG markdown, HTML to Markdown]
 
 `@lipikit/plugin-markdown` brings Markdown in and out.
 
+Try it, and copy the code: [demo](/demos/plugins/markdown).
+
 ```bash
 npm install @lipikit/plugin-markdown
 ```

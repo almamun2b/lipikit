@@ -8,6 +8,8 @@ keywords: [rich text editor comments, annotations, review]
 `@lipikit/plugin-comments` lets people comment on words, reply, resolve and delete, in a list
 beside the text.
 
+Try it, and copy the code: [demo](/demos/plugins/comments).
+
 ```bash
 npm install @lipikit/plugin-comments
 ```

@@ -6,10 +6,11 @@ import { createSuggestionStore } from '../suggest/suggestion-store';
 import { SuggestionMenu } from '../suggest/SuggestionMenu';
 import { Button } from '../ui/button';
 
-import { DEFAULT_BACKGROUNDS, LipikitContext, type LipikitContextValue } from './context';
+import { LipikitContext, type LipikitContextValue } from './context';
 import { sendFilesFirst } from './files-first';
 import { keyHandlers } from './key-handlers';
 import { rootStyle } from './root-style';
+import { backgroundsOf } from './theme';
 import type { LipikitRootProps } from './types';
 import { useAutosave } from './use-autosave';
 import { useFullscreen } from './use-fullscreen';
@@ -158,7 +159,7 @@ export function LipikitRoot(props: LipikitRootProps) {
   const { onEscape, onKeyDown } = keyHandlers(kit, editor, flags.fullscreen, toggleFullscreen);
 
   const cx: LipikitContextValue['cx'] = (...names) =>
-    unstyled ? '' : names.filter(Boolean).join(' ');
+    names.filter((name) => name && !(unstyled && name.startsWith('lipikit-'))).join(' ');
   const part: LipikitContextValue['part'] = (partName, ...extra) => ({
     className: [cx(`lipikit-${partName}`, ...extra), classNames[partName]]
       .filter(Boolean)
@@ -177,7 +178,7 @@ export function LipikitRoot(props: LipikitRootProps) {
         cx,
         icons,
         components,
-        backgrounds: theme.backgrounds ?? DEFAULT_BACKGROUNDS,
+        readBackgrounds: () => theme.backgrounds ?? backgroundsOf(root),
         rootElement: root,
         scroller,
         setScroller,

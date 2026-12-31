@@ -9,6 +9,7 @@ in Vue, Angular, Svelte, PHP and plain HTML. Every part of it can be changed.
 [![MIT licence](https://img.shields.io/badge/licence-MIT-6d28d9)](LICENSE)
 
 **[Documentation](https://almamun2b.github.io/lipikit/)** ·
+**[Demos](https://almamun2b.github.io/lipikit/demos)** ·
 **[Playground](https://almamun2b.github.io/lipikit/playground)** ·
 **[Features](https://almamun2b.github.io/lipikit/docs/features)** ·
 **[API](https://almamun2b.github.io/lipikit/docs/api)**
@@ -73,7 +74,8 @@ import 'lipikit/styles.css';
 | [docs/RELEASE.md](docs/RELEASE.md)                     | releases (in Bengali)                    |
 | [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) | known limitations and ideas (in Bengali) |
 
-Small apps for Vite + React, Next.js, Vue and plain HTML are in [`examples/`](examples).
+The [demos](https://almamun2b.github.io/lipikit/demos) are working editors with code to copy. Small apps for
+Vite + React, Next.js, Vue and plain HTML are in [`examples/`](examples).
 
 ## License
 

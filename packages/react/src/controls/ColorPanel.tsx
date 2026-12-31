@@ -30,7 +30,7 @@ const styleOf = (css: string): CSSProperties =>
 
 /** The colours for text (`ink`) or behind it (`mark`). */
 export function ColorPanel({ use, close }: { use: 'ink' | 'mark'; close: () => void }) {
-  const { kit, editor, t, cx, backgrounds } = useLipikit();
+  const { kit, editor, t, cx } = useLipikit();
   const { content } = kit;
   const set = colorAtCursor(content, editor, use);
   // "" is the highlight without a colour of its own.
@@ -116,7 +116,6 @@ export function ColorPanel({ use, close }: { use: 'ink' | 'mark'; close: () => v
             <CustomColor
               use={use}
               start={custom && value ? value : STARTING_COLOR[use]}
-              backgrounds={backgrounds}
               onPick={pick}
             />
           ) : null}
@@ -129,15 +128,14 @@ export function ColorPanel({ use, close }: { use: 'ink' | 'mark'; close: () => v
 function CustomColor({
   use,
   start,
-  backgrounds,
   onPick,
 }: {
   use: 'ink' | 'mark';
   start: string;
-  backgrounds: { dark: string; light: string };
   onPick: (color: string) => void;
 }) {
-  const { t, cx } = useLipikit();
+  const { t, cx, readBackgrounds } = useLipikit();
+  const [backgrounds] = useState(readBackgrounds);
   const [color, setColor] = useState(start);
   const [valid, setValid] = useState(true);
   // Behind text, black or white letters come with the colour, so those can always be read.

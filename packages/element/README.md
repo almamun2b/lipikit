@@ -39,15 +39,15 @@ editor.addEventListener('input', () => console.log(editor.value));
 
 ## API
 
-| Attribute                               |                                                    |
-| --------------------------------------- | -------------------------------------------------- |
-| `preset`, `toolbar`, `locale`           | what the editor offers; `toolbar="false"` hides it |
-| `theme`                                 | `light`, `dark` or `auto`                          |
-| `label`, `placeholder`, `dir`, `lang`   | the text field                                     |
-| `name`, `value`, `required`, `readonly` | as on a `<textarea>`                               |
-| `statusbar`, `bubble-menus`             | `"false"` hides them                               |
-| `inline`, `warn-on-leave`               | edits in place; asks before leaving unsaved text   |
-| `unstyled`                              | no Lipikit classes                                 |
+| Attribute                                  |                                                    |
+| ------------------------------------------ | -------------------------------------------------- |
+| `preset`, `toolbar`, `locale`              | what the editor offers; `toolbar="false"` hides it |
+| `theme`                                    | `light`, `dark` or `auto`                          |
+| `label`, `placeholder`, `dir`, `lang`      | the text field                                     |
+| `name`, `value`, `required`, `readonly`    | as on a `<textarea>`                               |
+| `statusbar`, `bubble-menus`, `drag-handle` | `"false"` hides them                               |
+| `inline`, `warn-on-leave`                  | edits in place; asks before leaving unsaved text   |
+| `unstyled`                                 | no Lipikit classes                                 |
 
 Properties: `value`, `options` (everything `<LipikitEditor>` takes), `editor`. Methods: `focus()`,
 `uploadPending()`, `markSaved()`. Events: `input`, `change`, `lipikit-ready`.

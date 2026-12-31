@@ -1,6 +1,8 @@
 @layer lipikit.components {
   .lipikit-frame:has(> .lipikit-comments) > :not(.lipikit-comments) {
     margin-inline-end: var(--lipikit-comments-width, 18rem);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
   .lipikit-comments {
     position: absolute;
@@ -16,6 +18,8 @@
     overflow-y: auto;
     padding: var(--lipikit-space-3);
     border-inline-start: 1px solid var(--lipikit-color-border);
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
     background: var(--lipikit-color-surface-sunken);
     color: var(--lipikit-color-text);
     font-size: var(--lipikit-text-sm);
@@ -23,6 +27,8 @@
   /* A narrow editor has no room beside its text: the panel lies over the lower part. */
   .lipikit-frame:has(> .lipikit-comments[data-narrow]) > :not(.lipikit-comments) {
     margin-inline-end: 0;
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
   }
   .lipikit-comments[data-narrow] {
     inset-block: auto 0;
@@ -30,6 +36,8 @@
     max-height: 60%;
     border-block-start: 1px solid var(--lipikit-color-border);
     border-inline-start: 0;
+    border-start-end-radius: 0;
+    border-end-start-radius: inherit;
     box-shadow: var(--lipikit-shadow-popover);
   }
   .lipikit-comments-header,
@@ -102,7 +110,7 @@
     padding: var(--lipikit-space-1) var(--lipikit-space-2);
     border: 1px solid var(--lipikit-color-border-strong);
     border-radius: var(--lipikit-radius-sm, 6px);
-    background: var(--lipikit-color-surface);
+    background: var(--lipikit-input-bg, var(--lipikit-color-surface));
     color: inherit;
     font: inherit;
     resize: vertical;

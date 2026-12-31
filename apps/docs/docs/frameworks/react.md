@@ -59,7 +59,7 @@ ref.current?.editor; // the TipTap editor
 | `onReady`, `onFocus`, `onBlur`                      | events, each with the TipTap editor                              |
 | `editable`, `autoFocus`, `placeholder`              | behaviour                                                        |
 | `label`, `id`, `name`, `dir`, `lang`, `invalid`     | the text field                                                   |
-| `bubbleMenus`                                       | `false` hides them                                               |
+| `bubbleMenus`, `dragHandle`                         | `false` hides them                                               |
 | `statusBar`, `statusItems`                          | [the line under the text](../guides/writing-tools.md)            |
 | `autosave`                                          | [drafts and saving](../guides/writing-tools.md#autosave)         |
 | `panels`, `controls`, `dialogs`                     | [your own parts](../customise/plugins.md#a-button-with-a-window) |

@@ -7,6 +7,8 @@ keywords: [document editor, print rich text, HTML to PDF editor, page break]
 
 `@lipikit/plugin-pages` treats the text as a document for paper.
 
+Try it, and copy the code: [demo](/demos/plugins/pages).
+
 ```bash
 npm install @lipikit/plugin-pages
 ```

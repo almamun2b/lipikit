@@ -70,5 +70,6 @@ export const documentPlugin = definePlugin({
 export * from './check/a11y';
 export * from './find/find-replace';
 export { formatHtml } from './source/format-html';
+export { openSource } from './source/open-source';
 export * from './path';
 export * from './symbols';

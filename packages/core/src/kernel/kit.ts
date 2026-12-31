@@ -4,7 +4,7 @@ import { resolveContent, type ContentConfig, type DeepPartial } from '../content
 import { builtinMessages } from '../i18n';
 import { createTranslator, type MessageCatalog, type Translate } from '../i18n/translate';
 import { basePlugin } from '../plugins/base';
-import { behaviourPlugin } from '../plugins/behaviour';
+import { behaviourPlugin, dragHandlePlugin } from '../plugins/behaviour';
 import { blocksPlugin } from '../plugins/blocks';
 import { dateTimePlugin } from '../plugins/date-time';
 import { detailsPlugin } from '../plugins/details';
@@ -64,6 +64,7 @@ export const builtinPlugins: readonly LipikitPlugin[] = [
   invisiblePlugin,
   helpPlugin,
   behaviourPlugin,
+  dragHandlePlugin,
   slashPlugin,
   emojiSuggestPlugin,
   mentionPlugin,
@@ -103,6 +104,11 @@ export interface LipikitOptions {
   menubar?: boolean | readonly MenuSpec[];
   /** `true` for the usual right-click menu in tables and links, or your own. */
   contextMenu?: boolean | readonly ContextMenuSpec[];
+  /**
+   * `false` takes away the grip beside a block, with which it is dragged up or down. The tools that
+   * move a block, and their keys, stay.
+   */
+  dragHandle?: boolean;
 }
 
 /** A menu of the menubar, with the tools that exist. */
@@ -146,7 +152,6 @@ export interface Kit {
   context: (editor: Editor) => ToolContext;
   /** A tool as it is now; null when it is unknown or can't exist here. */
   toolState: (id: string, editor: Editor) => ToolState | null;
-  /** The tool a key press belongs to, for keys that no extension handles. */
   /** The tool behind a key; in a text that may only be read, just the ones that change nothing. */
   toolForKey: (event: KeyPress, editable?: boolean) => Tool | undefined;
 }
@@ -166,6 +171,7 @@ export function createKit(options: LipikitOptions = {}): Kit {
   const overrides = options.shortcuts ?? {};
 
   const excluded = new Set(options.exclude);
+  if (options.dragHandle === false) excluded.add('dragHandle');
   const plugins = byKey(
     [...builtinPlugins, ...(options.plugins ?? [])],
     (plugin) => plugin.name,

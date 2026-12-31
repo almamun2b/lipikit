@@ -1,0 +1,35 @@
+---
+title: 'Light and dark rich text editor'
+sidebar_label: 'Light and dark'
+description: 'The default look of the editor in light and in dark, and how to choose one: follow the page, the system, or always the same.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { DefaultTheme } from '@lipikit/example-demos/theme/default';
+import { ModeEditor } from '@lipikit/example-demos/theme/mode';
+
+Set nothing and the editor follows your page. Press the moon above a demo to see it in dark.
+
+## The default look
+
+<Demo of={DefaultTheme} title="The default look">
+
+```tsx title="default.tsx" file=demos/src/theme/default.tsx
+
+```
+
+</Demo>
+
+## Always light or dark
+
+`theme.mode` chooses for one editor.
+
+<Demo of={ModeEditor} title="Always light or dark">
+
+```tsx title="mode.tsx" file=demos/src/theme/mode.tsx
+
+```
+
+</Demo>
+
+More: [light and dark](/docs/theming#light-and-dark).

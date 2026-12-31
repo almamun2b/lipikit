@@ -1,3 +1,4 @@
+import type { ContentConfig } from '../../content';
 import type { MediaItem } from '../../kernel/types';
 
 interface WaitingFile {
@@ -86,27 +87,30 @@ export class WaitingFiles {
   }
 }
 
-const EXTENSION: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-};
+/** By its type, whatever it was called: the name decides whether the rules let it in. */
+function named({ media }: ContentConfig, name: string, type: string) {
+  const known = Object.entries(media.fileTypes).find(([, { mime }]) => mime === type)?.[0];
+  const extension = known ?? type.replace(/^.*\/|\+.*$/g, '');
+  return `${name.replace(/\.[^.]+$/, '') || 'image'}.${extension}`;
+}
 
-const named = (name: string, type: string) =>
-  `${name.replace(/\.[^.]+$/, '') || 'image'}.${EXTENSION[type] ?? 'png'}`;
-
-export function fromDataUri(source: string, name: string): File {
+export function fromDataUri(content: ContentConfig, source: string, name: string): File {
   const match = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/s.exec(source);
   if (!match) throw new Error('bad data address');
   const [, type = 'image/png', flags = '', body = ''] = match;
-  const text = flags.includes(';base64') ? atob(body) : decodeURIComponent(body);
-  const bytes = Uint8Array.from(text, (ch) => ch.charCodeAt(0));
-  return new File([bytes], named(name, type), { type });
+  const bytes = flags.includes(';base64')
+    ? Uint8Array.from(atob(body), (ch) => ch.charCodeAt(0))
+    : new TextEncoder().encode(decodeURIComponent(body));
+  return new File([bytes], named(content, name, type), { type });
 }
 
-export async function fromAddress(source: string, name: string): Promise<File> {
+export async function fromAddress(
+  content: ContentConfig,
+  source: string,
+  name: string,
+): Promise<File> {
   const answer = await fetch(source);
   const blob = await answer.blob();
   if (!answer.ok || !blob.type.startsWith('image/')) throw new Error('not a picture');
-  return new File([blob], named(name, blob.type), { type: blob.type });
+  return new File([blob], named(content, name, blob.type), { type: blob.type });
 }

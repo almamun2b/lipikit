@@ -1,0 +1,20 @@
+---
+title: 'Collaborative rich text editor with Yjs'
+sidebar_label: 'Collaboration'
+description: 'Several people write one text at the same time. Built on Yjs, with the server you choose.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { CollaborationEditor } from '@lipikit/example-demos/plugins/collaboration';
+
+Two editors on one shared document. Write in either one.
+
+<Demo of={CollaborationEditor} title="Collaboration" install="lipikit @lipikit/plugin-collaboration yjs y-protocols">
+
+```tsx title="collaboration.tsx" file=demos/src/plugins/collaboration.tsx
+
+```
+
+</Demo>
+
+More: [the guide](/docs/collaboration).

@@ -1,6 +1,10 @@
 /*
  * Design tokens. Three tiers: primitive (raw values), semantic (what integrators set) and
  * component (fine-tuning one part, in editor/). See DESIGN.md.
+ *
+ * The base colours (`--lipikit-background`, `-foreground`, `-primary`, `-primary-foreground` and
+ * `-border`) are never declared here, so they come in from the page. A `--_` property made from
+ * one that is not set has no value, and `var()` then takes the usual colour after the comma.
  */
 @layer lipikit.tokens, lipikit.base, lipikit.components;
 
@@ -12,17 +16,36 @@
     --lipikit-violet-700: #6d28d9;
     --lipikit-violet-800: #5b21b6;
 
+    --_sunken: color-mix(in oklab, var(--lipikit-background), var(--lipikit-color-text) 4%);
+    --_muted: color-mix(in oklab, var(--lipikit-foreground) 75%, var(--lipikit-color-surface));
+    --_line: color-mix(in oklab, var(--lipikit-background), var(--lipikit-color-text) 12%);
+    --_line-strong: color-mix(in oklab, var(--lipikit-background), var(--lipikit-color-text) 24%);
+    --_accent-text: color-mix(in oklab, var(--lipikit-primary), var(--lipikit-color-text));
+
     /* Semantic. light-dark() follows the color-scheme of the element that uses the token. */
-    --lipikit-color-surface: light-dark(#ffffff, #13111b);
-    --lipikit-color-surface-raised: light-dark(#ffffff, #1c1927);
-    --lipikit-color-surface-sunken: light-dark(#f6f5f9, #181522);
-    --lipikit-color-text: light-dark(#1a1523, #f2f0f7);
-    --lipikit-color-text-muted: light-dark(#5d586b, #aca7bb);
-    --lipikit-color-border: light-dark(#e3e1ea, #2e2a3b);
-    --lipikit-color-border-strong: light-dark(#c9c6d5, #46405a);
-    --lipikit-color-accent: light-dark(var(--lipikit-violet-700), var(--lipikit-violet-600));
-    --lipikit-color-accent-text: light-dark(var(--lipikit-violet-800), var(--lipikit-violet-300));
-    --lipikit-color-accent-contrast: #ffffff;
+    --lipikit-color-surface: var(--lipikit-background, light-dark(#ffffff, #13111b));
+    --lipikit-color-surface-raised: var(
+      --_raised,
+      var(--lipikit-background, light-dark(#ffffff, #1c1927))
+    );
+    --lipikit-color-surface-sunken: var(--_sunken, light-dark(#f6f5f9, #181522));
+    --lipikit-color-text: var(--lipikit-foreground, light-dark(#1a1523, #f2f0f7));
+    --lipikit-color-text-muted: var(--_muted, light-dark(#5d586b, #aca7bb));
+    --lipikit-color-border: var(--lipikit-border, var(--_line, light-dark(#e3e1ea, #2e2a3b)));
+    --lipikit-color-border-strong: var(
+      --lipikit-border,
+      var(--_line-strong, light-dark(#c9c6d5, #46405a))
+    );
+    --lipikit-color-accent: var(
+      --lipikit-primary,
+      light-dark(var(--lipikit-violet-700), var(--lipikit-violet-600))
+    );
+    --lipikit-color-accent-text: var(
+      --_accent-text,
+      light-dark(var(--lipikit-violet-800), var(--lipikit-violet-300))
+    );
+    --lipikit-color-accent-contrast: var(--lipikit-primary-foreground, #ffffff);
+    --lipikit-color-accent-hover: color-mix(in srgb, var(--lipikit-color-accent) 85%, #000000);
     --lipikit-color-danger: light-dark(#b91c1c, #f87171);
     --lipikit-color-danger-contrast: light-dark(#ffffff, #1a0505);
     --lipikit-color-warning: light-dark(#8a4b0a, #fbbf24);
@@ -47,11 +70,16 @@
     --lipikit-text-sm: 0.875rem;
     --lipikit-text-md: 1rem;
     --lipikit-color-scrim: rgb(10 6 20 / 0.45);
+    /* Over a picture or a colour field, where the colours of the page say nothing. */
+    --lipikit-color-shade: rgb(10 6 20 / 0.55);
+    --lipikit-color-handle: #ffffff;
+    --lipikit-color-handle-ring: rgb(0 0 0 / 0.6);
     --lipikit-shadow-popover: 0 12px 32px rgb(15 8 30 / 0.18), 0 2px 8px rgb(15 8 30 / 0.12);
     --lipikit-z-toolbar: 10;
-    --lipikit-z-popover: 30;
-    --lipikit-z-dialog: 40;
-    --lipikit-z-toast: 50;
+    /* What opens for a moment lies over a site's own header; the toolbar stays under it. */
+    --lipikit-z-popover: 1100;
+    --lipikit-z-dialog: 1200;
+    --lipikit-z-toast: 1300;
     --lipikit-duration-fast: 150ms;
 
     /* Content colours: stored by name in documents, so they follow the reader's theme. */
@@ -71,6 +99,38 @@
     --lipikit-mark-blue: light-dark(#bfdbfe, #1e3a8a);
     --lipikit-mark-purple: light-dark(#e9d5ff, #581c87);
     --lipikit-mark-pink: light-dark(#fbcfe8, #831843);
+  }
+
+  /*
+   * Black or white, whichever reads better on a colour. Both reach 4.58:1 at a lightness of 49.5.
+   * A see-through colour counts as what is behind it.
+   */
+  @supports (color: lab(from red l a b)) {
+    :where(.lipikit-root, .lipikit-content:not([data-lipikit] *), [data-lipikit]) {
+      --lipikit-color-accent-contrast: var(
+        --lipikit-primary-foreground,
+        lab(from var(--lipikit-color-accent) clamp(0, (49.5 - l) * 1000, 100) 0 0 / 1)
+      );
+      --lipikit-color-accent-hover: color-mix(
+        in srgb,
+        var(--lipikit-color-accent) 85%,
+        lab(from var(--lipikit-color-accent) clamp(0, (l - 49.5) * 1000, 100) 0 0 / 1)
+      );
+      /* A panel over a dark page is lighter than the page, where a shadow hardly shows. */
+      --_raised: oklab(
+        from var(--lipikit-background) calc(l + clamp(0, (0.5 - l) * 1000, 1) * 0.04) a b
+      );
+      --_menubar: color-mix(
+        in srgb,
+        var(--lipikit-menubar-bg, var(--lipikit-toolbar-bg)) 95%,
+        var(--lipikit-color-surface)
+      );
+      --_toolbar: color-mix(in srgb, var(--lipikit-toolbar-bg) 95%, var(--lipikit-color-surface));
+      --_status: color-mix(in srgb, var(--lipikit-status-bg) 95%, var(--lipikit-color-surface));
+      --_on-menubar: lab(from var(--_menubar) clamp(0, (49.5 - l) * 1000, 100) 0 0 / 1);
+      --_on-toolbar: lab(from var(--_toolbar) clamp(0, (49.5 - l) * 1000, 100) 0 0 / 1);
+      --_on-status: lab(from var(--_status) clamp(0, (49.5 - l) * 1000, 100) 0 0 / 1);
+    }
   }
 
   /* High contrast (7:1 and more): asked for on the editor, or by the system of the reader. */
@@ -125,11 +185,24 @@
     }
   }
 
-  :where(.dark, [data-theme='dark']) :where(.lipikit-content, [data-theme='inherit']) {
+  :where(.dark, [data-theme='dark'], [data-bs-theme='dark'])
+    :where(.lipikit-content, [data-lipikit][data-theme='inherit']) {
     color-scheme: dark;
   }
-  :where(.light, [data-theme='light']) :where(.lipikit-content, [data-theme='inherit']) {
+  :where(.light, [data-theme='light'], [data-bs-theme='light'])
+    :where(.lipikit-content, [data-lipikit][data-theme='inherit']) {
     color-scheme: light;
+  }
+  /* Of two around an editor the nearest counts; a browser without @scope takes the rules above. */
+  @scope (.dark, [data-theme='dark'], [data-bs-theme='dark']) {
+    :where(.lipikit-content:not([data-lipikit] *), [data-lipikit][data-theme='inherit']) {
+      color-scheme: dark;
+    }
+  }
+  @scope (.light, [data-theme='light'], [data-bs-theme='light']) {
+    :where(.lipikit-content:not([data-lipikit] *), [data-lipikit][data-theme='inherit']) {
+      color-scheme: light;
+    }
   }
   :where([data-lipikit][data-theme='auto']) {
     color-scheme: light dark;

@@ -1,5 +1,5 @@
 import type { ToolOption, ToolState } from '@lipikit/core';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { useLipikit } from '../editor/context';
 import { BlockSelect } from '../controls/BlockSelect';
@@ -67,6 +67,7 @@ export function PanelOptions({
 
 export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras) {
   const { part, cx } = useLipikit();
+  const [split, setSplit] = useState<HTMLElement | null>(null);
   const control = controls[tool.control];
   if (control) return control(tool);
   const why = tool.disabled && tool.reason ? `${tool.label}: ${tool.reason}` : undefined;
@@ -109,10 +110,10 @@ export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras
     </button>
   );
   return (
-    <span {...part('split-button')}>
+    <span ref={setSplit} {...part('split-button')}>
       {button}
       {panel ? (
-        <Popover label={more} trigger={arrow} className="lipikit-popover-pad">
+        <Popover label={more} trigger={arrow} anchor={split} className="lipikit-popover-pad">
           {(close) => (
             <>
               {panel(close)}
@@ -121,7 +122,7 @@ export function BarTool({ tool, panels, controls }: { tool: ToolState } & Extras
           )}
         </Popover>
       ) : (
-        <Menu label={more} trigger={arrow}>
+        <Menu label={more} trigger={arrow} anchor={split}>
           <OptionList options={tool.options ?? []} />
         </Menu>
       )}

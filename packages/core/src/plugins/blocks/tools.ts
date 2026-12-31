@@ -1,7 +1,13 @@
 import type { Tool, ToolContext, ToolOption } from '../../kernel/types';
 
 import { currentSide, selectedMedia, setAlign, type TextSide } from './align';
-import { blockFormat, moveIndent, setDirection, setLineHeight } from './block-format';
+import {
+  baseDirection,
+  blockFormat,
+  moveIndent,
+  setDirection,
+  setLineHeight,
+} from './block-format';
 import { currentTextBlock } from './blocks';
 import { canMoveBlock, moveBlock } from './move-block';
 
@@ -44,7 +50,8 @@ const SPARE = { left: 'center', right: 'center', center: 'left' } as const;
 function alignPlan(context: ToolContext) {
   const { editor, content, memory } = context;
   const media = selectedMedia(editor) !== null;
-  const usual = media ? 'center' : blockFormat(content, editor.state).rtl ? 'right' : 'left';
+  const { rtl } = blockFormat(content, editor.state, baseDirection(editor));
+  const usual = media ? 'center' : rtl ? 'right' : 'left';
   const current = currentSide(editor) ?? usual;
   const side = memory.get<TextSide>('side', 'center');
   const other = side === usual || (media && side === 'justify');
@@ -138,7 +145,8 @@ const directionTool = (dir: 'ltr' | 'rtl'): Tool => ({
   icon: `direction-${dir}`,
   group: 'more',
   section: 'text',
-  isActive: ({ content, editor }) => blockFormat(content, editor.state).rtl === (dir === 'rtl'),
+  isActive: ({ content, editor }) =>
+    blockFormat(content, editor.state, baseDirection(editor)).rtl === (dir === 'rtl'),
   run: ({ editor }) => setDirection(editor, dir),
 });
 

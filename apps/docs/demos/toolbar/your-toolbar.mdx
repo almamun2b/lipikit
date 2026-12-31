@@ -1,0 +1,44 @@
+---
+title: 'Custom toolbar for a rich text editor'
+sidebar_label: 'Your toolbar'
+description: 'Choose the tools, their order and their groups with one string. One row, two rows, or no toolbar at all.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { OwnToolbar } from '@lipikit/example-demos/toolbar/own-toolbar';
+import { TwoRows } from '@lipikit/example-demos/toolbar/two-rows';
+import { NoToolbar } from '@lipikit/example-demos/toolbar/no-toolbar';
+
+A toolbar is a string of tool names.
+
+## One row
+
+<Demo of={OwnToolbar} title="One row">
+
+```tsx title="own-toolbar.tsx" file=demos/src/toolbar/own-toolbar.tsx
+
+```
+
+</Demo>
+
+## Two rows
+
+<Demo of={TwoRows} title="Two rows">
+
+```tsx title="two-rows.tsx" file=demos/src/toolbar/two-rows.tsx
+
+```
+
+</Demo>
+
+## No toolbar
+
+<Demo of={NoToolbar} title="No toolbar">
+
+```tsx title="no-toolbar.tsx" file=demos/src/toolbar/no-toolbar.tsx
+
+```
+
+</Demo>
+
+All names: [tool names](/docs/toolbar#tool-names).

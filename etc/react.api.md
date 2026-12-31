@@ -92,6 +92,9 @@ export function ColorPanel(input: {
 }): JSX.Element;
 
 // @public
+export type ColorToken = 'background' | 'foreground' | 'primary' | 'primary-foreground' | 'border' | 'color-surface' | 'color-surface-raised' | 'color-surface-sunken' | 'color-text' | 'color-text-muted' | 'color-border' | 'color-border-strong' | 'color-accent' | 'color-accent-text' | 'color-accent-contrast' | 'color-accent-hover' | 'color-danger' | 'color-danger-contrast' | 'color-warning' | 'color-success' | 'color-selection' | 'color-hover' | 'color-focus' | 'color-scrim' | 'color-shade' | 'color-handle' | 'color-handle-ring' | 'root-border' | 'toolbar-bg' | 'toolbar-text' | 'toolbar-border' | 'menubar-bg' | 'menubar-text' | 'button-hover-bg' | 'button-hover-text' | 'button-active-bg' | 'button-active-text' | 'content-bg' | 'input-bg' | 'popover-bg' | 'popover-border' | 'dialog-bg' | 'status-bg' | 'status-text' | `violet-${300 | 600 | 700 | 800}` | `ink-${Hue}` | `mark-${Hue}`;
+
+// @public
 export interface Components {
     Button?: ComponentType<ButtonProps>;
     // (undocumented)
@@ -190,8 +193,6 @@ export function LipikitContextMenu(input: {
 export interface LipikitContextValue {
     autosave: Autosave;
     // (undocumented)
-    backgrounds: ThemeBackgrounds;
-    // (undocumented)
     closeDialog: () => void;
     // (undocumented)
     components: Components;
@@ -218,6 +219,7 @@ export interface LipikitContextValue {
         className: string;
         'data-part': Part;
     };
+    readBackgrounds: () => ThemeBackgrounds;
     rootElement: HTMLElement | null;
     scroller: HTMLElement | null;
     // (undocumented)
@@ -300,7 +302,6 @@ export interface LipikitRootProps extends LipikitOptions {
     // (undocumented)
     components?: Components;
     defaultValue?: string | RichDoc;
-    // (undocumented)
     dir?: 'ltr' | 'rtl' | 'auto';
     editable?: boolean;
     fallback?: ReactNode;
@@ -389,6 +390,7 @@ export interface MenuItemProps {
 
 // @public (undocumented)
 export interface MenuProps {
+    anchor?: Element | null;
     at?: {
         x: number;
         y: number;
@@ -471,11 +473,35 @@ export { templates }
 // @public (undocumented)
 export interface Theme {
     backgrounds?: ThemeBackgrounds;
+    colors?: Readonly<ThemeColors>;
     contrast?: 'more' | 'no-preference' | 'auto';
     mode?: 'light' | 'dark' | 'auto' | 'inherit';
     radius?: 'none' | 'sm' | 'md' | 'lg' | (string & {});
-    tokens?: Readonly<Record<string, string>>;
+    tokens?: ThemeTokens;
 }
+
+// @public
+export type ThemeColor = string | {
+    light: string;
+    dark: string;
+};
+
+// @public
+export interface ThemeColors {
+    background?: ThemeColor;
+    // (undocumented)
+    border?: ThemeColor;
+    foreground?: ThemeColor;
+    primary?: ThemeColor;
+    primaryForeground?: ThemeColor;
+    toolbar?: ThemeColor;
+}
+
+// @public
+export type ThemeToken = ColorToken | `radius-${Step}` | `space-${1 | 2 | 3 | 4 | 5 | 6}` | `font-${'ui' | 'content' | 'heading' | 'mono'}` | `text-${'xs' | 'sm' | 'md'}` | `z-${'toolbar' | 'popover' | 'dialog' | 'toast'}` | 'shadow-popover' | 'duration-fast' | 'root-radius' | 'toolbar-padding' | 'toolbar-offset' | 'button-size' | 'button-radius' | 'content-padding' | 'content-size' | 'content-leading' | 'callout-padding' | 'popover-radius' | 'comments-width' | 'editor-min-height' | 'editor-max-height';
+
+// @public (undocumented)
+export type ThemeTokens = Readonly<{ [Token in ColorToken]?: ThemeColor; } & { [Token in Exclude<ThemeToken, ColorToken>]?: string; }>;
 
 export { Tool }
 

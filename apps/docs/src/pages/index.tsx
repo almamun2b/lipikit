@@ -1,7 +1,7 @@
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import { LipikitEditor, type PresetName } from '@lipikit/react';
+import { LipikitEditor, type PresetName } from 'lipikit';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import TabItem from '@theme/TabItem';
@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
-import '@lipikit/themes/styles.css';
+import 'lipikit/styles.css';
 
 import { DESCRIPTION, TITLE } from '../../seo';
 import { SAMPLE } from '../components/sample';
@@ -136,8 +136,10 @@ const HTML = `<link rel="stylesheet"
 const CUSTOM = `<LipikitEditor
   toolbar="undo redo | bold italic | link | stamp"
   theme={{
-    mode: 'auto',
-    tokens: { 'color-accent': '#0f766e' },
+    colors: {
+      primary: '#0f766e',
+      toolbar: { light: '#f5f5f4', dark: '#292524' },
+    },
   }}
   plugins={[stamp]}
   content={{ fontSize: { presets: [14, 16, 20] } }}
@@ -210,6 +212,9 @@ export default function Home() {
           <div className="lp-actions">
             <Link className="button button--primary button--lg" to="/docs/getting-started">
               Get started
+            </Link>
+            <Link className="button button--secondary button--lg" to="/demos">
+              See the demos
             </Link>
             <Link className="button button--secondary button--lg" to="/playground">
               Open the playground

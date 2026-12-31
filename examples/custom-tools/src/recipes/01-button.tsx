@@ -1,7 +1,5 @@
-import { definePlugin, defineTool, LipikitEditor } from 'lipikit';
+import { definePlugin, defineTool, LipikitEditor, type LipikitEditorProps } from 'lipikit';
 import { dateFormat } from 'lipikit/core';
-
-import type { DemoProps } from './demo';
 
 const stamp = definePlugin({
   name: 'stamp',
@@ -21,16 +19,15 @@ const stamp = definePlugin({
   ],
 });
 
-export function ButtonExample({ locale, onChange }: DemoProps) {
+export function ButtonExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Body"
-      locale={locale}
       plugins={[stamp]}
       toolbar="bold italic | stamp"
       icons={{ stamp: <span aria-hidden="true">📅</span> }}
       defaultValue="<p></p>"
-      onChange={onChange}
+      {...props}
     />
   );
 }

@@ -133,6 +133,42 @@ describe('uploading a file', () => {
     );
   });
 
+  it('keeps the type of such a picture, and refuses one the rules refuse', async () => {
+    const upload = vi.fn((file: File) => Promise.resolve({ src: `https://cdn.test/${file.name}` }));
+    const { editor, kit } = make(
+      { upload },
+      '<img src="data:image/gif;base64,AAAA" alt="wave">' +
+        '<img src="data:image/svg+xml,%3Csvg%3E%E0%A6%95%3C/svg%3E" alt="drawing.png">',
+    );
+    await settle();
+    expect(upload.mock.calls.map(([file]) => file.name)).toEqual(['wave.gif']);
+    expect(storedHTML(kit.content, editor)).toContain('wave.gif');
+    expect(await editor.storage.lipikitMedia.uploadPending()).toMatchObject({ ok: false });
+
+    let pastedHtml = '<img src="data:image/svg+xml,%3Csvg/%3E" alt="x">';
+    editor.view.someProp('transformPastedHTML', (change) => {
+      pastedHtml = change(pastedHtml, editor.view);
+    });
+    expect(pastedHtml).toContain('data-failed="This type of file can\'t be added."');
+  });
+
+  it('refuses a picture in the text that is too large', async () => {
+    const upload = vi.fn(() => Promise.resolve({ src: 'https://cdn.test/a.png' }));
+    const kit = createKit({
+      adapters: { media: { upload } },
+      content: { media: { maxSize: { image: 2 } } },
+    });
+    const editor = createLipikitEditor({
+      kit,
+      content: '<img src="data:image/png;base64,AAAA" alt="dot">',
+      element: document.createElement('div'),
+    });
+    editors.push(editor);
+    await settle();
+    expect(upload).not.toHaveBeenCalled();
+    expect(editor.getHTML()).toContain('too large');
+  });
+
   it('hands a waiting file to the editor that takes over', async () => {
     const upload = () => Promise.resolve({ src: 'https://cdn.test/cat.png' });
     const first = make({ upload, uploadOn: 'save' });

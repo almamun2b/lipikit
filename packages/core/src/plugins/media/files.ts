@@ -203,7 +203,10 @@ export function cleanPastedHtml(html: string, { content, files, t, stores }: Fil
     figure.dataset.name = name;
     if (src.startsWith('data:')) {
       try {
-        figure.dataset.src = files.add(id, fromDataUri(src, name || alt));
+        const file = fromDataUri(content, src, name || alt);
+        const problem = checkFile(content, file, ['image']);
+        if (problem) figure.dataset.failed = t(problem);
+        else figure.dataset.src = files.add(id, file);
       } catch {
         figure.dataset.failed = t('file.unreadable');
       }

@@ -1,4 +1,4 @@
-import { createKit, createLipikitEditor, storedHTML } from '@lipikit/core';
+import { createKit, createLipikitEditor, openSource, placesIn, storedHTML } from '@lipikit/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
@@ -52,6 +52,37 @@ describe('collaboration', () => {
     a.editor.commands.undo();
     await settled();
     expect(b.html()).toBe('<p>B: Start</p>');
+  });
+
+  it('keeps a place right while someone else writes before it, in the same line too', async () => {
+    const [docA, docB] = pair();
+    const a = await open({ document: docA, initialContent: '<p>One</p><p>Two words</p>' });
+    const b = await open({ document: docB });
+    const words = placesIn(a.editor, [10, 15]);
+    const stop = words.follow();
+    b.editor.chain().setTextSelection(1).insertContent('Number ').run();
+    b.editor.chain().setTextSelection(13).insertContent('Exactly ').run();
+    await settled();
+    expect(a.html()).toBe('<p>Number One</p><p>Exactly Two words</p>');
+    const [from, to] = words.now();
+    expect(a.editor.state.doc.textBetween(from!, to!)).toBe('words');
+    stop();
+  });
+
+  it('changes from the source view keep what others wrote meanwhile', async () => {
+    const [docA, docB] = pair();
+    const initialContent = '<p>One</p><p>Two</p><p>Three</p>';
+    const a = await open({ document: docA, initialContent });
+    const b = await open({ document: docB });
+    const source = openSource(a.editor);
+    source.follow();
+    b.editor.chain().setTextSelection(4).insertContent(' by Bo').run();
+    b.editor.commands.insertContentAt(b.editor.state.doc.content.size, '<p>Four</p>');
+    await settled();
+    source.apply(source.html.replace('Two', 'Two, by Ana'));
+    await settled();
+    expect(b.html()).toBe('<p>One by Bo</p><p>Two, by Ana</p><p>Three</p><p>Four</p>');
+    expect(a.html()).toBe(b.html());
   });
 
   it('shows cursors when the provider knows who is here, after its text arrived', async () => {

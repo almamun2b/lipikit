@@ -31,6 +31,7 @@ const ATTRIBUTES = [
   'menubar',
   'contextmenu-tools',
   'bubble-menus',
+  'drag-handle',
   'autosave',
   'inline',
   'warn-on-leave',
@@ -249,6 +250,7 @@ export class LipikitEditorElement extends Base {
         ? this.#flag('contextmenu-tools', true)
         : undefined,
       autosave: text('autosave') ? { ...options.autosave, key: text('autosave')! } : undefined,
+      dragHandle: this.hasAttribute('drag-handle') ? this.#flag('drag-handle', true) : undefined,
       bubbleMenus: this.hasAttribute('bubble-menus') ? this.#flag('bubble-menus', true) : undefined,
     };
     const set = Object.fromEntries(

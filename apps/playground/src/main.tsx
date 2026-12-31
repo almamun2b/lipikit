@@ -158,6 +158,7 @@ function App() {
           mode: theme,
           ...(query.has('contrast') ? { contrast: 'more' } : {}),
           ...(query.has('radius') ? { radius: query.get('radius')! } : {}),
+          ...(query.has('colors') ? { colors: JSON.parse(query.get('colors')!) as object } : {}),
         }}
         inline={query.has('inline')}
         warnOnLeave={query.has('warn')}
@@ -177,6 +178,8 @@ function App() {
         }}
         {...(draftKey ? { autosave: { key: draftKey, delay: 200 } } : {})}
         {...(limit ? { content: { limits: { characters: limit } } } : {})}
+        {...(query.get('statusbar') === 'false' ? { statusBar: false } : {})}
+        dragHandle={query.get('drag') !== 'false'}
         {...own}
         {...(query.has('toolbar') ? { toolbar: query.get('toolbar')! } : {})}
       />

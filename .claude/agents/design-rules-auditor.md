@@ -12,4 +12,4 @@ Review the current diff. Do not edit files. Report, with file and line:
 - controls without an accessible name or keyboard path;
 - HTML the editor writes that the sanitizer does not handle (or allows too much);
 - changes to the stored HTML contract;
-- public API changes without a changeset or docs.
+- public API changes without docs.

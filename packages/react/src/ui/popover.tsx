@@ -46,11 +46,23 @@ export interface PopoverProps {
   anchor?: Element | null;
 }
 
+/**
+ * How close to the edges a panel may come. At the top it also stays clear of the site's own header,
+ * whose height is where the sticky toolbar stops (`toolbar-offset`).
+ */
+export function edges(root: Element | null) {
+  const bar = root?.querySelector('[data-part="toolbar"]');
+  const header = (bar && parseFloat(getComputedStyle(bar).top)) || 0;
+  return { top: header + 8, right: 8, bottom: 8, left: 8 };
+}
+
 export function usePlacement(
   open: boolean,
   onOpenChange: (open: boolean) => void,
   placement: Placement,
 ): UseFloatingReturn {
+  const { rootElement } = useLipikit();
+  const inside = () => ({ padding: edges(rootElement) });
   return useFloating({
     open,
     onOpenChange,
@@ -59,14 +71,19 @@ export function usePlacement(
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(6),
-      flip({ padding: 8 }),
-      shift({ padding: 8 }),
-      size({
-        padding: 8,
+      // Without room at the side it moves back just enough; it never jumps to the other end.
+      flip(() => ({ ...inside(), crossAxis: false })),
+      shift(inside),
+      size(() => ({
+        ...inside(),
         apply: ({ availableHeight, elements }) => {
-          elements.floating.style.maxHeight = `${Math.max(160, Math.floor(availableHeight))}px`;
+          const { style } = elements.floating;
+          style.maxHeight = '';
+          // A panel may have a lower limit of its own in the stylesheet.
+          const own = parseFloat(getComputedStyle(elements.floating).maxHeight) || Infinity;
+          style.maxHeight = `${Math.min(own, Math.max(160, Math.floor(availableHeight)))}px`;
         },
-      }),
+      })),
     ],
   });
 }

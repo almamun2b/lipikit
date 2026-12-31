@@ -1,0 +1,35 @@
+{
+  "name": "@lipikit/example-demos",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lipikit/plugin-ai": "workspace:*",
+    "@lipikit/plugin-collaboration": "workspace:*",
+    "@lipikit/plugin-comments": "workspace:*",
+    "@lipikit/plugin-docx": "workspace:*",
+    "@lipikit/plugin-markdown": "workspace:*",
+    "@lipikit/plugin-math": "workspace:*",
+    "@lipikit/plugin-pages": "workspace:*",
+    "@lipikit/plugin-track-changes": "workspace:*",
+    "katex": "^0.18.2",
+    "lipikit": "workspace:*",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
+  }
+}

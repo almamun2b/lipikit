@@ -6,13 +6,10 @@
     gap: var(--lipikit-space-2) var(--lipikit-space-3);
     padding: 4px var(--lipikit-space-4);
     border-block-start: 1px solid var(--lipikit-color-border);
-    color: var(--lipikit-color-text-muted);
+    --_on: var(--lipikit-status-text, var(--_on-status));
+    color: var(--_on, var(--lipikit-color-text-muted));
     font-size: var(--lipikit-text-xs);
     background: var(--lipikit-status-bg, transparent);
-  }
-  .lipikit-status-bar:last-child {
-    border-end-start-radius: inherit;
-    border-end-end-radius: inherit;
   }
   .lipikit-status-count {
     font-variant-numeric: tabular-nums;
@@ -45,7 +42,7 @@
     padding-inline: 4px;
     border: 2px solid var(--lipikit-person, var(--lipikit-color-border-strong));
     border-radius: 11px;
-    color: var(--lipikit-color-text);
+    color: var(--_on, var(--lipikit-color-text));
     font-weight: 600;
     line-height: 1;
   }
@@ -96,7 +93,7 @@
   }
   .lipikit-status-step:hover {
     background: var(--lipikit-color-hover);
-    color: var(--lipikit-color-text);
+    color: var(--_on, var(--lipikit-color-text));
   }
   .lipikit-panel-options {
     display: grid;

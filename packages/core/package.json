@@ -77,6 +77,9 @@
     "highlight.js": "~11.11.2",
     "lowlight": "3.3.0"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "keywords": [
     "lipikit",
     "rich-text-editor",

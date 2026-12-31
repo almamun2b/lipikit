@@ -1,0 +1,21 @@
+---
+title: 'Drag and drop blocks in a rich text editor, on or off'
+sidebar_label: 'Drag handle on or off'
+description: 'Move paragraphs, headings and lists up and down with a drag handle, or turn the handle off with one prop.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { DragHandle } from '@lipikit/example-demos/designs/drag-handle';
+
+Point at a line and drag the six dots beside it up or down. The handle is there from the start;
+`dragHandle={false}` takes it away, and `drag-handle="false"` does it for `<lipikit-editor>`.
+
+<Demo of={DragHandle} title="Drag handle on or off">
+
+```tsx title="drag-handle.tsx" file=demos/src/designs/drag-handle.tsx
+
+```
+
+</Demo>
+
+The tools **Move block up** and **Move block down**, and their keys, work with and without it.

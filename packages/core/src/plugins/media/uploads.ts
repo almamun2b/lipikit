@@ -1,7 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import type { Node } from '@tiptap/pm/model';
 
-import { isMediaSrc, mediaKindOf, type ContentConfig } from '../../content';
+import { checkFile, isMediaSrc, mediaKindOf, type ContentConfig } from '../../content';
 import type { Translate } from '../../i18n/translate';
 import { findByBlock } from '../../kernel/by-block';
 import type { MediaAdapter, MediaItem } from '../../kernel/types';
@@ -79,11 +79,13 @@ export function createUploader(options: UploaderOptions) {
   const load = (id: string, source: string, name: string) => {
     const job = (
       source.startsWith('data:')
-        ? Promise.resolve().then(() => fromDataUri(source, name))
-        : fromAddress(source, name)
+        ? Promise.resolve().then(() => fromDataUri(content, source, name))
+        : fromAddress(content, source, name)
     )
       .then(
-        async (file) => {
+        async (file): Promise<Attrs> => {
+          const problem = checkFile(content, file, ['image']);
+          if (problem) return { failed: t(problem) };
           const src = files.add(id, file);
           await loaded(src);
           return { src, source: '' };

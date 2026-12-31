@@ -1,17 +1,15 @@
 @layer lipikit.components {
   .lipikit-menubar {
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
     padding: 2px var(--lipikit-space-2);
-    border-block-end: 1px solid var(--lipikit-color-border);
-    background: var(--lipikit-toolbar-bg, var(--lipikit-color-surface-sunken));
+    border-block-end: 1px solid var(--lipikit-toolbar-border, var(--lipikit-color-border));
+    background: var(
+      --lipikit-menubar-bg,
+      var(--lipikit-toolbar-bg, var(--lipikit-color-surface-sunken))
+    );
     font-size: var(--lipikit-text-sm);
-  }
-  .lipikit-menubar + .lipikit-toolbar {
-    border-radius: 0;
   }
   .lipikit-menubar-item {
     min-height: 28px;
@@ -19,13 +17,16 @@
     border: 0;
     border-radius: var(--lipikit-button-radius, var(--lipikit-radius-sm));
     background: transparent;
-    color: var(--lipikit-color-text);
+    color: var(
+      --lipikit-menubar-text,
+      var(--lipikit-toolbar-text, var(--_on-menubar, var(--lipikit-color-text)))
+    );
     font: inherit;
     cursor: pointer;
   }
   .lipikit-menubar-item:hover,
   .lipikit-menubar-item[data-active] {
-    background: var(--lipikit-color-hover);
+    background: var(--lipikit-button-hover-bg, var(--lipikit-color-hover));
   }
   @media (pointer: coarse) {
     .lipikit-menubar-item {

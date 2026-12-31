@@ -1,5 +1,5 @@
-import { applyLink, linkAtCursor, removeLink, toHref } from '@lipikit/core';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { applyLink, linkAtCursor, placesIn, removeLink, toHref } from '@lipikit/core';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
@@ -12,6 +12,8 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
   const { editor, kit, t, cx } = useLipikit();
   const address = useRef<HTMLInputElement>(null);
   const [start] = useState(() => linkAtCursor(editor));
+  const [places] = useState(() => placesIn(editor, [start.from, start.to]));
+  useEffect(() => places.follow(), [places]);
   const [values, setValues] = useState(start);
   const [error, setError] = useState<string>();
   const isNew = !start.href;
@@ -31,7 +33,8 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
       return;
     }
     finish(() => {
-      applyLink(editor, { ...values, href: safe }, start);
+      const [from = start.from, to = start.to] = places.now();
+      applyLink(editor, { ...values, href: safe }, { ...start, from, to });
     });
   };
   // Not a <form>: one may be around the editor, and Enter must not send it.

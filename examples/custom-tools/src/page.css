@@ -18,22 +18,9 @@ pre {
   overflow: auto;
   white-space: pre-wrap;
 }
-.stickers {
-  display: flex;
-}
-.goal {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-inline: 0.5rem;
-  font-size: 0.8125rem;
-}
 kbd {
   padding: 0.1em 0.4em;
   border: 1px solid currentcolor;
   border-radius: 4px;
   font-size: 0.875em;
-}
-.too-long {
-  color: var(--lipikit-color-danger);
 }

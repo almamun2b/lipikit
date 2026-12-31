@@ -11,6 +11,7 @@ export function FontSizeControl() {
   const { content } = kit;
   const shown = fontSizeAtCursor(content, editor);
   const set = fontSizeOf(content, editor.getAttributes('textStyle').fontSize);
+  const [field, setField] = useState<HTMLElement | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const apply = (size: number | null, focus = true) => {
     setFontSize(kit.context(editor), size, focus);
@@ -41,7 +42,7 @@ export function FontSizeControl() {
   };
 
   return (
-    <div role="group" aria-label={t('tool.fontSize')} className={cx('lipikit-size')}>
+    <div ref={setField} role="group" aria-label={t('tool.fontSize')} className={cx('lipikit-size')}>
       <input
         className={cx('lipikit-size-input')}
         inputMode="decimal"
@@ -60,6 +61,7 @@ export function FontSizeControl() {
       <Menu
         label={t('tool.fontSize')}
         className="lipikit-menu-sizes"
+        anchor={field}
         trigger={
           <button
             type="button"

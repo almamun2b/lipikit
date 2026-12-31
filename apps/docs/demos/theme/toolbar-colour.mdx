@@ -1,0 +1,20 @@
+---
+title: 'Change the toolbar colour of a rich text editor'
+sidebar_label: 'Toolbar colour'
+description: 'A toolbar in your own background colour, with icons that stay readable and your own colour for the buttons that are on.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { ToolbarColour } from '@lipikit/example-demos/theme/toolbar-colour';
+
+The toolbar takes any colour. Its icons turn white or black by themselves.
+
+<Demo of={ToolbarColour} title="Toolbar colour">
+
+```tsx title="toolbar-colour.tsx" file=demos/src/theme/toolbar-colour.tsx
+
+```
+
+</Demo>
+
+In CSS it is `--lipikit-toolbar-bg`. More: [change one part](/docs/theming#change-one-part).

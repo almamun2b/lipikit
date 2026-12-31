@@ -8,6 +8,8 @@ keywords: [math editor, LaTeX editor, KaTeX rich text editor]
 `@lipikit/plugin-math` adds formulas written in LaTeX and drawn by [KaTeX](https://katex.org),
 within a line or on a line of their own.
 
+Try it, and copy the code: [demo](/demos/plugins/math).
+
 ```bash
 npm install @lipikit/plugin-math katex@^0.18.2
 ```

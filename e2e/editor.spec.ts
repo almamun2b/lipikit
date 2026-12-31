@@ -124,6 +124,18 @@ test('line height and reading direction go on the paragraph', async ({ page }) =
   await storedNot(page, 'dir=');
 });
 
+test('a paragraph can run from the left in a text that runs from the right', async ({ page }) => {
+  await begin(page, '<p>Hello</p>', '?dir=rtl');
+  await press(page, 'Left to right');
+  await stored(page, '<p dir="ltr">Hello</p>');
+  await expect(text(page).locator('p').first()).toHaveCSS('direction', 'ltr');
+  await press(page, 'Right to left');
+  await storedIs(page, '<p>Hello</p>');
+
+  await begin(page, '<pre><code>a();</code></pre>', '?dir=rtl');
+  await expect(text(page).locator('pre')).toHaveCSS('direction', 'ltr');
+});
+
 test('text and highlight take a theme colour or one of your own', async ({ page }) => {
   await begin(page, '<p>Hello</p>');
   await all(page);

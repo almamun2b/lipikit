@@ -4,6 +4,7 @@ import { createContext, useContext, type ComponentType, type ReactNode } from 'r
 import type { ButtonProps } from '../ui/button';
 import type { DialogProps } from '../ui/dialog';
 
+import type { ThemeColors, ThemeTokens } from './theme';
 import type { Autosave } from './use-autosave';
 
 /** Every styled piece of the editor: `classNames` adds classes to it. */
@@ -44,13 +45,19 @@ export interface Theme {
    * system setting of the reader decides.
    */
   contrast?: 'more' | 'no-preference' | 'auto';
-  /** Semantic tokens without their prefix: `{ 'color-accent': '#e11d48' }`. */
-  tokens?: Readonly<Record<string, string>>;
-  /** The page backgrounds a custom text colour is checked against. */
+  /**
+   * Your colours; the rest of the editor is made to match. A string is for light and dark both:
+   * `{ primary: '#0f766e', background: { light: '#fffdf7', dark: '#1c1917' } }`.
+   */
+  colors?: Readonly<ThemeColors>;
+  /** One token at a time, without its prefix: `{ 'button-radius': '999px' }`. */
+  tokens?: ThemeTokens;
+  /**
+   * The page backgrounds a custom text colour is checked against. By default the editor's own;
+   * set them when the text is published on another colour.
+   */
   backgrounds?: ThemeBackgrounds;
 }
-
-export const DEFAULT_BACKGROUNDS: ThemeBackgrounds = { dark: '#13111b', light: '#ffffff' };
 
 export interface DialogRequest {
   name: string;
@@ -73,11 +80,12 @@ export interface LipikitContextValue {
     className: string;
     'data-part': Part;
   };
-  /** A class of ours, or nothing when the editor is `unstyled`. */
+  /** Joins class names; ours are left out when the editor is `unstyled`. */
   cx: (...names: (string | false | null | undefined)[]) => string;
   icons: Readonly<Record<string, ReactNode>>;
   components: Components;
-  backgrounds: ThemeBackgrounds;
+  /** What is behind the text on a light and on a dark page. */
+  readBackgrounds: () => ThemeBackgrounds;
   /** Where popovers and dialogs are drawn, so they get the editor's tokens. */
   rootElement: HTMLElement | null;
   /** The element that scrolls the text. */

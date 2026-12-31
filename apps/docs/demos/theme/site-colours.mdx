@@ -1,0 +1,24 @@
+---
+title: 'Match a rich text editor to your site with CSS variables'
+sidebar_label: 'The colours of your site'
+description: 'Set a few CSS variables once and every editor of your site takes its colours, in light and in dark, without any JavaScript.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { SiteColours } from '@lipikit/example-demos/theme/site-colours';
+
+For every editor of the site at once, set the base colours in your CSS.
+
+<Demo of={SiteColours} title="The colours of your site">
+
+```tsx title="site-colours.tsx" file=demos/src/theme/site-colours.tsx
+
+```
+
+```css title="site-colours.css" file=demos/src/theme/site-colours.css
+
+```
+
+</Demo>
+
+More: [use the colours of your site](/docs/theming#use-the-colours-of-your-site).

@@ -8,7 +8,7 @@ in this repository.
 | [ARCHITECTURE.md](ARCHITECTURE.md)                     | package boundaries, plugin model, ports, stored HTML contract |
 | [DESIGN.md](DESIGN.md)                                 | tokens, theming, anatomy, interaction rules                   |
 | [FEATURES.md](FEATURES.md)                             | what exists, what is planned, which test proves it            |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                     | commits, changesets, branches                                 |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                     | commits, branches, pictures                                   |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)             | folders, commands, a new tool or plugin, tests, debugging     |
 | [docs/RELEASE.md](docs/RELEASE.md)                     | releases, step by step (in Bengali)                           |
 | [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) | known limitations and ideas (in Bengali)                      |
@@ -48,7 +48,6 @@ pnpm test             # unit and component tests
 pnpm test:e2e         # Playwright against the playground
 pnpm docs:dev         # documentation site
 pnpm storybook        # design system catalogue
-pnpm changeset        # describe a change that users will notice
 ```
 
 A change is not done until `pnpm verify` passes.
@@ -63,7 +62,8 @@ A change is not done until `pnpm verify` passes.
 4. Every new tool works with a keyboard and has an accessible name.
 5. Anything that reaches HTML is allowed by the sanitizer **and** tested there.
 6. Keep the stored HTML contract (ARCHITECTURE.md).
-7. Public API changes need a changeset and documentation.
+7. Public API changes need documentation. `fix` and `feat` commits publish to npm and their first line is
+   the release note: use them only for what users notice, `!` for a breaking change.
 8. Never commit secrets, and never put an API key in a package.
 9. A test is never skipped or weakened to make a change pass.
 10. Few comments. Write one for what a public export is for (`/** … */`), and for a
@@ -76,4 +76,4 @@ A change is not done until `pnpm verify` passes.
 1. `pnpm verify` green; `pnpm test:e2e` for UI changes.
 2. Tried in the playground: keyboard only, 375 px wide, light and dark.
 3. FEATURES.md and the docs match the behaviour.
-4. A changeset is included when users would notice.
+4. The kind and the words of each commit fit what users will notice.

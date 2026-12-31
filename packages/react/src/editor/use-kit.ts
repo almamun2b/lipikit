@@ -25,6 +25,7 @@ export function useKit(options: LipikitOptions) {
     options.statusBar,
     options.menubar,
     options.contextMenu,
+    options.dragHandle,
     sources.map((source) => source.char ?? '@'),
     options.plugins?.map((plugin) => [plugin.name, plugin.key]),
     options.extensions?.map((extension) => extension.name),

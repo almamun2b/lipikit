@@ -6,7 +6,7 @@ keywords: [editor plugins, custom toolbar button, TipTap extension]
 ---
 
 Every built-in feature is a plugin, written with the same API as yours. This page explains the parts. To
-copy something that works, see the [recipes](./recipes.md); to build a whole block step by step, see
+copy something that works, see the [demos](/demos/features/button) or the [recipes](./recipes.md); to build a whole block step by step, see
 [Build your own feature](./build-a-feature.md).
 
 ## A tool
@@ -229,6 +229,9 @@ drawn by `controls.name` instead of a button.
 <LipikitEditor exclude={['media', 'table']} />
 ```
 
+What only shows on the screen has a prop of its own: `dragHandle={false}`, `bubbleMenus={false}`,
+`statusBar={false}` and `menubar={false}`.
+
 The names are `base`, `text`, `blocks`, `lists`, `table`, `details`, `outline`, `link`, `media`,
-`document`, `dateTime`, `invisible`, `help`, `behaviour`, `slash`, `emojiSuggest` and `mention`. What an excluded plugin writes is not kept when such a document is
+`document`, `dateTime`, `invisible`, `help`, `behaviour`, `dragHandle`, `slash`, `emojiSuggest` and `mention`. What an excluded plugin writes is not kept when such a document is
 opened, so exclude only what your documents never had.

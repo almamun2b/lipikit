@@ -1,6 +1,7 @@
 import {
   definePlugin,
   htmlBetween,
+  placesIn,
   selectedRanges,
   replaceWithHtml,
   type FormRequest,
@@ -139,16 +140,9 @@ export function ai({
       return;
     }
     // The words move while the answer is on its way and read.
-    const follow = ({
-      transaction,
-    }: {
-      transaction: { mapping: { map: (p: number) => number } };
-    }) => {
-      place.from = transaction.mapping.map(place.from);
-      place.to = transaction.mapping.map(place.to);
-    };
+    const words = placesIn(editor, [place.from, place.to]);
+    const stop = words.follow();
     const { text } = place;
-    editor.on('transaction', follow);
     ui.openDialog('form', {
       title: 'ai.review',
       submitLabel: 'ai.accept',
@@ -180,11 +174,12 @@ export function ai({
       },
       validate: ({ answer = '' }) => (answer.trim() ? null : 'ai.noAnswer'),
       onSubmit: ({ answer = '' }) => {
-        editor.off('transaction', follow);
-        if (!editor.isDestroyed) put(editor, place, answer, append);
+        stop();
+        const [from = place.from, to = place.to] = words.now();
+        if (!editor.isDestroyed) put(editor, { from, to, text }, answer, append);
       },
       onCancel: () => {
-        editor.off('transaction', follow);
+        stop();
       },
     } satisfies FormRequest);
   };

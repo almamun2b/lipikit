@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DOCS = join(ROOT, 'apps/docs/docs');
+const DOCS = join(ROOT, 'apps/docs');
 
 // "Cannot find name", its "did you mean", an unknown short property, and an unknown namespace.
 const OWN_NAMES = new Set([2304, 2552, 18004, 2503]);
@@ -21,9 +21,11 @@ const { options } = ts.convertCompilerOptionsFromJson(
   ROOT,
 );
 
-const pages = readdirSync(DOCS, { recursive: true })
-  .map((file) => join(DOCS, file))
-  .filter((file) => /\.mdx?$/.test(file) && !relative(DOCS, file).startsWith('api'))
+const pages = ['docs', 'demos']
+  .flatMap((folder) =>
+    readdirSync(join(DOCS, folder), { recursive: true }).map((file) => join(DOCS, folder, file)),
+  )
+  .filter((file) => /\.mdx?$/.test(file) && !relative(DOCS, file).startsWith('docs/api'))
   .concat(
     join(ROOT, 'README.md'),
     readdirSync(join(ROOT, 'packages')).map((name) => join(ROOT, 'packages', name, 'README.md')),

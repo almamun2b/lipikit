@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Write a post</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/lipikit-editor.css"
+    />
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@lipikit/element/dist/cdn/lipikit-editor.js"
+    ></script>
+  </head>
+  <body>
+    <form method="post" action="/posts">
+      <lipikit-editor name="body" preset="basic" label="Body" required>
+        <p>This is a web component.</p>
+      </lipikit-editor>
+      <button>Publish</button>
+    </form>
+  </body>
+</html>

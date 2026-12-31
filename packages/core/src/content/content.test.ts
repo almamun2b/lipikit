@@ -9,7 +9,6 @@ import {
   deviceFont,
   fontOf,
   fontSizeOf,
-  hardToRead,
   indentOf,
   isEmbedSrc,
   isSafeHref,
@@ -137,7 +136,6 @@ describe('colours', () => {
   it('measures contrast', () => {
     expect(contrast('#000', '#fff')).toBeCloseTo(21);
     expect(textOn('#ffee00')).toBe('#000000');
-    expect(hardToRead('#111111', { dark: '#000000', light: '#ffffff' })).toEqual(['dark']);
   });
 });
 
@@ -178,6 +176,17 @@ describe('media', () => {
     expect(mediaSizeAttrs(300, null)).toEqual({});
     expect(audioWidth('width: 320px')).toBe(320);
     expect(audioWidth('width: 100px')).toBeNull();
+  });
+
+  it('takes only the file types a site lists, in place of the default list', () => {
+    const own = resolveContent({
+      media: { fileTypes: { png: { kind: 'image', mime: 'image/png' } }, maxSize: { image: 5 } },
+    });
+    const file = (name: string, type: string) => ({ name, type, size: 1 });
+    expect(checkFile(own, file('a.png', 'image/png'), ['image'])).toBeNull();
+    expect(checkFile(own, file('a.gif', 'image/gif'), ['image'])).toBe('file.type');
+    expect(own.media.maxSize.video).toBe(content.media.maxSize.video);
+    expect(resolveContent({ media: {} }).media.fileTypes).toEqual(content.media.fileTypes);
   });
 
   it('knows the kind and refuses files that are not accepted', () => {

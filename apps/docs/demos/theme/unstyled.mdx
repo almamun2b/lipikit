@@ -1,0 +1,22 @@
+---
+title: 'Unstyled rich text editor'
+sidebar_label: 'No styles'
+description: 'The editor without any of our styles: you style the parts, from the first line on.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { UnstyledEditor } from '@lipikit/example-demos/theme/unstyled';
+
+`unstyled` leaves our classes out. Each part has a `data-part` to style.
+
+<Demo of={UnstyledEditor} title="No styles">
+
+```tsx title="unstyled.tsx" file=demos/src/theme/unstyled.tsx
+
+```
+
+```css title="unstyled.css" file=demos/src/theme/unstyled.css
+
+```
+
+</Demo>

@@ -7,13 +7,13 @@
     overflow-y: auto;
     border: 1px solid var(--lipikit-color-border);
     border-radius: var(--lipikit-radius-lg);
-    background: var(--lipikit-color-surface-raised);
+    background: var(--lipikit-dialog-bg, var(--lipikit-color-surface-raised));
     box-shadow: var(--lipikit-shadow-popover);
     color: var(--lipikit-color-text);
     text-align: start;
   }
   .lipikit-dialog::backdrop {
-    background: var(--lipikit-color-scrim, rgb(10 6 20 / 0.45));
+    background: var(--lipikit-color-scrim);
   }
   .lipikit-dialog-md {
     width: min(36rem, calc(100vw - 2rem));
@@ -64,9 +64,9 @@
   }
   .lipikit-crop-box {
     position: absolute;
-    border: 2px solid #fff;
+    border: 2px solid var(--lipikit-color-handle);
     outline: 1px solid var(--lipikit-color-accent);
-    box-shadow: 0 0 0 100vmax rgb(10 6 20 / 0.55);
+    box-shadow: 0 0 0 100vmax var(--lipikit-color-shade);
     cursor: move;
   }
   .lipikit-crop-box:focus-visible {
@@ -78,7 +78,7 @@
     height: 20px;
     border: 2px solid var(--lipikit-color-accent);
     border-radius: 4px;
-    background: #fff;
+    background: var(--lipikit-color-handle);
   }
   @media (pointer: coarse) {
     .lipikit-crop-handle {
@@ -113,6 +113,7 @@
     font-family: var(--lipikit-font-mono);
     font-size: var(--lipikit-text-xs);
     resize: vertical;
+    direction: ltr;
     white-space: pre;
   }
   .lipikit-textarea {

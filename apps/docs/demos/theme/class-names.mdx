@@ -1,0 +1,24 @@
+---
+title: 'Style a rich text editor with your own classes'
+sidebar_label: 'Your classes'
+description: 'Add your own CSS or Tailwind classes to the toolbar, buttons, text and every other part of the editor.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { ClassNamesEditor } from '@lipikit/example-demos/theme/class-names';
+
+Your rules win over ours without `!important`.
+
+<Demo of={ClassNamesEditor} title="Your classes">
+
+```tsx title="class-names.tsx" file=demos/src/theme/class-names.tsx
+
+```
+
+```css title="class-names.css" file=demos/src/theme/class-names.css
+
+```
+
+</Demo>
+
+More: [classes per part](/docs/theming#classes-per-part).

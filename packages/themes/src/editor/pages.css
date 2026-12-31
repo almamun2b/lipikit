@@ -16,7 +16,7 @@
     padding: var(--lipikit-page-top) min(var(--lipikit-page-right), 8%) var(--lipikit-page-bottom)
       min(var(--lipikit-page-left), 8%);
     border: 1px solid var(--lipikit-color-border);
-    background: var(--lipikit-color-surface);
+    background: var(--lipikit-content-bg, var(--lipikit-color-surface));
     box-shadow: var(--lipikit-shadow-popover);
   }
   .lipikit-page-guides {
@@ -34,7 +34,7 @@
     inset-block-start: -0.75em;
     inset-inline-end: var(--lipikit-space-2);
     padding-inline: var(--lipikit-space-1);
-    background: var(--lipikit-color-surface);
+    background: var(--lipikit-content-bg, var(--lipikit-color-surface));
     color: var(--lipikit-color-text-muted);
     font-size: var(--lipikit-text-xs);
   }

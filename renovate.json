@@ -1,11 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests"],
+  "extends": ["config:recommended", ":semanticCommits"],
   "schedule": ["before 6am on monday"],
   "packageRules": [
     {
       "matchPackageNames": ["@tiptap/**"],
       "groupName": "tiptap"
+    },
+    {
+      "description": "A `fix` is a release; these are in no package.",
+      "matchFileNames": ["package.json", "apps/**", "examples/**"],
+      "semanticCommitType": "chore"
     }
   ]
 }

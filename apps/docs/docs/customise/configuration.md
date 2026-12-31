@@ -34,6 +34,7 @@ the exact types.
 | `menubar`     | `true`, `false` or your own menus                                  |
 | `contextMenu` | `true`, `false` or your own right-click menu                       |
 | `bubbleMenus` | `false` hides the menus over the selection, tables and media       |
+| `dragHandle`  | `false` hides the grip beside a block that drags it up or down     |
 | `statusBar`   | [items of the status line](../guides/writing-tools.md), or `false` |
 | `shortcuts`   | new keys per tool, or `false` to remove them                       |
 | `autosave`    | [drafts and saving](../guides/writing-tools.md#autosave)           |
@@ -56,7 +57,7 @@ the exact types.
 
 | Prop         | What it does                                                  |
 | ------------ | ------------------------------------------------------------- |
-| `theme`      | [mode and design tokens](./theming.md)                        |
+| `theme`      | [light and dark, colours, design tokens](./theming.md)        |
 | `classNames` | your class on any part                                        |
 | `inline`     | [edits in place](./theming.md#edit-in-place), without a frame |
 | `unstyled`   | leaves out the built-in class names                           |

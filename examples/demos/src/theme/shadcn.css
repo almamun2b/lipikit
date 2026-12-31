@@ -1,0 +1,25 @@
+/* These five lines are all you add. In your site, leave `.shadcn-page` out. */
+.shadcn-page .lipikit-root,
+.shadcn-page .lipikit-content {
+  --lipikit-background: var(--background);
+  --lipikit-foreground: var(--foreground);
+  --lipikit-primary: var(--primary);
+  --lipikit-primary-foreground: var(--primary-foreground);
+  --lipikit-border: var(--border);
+}
+
+/* You already have these, on `:root` and `.dark`, from shadcn/ui. */
+.shadcn-page {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+}
+.dark .shadcn-page {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --border: oklch(1 0 0 / 10%);
+}

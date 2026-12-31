@@ -1,0 +1,25 @@
+---
+title: 'Rich text email composer in a pop-up window'
+sidebar_label: 'Mail compose window'
+description: 'A compose window for email in the corner of the page: it opens from a button, minimises, grows and keeps the draft.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { MailCompose } from '@lipikit/example-demos/designs/mail-compose';
+
+Press **Compose**: the window opens at the bottom right of the page. The toolbar is under the text, beside
+**Send**, and `dragHandle={false}` leaves out the grip that drags a line.
+
+<Demo of={MailCompose} title="Mail compose window">
+
+```tsx title="mail-compose.tsx" file=demos/src/designs/mail-compose.tsx
+
+```
+
+```css title="mail-compose.css" file=demos/src/designs/mail-compose.css
+
+```
+
+</Demo>
+
+More: [arrange the parts yourself](/docs/frameworks/react#arrange-the-parts-yourself).

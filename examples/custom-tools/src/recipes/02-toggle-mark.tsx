@@ -1,7 +1,5 @@
-import { definePlugin, defineTool, LipikitEditor } from 'lipikit';
+import { definePlugin, defineTool, LipikitEditor, type LipikitEditorProps } from 'lipikit';
 import { Mark } from 'lipikit/core';
-
-import type { DemoProps } from './demo';
 
 const Key = Mark.create({
   name: 'key',
@@ -28,16 +26,15 @@ const keys = definePlugin({
   ],
 });
 
-export function ToggleMarkExample({ locale, onChange }: DemoProps) {
+export function ToggleMarkExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Body"
-      locale={locale}
       plugins={[keys]}
       toolbar="bold italic | key"
       icons={{ key: <span aria-hidden="true">⌨️</span> }}
       defaultValue="<p>Enter</p><pre><code>press('Enter');</code></pre>"
-      onChange={onChange}
+      {...props}
     />
   );
 }

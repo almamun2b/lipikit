@@ -1,13 +1,16 @@
 import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
-import { themes } from 'prism-react-renderer';
 
+import { darkCode, lightCode } from './code-colours.ts';
 import { codeFromFile } from './code-from-file.ts';
 import { DESCRIPTION, KEYWORDS, REPO, SITE, TITLE } from './seo.ts';
 
 const url = process.env.DOCS_URL ?? 'https://almamun2b.github.io';
 const baseUrl = process.env.DOCS_BASE_URL ?? '/lipikit/';
 const home = `${url}${baseUrl}`;
+
+// The usual one drops `@scope` and `light-dark()`, and the demos would lose their dark colours.
+process.env.USE_SIMPLE_CSS_MINIFIER = 'true';
 
 const config: Config = {
   title: SITE,
@@ -82,6 +85,17 @@ const config: Config = {
 
   plugins: [
     [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'demos',
+        path: 'demos',
+        routeBasePath: 'demos',
+        sidebarPath: './sidebars.demos.ts',
+        beforeDefaultRemarkPlugins: [codeFromFile],
+        editUrl: `${REPO}/edit/main/apps/docs/`,
+      },
+    ],
+    [
       'docusaurus-plugin-typedoc',
       {
         entryPoints: [
@@ -110,7 +124,12 @@ const config: Config = {
   themes: [
     [
       '@easyops-cn/docusaurus-search-local',
-      { hashed: true, indexBlog: false, docsRouteBasePath: '/docs' },
+      {
+        hashed: true,
+        indexBlog: false,
+        docsRouteBasePath: ['/docs', '/demos'],
+        docsDir: ['docs', 'demos'],
+      },
     ],
   ],
 
@@ -139,6 +158,7 @@ const config: Config = {
       items: [
         { type: 'docSidebar', sidebarId: 'docs', label: 'Docs', position: 'left' },
         { to: '/docs/features', label: 'Features', position: 'left' },
+        { to: '/demos', label: 'Demos', position: 'left' },
         { to: '/playground', label: 'Playground', position: 'left' },
         { type: 'docSidebar', sidebarId: 'api', label: 'API', position: 'left' },
         // Copied beside the site when it is published: see docs.yml.
@@ -154,6 +174,7 @@ const config: Config = {
           items: [
             { label: 'Getting started', to: '/docs/getting-started' },
             { label: 'Features', to: '/docs/features' },
+            { label: 'Demos', to: '/demos' },
             { label: 'Configuration', to: '/docs/configuration' },
             { label: 'Theming', to: '/docs/theming' },
           ],
@@ -180,8 +201,8 @@ const config: Config = {
       copyright: 'Lipikit rich text editor — free and open source under the MIT licence.',
     },
     prism: {
-      theme: themes.github,
-      darkTheme: themes.dracula,
+      theme: lightCode,
+      darkTheme: darkCode,
       additionalLanguages: ['bash', 'php', 'json'],
     },
   } satisfies Preset.ThemeConfig,

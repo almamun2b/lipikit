@@ -27,6 +27,12 @@ export const blocksPlugin = definePlugin({
 
 export { currentSide, selectedMedia, setAlign, type AlignSide, type TextSide } from './align';
 export { at } from './at';
-export { blockFormat, moveIndent, setDirection, setLineHeight } from './block-format';
+export {
+  baseDirection,
+  blockFormat,
+  moveIndent,
+  setDirection,
+  setLineHeight,
+} from './block-format';
 export { currentTextBlock } from './blocks';
 export { moveBlock } from './move-block';

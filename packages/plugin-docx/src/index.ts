@@ -1,4 +1,5 @@
 import {
+  baseDirection,
   definePlugin,
   downloadFile,
   storedJSON,
@@ -60,7 +61,10 @@ function open(context: ToolContext, options: WordOptions) {
 async function download({ editor, content, t, ui }: ToolContext, options: WordOptions) {
   try {
     const { toDocx } = await import('./export');
-    const blob = await toDocx(storedJSON(content, editor), options);
+    const blob = await toDocx(storedJSON(content, editor), {
+      dir: baseDirection(editor),
+      ...options,
+    });
     downloadFile(blob, options.fileName ?? 'document.docx');
   } catch {
     ui.notify(t('docx.saveFailed'), 'error');

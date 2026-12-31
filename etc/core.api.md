@@ -105,6 +105,9 @@ export interface Autosaver {
 }
 
 // @public
+export const baseDirection: (editor: Editor) => TextDir;
+
+// @public
 export const behaviourPlugin: LipikitPlugin;
 
 // @public
@@ -126,7 +129,7 @@ export interface Block {
 }
 
 // @public
-export function blockFormat(content: ContentConfig, state: EditorState): {
+export function blockFormat(content: ContentConfig, state: EditorState, base?: TextDir): {
     lineHeight: string | null;
     rtl: boolean;
     canIndent: boolean;
@@ -488,6 +491,9 @@ export function draggedSize(grip: string, start: Size, moved: {
     centred: boolean;
     most: number;
 }): Size;
+
+// @public
+export const dragHandlePlugin: LipikitPlugin;
 
 // @public
 export function drawTurned(canvas: HTMLCanvasElement, image: CanvasImageSource & {
@@ -1223,6 +1229,7 @@ export interface LipikitOptions {
     adapters?: Adapters;
     content?: DeepPartial<ContentConfig>;
     contextMenu?: boolean | readonly ContextMenuSpec[];
+    dragHandle?: boolean;
     exclude?: readonly string[];
     extensions?: Extensions;
     locale?: string;
@@ -1501,6 +1508,13 @@ export interface OfficeOptions {
 }
 
 // @public
+export function openSource(editor: Editor): {
+    html: string;
+    apply: (next: string) => void;
+    follow: () => () => void;
+};
+
+// @public
 export const outlinePlugin: LipikitPlugin;
 
 // @public
@@ -1550,6 +1564,12 @@ export interface PathStep {
     pos: number;
     type: string;
 }
+
+// @public
+export function placesIn(editor: Editor, places: readonly number[]): {
+    now: () => number[];
+    follow: () => () => void;
+};
 
 // @public (undocumented)
 export interface PluginContext {

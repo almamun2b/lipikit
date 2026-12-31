@@ -1,0 +1,20 @@
+---
+title: 'Limit what a rich text editor allows'
+sidebar_label: 'What a text may hold'
+description: 'Allow only your heading levels, sizes, colours and links. The server follows the same rules.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { ContentRules } from '@lipikit/example-demos/media/content-rules';
+
+The editor offers only what the rules allow; your server removes the rest.
+
+<Demo of={ContentRules} title="What a text may hold">
+
+```tsx title="content-rules.tsx" file=demos/src/media/content-rules.tsx
+
+```
+
+</Demo>
+
+More: [content rules](/docs/content-rules).
