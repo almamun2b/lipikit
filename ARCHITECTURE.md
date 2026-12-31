@@ -149,7 +149,7 @@ of these is a breaking change and needs a migration note.
 (`publint`, `are-the-types-wrong`, size limits) → a smoke test that installs the packed
 packages into a new React 18 app and type-checks them. Browser behaviour is covered by
 Playwright against `apps/playground` (and `examples/vue` for two-way binding), with axe on
-every surface.
+every surface. It runs on a computer (`pnpm test:all`); on GitHub only when started by hand.
 
 ## Apps and examples
 

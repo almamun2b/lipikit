@@ -35,7 +35,8 @@ result.
 ## Branches
 
 Trunk-based: `main` is always ready to release. A change comes in a short-lived branch and a pull
-request with green checks, never straight to `main`.
+request with green checks, never straight to `main`. GitHub does not run the browser tests by itself: run
+`pnpm test:all` before the merge.
 
 ## Documentation site
 

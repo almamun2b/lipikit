@@ -6,7 +6,6 @@ in Vue, Angular, Svelte, PHP and plain HTML. Every part of it can be changed.
 
 [![npm](https://img.shields.io/npm/v/lipikit?color=6d28d9)](https://www.npmjs.com/package/lipikit)
 [![CI](https://github.com/almamun2b/lipikit/actions/workflows/ci.yml/badge.svg)](https://github.com/almamun2b/lipikit/actions/workflows/ci.yml)
-[![E2E](https://github.com/almamun2b/lipikit/actions/workflows/e2e.yml/badge.svg)](https://github.com/almamun2b/lipikit/actions/workflows/e2e.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-6d28d9)](LICENSE)
 
 **[Documentation](https://almamun2b.github.io/lipikit/)** ·
