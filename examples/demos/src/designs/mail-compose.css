@@ -1,0 +1,110 @@
+.compose-button,
+.compose-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compose {
+  /* The editor takes its size and its colours from these. */
+  --lipikit-editor-min-height: 14rem;
+  --lipikit-editor-max-height: 14rem;
+  --lipikit-content-padding: 0.75rem 1rem;
+  --lipikit-root-radius: 0;
+  --lipikit-toolbar-bg: transparent;
+  --lipikit-toolbar-border: transparent;
+
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline-end: 1.5rem;
+  z-index: 1000;
+  inline-size: min(34rem, 100vw - 3rem);
+  border: 1px solid light-dark(#d4d4d8, #3f3f46);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  border-start-start-radius: 0.75rem;
+  border-start-end-radius: 0.75rem;
+  background: light-dark(#fff, #18181b);
+  color: light-dark(#18181b, #f4f4f5);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 30%);
+}
+.compose[data-size='small'] {
+  inline-size: 18rem;
+}
+.compose[data-size='large'] {
+  --lipikit-editor-min-height: calc(100dvh - 18rem);
+  --lipikit-editor-max-height: calc(100dvh - 18rem);
+
+  inline-size: min(64rem, 100vw - 3rem);
+}
+
+.compose-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem 0.375rem 1rem;
+  border-radius: inherit;
+  background: light-dark(#eef2ff, #27272a);
+  font-size: 0.875rem;
+}
+.compose-head strong {
+  flex: 1;
+}
+.compose-head button {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.compose-head button:hover {
+  background: light-dark(#dbe2fb, #3f3f46);
+}
+
+.compose-body > input {
+  display: block;
+  inline-size: 100%;
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-block-end: 1px solid light-dark(#e4e4e7, #3f3f46);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.compose-body > input:focus-visible {
+  border-block-end-color: #3b82f6;
+  outline: none;
+  box-shadow: 0 1px 0 #3b82f6;
+}
+
+.compose-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+.compose-foot > [role='toolbar'] {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* On a phone it takes the whole width. */
+@media (width < 40rem) {
+  .compose,
+  .compose[data-size] {
+    inset-inline: 0;
+    inline-size: auto;
+  }
+}

@@ -26,7 +26,12 @@ function Footer() {
 
 export function ChatEditor() {
   return (
-    <LipikitRoot label="Message" toolbar="bold italic | link emoji" placeholder="Write a message…">
+    <LipikitRoot
+      label="Message"
+      toolbar="bold italic | link emoji"
+      placeholder="Write a message…"
+      dragHandle={false}
+    >
       <LipikitContent />
       <Footer />
       <LipikitBubbleMenus />

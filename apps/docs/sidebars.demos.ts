@@ -23,6 +23,12 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'category',
+          label: 'Designs',
+          collapsed: false,
+          items: ['designs/mail-compose', 'designs/reply-box', 'designs/drag-handle'],
+        },
+        {
+          type: 'category',
           label: 'Theme',
           collapsed: false,
           items: [

@@ -9,6 +9,9 @@ const url = process.env.DOCS_URL ?? 'https://almamun2b.github.io';
 const baseUrl = process.env.DOCS_BASE_URL ?? '/lipikit/';
 const home = `${url}${baseUrl}`;
 
+// The usual one drops `@scope` and `light-dark()`, and the demos would lose their dark colours.
+process.env.USE_SIMPLE_CSS_MINIFIER = 'true';
+
 const config: Config = {
   title: SITE,
   tagline: TITLE,
@@ -154,8 +157,8 @@ const config: Config = {
       logo: { alt: 'Lipikit logo', src: 'img/logo.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'docs', label: 'Docs', position: 'left' },
-        { to: '/demos', label: 'Demos', position: 'left' },
         { to: '/docs/features', label: 'Features', position: 'left' },
+        { to: '/demos', label: 'Demos', position: 'left' },
         { to: '/playground', label: 'Playground', position: 'left' },
         { type: 'docSidebar', sidebarId: 'api', label: 'API', position: 'left' },
         // Copied beside the site when it is published: see docs.yml.
@@ -170,8 +173,8 @@ const config: Config = {
           title: 'Learn',
           items: [
             { label: 'Getting started', to: '/docs/getting-started' },
-            { label: 'Demos', to: '/demos' },
             { label: 'Features', to: '/docs/features' },
+            { label: 'Demos', to: '/demos' },
             { label: 'Configuration', to: '/docs/configuration' },
             { label: 'Theming', to: '/docs/theming' },
           ],

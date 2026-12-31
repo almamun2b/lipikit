@@ -41,8 +41,12 @@ for (const name of pages)
     const demo = page.locator('.demo').first();
     const live = await demo.getByRole('tab', { name: 'Preview' }).count();
     if (live) {
+      const compose = demo.getByRole('button', { name: 'Compose' });
+      if (await compose.count()) await compose.click();
       const field = demo.locator('.ProseMirror').first();
       await expect(field).toBeVisible();
+      // On a phone the open window is over the tabs.
+      if (await compose.count()) await demo.getByRole('button', { name: 'Minimise' }).click();
       await demo.getByRole('tab', { name: 'HTML' }).click();
       await expect(demo.getByRole('tabpanel', { name: 'HTML' })).toContainText('<p');
     }
@@ -65,6 +69,82 @@ test('the list of demos leads to all of them', async ({ page }) => {
   await expect(links).toHaveCount(pages.length);
   await links.filter({ hasText: 'Toolbar colour' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('toolbar colour');
+});
+
+test('the header leads from the docs to the features, the demos and the rest', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(Boolean(isMobile), 'the links are inside the menu of a phone');
+  await page.goto(`${SITE}/demos`);
+  await expect(page.locator('.navbar__items').first().locator('.navbar__link')).toHaveText([
+    'Docs',
+    'Features',
+    'Demos',
+    'Playground',
+    'API',
+    'Storybook',
+  ]);
+});
+
+test('the mail window opens, shrinks, keeps its draft and is sent', async ({ page }) => {
+  await page.goto(`${SITE}/demos/designs/mail-compose`);
+  const compose = page.getByRole('button', { name: 'Compose' });
+  await compose.click();
+  const mail = page.getByRole('dialog', { name: 'New message' });
+  await expect(mail.getByRole('textbox', { name: 'To' })).toBeFocused();
+  const view = page.viewportSize()!;
+  const box = (await mail.boundingBox())!;
+  expect(Math.round(box.y + box.height)).toBe(view.height);
+  expect(box.x + box.width).toBeGreaterThan(view.width - 48);
+
+  const field = mail.getByRole('textbox', { name: 'Message' });
+  await field.fill('Hello there');
+  await field.getByText('Hello there').hover();
+  await expect(page.locator('[data-part="drag-handle"]')).toHaveCount(0);
+  await mail.getByRole('button', { name: 'Minimise' }).click();
+  await expect(field).toBeHidden();
+  await mail.getByRole('button', { name: 'Show the message' }).click();
+  await mail.getByRole('button', { name: 'Close, and keep the draft' }).click();
+  await expect(mail).toHaveCount(0);
+  await expect(compose).toBeFocused();
+  await compose.click();
+  await expect(field).toHaveText('Hello there');
+
+  await mail.getByRole('textbox', { name: 'To' }).fill('ada@example.com');
+  await mail.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText('Sent to ada@example.com.')).toBeVisible();
+});
+
+test('a reply is written, dropped and added', async ({ page }) => {
+  await page.goto(`${SITE}/demos/designs/reply-box`);
+  const field = page.getByRole('textbox', { name: 'Your reply' });
+  const demo = page.locator('.demo-stage');
+  const reply = demo.getByRole('button', { name: 'Reply', exact: true });
+  await expect(reply).toBeDisabled();
+  await field.fill('Not this');
+  await demo.getByRole('button', { name: 'Cancel' }).click();
+  await expect(field).toHaveText('');
+  await field.fill('Yes, please');
+  await reply.click();
+  await expect(demo.locator('article')).toHaveCount(2);
+  await expect(demo.locator('article').last()).toHaveText('Yes, please');
+  await expect(field).toHaveText('');
+});
+
+test('the drag handle is turned on and off, and the text stays', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'dragging is for the mouse');
+  await page.goto(`${SITE}/demos/designs/drag-handle`);
+  const line = page.locator('.demo-stage').getByText('Charger');
+  const grip = page.locator('[data-part="drag-handle"]');
+  await line.hover();
+  await expect(grip).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Drag handle' }).uncheck();
+  await line.click();
+  await expect(grip).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Drag handle' }).check();
+  await line.hover();
+  await expect(grip).toBeVisible();
 });
 
 test('the groups of the demos are under Demos in the sidebar', async ({ page, isMobile }) => {
@@ -113,16 +193,29 @@ test('the toolbar and its menu stay below the header of the site', async ({ page
   await expect.poll(async () => (await toolbar.boundingBox())!.y).toBeLessThan(header.height / 2);
 });
 
-test('a demo is shown in dark, whatever the page is', async ({ page }) => {
-  await page.goto(`${SITE}/demos/theme/site-colours`);
-  const root = page.locator('.demo .lipikit-root');
-  const background = () => root.evaluate((element) => getComputedStyle(element).backgroundColor);
-  await expect(root).toBeVisible();
-  const light = await background();
-  await page.getByRole('button', { name: 'Show it in dark' }).click();
-  await expect.poll(background).not.toBe(light);
-  await page.getByRole('button', { name: 'Show it in light' }).click();
-  await expect.poll(background).toBe(light);
+for (const name of ['theme/site-colours', 'theme/every-part', 'designs/reply-box'])
+  test(`the demo ${name} is shown in dark, whatever the page is`, async ({ page }) => {
+    await page.goto(`${SITE}/demos/${name}`);
+    const root = page.locator('.demo .lipikit-root').last();
+    const background = () => root.evaluate((element) => getComputedStyle(element).backgroundColor);
+    await expect(root).toBeVisible();
+    const light = await background();
+    await page.getByRole('button', { name: 'Show it in dark' }).click();
+    await expect.poll(background).not.toBe(light);
+    await page.getByRole('button', { name: 'Show it in light' }).click();
+    await expect.poll(background).toBe(light);
+  });
+
+test('a menu leaves the coloured corners of the editor as they are', async ({ page }) => {
+  await page.goto(`${SITE}/demos/theme/every-part`);
+  const status = page.locator('.demo [data-part="status-bar"]');
+  const corner = () =>
+    status.evaluate((element) => parseFloat(getComputedStyle(element).borderBottomLeftRadius));
+  const before = await corner();
+  expect(before).toBeGreaterThan(0);
+  await page.locator('.demo [data-part="toolbar"] [aria-haspopup]').first().click();
+  await expect(page.locator('.demo [data-floating-ui-portal] [aria-label]').first()).toBeVisible();
+  expect(await corner()).toBe(before);
 });
 
 test('the playground changes every colour, and writes the code for it', async ({ page }) => {
