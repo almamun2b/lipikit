@@ -17,7 +17,6 @@ export interface Heading {
     id: string;
     // (undocumented)
     level: number;
-    // (undocumented)
     text: string;
 }
 

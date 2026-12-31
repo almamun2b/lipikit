@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { defaultContent, deviceFont, themeSwatches } from '@lipikit/core/content';
+import { defaultContent, deviceFont, themeSwatches, uniqueId } from '@lipikit/core/content';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -314,6 +314,41 @@ describe('long documents', () => {
     const { html, headings } = withHeadingIds('<h2>One</h2><h2 id="one">Other</h2>');
     expect(headings.map((heading) => heading.id)).toEqual(['one-2', 'one']);
     expect(html).toBe('<h2 id="one-2">One</h2><h2 id="one">Other</h2>');
+  });
+});
+
+describe('odd input', () => {
+  const quickly = (run: () => void) => {
+    const start = performance.now();
+    run();
+    expect(performance.now() - start).toBeLessThan(1000);
+  };
+
+  it('is not slowed down by the spaces of a font name', () => {
+    const html = `<p><span style="font-family: a${' '.repeat(100_000)}b">x</span></p>`;
+    quickly(() => sanitize(html));
+  });
+
+  it('is not slowed down by headings with the same words, or without an end', () => {
+    quickly(() => {
+      const { headings } = withHeadingIds('<h2>a</h2>'.repeat(20_000));
+      expect(headings.at(-1)?.id).toBe('a-20000');
+    });
+    quickly(() => withHeadingIds('<h2 '.repeat(20_000)));
+    quickly(() => withHeadingIds('<h2>a'.repeat(50_000)));
+  });
+
+  it('numbers equal headings as the editor does, around ids that are taken', () => {
+    const words = ['a', 'a', 'a-2', 'a', '', 'section', '', 'b', 'a'];
+    const taken = new Set(['a-3']);
+    const expected = words.map((word) => uniqueId(word, taken));
+    const html = words.map((word) => `<h2>${word || '!'}</h2>`).join('');
+    const { headings } = withHeadingIds(html, { reserved: ['a-3'] });
+    expect(headings.map(({ id }) => id)).toEqual(expected);
+  });
+
+  it('reads the headings after one without an end', () => {
+    expect(withHeadingIds('<h3>open<h2>a</h2>').headings.map(({ id }) => id)).toEqual(['a']);
   });
 });
 
