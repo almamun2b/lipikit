@@ -8,7 +8,8 @@ commit-এর লেখা। এই ফাইলে প্রথমবারে
 publish আবার চালানো। আসল npm-এ publish ও trusted publishing এখনো চলেনি; সেটা প্রথম আসল রিলিজেই বোঝা যাবে।
 
 - [এক নজরে](#এক-নজরে)
-- [ক. প্রতিদিনের কাজ](#ক-প্রতিদিনের-কাজ)
+- [Merge করলে কী কী চলে](#merge-করলে-কী-কী-চলে)
+- [ক. প্রতিদিনের কাজ](#ক-প্রতিদিনের-কাজ): কমান্ড, commit কীভাবে লিখবেন, রিলিজ নোট
 - [খ. প্রথম রিলিজ (একবারই)](#খ-প্রথম-রিলিজ-একবারই)
 - [গ. পরীক্ষামূলক (pre-release) ভার্সন](#গ-পরীক্ষামূলক-pre-release-ভার্সন)
 - [ঘ. ১.০-এ যাওয়া](#ঘ-১০-এ-যাওয়া)
@@ -34,44 +35,176 @@ PR (সবুজ check) ─► main-এ merge ─► আবার সব পর�
 `package.json`-এ ভার্সন সবসময় `0.0.0` থাকে; আসল ভার্সন git tag-এ (`v0.2.0`)। রিলিজ `main`-এ কোনো commit ফেরত
 পাঠায় না। রিলিজের ইতিহাস: [GitHub Releases](https://github.com/almamun2b/lipikit/releases)।
 
+**প্রথম রিলিজ হয়েছে কি না** দেখতে `npm view lipikit version` চালান। `404` এলে হয়নি: তখন merge করলে শুধু ডক সাইট
+বদলায়, npm-এ কিছু যায় না। আগে [অংশ খ](#খ-প্রথম-রিলিজ-একবারই) একবার করতে হবে।
+
+## Merge করলে কী কী চলে
+
+`main`-এ কিছু গেলেই GitHub নিজে এগুলো চালায়। সব দেখা যায় রিপোর **Actions** পাতায়।
+
+| Workflow   | ফাইল           | কখন চলে            | কী করে                                                                     |
+| ---------- | -------------- | ------------------ | -------------------------------------------------------------------------- |
+| `CI`       | `ci.yml`       | PR, `main`         | format, lint, type, unit test, build, প্যাকেজের মাপ, public API             |
+| `E2E`      | `e2e.yml`      | PR, `main`         | চারটা browser-এ আসল ব্যবহার (Chromium, ফোন, Firefox, WebKit)                |
+| `Commits`  | `commits.yml`  | PR, `main`         | commit ও PR-এর শিরোনাম নিয়মে লেখা কি না, আর কোনো agent-এর স্বাক্ষর আছে কি না |
+| `Security` | `security.yml` | PR, `main`, সোমবার | CodeQL; PR-এ নতুন dependency-র ঝুঁকি                                          |
+| `Docs`     | `docs.yml`     | PR, `main`         | ডক সাইট বানিয়ে পরীক্ষা; শুধু `main`-এ প্রকাশ                                   |
+| `Release`  | `release.yml`  | `main`, `next`     | **ভার্সন, রিলিজ নোট ও npm।** `RELEASE_ENABLED` চালু থাকলে তবেই               |
+
+`Release`-এর ধাপ, একটার পর একটা; একটা আটকালে পরেরটা আর চলে না:
+
+1. **CI আর E2E আবার চলে**, ঠিক যে commit রিলিজ হবে তার ওপর।
+2. **Version, tag and notes**: semantic-release শেষ tag-এর (যেমন `v0.1.0`) পরের সব commit পড়ে।
+   - `fix` বা `feat` নেই? এখানেই শেষ, কিছু রিলিজ হয় না। এটা ভুল নয়, workflow সবুজই থাকে।
+   - আছে? নতুন ভার্সন ঠিক করে, নোট লেখে, git tag আর [GitHub Release](https://github.com/almamun2b/lipikit/releases)
+     বানায়।
+3. **Publish to npm**: ওই tag-এর কোড নিয়ে ১৪টা প্যাকেজে একই ভার্সন বসায়, build করে, npm-এ পাঠায়।
+
+সব মিলিয়ে ২০ মিনিটের মতো লাগে; তার ১৫ মিনিটই browser-এর পরীক্ষা।
+
+| নিজে থেকে হয়                     | আপনাকে করতে হয়                            |
+| -------------------------------- | ----------------------------------------- |
+| ভার্সন নম্বর, git tag              | commit-এর লেখা                            |
+| রিলিজ নোট, GitHub Release        | PR merge                                  |
+| ১৪টা প্যাকেজ npm-এ, provenance সহ | প্রথম রিলিজ আর নতুন প্যাকেজের প্রথমবার (খ, ঙ) |
+| ডক সাইট ও Storybook প্রকাশ        | চাইলে বেরোনোর পর নোট একটু গুছিয়ে দেওয়া      |
+
 ## ক. প্রতিদিনের কাজ
 
-1. ব্রাঞ্চে কাজ করুন, [Conventional Commits](https://www.conventionalcommits.org) মেনে commit দিন।
-2. PR খুলুন, check সবুজ হলে merge করুন।
-3. রিলিজ হওয়ার মতো কিছু থাকলে বাকিটা নিজে হয়। দেখতে চাইলে: **Actions → Release**, বা `npm view lipikit version`।
+### শুরু থেকে শেষ
 
-### কোন commit-এ কী হয়
+```sh
+git switch main && git pull
+git switch -c fix/cursor-after-paste
+```
 
-| Commit                                                | `1.0`-এর আগে (এখন) | `1.0`-এর পরে |
-| ----------------------------------------------------- | ------------------ | ------------ |
-| `fix: …`, `perf: …`, `revert: …`                      | `0.1.0` → `0.1.1`  | patch        |
-| `feat: …`                                             | `0.1.0` → `0.2.0`  | minor        |
-| `feat!: …`, `fix!: …` বা নিচে `BREAKING CHANGE: …`    | `0.1.0` → `0.2.0`  | major        |
-| `docs` `chore` `ci` `test` `refactor` `build` `style` | রিলিজ হয় না        | রিলিজ হয় না  |
+কোড বদলান, তারপর পরীক্ষা করুন। দেখতে-শুনতে কিছু বদলালে দ্বিতীয়টাও:
 
-- একসঙ্গে অনেক commit গেলে সবচেয়ে বড় বদলটাই ভার্সন ঠিক করে, আর সবগুলো একই নোটে আসে।
+```sh
+pnpm verify
+pnpm test:e2e
+```
+
+Commit আর push:
+
+```sh
+git add -A
+git commit -m "fix(react): keep the cursor in place after a paste"
+git push -u origin fix/cursor-after-paste
+```
+
+GitHub-এ PR খুলুন (push-এর পর লিংক দেখায়), check সবুজ হলে merge করুন। রিলিজ হওয়ার মতো কিছু থাকলে বাকিটা নিজে
+হয়। দেখতে চাইলে **Actions → Release**, বা:
+
+```sh
+gh run list --workflow release.yml --limit 3
+gh release view
+npm view lipikit version
+```
+
+### Commit কীভাবে লিখবেন
+
+```
+ধরন(কোথায়): কী বদলাল
+fix(react): keep the cursor in place after a paste
+```
+
+- **ধরন**: নিচের টেবিল থেকে। এটাই ভার্সন ঠিক করে।
+- **কোথায়**: ইচ্ছা হলে, প্যাকেজের নাম: `core`, `react`, `element`, `themes`, `server`। নোটে মোটা অক্ষরে আসে।
+- **কী বদলাল**: ইংরেজিতে, আদেশের সুরে (`add`, `keep`, `fix`), ছোট হাতের অক্ষরে শুরু, শেষে দাঁড়ি বা `.` নয়। পুরো
+  লাইন ১০০ অক্ষরের মধ্যে।
+
+| Commit                                                | কখন লিখবেন                        | `1.0`-এর আগে (এখন) | `1.0`-এর পরে |
+| ----------------------------------------------------- | --------------------------------- | ------------------ | ------------ |
+| `fix: …`                                              | ব্যবহারকারীর একটা সমস্যা গেল        | `0.1.0` → `0.1.1`  | patch        |
+| `perf: …`                                             | আগের চেয়ে দ্রুত হলো                 | `0.1.0` → `0.1.1`  | patch        |
+| `feat: …`                                             | নতুন সুবিধা                         | `0.1.0` → `0.2.0`  | minor        |
+| `feat!: …`, `fix!: …` বা নিচে `BREAKING CHANGE: …`    | ব্যবহারকারীকে নিজের কোড বদলাতে হবে | `0.1.0` → `0.2.0`  | major        |
+| `docs` `chore` `ci` `test` `refactor` `build` `style` | ব্যবহারকারী টের পায় না             | রিলিজ হয় না        | রিলিজ হয় না  |
+
+- একসঙ্গে অনেক commit গেলে সবচেয়ে বড় বদলটাই ভার্সন ঠিক করে, আর সবগুলো একই নোটে আসে। পাঁচটা `fix` আর একটা `feat`
+  মানে একটাই রিলিজ, `0.2.0`।
 - **ব্যবহারকারী টের পায় এমন কাজেই `fix` বা `feat`।** ডক সাইট, playground, টেস্ট বা workflow ঠিক করলে `docs`, `test`,
   `ci`; না হলে অকারণে npm-এ একটা রিলিজ যায়।
-- **Squash merge** করলে PR-এর শিরোনামটাই commit হয়, তাই শিরোনামও একই নিয়মে লিখুন। CI দুটোই যাচাই করে।
+- **`!` থাকলে ধরন যা-ই হোক রিলিজ হয়**, `docs!:` হলেও।
+- **ফেরত নিতে** `git revert <commit>` চালান আর তার বানানো লেখাটাই রাখুন; তাতে patch রিলিজ হয়। হাতে শুধু
+  `revert: …` লিখলে রিলিজ হয় না।
 
-### রিলিজ নোট মানেই commit-এর লেখা
+Breaking বদলে নিচে লিখে দিন নতুন করে কী লিখতে হবে:
 
-নোটে শুধু commit-এর প্রথম লাইন আর `BREAKING CHANGE`-এর লেখা আসে। ইংরেজিতে, আর যে প্যাকেজ ব্যবহার করে তার চোখে লিখুন:
+```sh
+git commit -m 'feat(react)!: rename the menu prop to moreMenu' \
+  -m 'BREAKING CHANGE: write `moreMenu` where you wrote `menu`.'
+```
+
+নিয়মে না হলে commit-ই হয় না, কারণটা বলে দেয়:
+
+| যা লিখলেন               | কেন আটকায়              | ঠিকটা                           |
+| ----------------------- | ---------------------- | ------------------------------- |
+| `fixed the cursor`      | ধরন নেই                | `fix: keep the cursor in place` |
+| `Fix: keep the cursor`  | ধরন বড় হাতের           | `fix: keep the cursor`          |
+| `fix: Keep the cursor`  | লেখা বড় হাতের অক্ষরে শুরু | `fix: keep the cursor`          |
+| `fix: keep the cursor.` | শেষে `.`               | `fix: keep the cursor`          |
+| `feature: add a ruler`  | এমন ধরন নেই            | `feat: add a ruler`             |
+| `fix : keep the cursor` | `:`-এর আগে ফাঁকা        | `fix: keep the cursor`          |
+
+### কোন বোতামে merge করবেন
+
+| বোতাম                                           | রিলিজ নোটে কী আসে                                                       |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
+| **Create a merge commit**, **Rebase and merge** | প্রতিটা `fix` ও `feat` আলাদা লাইনে। PR-এ কয়েকটা আলাদা কাজ থাকলে এটাই নিন |
+| **Squash and merge**                            | পুরো PR একটা লাইন। একটা কাজ অনেক ছোট commit-এ হলে এটা                    |
+
+Squash করলে PR-এর শিরোনামটাই commit হয়; PR-এ একটাই commit থাকলে সেই commit-এর লেখা। GitHub merge-এর আগে লেখাটা
+দেখায়, সেখানেই একবার মিলিয়ে নিন। CI commit ও শিরোনাম দুটোই যাচাই করে।
+
+### রিলিজ নোট কীভাবে তৈরি হয়
+
+আলাদা করে কেউ লেখে না। semantic-release শেষ রিলিজের পরের commit-গুলো নিয়ে ধরন অনুযায়ী ভাগ করে। যেমন এই ছয়টা
+commit গেলে:
+
+```
+feat(react): open and copy a link from a card under it
+fix(core): keep the numbers of a list when it is pasted
+perf: draw long documents faster
+docs: add a mail window to the demos
+ci: name the version of every action
+feat(react)!: rename the menu prop to moreMenu      + BREAKING CHANGE: write `moreMenu` …
+```
+
+নোট হয় এমন (প্রতিটা লাইনের শেষে commit-এর লিংকও থাকে); `docs` আর `ci` আসে না:
+
+```md
+## 0.2.0 (2027-01-05)
+
+### ⚠ BREAKING CHANGES
+
+- **react:** write `moreMenu` where you wrote `menu`.
+
+### Features
+
+- **react:** open and copy a link from a card under it
+- **react:** rename the menu prop to moreMenu
+
+### Bug Fixes
+
+- **core:** keep the numbers of a list when it is pasted
+
+### Performance Improvements
+
+- draw long documents faster
+```
+
+তাই commit-এর প্রথম লাইনটাই ব্যবহারকারী পড়ে। যে প্যাকেজ ব্যবহার করে তার চোখে লিখুন:
 
 | এমন নয়                    | এমন                                                          |
 | ------------------------- | ------------------------------------------------------------ |
 | `fix: dialog mouseup bug` | `fix(react): keep a window open when text is selected in it` |
 | `feat: update link stuff` | `feat(react): open and copy a link from a card under it`     |
-| `feat!: rename prop`      | নিচের নমুনা                                                   |
 
-```
-feat(react)!: rename the menu prop to moreMenu
-
-BREAKING CHANGE: write `moreMenu` where you wrote `menu`:
-`<LipikitEditor moreMenu="find" />`.
-```
-
-ভার্সন বেরোনোর পরও GitHub Release-এর লেখা **Edit** করা যায়, যেমন বড় রিলিজে শুরুতে দুই লাইনের সারাংশ দিতে।
+নোট থাকে [GitHub Releases](https://github.com/almamun2b/lipikit/releases)-এ। ভার্সন বেরোনোর পরও সেখানে **Edit** করা
+যায়, যেমন বড় রিলিজে শুরুতে দুই লাইনের সারাংশ দিতে। `CHANGELOG.md`-এ শুধু প্রথম রিলিজের (`0.1.0`) নোট থাকে, কারণ সেটা
+হাতে যায়।
 
 ### না পাঠিয়ে দেখা
 
@@ -279,7 +412,7 @@ npm-এ একবার যাওয়া ভার্সন নম্বর �
 | `404` বা `403` (হাতে)                       | `npm whoami` ঠিক আছে কি না, আর আপনি `lipikit` organization-এর সদস্য কি না দেখুন                                                     |
 | Release workflow চলে, কিন্তু সব ধাপ "skipped" | `RELEASE_ENABLED` ঠিক `true` কি না                                                                                                |
 | "Conventional Commits" লাল                  | commit বা PR-এর শিরোনাম নিয়মে নেই। শেষ commit হলে `git commit --amend`, তারপর নিজের ব্রাঞ্চে `git push --force-with-lease`          |
-| "No agent identity in history" লাল          | কোনো commit বা PR-এর বর্ণনায় agent-এর স্বাক্ষর আছে; সরান। squash করলে PR-এর বর্ণনাই commit-এ যায়                                      |
+| "No agent identity in history" লাল          | কোনো commit বা PR-এর বর্ণনায় agent-এর স্বাক্ষর আছে; সরান। বর্ণনা GitHub-এর পাতায় **Edit** করে ঠিক করা যায়                             |
 | token বা পাসওয়ার্ড ভুলে commit হয়েছে          | আগে সেটা বাতিল করুন, পরে ইতিহাস নিয়ে ভাবুন                                                                                          |
 
 **আগের ভার্সনে ফেরানো।** নতুন install যেন আগেরটা পায়; ১৪টা প্যাকেজেই করতে হবে:
