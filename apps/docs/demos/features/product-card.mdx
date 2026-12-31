@@ -1,0 +1,36 @@
+---
+title: 'Add a custom block to a rich text editor'
+sidebar_label: 'A whole feature'
+description: 'A new kind of block with a button, a row in the slash menu, two languages, and rules for the server.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { ProductCardExample } from '@lipikit/example-custom-tools/src/recipes/06-product-card';
+
+A card for a product: a block of its own, in a few small files.
+
+<Demo of={ProductCardExample} title="A whole feature">
+
+```tsx title="index.tsx" file=custom-tools/src/recipes/06-product-card/index.tsx
+
+```
+
+```ts title="plugin.ts" file=custom-tools/src/recipes/06-product-card/plugin.ts
+
+```
+
+```ts title="node.ts" file=custom-tools/src/recipes/06-product-card/node.ts
+
+```
+
+```ts title="messages.ts" file=custom-tools/src/recipes/06-product-card/messages.ts
+
+```
+
+```css title="product-card.css" file=custom-tools/src/recipes/06-product-card/product-card.css
+
+```
+
+</Demo>
+
+It is explained step by step in [build your own feature](/docs/build-a-feature).

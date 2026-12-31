@@ -1,20 +1,17 @@
-import { LipikitEditor } from 'lipikit';
-
-import type { DemoProps } from '../demo';
+import { LipikitEditor, type LipikitEditorProps } from 'lipikit';
 
 import { productCard } from './plugin';
 import './product-card.css';
 
-export function ProductCardExample({ locale, onChange }: DemoProps) {
+export function ProductCardExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Body"
-      locale={locale}
       plugins={[productCard]}
       toolbar="bold italic | productCard"
       icons={{ product: <span aria-hidden="true">🛍️</span> }}
       defaultValue="<p>Type / here, or press the button.</p>"
-      onChange={onChange}
+      {...props}
     />
   );
 }

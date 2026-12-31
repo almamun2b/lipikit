@@ -21,21 +21,21 @@ once.
 
 ## Where things are
 
-| Folder              | What                                                                 |
-| ------------------- | -------------------------------------------------------------------- |
-| `packages/core`     | the editor without a screen: plugins, tools, commands, content rules |
-| `packages/react`    | everything that is drawn: toolbar, menus, windows                    |
-| `packages/themes`   | tokens and CSS, for the editor and for published text                |
-| `packages/element`  | `<lipikit-editor>`, the React editor in a custom element             |
-| `packages/server`   | the sanitizer and other helpers for a server                         |
-| `packages/lipikit`  | one install that brings the above                                    |
-| `packages/plugin-*` | features a site adds itself; they never import React                 |
-| `apps/playground`   | the page for development and browser tests                           |
-| `apps/docs`         | the documentation site                                               |
-| `apps/storybook`    | the catalogue of the design system                                   |
-| `examples`          | small apps, written as a user would                                  |
-| `e2e`               | browser tests                                                        |
-| `etc`               | the public API written down; CI fails when it changes unnoticed      |
+| Folder              | What                                                                              |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `packages/core`     | the editor without a screen: plugins, tools, commands, content rules              |
+| `packages/react`    | everything that is drawn: toolbar, menus, windows                                 |
+| `packages/themes`   | tokens and CSS, for the editor and for published text                             |
+| `packages/element`  | `<lipikit-editor>`, the React editor in a custom element                          |
+| `packages/server`   | the sanitizer and other helpers for a server                                      |
+| `packages/lipikit`  | one install that brings the above                                                 |
+| `packages/plugin-*` | features a site adds itself; they never import React                              |
+| `apps/playground`   | the page for development and browser tests                                        |
+| `apps/docs`         | the documentation site                                                            |
+| `apps/storybook`    | the catalogue of the design system                                                |
+| `examples`          | small apps, written as a user would; `demos` is the code of the docs site's demos |
+| `e2e`               | browser tests                                                                     |
+| `etc`               | the public API written down; CI fails when it changes unnoticed                   |
 
 Inside `core/src/plugins` and `react/src` there is one folder per feature or part of the screen, with
 its tests beside it ([why](adr/0005-one-folder-per-feature.md)); `themes/src/editor` has one CSS file
@@ -148,19 +148,29 @@ the smallest complete one, and change:
 `pnpm install` links it. A new package must be published once by hand before the workflow can do it:
 see [RELEASE.md](RELEASE.md).
 
+## A new demo
+
+1. `examples/demos/src/<group>/<name>.tsx`: one component that stands on its own, imports only packages
+   and its own CSS, and scopes that CSS under a class (all pages share one stylesheet).
+2. `apps/docs/demos/<group>/<name>.mdx`: a title and description no other page has, and
+   `<Demo of={…} title="…">` around the code blocks. `file=…` takes the code from `examples/`; the first
+   file is what **Copy code** gives.
+3. Its place in `apps/docs/sidebars.demos.ts`. The list of all demos and `e2e/docs.spec.ts` find it there.
+
 ## Tests
 
 - **Unit and component** (`packages/*/src/**/*.test.ts`): jsdom, on the source. Commands, HTML in and
   out, error paths. jsdom has no layout, so nothing about size or place.
 - **Browser** (`e2e/`): on the built playground, in Chromium and a phone; CI adds Firefox and WebKit.
   `e2e/helpers.ts` has what most tests need, and fails a test on any error in the console.
+  `docs.spec.ts` opens every demo of the built documentation site.
 - **Pictures** (`e2e/visual.spec.ts`): see [CONTRIBUTING.md](../CONTRIBUTING.md#pictures-of-the-editor).
 - **Types and packages**: `pnpm smoke` installs the packed packages in an empty app.
 
 A fix starts with a test that fails. Wait for a condition (`expect.poll`, `vi.waitFor`), not for a
 time. Never skip or weaken a test to get a change in.
 
-The browser tests build the project first, unless a server already runs on port 5173 – then stop or
+The browser tests build the project and the documentation site first, unless a server already runs on its port (5173 to 5176) – then stop or
 rebuild it yourself, or you test the old code. `LIPIKIT_CHROMIUM=/path/to/chromium` uses a browser you
 have; `LIPIKIT_ALL_BROWSERS=1` adds the others (`pnpm exec playwright install` brings them).
 

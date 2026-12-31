@@ -5,11 +5,12 @@ import {
   Dialog,
   Field,
   LipikitEditor,
+  type LipikitEditorProps,
   useLipikit,
 } from 'lipikit';
 import { useState } from 'react';
 
-import type { DemoProps } from './demo';
+import './05-dialog-and-panel.css';
 
 const GOAL = 20;
 const STICKERS = ['👍', '🎉', '❤️', '🚀', '👀', '🙏'];
@@ -87,11 +88,10 @@ function StickerPanel({ close }: { close: () => void }) {
   );
 }
 
-export function DialogAndPanelExample({ locale, onChange }: DemoProps) {
+export function DialogAndPanelExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Body"
-      locale={locale}
       plugins={[parts]}
       toolbar="bold italic | person sticker | goal"
       icons={{
@@ -114,7 +114,7 @@ export function DialogAndPanelExample({ locale, onChange }: DemoProps) {
         ),
       }}
       defaultValue="<p></p>"
-      onChange={onChange}
+      {...props}
     />
   );
 }

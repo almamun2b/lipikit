@@ -1,0 +1,13 @@
+/* For the whole site, write `:root` in place of `.my-site`, and `.dark` in place of `.dark .my-site`. */
+.my-site {
+  --lipikit-background: #f0fdf4;
+  --lipikit-foreground: #14532d;
+  --lipikit-primary: #15803d;
+  --lipikit-border: #86efac;
+}
+.dark .my-site {
+  --lipikit-background: #052e16;
+  --lipikit-foreground: #dcfce7;
+  --lipikit-primary: #4ade80;
+  --lipikit-border: #166534;
+}

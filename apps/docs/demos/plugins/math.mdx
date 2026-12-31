@@ -1,0 +1,20 @@
+---
+title: 'LaTeX formulas in a rich text editor'
+sidebar_label: 'Formulas'
+description: 'Write LaTeX formulas in a rich text editor, drawn by KaTeX.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { MathEditor } from '@lipikit/example-demos/plugins/math';
+
+Click a formula to change it.
+
+<Demo of={MathEditor} title="Formulas" install="lipikit @lipikit/plugin-math katex">
+
+```tsx title="math.tsx" file=demos/src/plugins/math.tsx
+
+```
+
+</Demo>
+
+More: [the guide](/docs/math).

@@ -7,7 +7,8 @@ keywords: [custom toolbar button, editor recipes, custom dialog]
 
 Each recipe is one file of
 [`examples/custom-tools`](https://github.com/almamun2b/lipikit/tree/main/examples/custom-tools), a small app
-you can run. A browser test uses every one of them. `DemoProps` only holds the language and `onChange`.
+you can run, and you can try them in the [demos](/demos). Copy one and use it as `<ButtonExample />`; what you
+pass to it, such as `value` and `onChange`, goes to the editor.
 
 ## A button
 

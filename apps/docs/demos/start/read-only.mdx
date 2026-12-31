@@ -1,0 +1,20 @@
+---
+title: 'Read-only rich text viewer'
+sidebar_label: 'Read only'
+description: 'Show rich text without letting it be changed, and switch to editing in place.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { ReadOnlyEditor } from '@lipikit/example-demos/start/read-only';
+
+`editable={false}` shows the text; the toolbar offers nothing that would change it.
+
+<Demo of={ReadOnlyEditor} title="Read only">
+
+```tsx title="read-only.tsx" file=demos/src/start/read-only.tsx
+
+```
+
+</Demo>
+
+To show a text on a page without an editor, see [the published page](../media/published-page.mdx).

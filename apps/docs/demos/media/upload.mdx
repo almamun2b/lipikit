@@ -1,0 +1,28 @@
+---
+title: 'Image upload in a rich text editor'
+sidebar_label: 'Upload files'
+description: 'Upload pictures, video and audio to your own server from a rich text editor: add, paste or drop them.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { UploadEditor } from '@lipikit/example-demos/media/upload';
+
+One function stores a file. While it runs, the picture is shown with its progress.
+
+<Demo of={UploadEditor} title="Upload files">
+
+```tsx title="upload.tsx" file=demos/src/media/upload.tsx
+
+```
+
+</Demo>
+
+## The route on your server
+
+For Next.js; any server that takes a file will do. Check who is asking, and the type and size again.
+
+```ts title="app/uploads/route.ts" file=next/app/uploads/route.ts
+
+```
+
+More: [images, video and audio](/docs/media).

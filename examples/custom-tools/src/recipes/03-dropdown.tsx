@@ -1,6 +1,10 @@
-import { definePlugin, defineTool, LipikitEditor, type OwnToolOption } from 'lipikit';
-
-import type { DemoProps } from './demo';
+import {
+  definePlugin,
+  defineTool,
+  LipikitEditor,
+  type LipikitEditorProps,
+  type OwnToolOption,
+} from 'lipikit';
 
 const REPLIES = [
   { id: 'thanks', label: 'Thank you', text: 'Thank you for writing to us.' },
@@ -45,17 +49,16 @@ const helpPage: OwnToolOption = {
       .run(),
 };
 
-export function DropdownExample({ locale, onChange }: DemoProps) {
+export function DropdownExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Body"
-      locale={locale}
       plugins={[replies]}
       toolbar="bold italic | link replies"
       toolOptions={{ link: [helpPage] }}
       icons={{ replies: <span aria-hidden="true">💬</span> }}
       defaultValue="<p></p>"
-      onChange={onChange}
+      {...props}
     />
   );
 }

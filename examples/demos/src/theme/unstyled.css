@@ -1,0 +1,25 @@
+/* Load `lipikit/behaviour.css` in place of `lipikit/styles.css`, then style the parts. */
+.plain-editor {
+  border-inline-start: 4px solid currentcolor;
+  padding-inline-start: 1rem;
+}
+.plain-editor [data-part='toolbar'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.plain-editor [data-part='toolbar'] button {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.plain-editor [data-part='toolbar'] button:hover,
+.plain-editor [data-part='toolbar'] button[data-active='true'] {
+  border-color: currentcolor;
+}
+.plain-editor [data-part='toolbar'] button svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}

@@ -1,6 +1,6 @@
-import { definePlugin, LipikitEditor } from 'lipikit';
+import { definePlugin, LipikitEditor, type LipikitEditorProps } from 'lipikit';
 
-import type { DemoProps } from './demo';
+import './07-status-item.css';
 
 const LIMIT = 160;
 
@@ -24,16 +24,15 @@ const summaryLength = definePlugin({
   ],
 });
 
-export function StatusItemExample({ locale, onChange }: DemoProps) {
+export function StatusItemExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Summary"
-      locale={locale}
       plugins={[summaryLength]}
       toolbar="bold italic"
       statusBar="words summaryLength"
       defaultValue="<p>A short summary for search engines.</p>"
-      onChange={onChange}
+      {...props}
     />
   );
 }

@@ -1,0 +1,10 @@
+.my-toolbar {
+  border-block-end: 3px double currentcolor;
+}
+.my-button {
+  border-radius: 0;
+}
+.my-text {
+  font-family: Georgia, serif;
+  font-size: 1.125rem;
+}

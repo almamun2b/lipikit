@@ -1,0 +1,20 @@
+---
+title: 'Rich text editor in an HTML form'
+sidebar_label: 'In a form'
+description: 'Send the text of a rich text editor with a form: give it a name and it works like a textarea.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { FormEditor } from '@lipikit/example-demos/start/form';
+
+Give the editor a `name` and its HTML is sent with the form around it.
+
+<Demo of={FormEditor} title="In a form">
+
+```tsx title="form.tsx" file=demos/src/start/form.tsx
+
+```
+
+</Demo>
+
+Clean the HTML on your server before you store it: [saving and showing](/docs/saving-and-showing).

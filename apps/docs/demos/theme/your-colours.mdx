@@ -1,0 +1,20 @@
+---
+title: 'Change the colours of a rich text editor'
+sidebar_label: 'Your colours'
+description: 'Give one editor your own background, text, accent and border colour, for light and dark apart. The rest is made to match.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { OwnColours } from '@lipikit/example-demos/theme/own-colours';
+
+Name the colours you want; a string is for both, `{ light, dark }` sets each.
+
+<Demo of={OwnColours} title="Your colours">
+
+```tsx title="own-colours.tsx" file=demos/src/theme/own-colours.tsx
+
+```
+
+</Demo>
+
+Try your own in the [playground](/playground), which writes this code for you. More: [colours for one editor](/docs/theming#colours-for-one-editor).

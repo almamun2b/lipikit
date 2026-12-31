@@ -5,22 +5,23 @@ import { trackChanges } from '@lipikit/plugin-track-changes';
 import { markdown } from '@lipikit/plugin-markdown';
 import { math } from '@lipikit/plugin-math';
 import { pages } from '@lipikit/plugin-pages';
-import { LipikitEditor, type LipikitEditorProps } from '@lipikit/react';
+import { LipikitEditor } from 'lipikit';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import { useState } from 'react';
 
-import '@lipikit/themes/styles.css';
+import 'lipikit/styles.css';
 import 'katex/dist/katex.min.css';
 
 import { MediaLibrary } from '@lipikit/example-shared/media-library';
 import { SAMPLE } from '../components/sample';
+import { cssCode, DEFAULT_LOOK, reactCode, themeOf, ThemePanel } from '../components/ThemePanel';
 
 const PRESETS = ['full', 'document', 'blog', 'basic', 'minimal'] as const;
 const demoAnswer = ({ text }: { text: string }) =>
   Promise.resolve(`[Demo: your model's answer goes here] ${text}`);
-const CORNERS = ['lg', 'md', 'sm', 'none'] as const;
+const MODES = ['inherit', 'light', 'dark', 'auto'] as const;
 const ADDED = [
   math(),
   markdown(),
@@ -34,34 +35,27 @@ const ADDED = [
 export default function Playground() {
   const [preset, setPreset] = useState<(typeof PRESETS)[number]>('full');
   const [locale, setLocale] = useState('en');
-  const [accent, setAccent] = useState('');
+  const [look, setLook] = useState(DEFAULT_LOOK);
   const [toolbar, setToolbar] = useState('');
-  const [radius, setRadius] = useState<(typeof CORNERS)[number]>('lg');
+  const [mode, setMode] = useState<(typeof MODES)[number]>('inherit');
+  const [menubar, setMenubar] = useState(false);
   const [library, setLibrary] = useState(false);
   const [editable, setEditable] = useState(true);
   const [added, setAdded] = useState(true);
   const [html, setHtml] = useState(SAMPLE);
 
-  const theme: LipikitEditorProps['theme'] = {
-    radius,
-    ...(accent ? { tokens: { 'color-accent': accent, 'color-accent-text': accent } } : {}),
-  };
+  const theme = { mode, ...themeOf(look) };
   const files = [
     { id: '1', kind: 'image' as const, name: 'Logo', src: useBaseUrl('/img/logo.svg') },
     { id: '2', kind: 'image' as const, name: 'Card', src: useBaseUrl('/img/social-card.png') },
-  ];
-  const themeCode = [
-    ...(radius === 'lg' ? [] : [`radius: '${radius}'`]),
-    ...(accent
-      ? [`tokens: { 'color-accent': '${accent}', 'color-accent-text': '${accent}' }`]
-      : []),
   ];
   const code = [
     '<LipikitEditor',
     `  preset="${preset}"`,
     ...(toolbar ? [`  toolbar="${toolbar}"`] : []),
     ...(locale === 'en' ? [] : [`  locale="${locale}"`]),
-    ...(themeCode.length ? [`  theme={{ ${themeCode.join(', ')} }}`] : []),
+    ...(menubar ? ['  menubar'] : []),
+    ...reactCode(theme),
     ...(editable ? [] : ['  editable={false}']),
     ...(added
       ? [
@@ -77,6 +71,8 @@ export default function Playground() {
       : []),
     '/>',
   ].join('\n');
+
+  const css = cssCode(look);
 
   return (
     <Layout
@@ -114,23 +110,20 @@ export default function Playground() {
             />
           </label>
           <label>
-            Accent colour
-            <input
-              type="color"
-              value={accent || '#6d28d9'}
-              onChange={(event) => setAccent(event.target.value)}
-            />
-          </label>
-          <label>
-            Corners
-            <select
-              value={radius}
-              onChange={(event) => setRadius(event.target.value as typeof radius)}
-            >
-              {CORNERS.map((name) => (
+            Mode
+            <select value={mode} onChange={(event) => setMode(event.target.value as typeof mode)}>
+              {MODES.map((name) => (
                 <option key={name}>{name}</option>
               ))}
             </select>
+          </label>
+          <label>
+            Menubar
+            <input
+              type="checkbox"
+              checked={menubar}
+              onChange={(event) => setMenubar(event.target.checked)}
+            />
           </label>
           <label>
             Example of your own media library
@@ -157,6 +150,7 @@ export default function Playground() {
             />
           </label>
         </div>
+        <ThemePanel look={look} onChange={setLook} />
         <LipikitEditor
           preset={preset}
           plugins={added ? ADDED : []}
@@ -182,6 +176,7 @@ export default function Playground() {
               }
             : {})}
           locale={locale}
+          {...(menubar ? { menubar } : {})}
           theme={theme}
           editable={editable}
           label="Playground editor"
@@ -190,6 +185,12 @@ export default function Playground() {
         />
         <h2 className="margin-top--lg">The code</h2>
         <CodeBlock language="tsx">{code}</CodeBlock>
+        {css ? (
+          <>
+            <h2>The same look in CSS, for every editor of your site</h2>
+            <CodeBlock language="css">{css}</CodeBlock>
+          </>
+        ) : null}
         <h2>The HTML you would save</h2>
         <CodeBlock className="playground-output" language="html">
           {html || ' '}

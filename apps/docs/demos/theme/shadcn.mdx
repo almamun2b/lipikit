@@ -1,0 +1,24 @@
+---
+title: 'Rich text editor for shadcn/ui and Tailwind CSS'
+sidebar_label: 'shadcn/ui and Tailwind'
+description: 'Make the editor follow your shadcn/ui theme with five lines of CSS, in light and in dark.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { ShadcnEditor } from '@lipikit/example-demos/theme/shadcn';
+
+Point the base colours at the variables you already have.
+
+<Demo of={ShadcnEditor} title="shadcn/ui">
+
+```tsx title="shadcn.tsx" file=demos/src/theme/shadcn.tsx
+
+```
+
+```css title="shadcn.css" file=demos/src/theme/shadcn.css
+
+```
+
+</Demo>
+
+With Tailwind CSS 3 the variables hold only numbers: write `hsl(var(--background))`.

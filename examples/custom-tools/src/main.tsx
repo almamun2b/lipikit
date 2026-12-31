@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import type { LipikitEditorProps } from 'lipikit';
 import 'lipikit/styles.css';
 
 import './page.css';
@@ -13,13 +14,12 @@ import { ProductCardExample } from './recipes/06-product-card';
 import { StatusItemExample } from './recipes/07-status-item';
 import { OverrideExample } from './recipes/08-override';
 import { AdaptersExample } from './recipes/09-adapters';
-import type { DemoProps } from './recipes/demo';
 
 interface Recipe {
   id: string;
   title: string;
   about: string;
-  Example: ComponentType<DemoProps>;
+  Example: ComponentType<LipikitEditorProps>;
 }
 
 const RECIPES: Recipe[] = [
@@ -83,7 +83,7 @@ const inAddress = () => RECIPES.find(({ id }) => `#${id}` === location.hash) ?? 
 
 function App() {
   const [{ id, title, about, Example }, setRecipe] = useState(inAddress);
-  const [locale, setLocale] = useState<DemoProps['locale']>('en');
+  const [locale, setLocale] = useState<'en' | 'bn'>('en');
   const [html, setHtml] = useState('');
   useEffect(() => {
     const follow = () => {

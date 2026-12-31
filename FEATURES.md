@@ -136,5 +136,6 @@ its name begins with.
 | One-install `lipikit` package                                              | ✅     | `pnpm smoke`                                 |
 | Examples: Vite, Next.js, Vue, plain HTML                                   | ✅     | e2e `examples.spec`, `vue.spec`              |
 | Recipes for your own tools, windows and blocks (`examples/custom-tools`)   | ✅     | `product-card.test`; e2e `custom-tools.spec` |
+| Demos with code to copy, and a playground that writes the theme for you    | ✅     | e2e `docs.spec`                              |
 | Works under a policy that forbids inline styles (CSP)                      | ✅     | e2e `security-policy.spec`                   |
 | Stable API (1.0)                                                           | ⬜     |                                              |

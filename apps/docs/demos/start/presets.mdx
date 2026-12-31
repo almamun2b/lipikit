@@ -1,0 +1,76 @@
+---
+title: 'Editor presets: full, document, blog, basic, minimal'
+sidebar_label: 'Presets'
+description: 'Five ready-made rich text editors for React, from a full word processor to a small comment box. See each one live and copy its code.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { FullEditor } from '@lipikit/example-demos/start/full';
+import { DocumentEditor } from '@lipikit/example-demos/start/document';
+import { BlogEditor } from '@lipikit/example-demos/start/blog';
+import { BasicEditor } from '@lipikit/example-demos/start/basic';
+import { CommentEditor } from '@lipikit/example-demos/start/minimal';
+
+Start with a preset, then change what you like. All five are the same editor with other tools shown.
+
+## Full
+
+The default: every tool, with the rare ones behind the plus.
+
+<Demo of={FullEditor} title="Full">
+
+```tsx title="full.tsx" file=demos/src/start/full.tsx
+
+```
+
+</Demo>
+
+## Document
+
+A menubar and a right-click menu, for long texts.
+
+<Demo of={DocumentEditor} title="Document">
+
+```tsx title="document.tsx" file=demos/src/start/document.tsx
+
+```
+
+</Demo>
+
+## Blog
+
+For posts and articles with media.
+
+<Demo of={BlogEditor} title="Blog">
+
+```tsx title="blog.tsx" file=demos/src/start/blog.tsx
+
+```
+
+</Demo>
+
+## Basic
+
+For descriptions, mails and forms.
+
+<Demo of={BasicEditor} title="Basic">
+
+```tsx title="basic.tsx" file=demos/src/start/basic.tsx
+
+```
+
+</Demo>
+
+## Minimal
+
+For comments and short answers.
+
+<Demo of={CommentEditor} title="Minimal">
+
+```tsx title="minimal.tsx" file=demos/src/start/minimal.tsx
+
+```
+
+</Demo>
+
+More: [toolbar and presets](/docs/toolbar).

@@ -1,0 +1,24 @@
+/* These lines are all you add. In your site, leave `.bootstrap-page` out. */
+.bootstrap-page .lipikit-root,
+.bootstrap-page .lipikit-content {
+  --lipikit-background: var(--bs-body-bg);
+  --lipikit-foreground: var(--bs-body-color);
+  --lipikit-primary: var(--bs-primary);
+  --lipikit-border: var(--bs-border-color);
+  --lipikit-toolbar-bg: var(--bs-tertiary-bg);
+}
+
+/* You already have these from Bootstrap. */
+.bootstrap-page {
+  --bs-body-bg: #fff;
+  --bs-body-color: #212529;
+  --bs-primary: #0d6efd;
+  --bs-border-color: #dee2e6;
+  --bs-tertiary-bg: #f8f9fa;
+}
+.dark .bootstrap-page {
+  --bs-body-bg: #212529;
+  --bs-body-color: #dee2e6;
+  --bs-border-color: #495057;
+  --bs-tertiary-bg: #2b3035;
+}

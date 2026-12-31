@@ -1,0 +1,24 @@
+---
+title: 'Add a counter to the status line of a rich text editor'
+sidebar_label: 'In the status line'
+description: 'Show how many letters are left, or anything else, in the line under the text.'
+---
+
+import { Demo } from '@site/src/components/Demo';
+import { StatusItemExample } from '@lipikit/example-custom-tools/src/recipes/07-status-item';
+
+Plain DOM, so it works in every framework.
+
+<Demo of={StatusItemExample} title="In the status line">
+
+```tsx title="07-status-item.tsx" file=custom-tools/src/recipes/07-status-item.tsx
+
+```
+
+```css title="07-status-item.css" file=custom-tools/src/recipes/07-status-item.css
+
+```
+
+</Demo>
+
+More: [plugins](/docs/plugins) and [build your own feature](/docs/build-a-feature).

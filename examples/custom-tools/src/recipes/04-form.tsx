@@ -1,7 +1,5 @@
-import { definePlugin, defineTool, LipikitEditor } from 'lipikit';
+import { definePlugin, defineTool, LipikitEditor, type LipikitEditorProps } from 'lipikit';
 import type { FormRequest } from 'lipikit/core';
-
-import type { DemoProps } from './demo';
 
 /** The editor draws this window itself, so it works the same in Vue, plain HTML and React. */
 const coupon = definePlugin({
@@ -37,16 +35,15 @@ const coupon = definePlugin({
   ],
 });
 
-export function FormExample({ locale, onChange }: DemoProps) {
+export function FormExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Body"
-      locale={locale}
       plugins={[coupon]}
       toolbar="bold italic | coupon"
       icons={{ coupon: <span aria-hidden="true">🎟️</span> }}
       defaultValue="<p></p>"
-      onChange={onChange}
+      {...props}
     />
   );
 }

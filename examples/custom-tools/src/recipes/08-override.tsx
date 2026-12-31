@@ -1,7 +1,5 @@
-import { definePlugin, defineTool, LipikitEditor } from 'lipikit';
+import { definePlugin, defineTool, LipikitEditor, type LipikitEditorProps } from 'lipikit';
 import type { FormRequest } from 'lipikit/core';
-
-import type { DemoProps } from './demo';
 
 /** A tool with the id of a built-in one replaces it: here links may only point to our own pages. */
 const ownLinks = definePlugin({
@@ -36,11 +34,10 @@ const ownLinks = definePlugin({
   ],
 });
 
-export function OverrideExample({ locale, onChange }: DemoProps) {
+export function OverrideExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Body"
-      locale={locale}
       plugins={[ownLinks]}
       toolbar="bold italic | link"
       // Other keys for a tool, or none.
@@ -48,7 +45,7 @@ export function OverrideExample({ locale, onChange }: DemoProps) {
       // Other words for anything the editor says.
       messages={{ en: { 'tool.bold': 'Strong' }, bn: { 'tool.bold': 'মোটা' } }}
       defaultValue="<p>About us</p>"
-      onChange={onChange}
+      {...props}
     />
   );
 }

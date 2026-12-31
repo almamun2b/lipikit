@@ -1,14 +1,13 @@
 import { MediaLibrary, type StoredFile } from '@lipikit/example-shared/media-library';
 import {
   LipikitEditor,
+  type LipikitEditorProps,
   type Adapters,
   type MediaItem,
   type MediaKind,
   type MentionItem,
   type OwnToolOption,
 } from 'lipikit';
-
-import type { DemoProps } from './demo';
 
 const FILES: StoredFile[] = [
   { id: 'wide', kind: 'image', name: 'Wide picture', src: '/wide.svg' },
@@ -49,11 +48,10 @@ const fromLibrary: OwnToolOption = {
   run: ({ ui }) => ui.openDialog('library', 'image'),
 };
 
-export function AdaptersExample({ locale, onChange }: DemoProps) {
+export function AdaptersExample(props: LipikitEditorProps) {
   return (
     <LipikitEditor
       label="Body"
-      locale={locale}
       adapters={adapters}
       toolbar="bold italic | image"
       toolOptions={{ image: [fromLibrary] }}
@@ -63,7 +61,7 @@ export function AdaptersExample({ locale, onChange }: DemoProps) {
         ),
       }}
       defaultValue="<p>Type @ to name someone.</p>"
-      onChange={onChange}
+      {...props}
     />
   );
 }
