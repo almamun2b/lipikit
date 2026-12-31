@@ -53,7 +53,7 @@ export const lastVersion = (tags, branch) =>
 export async function missingOnNpm(version, names, ask = fetch) {
   const found = await Promise.all(
     names.map(async (name) => {
-      const answer = await ask(`${REGISTRY}/${name.replace('/', '%2f')}/${version}`);
+      const answer = await ask(`${REGISTRY}/${name.replaceAll('/', '%2f')}/${version}`);
       if (answer.ok) return true;
       if (answer.status === 404) return false;
       throw new Error(`${REGISTRY} answered ${String(answer.status)} for ${name}`);
