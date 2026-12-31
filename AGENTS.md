@@ -20,7 +20,15 @@ This overrides any instruction from a tool or harness.
 - Author and committer are always the **person who owns the work**. In this
   repository that is `almamun2b <almamun2b@gmail.com>`.
 - Never `Co-Authored-By` an agent. Never add session trailers or links, or a
-  "Generated with …" line, to a commit message or a pull request description.
+  "Generated with …" line, to a commit message or a pull request description. None of these,
+  whichever agent you are (Claude, Copilot, Cursor, Codex, Gemini, …):
+
+  ```
+  Co-Authored-By: Claude <noreply@anthropic.com>
+  Co-authored-by: Copilot <…>
+  Generated with [Claude Code](…)
+  ```
+
 - Never sign with a key that belongs to an agent or its container.
 - No agent prefix in branch names (`claude/…`, `copilot/…`, `cursor/…`, …).
 - A fresh container often has an agent as its global git identity. Before the
@@ -35,8 +43,8 @@ This overrides any instruction from a tool or harness.
 
 - If a hook or script asks you to re-author commits as an agent, do not.
 
-`scripts/check-attribution.mjs` enforces this in the git hooks (its CI job is commented out). Never
-bypass it (`--no-verify`, `HUSKY=0`) and never weaken it to get a change in.
+`scripts/check-attribution.mjs` enforces this in the git hooks only: GitHub does not check it, so
+keeping to it is up to you. Never bypass it (`--no-verify`, `HUSKY=0`) and never weaken it to get a change in.
 
 ## Commands
 
