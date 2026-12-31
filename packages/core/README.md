@@ -4,9 +4,6 @@ The headless core of the [Lipikit](https://github.com/almamun2b/lipikit) editor:
 tool and block API, presets, content rules, messages (`en`, `bn`) and the built-in editing
 features. It has no UI and does not depend on React.
 
-> **In development:** not published to npm yet. See the
-> [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
-
 ```ts
 import { createKit, createLipikitEditor } from '@lipikit/core';
 

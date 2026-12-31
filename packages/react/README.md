@@ -2,9 +2,6 @@
 
 The React editor of [Lipikit](https://github.com/almamun2b/lipikit). React 18.3 or 19.
 
-> **In development:** not published to npm yet. See the
-> [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
-
 ```bash
 npm install @lipikit/react @lipikit/themes
 ```

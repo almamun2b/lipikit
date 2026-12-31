@@ -107,7 +107,7 @@ const FAQ = [
   ],
   [
     'Is Lipikit on npm?',
-    'Not yet. It is in active development; the install commands work from the first release.',
+    'Yes. Install it with npm install lipikit, or load the web component from a CDN.',
   ],
 ] as const;
 

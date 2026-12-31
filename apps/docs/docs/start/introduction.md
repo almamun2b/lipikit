@@ -9,12 +9,6 @@ Lipikit (লিপিকিট, from _lipi_, "script") is a rich text editor you
 [TipTap](https://tiptap.dev) and ProseMirror, and works in React or, as a custom element, on any
 website.
 
-:::caution In development
-Lipikit is not published to npm yet. The install commands on this site work from the first
-release. [FEATURES.md](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md) says what works
-today and what is planned.
-:::
-
 ## What you get
 
 A text editor for a comment box, a blog, or a whole document, from one package:

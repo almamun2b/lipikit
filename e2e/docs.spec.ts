@@ -85,6 +85,12 @@ test('the header leads from the docs to the features, the demos and the rest', a
     'API',
     'Storybook',
   ]);
+  const outside = page.locator('.navbar__items--right');
+  await expect(outside.getByRole('link', { name: 'npm' })).toHaveAttribute(
+    'href',
+    'https://www.npmjs.com/package/lipikit',
+  );
+  await expect(outside.getByRole('link', { name: 'GitHub' })).toBeVisible();
 });
 
 test('the mail window opens, shrinks, keeps its draft and is sent', async ({ page }) => {

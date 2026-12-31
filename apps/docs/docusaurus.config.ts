@@ -3,7 +3,7 @@ import type { Config } from '@docusaurus/types';
 
 import { darkCode, lightCode } from './code-colours.ts';
 import { codeFromFile } from './code-from-file.ts';
-import { DESCRIPTION, KEYWORDS, REPO, SITE, TITLE } from './seo.ts';
+import { DESCRIPTION, KEYWORDS, NPM, REPO, SITE, TITLE } from './seo.ts';
 
 const url = process.env.DOCS_URL ?? 'https://almamun2b.github.io';
 const baseUrl = process.env.DOCS_BASE_URL ?? '/lipikit/';
@@ -147,11 +147,6 @@ const config: Config = {
     ],
     colorMode: { respectPrefersColorScheme: true },
     docs: { sidebar: { hideable: true } },
-    announcementBar: {
-      id: 'pre-release',
-      content: `Lipikit is in active development — the first npm release is on the way. <a href="${REPO}">Follow it on GitHub</a>.`,
-      isCloseable: true,
-    },
     navbar: {
       title: SITE,
       logo: { alt: 'Lipikit logo', src: 'img/logo.svg' },
@@ -163,6 +158,7 @@ const config: Config = {
         { type: 'docSidebar', sidebarId: 'api', label: 'API', position: 'left' },
         // Copied beside the site when it is published: see docs.yml.
         { href: 'pathname:///storybook/', label: 'Storybook', position: 'left' },
+        { href: NPM, label: 'npm', position: 'right' },
         { href: REPO, label: 'GitHub', position: 'right' },
       ],
     },
@@ -191,6 +187,7 @@ const config: Config = {
         {
           title: 'Project',
           items: [
+            { label: 'npm', href: NPM },
             { label: 'GitHub', href: REPO },
             { label: 'Issues', href: `${REPO}/issues` },
             { label: 'Roadmap', href: `${REPO}/blob/main/FEATURES.md` },

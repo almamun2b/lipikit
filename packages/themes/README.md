@@ -4,9 +4,6 @@ Design tokens and stylesheets of the [Lipikit](https://github.com/almamun2b/lipi
 colour, size and font is a CSS variable you can set; light and dark follow the page or
 `data-theme`.
 
-> **In development:** not published to npm yet. See the
-> [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
-
 | File            | For                                                      |
 | --------------- | -------------------------------------------------------- |
 | `styles.css`    | the editor: tokens, content, behaviour and its UI        |

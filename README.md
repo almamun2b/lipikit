@@ -4,6 +4,7 @@ Lipikit is a free, open-source **rich text editor** (WYSIWYG editor) built on
 [TipTap](https://tiptap.dev) and ProseMirror. Use it as a React component, or as a web component
 in Vue, Angular, Svelte, PHP and plain HTML. Every part of it can be changed.
 
+[![npm](https://img.shields.io/npm/v/lipikit?color=6d28d9)](https://www.npmjs.com/package/lipikit)
 [![CI](https://github.com/almamun2b/lipikit/actions/workflows/ci.yml/badge.svg)](https://github.com/almamun2b/lipikit/actions/workflows/ci.yml)
 [![E2E](https://github.com/almamun2b/lipikit/actions/workflows/e2e.yml/badge.svg)](https://github.com/almamun2b/lipikit/actions/workflows/e2e.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-6d28d9)](LICENSE)
@@ -14,8 +15,7 @@ in Vue, Angular, Svelte, PHP and plain HTML. Every part of it can be changed.
 **[Features](https://almamun2b.github.io/lipikit/docs/features)** ·
 **[API](https://almamun2b.github.io/lipikit/docs/api)**
 
-> **Status: in development.** Nothing is published to npm yet; the commands below work from the
-> first release. [FEATURES.md](FEATURES.md) says what works today and what is planned.
+> [FEATURES.md](FEATURES.md) says what works today and what is planned.
 
 ## Quick start
 

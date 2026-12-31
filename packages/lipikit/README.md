@@ -3,9 +3,6 @@
 A fully customisable rich text editor for React and any website, built on
 [TipTap](https://tiptap.dev).
 
-> **In development:** not published to npm yet. See the
-> [feature status](https://github.com/almamun2b/lipikit/blob/main/FEATURES.md).
-
 ```bash
 npm install lipikit
 ```

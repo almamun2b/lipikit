@@ -3,8 +3,6 @@
 Real-time collaboration for the [Lipikit](https://github.com/almamun2b/lipikit) rich text editor,
 with [Yjs](https://yjs.dev). You choose the server: y-websocket, Hocuspocus, y-webrtc or your own.
 
-> **In development:** not published to npm yet.
-
 ```bash
 npm install @lipikit/plugin-collaboration yjs y-protocols
 ```
