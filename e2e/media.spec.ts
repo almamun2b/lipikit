@@ -84,9 +84,10 @@ test('a picked file is uploaded, shown and stored', async ({ page }) => {
 
 test('a picture is sized by dragging a corner, keeping its shape', async ({ page, isMobile }) => {
   test.skip(Boolean(isMobile), 'on a phone the width and height fields are used');
+  // Not at the start of the text: a picture there is selected already, and its menu comes over it.
   await begin(
     page,
-    '<figure data-kind="mediaImage"><img src="/pictures/wide.svg" alt="Books" width="400" height="250"></figure><p>End</p>',
+    '<p>Start</p><figure data-kind="mediaImage"><img src="/pictures/wide.svg" alt="Books" width="400" height="250"></figure><p>End</p>',
   );
   const picture = text(page).locator('figure img');
   await picture.click();
