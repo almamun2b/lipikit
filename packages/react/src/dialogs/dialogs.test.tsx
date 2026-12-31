@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -60,6 +60,43 @@ describe('windows', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Accessibility check' });
     await user.click(within(dialog).getByRole('button', { name: /Heading level skipped/ }));
     await waitFor(() => expect(editor().state.selection.$from.parent.attrs.level).toBe(4));
+  });
+
+  it('writes where it was opened, also when the text before it grows meanwhile', async () => {
+    const { user, editor, html } = await setup({
+      defaultValue: '<p>First</p><p>our site</p>',
+      toolbar: 'link source check',
+    });
+    const someoneElse = () => {
+      act(() => {
+        editor().commands.insertContentAt(1, 'The very ');
+      });
+    };
+    act(() => {
+      editor().commands.setTextSelection({ from: 12, to: 16 });
+    });
+    await open(user, 'Link');
+    const link = await screen.findByRole('dialog', { name: 'Add a link' });
+    someoneElse();
+    await user.type(
+      within(link).getByRole('textbox', { name: 'Address' }),
+      'https://example.com{Enter}',
+    );
+    await waitFor(() =>
+      expect(html()).toBe('<p>The very First</p><p>our <a href="https://example.com">site</a></p>'),
+    );
+
+    await open(user, 'Source code');
+    const source = await screen.findByRole('dialog', { name: 'Source code' });
+    someoneElse();
+    const code = within(source).getByRole<HTMLTextAreaElement>('textbox', { name: 'HTML' });
+    fireEvent.change(code, { target: { value: code.value.replace('our', 'my') } });
+    await user.click(within(source).getByRole('button', { name: 'Apply' }));
+    await waitFor(() =>
+      expect(html()).toBe(
+        '<p>The very The very First</p><p>my <a href="https://example.com">site</a></p>',
+      ),
+    );
   });
 
   it('inserts a picture from its address, and refuses one without a description', async () => {

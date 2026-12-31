@@ -1,5 +1,6 @@
 import {
   definePlugin,
+  placesIn,
   type CommentStore,
   type LipikitPlugin,
   type ToolContext,
@@ -49,41 +50,34 @@ export function comments({
     range: { from: number; to: number } = context.editor.state.selection,
   ) => {
     const { editor, ui, t } = context;
-    let { from, to } = range;
-    if (from === to) return;
+    if (range.from === range.to) return;
     // The words move while the comment is written.
-    const follow = ({
-      transaction,
-    }: {
-      transaction: { mapping: { map: (p: number) => number } };
-    }) => {
-      from = transaction.mapping.map(from);
-      to = transaction.mapping.map(to);
+    const words = placesIn(editor, [range.from, range.to]);
+    const stop = words.follow();
+    const now = {
+      get from() {
+        return words.now()[0]!;
+      },
+      get to() {
+        return words.now()[1]!;
+      },
     };
-    editor.on('transaction', follow);
     ui.openDialog('form', {
       title: 'comments.add',
       submitLabel: 'comments.save',
       fields: [{ name: 'text', label: 'comments.text', multiline: true, value: written }],
       validate: ({ text = '' }: Record<string, string>) =>
-        text.trim() ? (from < to ? null : t('comments.gone')) : t('comments.empty'),
+        text.trim() ? (now.from < now.to ? null : t('comments.gone')) : t('comments.empty'),
       onSubmit: ({ text = '' }: Record<string, string>) => {
-        const range = {
-          get from() {
-            return from;
-          },
-          get to() {
-            return to;
-          },
-        };
-        const kept = from < to ? of(context)?.add(range, text.trim()) : undefined;
+        const kept = now.from < now.to ? of(context)?.add(now, text.trim()) : undefined;
         void Promise.resolve(kept).then((saved) => {
-          editor.off('transaction', follow);
-          if (saved === false && !editor.isDestroyed) add(context, text, range);
+          stop();
+          if (saved === false && !editor.isDestroyed)
+            add(context, text, { from: now.from, to: now.to });
         });
       },
       onCancel: () => {
-        editor.off('transaction', follow);
+        stop();
       },
     });
   };

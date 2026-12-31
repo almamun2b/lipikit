@@ -2,6 +2,7 @@ export * from './content';
 export * from './storage/autosave';
 export { findByBlock } from './kernel/by-block';
 export { downloadFile } from './kernel/download';
+export { placesIn } from './kernel/follow';
 export * from './i18n';
 export * from './kernel/context';
 export * from './kernel/define';

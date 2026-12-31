@@ -8,6 +8,7 @@ import {
   loadForEdit,
   MIN_CROP,
   NO_EDIT,
+  placesIn,
   turnedSize,
   type CropBox,
   type EditableImage,
@@ -103,6 +104,8 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
   const helpId = useId();
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
+  const [places] = useState(() => placesIn(editor, [pos]));
+  useEffect(() => places.follow(), [places]);
   const [src] = useState(() => String(editor.state.doc.nodeAt(pos)?.attrs.src ?? ''));
 
   useEffect(() => {
@@ -195,7 +198,7 @@ export function ImageEditDialog({ pos, onClose }: { pos: number; onClose: () => 
     const size = editedSize(source.image.width, source.image.height, edit);
     const file = await editedFile(source, edit, src.startsWith('blob:') ? '' : name);
     const problem = file
-      ? editor.storage.lipikitMedia.replaceFile(pos, file, size)
+      ? editor.storage.lipikitMedia.replaceFile(places.now()[0] ?? pos, file, size)
       : t('image.editFailed');
     if (problem) {
       notify(problem, 'error');

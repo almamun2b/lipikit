@@ -107,14 +107,15 @@ export const defaultContent: ContentConfig = {
   wordsPerMinute: 220,
 };
 
-/** Objects are merged key by key; lists and functions replace the default whole. */
+/** Objects are merged key by key; lists, functions and `fileTypes` replace the default whole. */
 function merge<T>(base: T, over: unknown): T {
   if (over === undefined) return base;
   const plain = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
   if (!plain(base) || !plain(over)) return over as T;
   const out: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(over)) out[key] = merge(out[key], value);
+  for (const [key, value] of Object.entries(over))
+    out[key] = key === 'fileTypes' && value ? value : merge(out[key], value);
   return out as T;
 }
 

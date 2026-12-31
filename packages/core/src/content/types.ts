@@ -68,7 +68,7 @@ export interface ContentConfig {
      * old addresses; a page on https may refuse to show them.
      */
     protocols: readonly string[];
-    /** Accepted files, by extension. */
+    /** Accepted files, by extension. Yours are used in place of the default list. */
     fileTypes: Readonly<Record<string, FileType>>;
     /** Largest file of each kind, in bytes. */
     maxSize: Readonly<Record<MediaKind, number>>;

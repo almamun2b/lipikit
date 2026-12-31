@@ -148,10 +148,8 @@ export function mediaKindOf(
   content: ContentConfig,
   { name, type }: { name: string; type: string },
 ): MediaKind {
-  const known = content.media.fileTypes[extensionOf(name)]?.kind;
-  if (known) return known;
-  if (type.startsWith('video/')) return 'video';
-  return type.startsWith('audio/') ? 'audio' : 'image';
+  const byType = /^(?:video|audio)(?=\/)/.exec(type)?.[0] ?? 'image';
+  return content.media.fileTypes[extensionOf(name)]?.kind ?? (byType as MediaKind);
 }
 
 /** An `accept` list for the file dialog. */

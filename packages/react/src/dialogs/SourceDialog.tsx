@@ -1,5 +1,5 @@
-import { formatHtml } from '@lipikit/core';
-import { useState } from 'react';
+import { openSource } from '@lipikit/core';
+import { useEffect, useState } from 'react';
 
 import { useLipikit } from '../editor/context';
 import { Button } from '../ui/button';
@@ -8,8 +8,10 @@ import { afterClose } from '../ui/popover';
 
 export function SourceDialog({ onClose }: { onClose: () => void }) {
   const { editor, t, cx } = useLipikit();
-  const [start] = useState(() => formatHtml(editor.getHTML()));
+  const [source] = useState(() => openSource(editor));
+  const start = source.html;
   const [html, setHtml] = useState(start);
+  useEffect(() => source.follow(), [source]);
   return (
     <Dialog
       title={t('tool.source')}
@@ -40,7 +42,7 @@ export function SourceDialog({ onClose }: { onClose: () => void }) {
             onClick={() => {
               onClose();
               afterClose(() => {
-                editor.chain().setContent(html, { emitUpdate: true }).focus('start').run();
+                source.apply(html);
               });
             }}
           >

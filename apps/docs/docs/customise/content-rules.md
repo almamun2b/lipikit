@@ -32,24 +32,24 @@ export const content: DeepPartial<ContentConfig> = {
 
 Objects are merged with the defaults key by key; lists replace the default whole.
 
-| Key                                | Default                                                      |
-| ---------------------------------- | ------------------------------------------------------------ |
-| `headingLevels`                    | `[1, 2, 3, 4]`                                               |
-| `fonts`, `deviceFonts`             | common fonts; fonts on the author's device allowed           |
-| `fontFallbacks`                    | what follows a device font: `sans`, `serif`, `mono`          |
-| `fontSize`                         | 8–96 px                                                      |
-| `textColors`, `highlightColors`    | eight theme colours each                                     |
-| `customColors`                     | `true`                                                       |
-| `lineHeights`                      | `1` … `2.5`                                                  |
-| `maxIndent`                        | 6                                                            |
-| `bulletStyles`, `numberStyles`     | including Greek, Roman and Bengali numbers                   |
-| `codeLanguages`                    | JavaScript, TypeScript, JSON, Shell, HTML, CSS, SQL and more |
-| `embeds`                           | YouTube, Vimeo                                               |
-| `link.protocols`                   | `http`, `https`, `mailto`, `tel`                             |
-| `media.fileTypes`, `media.maxSize` | common image, video and audio types; 10, 100, 25 MB          |
-| `media.protocols`                  | `https`; addresses of your own site always work              |
-| `limits.documentBytes`             | 2,000,000                                                    |
-| `wordsPerMinute`                   | 220                                                          |
+| Key                                | Default                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `headingLevels`                    | `[1, 2, 3, 4]`                                                               |
+| `fonts`, `deviceFonts`             | common fonts; fonts on the author's device allowed                           |
+| `fontFallbacks`                    | what follows a device font: `sans`, `serif`, `mono`                          |
+| `fontSize`                         | 8–96 px                                                                      |
+| `textColors`, `highlightColors`    | eight theme colours each                                                     |
+| `customColors`                     | `true`                                                                       |
+| `lineHeights`                      | `1` … `2.5`                                                                  |
+| `maxIndent`                        | 6                                                                            |
+| `bulletStyles`, `numberStyles`     | including Greek, Roman and Bengali numbers                                   |
+| `codeLanguages`                    | JavaScript, TypeScript, JSON, Shell, HTML, CSS, SQL and more                 |
+| `embeds`                           | YouTube, Vimeo                                                               |
+| `link.protocols`                   | `http`, `https`, `mailto`, `tel`                                             |
+| `media.fileTypes`, `media.maxSize` | common image, video and audio types (yours replace the list); 10, 100, 25 MB |
+| `media.protocols`                  | `https`; addresses of your own site always work                              |
+| `limits.documentBytes`             | 2,000,000                                                                    |
+| `wordsPerMinute`                   | 220                                                                          |
 
 Theme colours are stored by name (`var(--lipikit-ink-red)`), so published text follows the
 reader's theme. A custom colour is stored as `#rrggbb`, and the editor warns when it is hard to
