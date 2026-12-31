@@ -348,3 +348,13 @@
   inline-size: 1.75rem;
   content: '';
 }
+
+.navbar__link {
+  white-space: nowrap;
+}
+/* Between the phone's menu and room for every link, the logo stands for the name. */
+@media (min-width: 997px) and (max-width: 1140px) {
+  .navbar__title {
+    display: none;
+  }
+}

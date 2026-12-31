@@ -6,7 +6,7 @@ keywords: [editor plugins, custom toolbar button, TipTap extension]
 ---
 
 Every built-in feature is a plugin, written with the same API as yours. This page explains the parts. To
-copy something that works, see the [recipes](./recipes.md); to build a whole block step by step, see
+copy something that works, see the [demos](/demos/features/button) or the [recipes](./recipes.md); to build a whole block step by step, see
 [Build your own feature](./build-a-feature.md).
 
 ## A tool

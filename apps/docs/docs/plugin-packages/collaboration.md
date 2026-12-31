@@ -10,6 +10,8 @@ other's cursors. It is built on [Yjs](https://yjs.dev). The server is yours to c
 [y-websocket](https://github.com/yjs/y-websocket), [Hocuspocus](https://tiptap.dev/hocuspocus),
 y-webrtc or any other Yjs provider.
 
+Try it, and copy the code: [demo](/demos/plugins/collaboration).
+
 ```bash
 npm install @lipikit/plugin-collaboration yjs y-protocols
 ```

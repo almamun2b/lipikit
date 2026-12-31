@@ -16,7 +16,8 @@ name; the rest stays as it is.
 | other corners, sizes or fonts          | [a token](#every-token)                                       |
 | your own classes, icons or buttons     | [`classNames`, `icons` and `components`](#classes-per-part)   |
 
-Try it live in the [playground](/playground), which writes the code for you.
+Working editors with code to copy are in the [theme demos](/demos/theme/your-colours). The
+[playground](/playground) has every colour to try, and writes the code for you.
 
 ## Light and dark
 

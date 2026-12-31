@@ -8,6 +8,8 @@ keywords: [track changes editor, suggestion mode, redline, document review]
 `@lipikit/plugin-track-changes` keeps what a writer adds and removes beside the text until someone
 accepts or rejects it.
 
+Try it, and copy the code: [demo](/demos/plugins/track-changes).
+
 ```bash
 npm install @lipikit/plugin-track-changes
 ```
