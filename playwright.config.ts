@@ -1,7 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** `LIPIKIT_ALL_BROWSERS=1` adds Firefox and WebKit, as CI does. */
-const all = Boolean(process.env.LIPIKIT_ALL_BROWSERS);
 /** A Chromium that is already on the machine, instead of the one Playwright downloads. */
 const executablePath = process.env.LIPIKIT_CHROMIUM;
 // Without font hinting, letters sit at the same pixels on every machine.
@@ -25,12 +23,8 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], ...chromium } },
     { name: 'mobile', use: { ...devices['Pixel 5'], ...chromium } },
-    ...(all
-      ? [
-          { name: 'firefox', use: devices['Desktop Firefox'] },
-          { name: 'webkit', use: devices['Desktop Safari'] },
-        ]
-      : []),
+    { name: 'firefox', use: devices['Desktop Firefox'] },
+    { name: 'webkit', use: devices['Desktop Safari'] },
   ],
   // Started one after the other: the first one builds everything.
   webServer: [

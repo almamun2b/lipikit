@@ -24,16 +24,16 @@ jobs:
     permissions:
       contents: read
 
-  browsers:
-    if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/lipikit'
-    uses: ./.github/workflows/e2e.yml
-    permissions:
-      contents: read
+  # browsers:
+  #   if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/lipikit'
+  #   uses: ./.github/workflows/e2e.yml
+  #   permissions:
+  #     contents: read
 
   version:
     name: Version, tag and notes
-    # Nothing is released unless every check of a pull request passes on this very commit.
-    needs: [checks, browsers]
+    # Nothing is released unless the checks pass on this very commit. The browser tests are off: see e2e.yml.
+    needs: [checks] # browsers
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -50,9 +50,11 @@ something you see, search for its text in `packages/core/src/i18n/en.ts` and the
 | `pnpm test`, `pnpm test:watch`       | unit and component tests (Vitest)                                     |
 | `pnpm docs:samples`                  | type-checks the code in the guides and READMEs                        |
 | `pnpm bench`                         | how long one letter takes in a long text (build the playground first) |
-| `pnpm test:e2e`                      | browser tests (Playwright)                                            |
+| `pnpm test:e2e`                      | browser tests (Playwright) in Chromium and a phone                    |
+| `pnpm test:e2e:all`                  | the same in Firefox and WebKit too                                    |
+| `pnpm test:all`                      | every test there is: `verify`, then all browsers                      |
 | `pnpm build`                         | all packages, apps and examples; unchanged ones come from a cache     |
-| `pnpm verify`                        | everything CI checks except the browser tests                         |
+| `pnpm verify`                        | everything but the browser tests, as on GitHub                        |
 | `pnpm build && pnpm api:update`      | writes the public API to `etc/`                                       |
 | `pnpm docs:dev`, `pnpm storybook`    | the documentation site, the catalogue                                 |
 | `pnpm docs:build && pnpm docs:check` | builds the site and checks its links, titles and descriptions         |
@@ -160,7 +162,9 @@ see [RELEASE.md](RELEASE.md).
 
 - **Unit and component** (`packages/*/src/**/*.test.ts`): jsdom, on the source. Commands, HTML in and
   out, error paths. jsdom has no layout, so nothing about size or place.
-- **Browser** (`e2e/`): on the built playground, in Chromium and a phone; CI adds Firefox and WebKit.
+- **Browser** (`e2e/`): on the built playground, in Chromium and a phone; `pnpm test:e2e:all` adds Firefox
+  and WebKit. **GitHub does not run them by itself**, they took over 15 minutes there: run
+  `pnpm test:all` before a merge. `.github/workflows/e2e.yml` says how to turn them on again.
   `e2e/helpers.ts` has what most tests need, and fails a test on any error in the console.
   `docs.spec.ts` opens every demo of the built documentation site.
 - **Pictures** (`e2e/visual.spec.ts`): see [CONTRIBUTING.md](../CONTRIBUTING.md#pictures-of-the-editor).
@@ -171,7 +175,7 @@ time. Never skip or weaken a test to get a change in.
 
 The browser tests build the project and the documentation site first, unless a server already runs on its port (5173 to 5176) – then stop or
 rebuild it yourself, or you test the old code. `LIPIKIT_CHROMIUM=/path/to/chromium` uses a browser you
-have; `LIPIKIT_ALL_BROWSERS=1` adds the others (`pnpm exec playwright install` brings them).
+have; `pnpm exec playwright install` brings all of them.
 
 ## Find a bug
 
@@ -185,8 +189,7 @@ have; `LIPIKIT_ALL_BROWSERS=1` adds the others (`pnpm exec playwright install` b
 - **It works in `pnpm dev` and not in an app.** `dev` reads the source and an app reads `dist`: run
   `pnpm build`, then `pnpm smoke`.
 - **A failed browser test:** `pnpm test:e2e <file> --trace on`, then
-  `pnpm exec playwright show-trace <the trace.zip it names>`. In CI, the report is an artifact of the
-  run.
+  `pnpm exec playwright show-trace <the trace.zip it names>`.
 - **`pnpm size` fails.** `core` is close to its limit. Look for an import that brings too much, or put
   the feature in `react` or in a plugin package. Raise a limit only on purpose, and say why.
 

@@ -45,7 +45,8 @@ pnpm install          # also installs the git hooks
 pnpm dev              # playground at http://localhost:5173
 pnpm verify           # format, lint, typecheck, test, build, package checks
 pnpm test             # unit and component tests
-pnpm test:e2e         # Playwright against the playground
+pnpm test:e2e         # Playwright against the playground: Chromium and a phone
+pnpm test:all         # verify, then Playwright in every browser
 pnpm docs:dev         # documentation site
 pnpm storybook        # design system catalogue
 ```
@@ -73,7 +74,8 @@ A change is not done until `pnpm verify` passes.
 
 ## Review checklist
 
-1. `pnpm verify` green; `pnpm test:e2e` for UI changes.
+1. `pnpm verify` green; `pnpm test:e2e` for UI changes, `pnpm test:all` before a release.
+   GitHub runs the browser tests only when started by hand, so nothing else catches what they would.
 2. Tried in the playground: keyboard only, 375 px wide, light and dark.
 3. FEATURES.md and the docs match the behaviour.
 4. The kind and the words of each commit fit what users will notice.

@@ -45,7 +45,7 @@ PR (সবুজ check) ─► main-এ merge ─► আবার সব পর�
 | Workflow   | ফাইল           | কখন চলে            | কী করে                                                                     |
 | ---------- | -------------- | ------------------ | -------------------------------------------------------------------------- |
 | `CI`       | `ci.yml`       | PR, `main`         | format, lint, type, unit test, build, প্যাকেজের মাপ, public API             |
-| `E2E`      | `e2e.yml`      | PR, `main`         | চারটা browser-এ আসল ব্যবহার (Chromium, ফোন, Firefox, WebKit)                |
+| `E2E`      | `e2e.yml`      | **শুধু হাতে**        | চারটা browser-এ আসল ব্যবহার (Chromium, ফোন, Firefox, WebKit)                |
 | `Commits`  | `commits.yml`  | PR, `main`         | commit ও PR-এর শিরোনাম নিয়মে লেখা কি না, আর কোনো agent-এর স্বাক্ষর আছে কি না |
 | `Security` | `security.yml` | PR, `main`, সোমবার | CodeQL; PR-এ নতুন dependency-র ঝুঁকি                                          |
 | `Docs`     | `docs.yml`     | PR, `main`         | ডক সাইট বানিয়ে পরীক্ষা; শুধু `main`-এ প্রকাশ                                   |
@@ -53,14 +53,20 @@ PR (সবুজ check) ─► main-এ merge ─► আবার সব পর�
 
 `Release`-এর ধাপ, একটার পর একটা; একটা আটকালে পরেরটা আর চলে না:
 
-1. **CI আর E2E আবার চলে**, ঠিক যে commit রিলিজ হবে তার ওপর।
+1. **CI আবার চলে**, ঠিক যে commit রিলিজ হবে তার ওপর।
 2. **Version, tag and notes**: semantic-release শেষ tag-এর (যেমন `v0.1.0`) পরের সব commit পড়ে।
    - `fix` বা `feat` নেই? এখানেই শেষ, কিছু রিলিজ হয় না। এটা ভুল নয়, workflow সবুজই থাকে।
    - আছে? নতুন ভার্সন ঠিক করে, নোট লেখে, git tag আর [GitHub Release](https://github.com/almamun2b/lipikit/releases)
      বানায়।
 3. **Publish to npm**: ওই tag-এর কোড নিয়ে ১৪টা প্যাকেজে একই ভার্সন বসায়, build করে, npm-এ পাঠায়।
 
-সব মিলিয়ে ২০ মিনিটের মতো লাগে; তার ১৫ মিনিটই browser-এর পরীক্ষা।
+সব মিলিয়ে ১০ মিনিটের কম লাগার কথা।
+
+> **Browser-এর পরীক্ষা (E2E) GitHub-এ নিজে থেকে চলে না**, কারণ ওটা একাই ১৫ মিনিটের বেশি নিত। তাই merge-এর আগে
+> নিজের কম্পিউটারে `pnpm test:all` চালান; না চালালে browser-এর ভুল ধরা পড়বে না, রিলিজও হয়ে যাবে।
+>
+> GitHub-এ একবার চালাতে: **Actions → E2E → Run workflow**। আবার সবসময়ের জন্য চালু করতে `e2e.yml` ও `release.yml`-এ
+> comment করা লাইনগুলো খুলে দিন।
 
 ভার্সন আর npm দুটো আলাদা ধাপে, কারণ npm-এ পাঠানো মাঝপথে থামলে শুধু ওই ধাপটা আবার চালালেই বাকিটা যায়। আর যে ধাপ
 রিপোতে লিখতে পারে সে publish করতে পারে না, যে publish করে সে লিখতে পারে না। পুরো কারণ:
@@ -82,11 +88,23 @@ git switch main && git pull
 git switch -c fix/cursor-after-paste
 ```
 
-কোড বদলান, তারপর পরীক্ষা করুন। দেখতে-শুনতে কিছু বদলালে দ্বিতীয়টাও:
+কোড বদলান, তারপর সব পরীক্ষা একসঙ্গে চালান:
 
 ```sh
-pnpm verify
-pnpm test:e2e
+pnpm test:all
+```
+
+| কমান্ড               | কী চালায়                                                           |
+| ------------------- | ------------------------------------------------------------------ |
+| `pnpm test:all`     | সব: `verify`, তারপর চারটা browser (Chromium, ফোন, Firefox, WebKit) |
+| `pnpm verify`       | browser ছাড়া বাকি সব; GitHub-ও এগুলোই চালায়                         |
+| `pnpm test:e2e`     | শুধু Chromium আর ফোন; কাজের মাঝে তাড়াতাড়ি দেখতে                      |
+| `pnpm test:e2e:all` | শুধু browser-এর পরীক্ষা, চারটাতেই                                     |
+
+প্রথমবার browser-গুলো নামাতে হয়, একবারই (Linux-এ শেষে `--with-deps` দিন):
+
+```sh
+pnpm exec playwright install
 ```
 
 Commit আর push:
@@ -287,7 +305,7 @@ PR খুলে merge করুন। `CHANGELOG.md`-এ `0.1.0`-এর নো�
 ```sh
 git switch main && git pull
 pnpm install --frozen-lockfile
-pnpm verify
+pnpm test:all
 npm login
 npm whoami
 ```
@@ -352,7 +370,7 @@ npm সেভ করার সময় ভুল ধরে দেয় না,
 
 - **Restrict deletions**, **Block force pushes**
 - **Require a pull request before merging**; একা কাজ করলে approvals `0`
-- **Require status checks to pass**: `Verify`, `Playwright (Chromium, mobile, Firefox, WebKit)`, `Build the site`,
+- **Require status checks to pass**: `Verify`, `Build the site`,
   `No agent identity in history`, `Conventional Commits`
 
 প্রতিটা রিলিজ নিজে দেখে ছাড়তে চাইলে `npm` environment-এ **Required reviewers**-এ নিজেকে দিন: ভার্সন ও নোট তৈরি হয়ে
@@ -465,7 +483,7 @@ done
 
 - [ ] npm অ্যাকাউন্ট, 2FA, `lipikit` organization
 - [ ] "এখনো npm-এ নেই" লেখা সরানোর PR merge
-- [ ] `pnpm verify`, `pnpm release:first --dry-run`, `pnpm release:first`
+- [ ] `pnpm test:all`, `pnpm release:first --dry-run`, `pnpm release:first`
 - [ ] ১৪টা প্যাকেজে trusted publisher, environment `npm`
 - [ ] GitHub: `npm` environment, `main`-এর ruleset, Dependency graph, description ও topics, শেষে `RELEASE_ENABLED`
 - [ ] ২ দিনের মধ্যে workflow দিয়ে `0.1.1`
@@ -474,6 +492,7 @@ done
 
 **প্রতিবার**
 
+- [ ] merge-এর আগে নিজের কম্পিউটারে `pnpm test:all` সবুজ
 - [ ] PR-এর শিরোনাম ও commit-এর ধরন ঠিক, লেখা পড়ে ব্যবহারকারী বোঝে
 - [ ] breaking বদলে `!` আর `BREAKING CHANGE:`-এ নতুন করে কী লিখতে হবে
 - [ ] merge-এর পর **Release** সবুজ
