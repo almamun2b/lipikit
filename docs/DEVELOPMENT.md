@@ -56,7 +56,6 @@ something you see, search for its text in `packages/core/src/i18n/en.ts` and the
 | `pnpm build && pnpm api:update`      | writes the public API to `etc/`                                       |
 | `pnpm docs:dev`, `pnpm storybook`    | the documentation site, the catalogue                                 |
 | `pnpm docs:build && pnpm docs:check` | builds the site and checks its links, titles and descriptions         |
-| `pnpm changeset`                     | describes a change that users notice                                  |
 
 One file or one test:
 
@@ -126,8 +125,8 @@ export const stampPlugin = definePlugin({
    (`packages/server/src`), and test that it stays, and that something harmful in its place does not.
 5. Does it need the outside world? Take it as an adapter, and hide the tool with `isAvailable` when it
    is missing.
-6. Finish it: a unit test, a browser test if it is drawn, a row in FEATURES.md, the docs page, a
-   changeset, and `pnpm build && pnpm api:update` if an export changed.
+6. Finish it: a unit test, a browser test if it is drawn, a row in FEATURES.md, the docs page,
+   and `pnpm build && pnpm api:update` if an export changed.
 
 A window of fields needs no React: `ui.openDialog('form', …)`, as `packages/plugin-math` does.
 Anything more is a component in `packages/react/src/dialogs`, styled in `packages/themes/src/editor`.
@@ -143,7 +142,7 @@ the smallest complete one, and change:
   `en` and `bn`.
   It depends on `@lipikit/core` and never on React.
 - Around it: a limit in `.size-limit.json`, the playground, a docs page with a place in
-  `apps/docs/sidebars.ts`, rows in README.md and FEATURES.md, a changeset.
+  `apps/docs/sidebars.ts`, rows in README.md and FEATURES.md.
 
 `pnpm install` links it. A new package must be published once by hand before the workflow can do it:
 see [RELEASE.md](RELEASE.md).

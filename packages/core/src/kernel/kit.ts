@@ -146,7 +146,6 @@ export interface Kit {
   context: (editor: Editor) => ToolContext;
   /** A tool as it is now; null when it is unknown or can't exist here. */
   toolState: (id: string, editor: Editor) => ToolState | null;
-  /** The tool a key press belongs to, for keys that no extension handles. */
   /** The tool behind a key; in a text that may only be read, just the ones that change nothing. */
   toolForKey: (event: KeyPress, editable?: boolean) => Tool | undefined;
 }

@@ -2,6 +2,9 @@
   "name": "lipikit",
   "version": "0.0.0",
   "description": "Lipikit – a free, open-source rich text editor (WYSIWYG) for React and any website, built on TipTap.",
+  "engines": {
+    "node": ">=20"
+  },
   "keywords": [
     "lipikit",
     "rich-text-editor",

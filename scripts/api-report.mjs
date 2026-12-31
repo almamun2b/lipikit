@@ -43,6 +43,8 @@ for (const name of [
 }
 
 if (failed) {
-  console.error('\nThe public API changed. If that is meant: "pnpm api:update", and a changeset.');
+  console.error(
+    '\nThe public API changed. If that is meant: "pnpm api:update", and say it in the commit.',
+  );
   process.exit(1);
 }

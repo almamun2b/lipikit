@@ -1,14 +1,17 @@
-# Releases with Changesets. While changesets are waiting it keeps a "version packages" pull
-# request open; merging that publishes to npm through trusted publishing (OIDC, with
-# provenance), so no npm token is stored anywhere. See docs/RELEASE.md.
+# Every push to main may release: the commits decide (docs/RELEASE.md). First the version, the tag
+# and the GitHub Release; then, in a job that may do nothing else, npm by trusted publishing, so no
+# npm token exists anywhere. That job asks npm what is missing of the last version, so running it
+# again finishes a publish that broke off.
 name: Release
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
+  # Also finishes a publish that broke off, when there is nothing new to release.
+  workflow_dispatch:
 
 concurrency:
-  group: release
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions: {}
@@ -27,32 +30,65 @@ jobs:
     permissions:
       contents: read
 
-  release:
-    # Nothing is published unless every check of a pull request passes on this very commit.
+  version:
+    name: Version, tag and notes
+    # Nothing is released unless every check of a pull request passes on this very commit.
     needs: [checks, browsers]
-    if: vars.RELEASE_ENABLED == 'true' && github.repository == 'almamun2b/lipikit'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     permissions:
       contents: write
-      pull-requests: write
-      id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      # Without a first tag semantic-release would begin at 1.0.0.
+      - run: git describe --tags --match 'v*' --abbrev=0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: pnpm
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - uses: changesets/action@v2
+      - run: pnpm exec semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  npm:
+    name: Publish to npm
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # npm trusts this environment only, and it accepts only main and next.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version-script: pnpm release:version
-          publish-script: pnpm release:publish
-          commit-message: 'chore: version packages'
-          pr-title: 'chore: version packages'
-          create-github-releases: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: last
+        run: node scripts/release.mjs last "$GITHUB_REF_NAME"
+      - name: Take exactly what was released
+        if: steps.last.outputs.missing != '0'
+        run: git checkout "v$VERSION"
+        env:
+          VERSION: ${{ steps.last.outputs.version }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.last.outputs.missing != '0'
+      - name: Build and publish
+        if: steps.last.outputs.missing != '0'
+        run: |
+          pnpm install --frozen-lockfile
+          node scripts/release.mjs version "$VERSION"
+          pnpm build
+          node scripts/release.mjs publish "$VERSION"
+        env:
+          VERSION: ${{ steps.last.outputs.version }}

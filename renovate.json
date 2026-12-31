@@ -6,6 +6,11 @@
     {
       "matchPackageNames": ["@tiptap/**"],
       "groupName": "tiptap"
+    },
+    {
+      "description": "A `fix` is a release; these are in no package.",
+      "matchFileNames": ["package.json", "apps/**", "examples/**"],
+      "semanticCommitType": "chore"
     }
   ]
 }

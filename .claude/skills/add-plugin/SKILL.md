@@ -14,4 +14,4 @@ description: Recipe for adding a feature, tool or block to Lipikit. Use when add
    `packages/react/src/dialogs/`, `controls/` or `bubble/`, by what it is, and
    its CSS in `packages/themes/src/editor/`, only with tokens.
 6. Add it to the presets that should have it.
-7. Update FEATURES.md and the docs, run `pnpm verify`, add a changeset.
+7. Update FEATURES.md and the docs, and run `pnpm verify`. The commit is a `feat` whose first line is the release note.

@@ -1,4 +1,4 @@
-// Run by `release:version`: takes out the "not published yet" notes, so the first release
+// Run once before the first release (docs/RELEASE.md): takes out the "not published yet" notes, so the first release
 // doesn't say it of itself. Running it again changes nothing.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -63,6 +63,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "keywords": [
     "lipikit",
     "rich-text-editor",
