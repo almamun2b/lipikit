@@ -67,6 +67,15 @@ test('the list of demos leads to all of them', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('toolbar colour');
 });
 
+test('the groups of the demos are under Demos in the sidebar', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'the sidebar is inside the menu of a phone');
+  await page.goto(`${SITE}/demos/start/presets`);
+  const demos = page.locator('.theme-doc-sidebar-menu > li');
+  await expect(demos).toHaveCount(1);
+  await expect(demos.getByRole('button', { name: 'Theme' })).toBeVisible();
+  await expect(demos.locator(':scope > div a')).toHaveText('Demos');
+});
+
 test('the toolbar and its menu stay below the header of the site', async ({ page }) => {
   await page.goto(`${SITE}/demos/start/presets`);
   const header = (await page.locator('nav.navbar').boundingBox())!;

@@ -14,7 +14,9 @@ function Card({ item }: { item: PropSidebarItemLink }) {
 
 /** Every demo of the sidebar, in its groups. */
 export function DemoList() {
-  const groups = useDocsSidebar()?.items ?? [];
+  // The sidebar is one category, "Demos", with the groups inside.
+  const [all] = useDocsSidebar()?.items ?? [];
+  const groups = all?.type === 'category' ? all.items : [];
   return groups.map((group) =>
     group.type === 'category' ? (
       <section key={group.label}>
