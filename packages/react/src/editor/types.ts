@@ -50,6 +50,7 @@ export interface LipikitRootProps extends LipikitOptions {
   id?: string;
   /** With a name, the HTML is sent with the form around the editor. */
   name?: string;
+  /** The direction of the text. The toolbar follows the page around the editor. */
   dir?: 'ltr' | 'rtl' | 'auto';
   lang?: string;
   invalid?: boolean;

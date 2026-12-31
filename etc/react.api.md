@@ -302,7 +302,6 @@ export interface LipikitRootProps extends LipikitOptions {
     // (undocumented)
     components?: Components;
     defaultValue?: string | RichDoc;
-    // (undocumented)
     dir?: 'ltr' | 'rtl' | 'auto';
     editable?: boolean;
     fallback?: ReactNode;

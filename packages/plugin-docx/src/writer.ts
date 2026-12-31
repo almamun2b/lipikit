@@ -58,6 +58,8 @@ const PX_PER_MM = 96 / 25.4;
 
 interface Scope {
   depth: number;
+  /** Of the list or quote around the block. */
+  dir?: string;
   style?: string;
   list?: { reference: string; level: number };
 }
@@ -78,7 +80,7 @@ export function createWriter(options: DocxOptions) {
     before: ParagraphChild[] = [],
   ) => {
     const attrs = node.attrs ?? {};
-    const rtl = attrs.dir === 'rtl';
+    const rtl = (attrs.dir ?? scope.dir ?? options.dir) === 'rtl';
     const indent = (scope.depth + (Number(attrs.indent) || 0)) * STEP;
     const lineHeight = Number(attrs.lineHeight);
     const align = ALIGN[text(attrs.textAlign)];
@@ -172,7 +174,7 @@ export function createWriter(options: DocxOptions) {
 
   const tasks = async (node: RichNode, scope: Scope): Promise<Block[]> => {
     const out: Block[] = [];
-    const inside = { depth: scope.depth + 1 };
+    const inside: Scope = { depth: scope.depth + 1, ...(scope.dir ? { dir: scope.dir } : {}) };
     for (const item of children(node)) {
       const [first, ...rest] = children(item);
       const box = item.attrs?.checked ? '☒ ' : '☐ ';
@@ -235,8 +237,9 @@ export function createWriter(options: DocxOptions) {
     ];
   };
 
-  async function block(node: RichNode, scope: Scope): Promise<Block[]> {
+  async function block(node: RichNode, around: Scope): Promise<Block[]> {
     const attrs = node.attrs ?? {};
+    const scope = attrs.dir ? { ...around, dir: text(attrs.dir) } : around;
     const moved = { ...scope, depth: scope.depth + 1, list: undefined } as Scope;
     switch (node.type) {
       case 'paragraph':
@@ -261,7 +264,7 @@ export function createWriter(options: DocxOptions) {
       case 'codeBlock':
         return plain(node)
           .split('\n')
-          .map((line) => note(line, scope, 'Code'));
+          .map((line) => note(line, { ...scope, dir: 'ltr' }, 'Code'));
       case 'horizontalRule':
         return [
           new Paragraph({

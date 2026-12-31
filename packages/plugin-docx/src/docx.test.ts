@@ -107,6 +107,18 @@ describe('Word export', () => {
     expect(file.body).toContain('#release');
   });
 
+  it('keeps the direction of a list, a quote and the whole text', async () => {
+    const { editor } = setup(
+      '<ul dir="rtl"><li><p>one</p></li></ul><blockquote dir="rtl"><p>two</p></blockquote><p>three</p>',
+    );
+    const turned = async (options = {}) =>
+      (await read(await toDocx(editor.getJSON() as RichNode, options))).body.match(/<w:bidi\/>/g)
+        ?.length;
+    expect(await turned()).toBe(2);
+    // The empty line that every text ends with is one too.
+    expect(await turned({ dir: 'rtl' })).toBeGreaterThan(2);
+  });
+
   it('keeps a picture that can’t be fetched as a link', async () => {
     const file = await read(
       await toDocx(

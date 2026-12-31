@@ -5,7 +5,7 @@ description: 'Use the Lipikit editor in English or Bengali, change any label, ad
 keywords: [Bengali text editor, localisation, RTL editor]
 ---
 
-English (`en`) and Bengali (`bn`) are built in.
+English (`en`) and Bengali (`bn`) are built in; [see it in Bengali](/demos/language/bengali).
 
 ```tsx
 <LipikitEditor locale="bn" />
@@ -32,4 +32,6 @@ in a message is filled in by the editor.
 
 ## Right to left
 
-Set `dir="rtl"` for right-to-left text, or use the `ltr` and `rtl` tools on single paragraphs.
+Set `dir="rtl"` on the editor for right-to-left text, or use the `ltr` and `rtl` tools on single paragraphs.
+The toolbar and menus follow the direction of the page, such as `<html dir="rtl">`:
+[demo](/demos/language/right-to-left).

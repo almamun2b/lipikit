@@ -78,6 +78,25 @@ describe('blocks', () => {
     expect(cellsOf(editor)).toEqual(['<p dir="rtl">a</p>', '<p>b</p>']);
   });
 
+  it('turns single blocks to the left in a text that runs from the right', () => {
+    const { kit, editor } = setup('<p>a</p><ul dir="ltr"><li><p>b</p></li></ul>', {
+      toolbar: 'align ltr rtl',
+    });
+    document.body.append(editor.view.dom);
+    editor.view.dom.style.direction = 'rtl';
+    const active = (id: string) => kit.toolState(id, editor)!.active;
+    editor.commands.setTextSelection(1);
+    expect([active('ltr'), active('rtl')]).toEqual([false, true]);
+    expect(kit.toolState('align', editor)!.icon).toBe('align-right');
+    setDirection(editor, 'ltr');
+    expect(editor.getHTML()).toContain('<p dir="ltr">a</p>');
+    expect([active('ltr'), active('rtl')]).toEqual([true, false]);
+    setDirection(editor, 'rtl');
+    expect(editor.getHTML()).toContain('<p>a</p>');
+    editor.commands.setTextSelection(6);
+    expect([active('ltr'), active('rtl')]).toEqual([true, false]);
+  });
+
   it('knows the block when everything is selected', () => {
     const editor = make('<p>a</p><p>b</p>');
     editor.commands.selectAll();

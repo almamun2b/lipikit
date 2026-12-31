@@ -111,6 +111,8 @@
     padding: 0.1em 0.35em;
   }
   :where(.lipikit-content) pre {
+    /* Code runs from the left in every language. */
+    direction: ltr;
     overflow: auto;
     border: 1px solid var(--lipikit-color-border);
     border-radius: var(--lipikit-radius-lg);

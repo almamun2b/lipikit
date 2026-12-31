@@ -8,6 +8,8 @@ keywords: [docx editor, Word document editor, HTML to docx, docx export, docx im
 `@lipikit/plugin-docx` opens Word files in the editor and makes Word files from it, in the browser.
 No file is sent to a service.
 
+Try it, and copy the code: [demo](/demos/plugins/word).
+
 ```bash
 npm install @lipikit/plugin-docx
 ```
@@ -55,6 +57,7 @@ Pictures from a file are uploaded like pasted ones, with your [media adapter](..
 | `size`, `orientation`, `margin` | the paper, as in [pages](./pages.md)                                                                              |
 | `header`, `footer`              | text on every page; `{page}` and `{pages}` are numbers                                                            |
 | `title`                         | the title in the file's properties                                                                                |
+| `dir`                           | the direction of blocks that have none of their own: `'rtl'` or `'ltr'`. A download follows the editor            |
 | `styleMap`                      | more [mammoth style rules](https://github.com/mwilliamson/mammoth.js#writing-style-maps) for your own Word styles |
 
 ## On a server

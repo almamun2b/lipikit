@@ -60,11 +60,17 @@ export function moveIndent(content: ContentConfig, editor: Editor, by: 1 | -1) {
     .run();
 }
 
+/** The direction of the text around the blocks: `dir` of the editor, or of the page around it. */
+export const baseDirection = (editor: Editor): TextDir =>
+  !editor.isDestroyed && getComputedStyle(editor.view.dom).direction === 'rtl' ? 'rtl' : 'ltr';
+
 /**
  * The reading direction of the selected blocks. It goes on the outermost block that can carry
- * it, so a whole list or quote turns with its markers.
+ * it, so a whole list or quote turns with its markers. A block that runs as the text around it
+ * carries none.
  */
 export function setDirection(editor: Editor, dir: TextDir) {
+  const own = dir === baseDirection(editor) ? null : dir;
   return editor
     .chain()
     .focus()
@@ -75,7 +81,7 @@ export function setDirection(editor: Editor, dir: TextDir) {
       for (const { from, to } of selectedRanges(tr.selection))
         tr.doc.nodesBetween(from, to, (node, pos) => {
           if (!DIRECTED.includes(node.type.name)) return true;
-          tr.setNodeAttribute(pos, 'dir', dir === 'rtl' ? 'rtl' : null);
+          tr.setNodeAttribute(pos, 'dir', own);
           node.descendants((child, offset) => {
             clear(child, pos + 1 + offset);
           });
@@ -86,19 +92,18 @@ export function setDirection(editor: Editor, dir: TextDir) {
     .run();
 }
 
-/** What the toolbar shows for the block at the cursor. */
-export function blockFormat(content: ContentConfig, state: EditorState) {
+/** What the toolbar shows for the block at the cursor. `base` is `baseDirection(editor)`. */
+export function blockFormat(content: ContentConfig, state: EditorState, base: TextDir = 'ltr') {
   const $from = textStart(state.selection);
   const { attrs } = $from.parent;
-  let rtl = false;
-  for (let depth = $from.depth; depth > 0; depth -= 1)
-    if ($from.node(depth).attrs.dir === 'rtl') rtl = true;
+  let dir: TextDir | null = null;
+  for (let depth = $from.depth; depth > 0; depth -= 1) dir ??= dirOf($from.node(depth).attrs.dir);
   const inItem = itemAt(state) !== null;
   const text = TEXT.includes($from.parent.type.name);
   const indent = indentOf(content, attrs.indent) ?? 0;
   return {
     lineHeight: lineHeightOf(content, attrs.lineHeight),
-    rtl,
+    rtl: (dir ?? base) === 'rtl',
     canIndent: inItem || (text && indent < content.maxIndent),
     canOutdent: inItem || indent > 0,
   };

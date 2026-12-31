@@ -113,6 +113,7 @@
     font-family: var(--lipikit-font-mono);
     font-size: var(--lipikit-text-xs);
     resize: vertical;
+    direction: ltr;
     white-space: pre;
   }
   .lipikit-textarea {

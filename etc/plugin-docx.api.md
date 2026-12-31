@@ -11,6 +11,7 @@ import { PageSetup } from '@lipikit/plugin-pages/layout';
 // @public (undocumented)
 export interface DocxOptions extends PageSetup {
     colors?: Record<string, string>;
+    dir?: 'ltr' | 'rtl';
     fetchImage?: FetchImage;
     title?: string;
 }

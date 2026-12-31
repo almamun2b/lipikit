@@ -105,6 +105,9 @@ export interface Autosaver {
 }
 
 // @public
+export const baseDirection: (editor: Editor) => TextDir;
+
+// @public
 export const behaviourPlugin: LipikitPlugin;
 
 // @public
@@ -126,7 +129,7 @@ export interface Block {
 }
 
 // @public
-export function blockFormat(content: ContentConfig, state: EditorState): {
+export function blockFormat(content: ContentConfig, state: EditorState, base?: TextDir): {
     lineHeight: string | null;
     rtl: boolean;
     canIndent: boolean;
