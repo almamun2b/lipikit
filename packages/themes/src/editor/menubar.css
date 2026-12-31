@@ -1,7 +1,5 @@
 @layer lipikit.components {
   .lipikit-menubar {
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
@@ -12,9 +10,6 @@
       var(--lipikit-toolbar-bg, var(--lipikit-color-surface-sunken))
     );
     font-size: var(--lipikit-text-sm);
-  }
-  .lipikit-menubar + .lipikit-toolbar {
-    border-radius: 0;
   }
   .lipikit-menubar-item {
     min-height: 28px;

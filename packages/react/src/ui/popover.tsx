@@ -71,7 +71,8 @@ export function usePlacement(
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(6),
-      flip(inside),
+      // Without room at the side it moves back just enough; it never jumps to the other end.
+      flip(() => ({ ...inside(), crossAxis: false })),
       shift(inside),
       size(() => ({
         ...inside(),

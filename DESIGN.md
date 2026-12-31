@@ -84,6 +84,8 @@ classes. Parts: `root`, `toolbar`, `toolbar-group`, `button`,
   does the usual or last chosen thing; the arrow lists the rest. `bold`,
   `italic` and `link` stay in the bar on every width. Each tool is in the bar or
   in `+`, never both, never neither.
+- **Menus and panels** start where their whole button starts, not at its ▾. Without room at the side they
+  move back only as far as needed. The `+` menu, last in the bar, ends where its button ends.
 - **Bubble menus** sit above their target, else below, never outside the visible
   text, and leave with their target.
 - **Dialogs** return focus to the text. Find and replace is a row under the

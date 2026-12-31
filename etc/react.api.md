@@ -390,6 +390,7 @@ export interface MenuItemProps {
 
 // @public (undocumented)
 export interface MenuProps {
+    anchor?: Element | null;
     at?: {
         x: number;
         y: number;

@@ -16,6 +16,50 @@
     line-height: 1.5;
     text-align: start;
   }
+  /*
+   * The first and the last piece of the frame take its corners, so no background covers the round
+   * border. Menus, windows and messages are put in the root too, but lie over the frame.
+   */
+  .lipikit-root
+    > :nth-child(
+      1
+        of
+        :not(
+          :where(
+            dialog,
+            [hidden],
+            [type='hidden'],
+            [data-floating-ui-portal],
+            .lipikit-inline-bar,
+            .lipikit-focus-leave,
+            [data-lipikit-suggest],
+            .lipikit-toast
+          )
+        )
+    ) {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+  .lipikit-root
+    > :nth-last-child(
+      1
+        of
+        :not(
+          :where(
+            dialog,
+            [hidden],
+            [type='hidden'],
+            [data-floating-ui-portal],
+            .lipikit-inline-bar,
+            .lipikit-focus-leave,
+            [data-lipikit-suggest],
+            .lipikit-toast
+          )
+        )
+    ) {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
   .lipikit-root :where(*, *::before, *::after) {
     box-sizing: border-box;
   }
@@ -133,5 +177,6 @@
   .lipikit-inline-bar .lipikit-toolbar {
     position: static;
     border: 0;
+    border-radius: inherit;
   }
 }

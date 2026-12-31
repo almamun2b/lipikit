@@ -26,7 +26,7 @@
   .lipikit-popover-fonts {
     display: flex;
     flex-direction: column;
-    width: 16rem;
+    width: 18rem;
   }
   .lipikit-popover-foot {
     display: grid;
@@ -136,16 +136,28 @@
     display: flex;
     align-items: center;
     gap: var(--lipikit-space-2);
-    padding: 4px 8px;
-    border-block-end: 1px solid var(--lipikit-color-border);
+    margin-block-end: 4px;
+    padding-inline: 8px;
+    border: 1px solid var(--lipikit-color-border-strong);
+    border-radius: var(--lipikit-radius-md);
+    background: var(--lipikit-input-bg, var(--lipikit-color-surface));
     color: var(--lipikit-color-text-muted);
   }
-  .lipikit-search-input {
+  /* The icon belongs to the field, so the focus is drawn around both. */
+  .lipikit-search:focus-within {
+    border-color: var(--lipikit-color-accent);
+    outline: 2px solid var(--lipikit-color-focus);
+    outline-offset: -2px;
+  }
+  .lipikit-root .lipikit-search-input {
     flex: 1;
     min-width: 0;
-    height: 28px;
+    height: 30px;
+    padding: 0;
     border: 0;
+    outline: none;
     background: transparent;
+    color: var(--lipikit-color-text);
   }
   .lipikit-list {
     flex: 1;

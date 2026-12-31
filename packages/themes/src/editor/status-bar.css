@@ -11,10 +11,6 @@
     font-size: var(--lipikit-text-xs);
     background: var(--lipikit-status-bg, transparent);
   }
-  .lipikit-status-bar:last-child {
-    border-end-start-radius: inherit;
-    border-end-end-radius: inherit;
-  }
   .lipikit-status-count {
     font-variant-numeric: tabular-nums;
   }

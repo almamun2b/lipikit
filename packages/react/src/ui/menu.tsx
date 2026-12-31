@@ -57,6 +57,8 @@ export interface MenuProps {
   at?: { x: number; y: number } | null;
   /** Left or right pressed inside the menu: -1 or 1, mirrored in right-to-left text. */
   onSideArrow?: (step: -1 | 1) => void;
+  /** The element the menu is placed against, when that is not the trigger. */
+  anchor?: Element | null;
 }
 
 /** A list of actions behind a button, with the keys of the WAI-ARIA menu pattern. */
@@ -70,6 +72,7 @@ export function Menu({
   onOpenChange,
   onSideArrow,
   at,
+  anchor,
 }: MenuProps) {
   const { part, rootElement } = useLipikit();
   const [own, setOwn] = useState(false);
@@ -93,11 +96,13 @@ export function Menu({
   ]);
   const menu = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
-    if (!open || !at) return;
-    refs.setPositionReference({
-      getBoundingClientRect: () => new DOMRect(at.x, at.y, 0, 0),
-    });
-  }, [open, at, refs]);
+    if (!open) return;
+    if (at)
+      refs.setPositionReference({
+        getBoundingClientRect: () => new DOMRect(at.x, at.y, 0, 0),
+      });
+    else if (anchor) refs.setPositionReference(anchor);
+  }, [open, at, anchor, refs]);
 
   // Rows can appear and go (a row that unfolds), so the list is read again after every draw.
   useEffect(() => {

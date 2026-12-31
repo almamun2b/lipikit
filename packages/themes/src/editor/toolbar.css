@@ -4,8 +4,6 @@
     top: var(--lipikit-toolbar-offset, 0px);
     z-index: var(--lipikit-z-toolbar);
     border-block-end: 1px solid var(--lipikit-toolbar-border, var(--lipikit-color-border));
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
     background: var(--lipikit-toolbar-bg, var(--lipikit-color-surface-sunken));
     --_on: var(--lipikit-toolbar-text, var(--_on-toolbar));
   }
@@ -192,6 +190,14 @@
     border: 0;
     border-radius: inherit;
     background: transparent;
+  }
+  .lipikit-size:has(.lipikit-size-input:focus-visible) {
+    border-color: var(--lipikit-color-accent);
+    outline: 2px solid var(--lipikit-color-focus);
+    outline-offset: -2px;
+  }
+  .lipikit-root .lipikit-size-input:focus-visible {
+    outline: none;
   }
   .lipikit-size-arrow {
     min-width: 22px;
